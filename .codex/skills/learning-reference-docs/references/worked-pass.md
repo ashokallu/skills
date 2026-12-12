@@ -7,6 +7,9 @@ header grammar and status code. RFC 6585 (April 2012), §4 covers `429`.
 
 ## Fix the job
 
+These are the author’s notes. Only the text under [After](#after) is the
+lesson excerpt.
+
 - **Outcome.** Compute the wait duration from either `Retry-After` format
   on a `503` response and decide whether the client may replay the request
   automatically after waiting.
@@ -44,19 +47,33 @@ Rows 1–4 are observed facts verifiable directly against `Before` line
 order and RFC 9110 §§9.2.2, 10.2.3; routing proxy behavior to a sibling
 lesson under a four-minute budget (Row 5) is a teaching judgment.
 
+## One more edit before publishing
+
+An accurate outline can still leave the reader doing the author’s work.
+Consider this draft opening.
+
+> **Outcome:** Determine retry eligibility and delay.
+>
+> **Organizing model:** Evaluate timing and repeat-safety.
+>
+> **Canonical trace:** A GET receives a 503.
+
+Keep the two decisions. Give the reader an order to look up and a reason
+to make those decisions. A returning reader can jump straight to the
+header formats or the payment example.
+
 ## After
 
-When an origin server is temporarily overloaded, it can return `503
-Service Unavailable` with a `Retry-After` header stating how long the
-client ought to wait before following up (RFC 9110 §§15.6.4, 10.2.3).
-Our example client considers one automatic retry of the original request.
+### When can you retry a failed order lookup?
 
-1. **Derive the wait** from the header.
-2. **Check repeat-safety.** Could another attempt duplicate the requested
-   effect?
-3. **Act.** If safe, wait and retry once. Otherwise report the failure.
+Allow about four minutes. You’ll need to recognize the method, path and
+status in an HTTP exchange and subtract two UTC times.
 
-Trace this synthetic exchange (relevant lines only).
+You ask for order 42. The server is temporarily overloaded and sends back
+`503 Service Unavailable`. How long should you wait, and what happens if
+the server receives your request twice?
+
+Here are the relevant lines of a synthetic exchange.
 
 ```http
 GET /orders/42 HTTP/1.1
@@ -67,15 +84,20 @@ Date: Fri, 31 Dec 1999 23:58:00 GMT
 Retry-After: 120
 ```
 
-In step 1, `120` means wait 120 seconds after the response arrives. In
-step 2, a method is **idempotent** if repeating an identical request
-has the same intended effect on the server as making it once (RFC 9110
-§9.2.2). `GET` is idempotent. Reading the order twice still just asks
-to read it, even if the server logs each attempt. In step 3, the client
-waits 120 seconds and replays `GET /orders/42` once.
+The server suggests that the client wait **120 seconds** from receipt of
+the response (RFC 9110 §§10.2.3, 15.6.4). Both requests ask the server to
+read the same order. Even if it logs both attempts, the intended effect
+is the same as reading the order once. A method with this property is
+**idempotent**. `GET` has that property (§9.2.2).
 
-**Second header format (`HTTP-date`).** RFC 9110 §10.2.3 allows two value
-forms in `Retry-After`:
+Our example client waits 120 seconds and sends `GET /orders/42` once more.
+The header tells it how long to wait. The effect of repeating the request
+determines whether it should retry automatically. This client allows at
+most one automatic retry.
+
+### How to read Retry-After as seconds or a date
+
+RFC 9110 §10.2.3 allows two value forms in `Retry-After`.
 
 ```abnf
 Retry-After   = HTTP-date / delay-seconds
@@ -88,10 +110,11 @@ means one or more decimal digits. For an `HTTP-date` timestamp, our
 client uses whole-second UTC times and treats a past date as zero wait.
 Its rule is `wait = max(0, target_date - current_utc_time)` in seconds.
 
-**Same wait, different decision.** Suppose `POST /payments` names an
-order but charges the card on every application. The same `503` and
-`Retry-After: 120` leave the first charge uncertain. Waiting cannot
-prevent a second charge.
+### Could a retry charge the customer twice?
+
+Suppose `POST /payments` names an order but charges the card on every
+application. The same `503` and `Retry-After: 120` leave the first charge
+uncertain. Waiting cannot prevent a second charge.
 
 For a non-idempotent method, RFC 9110 §9.2.2 says a client `SHOULD NOT`
 retry automatically unless it knows the request semantics are idempotent
@@ -103,12 +126,9 @@ charge at most for that same order across both attempts. With that
 guarantee in force from the first attempt, repeating the payment has the
 same intended effect. Our client can wait 120 seconds and retry.
 
-*Scope boundary.* Redirects such as `301` and rate limits (`429`) belong
-in separate lessons. See RFC 9110 §10.2.3 for redirect timing and RFC
-6585 §4 for optional retry advice on `429`. Missing-header backoff and
-proxy behavior belong in the resilience and caching lessons.
+### Would you retry this refund?
 
-**Check.** Each application of `POST /refunds` issues another refund.
+Each application of `POST /refunds` issues another refund.
 The client cannot tell whether the first attempt took effect. It receives
 these lines at `Fri, 31 Dec 1999 23:59:00 GMT`.
 
@@ -119,31 +139,115 @@ Retry-After: Fri, 31 Dec 1999 23:59:59 GMT
 
 Predict the wait and replay decision. Then change one fact. A reliable
 record proves the first request was never applied. Predict both results
-again and name the deciding condition before expanding.
+again and name the deciding condition before reading on.
 
-<!-- markdownlint-disable MD033 -->
-<details>
-<summary>Answer</summary>
+### Compare your prediction
 
-1. **59 seconds.** `Retry-After` carries an `HTTP-date`, so step 1
+1. **59 seconds.** `Retry-After` carries an `HTTP-date`, so the client
    computes `23:59:59 GMT - 23:59:00 GMT = 59` seconds.
 2. **Unknown outcome.** Another refund is possible. Neither exception
    applies, so the client declines automatic replay (§9.2.2).
 3. **Proven non-application.** The header still gives 59 seconds. The
    second exception applies, so our client waits and retries once.
 
-</details>
-<!-- markdownlint-enable MD033 -->
+For redirects (`301`), see RFC 9110 §10.2.3. For rate limits (`429`),
+see RFC 6585 §4. The resilience and caching lessons cover missing-header
+backoff and proxy behavior.
 
 ## What the pass changed
+
+This lesson uses a visible explanation after a pause. In an assessed drill,
+hide the answer and scoring criteria using the destination’s supported format.
 
 <!-- markdownlint-disable MD013 -->
 | Repair | Rule |
 | --- | --- |
-| State a three-step policy and run a complete `GET /orders/42` -> `503 + Retry-After: 120` canonical trace to replay *before* introducing the second value form (`HTTP-date`) or write caveats. | 2, 3, 7, 8 |
-| Define *idempotent* inline at step 2 of the canonical trace where repeat-safety first does work. | 1 |
+| Start with an order lookup and follow a complete `GET /orders/42` -> `503 + Retry-After: 120` canonical trace to replay *before* introducing the second value form (`HTTP-date`) or write caveats. | 2, 3, 7, 8 |
+| Explain why reading the order twice is safe, then name the property *idempotent*. | 1 |
 | Introduce the RFC 9110 §10.2.3 grammar and `wait = max(0, target_date - current_utc_time)` in the body before testing date subtraction in the check. | 1, 3, 4, 6 |
 | Contrast look-alike `503 + Retry-After: 120` responses on `GET /orders/42` vs `POST /payments`. Show how an enforceable one-charge guarantee changes the decision under §9.2.2. | 3, 5 |
 | Compress `301`, `429`, missing-header backoff, and proxy detours into one scope-boundary note. | 4, 7 |
-| Test both `HTTP-date` subtraction and the §9.2.2 repeat-safety rule in a prediction-first `<details>` check that varies proof of application while holding the wait fixed. | 6 |
+| Test both `HTTP-date` subtraction and the §9.2.2 repeat-safety rule in a prediction-first check that varies proof of application while holding the wait fixed. | 6 |
 <!-- markdownlint-enable MD013 -->
+
+## Revising a lesson, a map and a drill together
+
+Imagine a fictional upload service. It accepts files up to **8 MiB**,
+including exactly 8 MiB. An older lesson says 5 MiB. The map lists
+`FILE_TOO_LARGE` and the exercise asks whether a 9 MiB upload succeeds.
+
+A proposed edit corrects the limit but replaces the diagnostic table with
+“check your upload settings.” A reviewer asks for the old table back.
+Recover the lookup and its first check while correcting the outdated value.
+
+| Entry point | What the revised page lets the reader do |
+| --- | --- |
+| Lesson | Explain why 7 MiB succeeds and 9 MiB fails under the new rule. |
+| Map | Find `FILE_TOO_LARGE` and compare the file size with 8 MiB. |
+| Drill | Predict both boundary cases and justify the difference. |
+
+Changing the drill to 10 MiB still rewards repeating the 9 MiB answer.
+Instead, ask the reader to predict what happens at exactly 8 MiB and
+again one byte above it. Assume both requests otherwise pass validation.
+
+- **Optional hint**, revealed separately on the practice page. Which
+  words in the contract decide what happens at equality?
+- **Plausible weak answer.** “Both fail because the limit is 8 MiB.”
+  This treats reaching the limit as exceeding it.
+- **Worked answer.** The first fits. The second exceeds the limit.
+  Compare 8,388,608 and 8,388,609 bytes with the inclusive threshold.
+  A passing explanation predicts both results and names the comparison.
+
+This is an author example. On the learner's page, conceal the weak answer,
+resolution and scoring together. Test the lookup directly and attempt
+the drill from the lesson with the answer closed.
+
+### When the same symptom has two causes
+
+Suppose an upload client also displays “Upload failed” on a timeout.
+A 7 MiB file fails. The file size alone cannot tell you whether the
+service rejected it or the reply arrived too late. Match the request ID
+to a service record. A recorded acceptance rules out a size rejection.
+If the record is missing, check whether a known request from the same
+interval appears before trusting the log. Leave the cause open if the
+evidence is incomplete. Repeat the lookup from the troubleshooting map.
+
+Now suppose a release changes the comparison from `>` to `>=`. The map
+may still point to the right error, but the old boundary result is stale.
+Reopen the changed comparison, rerun both sizes and update the lesson
+and the scoring key together. Check what the exercise prints first.
+A banner saying “exactly 8 MiB now fails” would spoil the prediction.
+
+## Did the upload finish?
+
+An architecture note says “The gateway retries a failed upload.” Draw
+the missing boundary before promising that a retry is safe. In this
+example the gateway forwards the file and a request key. The storage
+service commits the file and a receipt for that key together. Only
+then does it send the reply. These are design assumptions to check
+against the service contract.
+
+| What the client sees | What the storage service recorded | Next check |
+| --- | --- | --- |
+| Timeout before delivery | No record yet | Can the request still arrive? |
+| Timeout after commit | File and receipt saved | Look up the original key. |
+
+A timeout alone cannot select a row. Even an empty lookup can race
+an earlier request. Find out whether the service deduplicates concurrent
+requests with the same key and how long it keeps receipts. Without that
+guarantee, leave the outcome open and reconcile before resending.
+
+Now test the map. Start with only the timeout and request key. A link
+to “look up the file by ID” strands anyone who never received that ID.
+Link to a lookup by request key and show who may use it. Keep these
+details in the playbook. On the diagram, label the commit and the reply
+separately so readers can point to where the reply can disappear.
+
+Suppose a dashboard reports 99 successes in 100 attempts. One timed-out
+upload succeeded on retry. If the other 98 attempts were distinct jobs,
+all 99 jobs finished. That still leaves a question about duplicates.
+Count stored files per job before claiming every job produced one file.
+The dashboard counts attempts, the client log groups them by job and
+the store settles the number of files. Change the exercise by removing
+the job IDs. A reader should now refuse to infer a job completion rate
+from the dashboard alone.

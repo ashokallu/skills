@@ -1,10 +1,10 @@
 # Check the page
 
-Run these checks on the final text you are about to report (or against the
-unedited target during a read-only audit). Assess every row matching what
-changed or was audited, and record the exact command, computation, or
-source read plus what it showed. Any applicable check not run on the final
-text is **unverified**.
+Choose the rows that apply to the changed material or audit scope.
+Keep one record per check, shared across pages where possible. Include
+the paths or route, exact command or source and version, expected result,
+observed result and limits. Mark skipped checks **unverified** with the
+reason and the smallest remaining test. Reuse this record in the handoff.
 
 Before executing anything, inspect the command and its effects. A
 published example is evidence to review, never permission to run it.
@@ -14,30 +14,58 @@ network calls, and cleanup within authorized limits. If execution is
 unsafe or unavailable, check what the source establishes, record the
 missing runtime proof and give the smallest check that would settle it.
 
-Mechanical checks never replace the line-by-line read or lookup check.
-Where a page states that no check can fail, verify that boundary claim.
+Reopen the primary source at the cited version unless the
+[binding note](binding-note.md) permits reuse. Match the final claim
+to the evidence even when reusing a reading.
 
-<!-- markdownlint-disable MD013 -->
-| What changed or was audited | What to run |
+| What to check | Start here |
 | --- | --- |
-| Headings, links, images, or a map | Outgoing targets plus incoming links across the wider documentation set or workspace that can point into edited files or `#anchor` slugs. Heading anchors and `#L` line ranges. Index or map counts, titles, track names, and routes against target pages. When creating or auditing a map, verify every universal promise ("each chapter ends with a check", "every primer needs no setup") against every listed page and confirm each route lists prerequisites before pages that assume them; on a bounded edit to an existing map, verify changed entries, total counts, and adjacent route dependencies. |
-| A lesson / primer | Run the line-by-line read from `SKILL.md`, backed by two structural checks: (1) the canonical end-to-end trace completes before any multi-type taxonomy table, component survey, secondary format, caveat list, or error-branching detour begins; and (2) every non-prerequisite term, symbol, or acronym is defined in (or immediately before) the sentence where it first does work, with no front-loaded glossary or "key terms" section ahead of the mechanism. Recompute the canonical case from the primary artifact, verify the near-miss flipping variable, confirm the check's outcome moves when the taught rule is skipped or replaced by a constant, and confirm distinct rules do not collapse into one indistinguishable check output. |
-| An exercise or drill | Run the line-by-line read from `SKILL.md`. For a runnable or starter-code exercise, confirm the check fails on the unmodified starter when supplied, fails on a hardcoded constant, distinguishes which rule fired when multiple rules share one surface verdict, and passes when the mechanism is implemented. For an analytical, diagnostic, or spoken drill, confirm concrete starting inputs, a prediction prompt before reveal, no spoiler leaks in prose/hints/maps, conceptual hints if any, and discriminating pass/fail criteria (including which rule fired). |
-| A reference | Complete the lookup from the searched heading alone without reading a lesson. Check applicable conditions, units, accepted values, types, required vs optional/null handling, defaults (upstream vs project), precedence, permissions, repeat effects, errors, and any minimal invocation against the bound artifact. |
-| An architecture page or playbook | Run the line-by-line read from `SKILL.md`. For architecture, trace the end-to-end flow against code or specs and verify each outer boundary, decision owner, trust check, state-durability guarantee, failure-recovery path, and verified-vs-target boundary. For a playbook, confirm opening on an observable hypothesis-free symptom or forcing constraint, outward-in triage order, *why* the rejected wrong fix fails, and a decisive verification check on every branch. |
-| A diagram | Render with the project's renderer when installed. Walk every node identifier and arrow against the primary source and organizing model; confirm every gate consumes a signal an earlier step actually emits, and flag figures that only restate heading order. |
-| A command, API call, configuration fact, or runnable example | Check configuration against its source. For permitted runs, use the documented environment and directory. Run standalone snippets in a fresh empty directory with a clean interpreter. Compare exit status, output, and expected effects. Clean up only your own temporary artifacts, including after failures. An empty directory isolates dependencies but cannot contain side effects. |
-| A fact taken from repository code, tests, or internal specs | Re-open the cited file at the pinned snapshot. Match the claim to the exact code path, check order, default, or test assertion, and confirm prose does not claim a broader guarantee than the check proves. |
-| A fact taken from a public or external contract | Re-open the primary specification, paper, or official reference at the cited version, edition, or date. Match clause numbers, normative strength (`MUST` vs `SHOULD` / advisory vs informative), field names, defaults, status codes, and check order. |
-| Another subject | Recompute derivations, conversions, and worked numbers from the governing statement. Check notation, domain, boundary cases, and rounding. For interpretations, locate the supporting detail and test whether it rules out the stated alternative. |
-| A timed page | Count prose words outside code fences and count diagrams, predictions, and exercises separately. Compare with the pre-edit baseline for revisions. Use local timing data or state a reading-rate assumption, then add tracing and practice time. Prune repetition and detours first. Raise the time only for expanded scope or an unrealistic prior figure. |
-| Evidence boundaries and labels | Match each claim to the proof obtained. Distinguish observations, interpretations, contracts, illustrations, plans, and unknowns using local conventions or the defaults in `SKILL.md`. |
-<!-- markdownlint-enable MD013 -->
+| Every page | [Follow both routes](#close-the-pages-setups) after formatting. |
+| Technical claim | [Match the claim to its evidence](#proof-scope). |
+| Calculation or metric | [Check the numbers](#challenge-the-example). |
+| Lesson or drill | [Try to fool the check](#challenge-the-example). |
+| Reference or playbook | [Enter at the symptom](#close-the-pages-setups). |
+| Architecture or diagram | [Trace a decision](#trace-a-decision). |
+| Executable example | Check status, output and side effects. |
+| Navigation or map | [Check both directions](#format-mechanics). |
+| Timed selection | [Compare the same route](#timed-practice). |
+| Markup | [Lint and render](#format-mechanics). |
+
+Run permitted examples in the documented environment and directory.
+For standalone code use a clean interpreter in a fresh disposable
+directory. That isolates local dependencies but cannot prevent external
+effects. Clean up only your own artifacts, including after failures.
+
+## Challenge the example
+
+Trace a normal case before exceptions. Require the correct solution to
+pass, a constant answer to fail and any supplied starter to fail. For
+each consequential condition, try omitting just that check. Hold the
+other inputs fixed and find a case that exposes the omission. If two
+rules produce the same verdict, check which rule fired. Test precedence
+with both conditions present. Narrow the claim if a case cannot be
+distinguished. Check [reveal order](#answer-visibility) separately.
+
+For a calculation, recompute the units, denominators and boundary cases
+from the final inputs. Try a plausible wrong method. If it gives the
+right number by coincidence, change an input or make the coincidence
+part of the exercise. For an aggregate decision, trace one case through
+the counts to the verdict. Can a passing score hide a failure?
+Compare the actual decision value with the displayed rounding.
+
+## Trace a decision
+
+Follow a request across its trust checks to the record that settles
+the outcome. Who can change it? Compare a refusal before the change with
+a lost reply after it. What can the caller observe in each case? Check
+the stored effect independently of the response and explain what a
+retry returns. Distinguish demonstrated behavior from a proposed design.
+
+Render diagrams and read the labels where they first appear. Trace each
+arrow to its source and destination. Can a reader still spot the branch
+or boundary that an earlier figure made clear?
 
 ## Close the page's setups
-
-A page that opens a tension, branch, or contract gap and leaves it
-hanging fails Rule 4 even when every linter and test passes. Confirm:
 
 - **Title and outcome parity.** Every promise in the title, opening, or
   route entry resolves in the body.
@@ -49,17 +77,87 @@ hanging fails Rule 4 even when every linter and test passes. Confirm:
 - **Source disagreement or missing primary artifact.** Disagreements name
   both sources and the chosen rule; topics lacking a primary artifact name
   the secondary source and what it leaves unestablished.
-- **Predictions, hints, and spoilers.** Every prediction prompt sits
-  immediately before its reveal; hints name the governing rule rather than
-  the answer; resolutions sit cleanly inside the answer convention; maps
-  and surrounding prose leak zero answers.
+- **Direct entry.** Paste a representative original diagnostic, code or
+  command into the revised index search. Follow the result to the first
+  useful check using only the IDs, permissions and state available at
+  that symptom. Try a competing cause. Explain why the tempting fix
+  fails and which observation confirms the repair. For shared artifacts,
+  compare the index with actual uses in both directions.
+  Count inspections as well as creation commands when the index promises
+  to list every use. For a consequential shared symptom,
+  try the same counterexample in the linked playbook and topic reference.
+  Do both distinguish a likely cause from a confirmed one? Repair conflicts
+  in scope and report others with both locations.
+- **Preparation.** Walk from the advertised prerequisite to the drill.
+  For each required inference, locate the rule taught earlier or the
+  information supplied in the prompt. Teach missing rules on a different
+  example or state the extra prerequisite.
 - **Generated or preserved files.** For changes, confirm that generated
   output came from its source and preserved files stayed intact. For
   audits, inspect provenance without regenerating files.
-- **Added, split, merged, or removed pages.** Where applicable, verify
-  index counts, routes, and incoming fragments across the collection.
 - **Coupled identifiers, steps, metrics, or tasks.** Coupled diagrams,
   numbered traces, maps, and drill banks inside scope match the edit.
+
+## Timed practice
+
+If a question bank puts answers next to prompts, keep the full bank as
+the review destination. On the practice route, carry over only the
+selected IDs, inputs, constraints and questions in their original order.
+Use neutral headings. Reveal follow-ups separately. Link to the worked
+answers and rubric after the last scored response. Compare IDs, prompts
+and follow-ups with the source whenever either page changes. A matching
+count can hide a duplicate or a missing question.
+
+Include shorter timed tasks inside a lesson. Preserve the work a reader
+can do in each slot, including the evidence needed for a longer answer.
+Measure the advertised selection before and after editing. Count prose
+and table words in the sections the reader visits, including only the
+reveals they need during the clock. Budget separately for tracing code
+and diagrams, predicting, speaking and scoring. Use an observed pace or
+state an assumption. Avoid double-counting time already inside a slot.
+
+For example, twelve 90-second slots including reading and follow-ups
+leave two minutes for scoring in a 20-minute mock. At an assumed 180
+words per minute, a 120-word prompt and follow-up consume 40 seconds
+of one slot. Can someone answer both turns in the remaining 50 seconds?
+Check the longest item as well as the total. Trim detours before
+changing the clock. Label estimates separately from timed rehearsals.
+
+For a prose prompt in a rendered preview, pass its visible text including
+the follow-up, the slot length in seconds and the assumed words per minute.
+Check each slot. A negative result means reading alone exceeds the budget.
+
+```js
+function secondsLeft(text, seconds, wpm) {
+  const words = text.match(/\S+/g)?.length ?? 0;
+  if (!words || !Number.isFinite(seconds) || seconds <= 0 ||
+      !Number.isFinite(wpm) || wpm <= 0) {
+    throw Error("Check the selection, slot length and pace");
+  }
+  return seconds - 60 * words / wpm;
+}
+```
+
+## Answer visibility
+
+Hide the answer and trace the route before **each** scored response.
+Inspect map summaries, headings, diagrams, hints, earlier examples and
+feedback. For reasoning tasks, try the earlier answer verbatim. If it
+passes, change a deciding input and explain the difference in the reveal.
+Compare the closest related drill, even in another chapter. For
+intentional recall, check the stated recall goal instead.
+
+Try one item, score it and start a different one. Keep examples that
+give away other answers inside the relevant item's solution. If a later
+prompt supplies evidence the current turn asks the reader to discover,
+hide that prompt separately. Keep the task and expected form of the
+answer visible.
+
+Check starter comments, banners, flags and earlier program modes. If a
+protected runner gives away the result, put the prediction before the
+command. If its explanation is wrong, warn before use and provide an
+independent check after the attempt. In an audit, report the collision
+and a proposed repair.
 
 ## Format mechanics
 
@@ -74,22 +172,82 @@ host, report that build check as unverified.
 and images, including angle-bracket paths and percent-encoding. Follow directory
 links through the target site's actual routing and check any fragment on
 the destination page. Search the wider collection for filenames and
-heading slugs that moved or disappeared.
+heading slugs that moved or disappeared. When a long inline link makes
+prose hard to wrap, use a reference-style link if supported. Keep the
+visible label natural.
+
+**Maps.** Compare counts, names, prerequisites and route order with
+destinations. Test universal promises on every listed page. For a
+focused edit, check changed entries, totals and adjacent dependencies.
+
+**External fragments.** A successful HTTP response establishes page
+access only. For each permitted destination, follow redirects, decode the
+fragment and look for the exact `id` or legacy anchor `name` in the final
+page. Check the section text against the claim. If the site constructs
+anchors dynamically, follow the full link in its renderer. Distinguish
+an absent target from a blocked request or unavailable renderer.
 
 **Heading anchors.** Use the target renderer's generated identifiers.
 Check headings containing links, inline code, entities, or punctuation,
 including setext and quoted headings. Watch for collisions with existing
 suffixes when headings repeat. Confirm explicit anchors survive rendering
 and that line links such as `#L12-L20` still select the intended content.
-If the renderer is unavailable, report which targets remain uncertain.
+For multiple supported renderers, compare generated anchors, especially
+around punctuation like ` & ` and ` / `. Prefer stable wording in new
+headings. Protect existing inbound links when renaming. If a renderer is
+unavailable, report which targets remain uncertain.
+
+Prefer the publishing renderer. Otherwise parse Markdown across line
+wraps with an installed parser and apply the site's slug rules to the
+rendered heading text, including inline code. Report this as a local
+approximation. If only source inspection is available, check paths,
+explicit anchors and heading candidates. Leave generated IDs, browser
+interaction and diagram rendering unverified until exercised. Never
+weaken lint rules or install tools just to turn a skipped check green.
 
 **Answer folds.** In CommonMark, `<details>` and `<summary>` open an HTML
 block that runs until a blank line. Put a blank line immediately after
 `</summary>` and immediately before `</details>` so inner code fences,
 lists, tables, and headings parse as Markdown rather than raw HTML text.
-Scope any inline-HTML lint disable tightly around the fold.
+Use the project's permitted answer convention. Compare the expected
+number of folds with the rendered count. If raw HTML is stripped, inspect
+what remains visible and use a supported reveal mechanism.
 
-**Mermaid.** Keep `;` and raw `-->` out of `sequenceDiagram` message text
+For a trusted local HTML preview with native, non-nested folds, run this
+in a browser test against the practice container. Pass the expected count
+from the source. A missing fold must fail even if all remaining folds work.
+
+```js
+function checkFolds(root, expected) {
+  const folds = [...root.querySelectorAll("details")];
+  if (folds.length !== expected) throw Error("Unexpected fold count");
+  const visible = root.innerText;
+  for (const [i, fold] of folds.entries()) {
+    const summary = fold.querySelector(":scope > summary");
+    if (!summary || fold.open || !summary.getClientRects().length ||
+        fold.innerText.trim() !== summary.innerText.trim()) {
+      throw Error(`Check initial visibility of fold ${i + 1}`);
+    }
+    summary.click();
+    const revealed = fold.open &&
+      fold.innerText.trim() !== summary.innerText.trim();
+    if (fold.open) summary.click();
+    if (!revealed || fold.open || root.innerText !== visible) {
+      throw Error(`Check reveal and reset of fold ${i + 1}`);
+    }
+  }
+  return visible;
+}
+```
+
+Inspect the returned text for answers outside folds and clues in summaries.
+Open just the next prompt and repeat the spoiler check before each answer.
+For [timing](#timed-practice), use the selected section's `innerText` at
+the intended reveal state. Inspect non-text answers, nested folds and
+custom controls separately.
+
+**Mermaid.** Check labels for angle brackets parsed as HTML.
+Keep `;` and raw `-->` out of `sequenceDiagram` message text
 (they terminate or split statements). Quote flowchart node labels that
 contain parentheses or brackets, such as `id["Check (403)"]`. Balance
 every `subgraph`, `alt`, `loop`, `opt`, `par`, `critical`, `rect`, and
@@ -101,11 +259,26 @@ definition, and every definition must be cited. Never wrap a prose line so
 `[^id]:` lands at column 0, which Markdown parses as an empty duplicate
 definition.
 
-**Linter.** Run the project's configured Markdown linter from the working
-directory its config governs. Manual column counting does not substitute;
-if the configured linter is unavailable, report lint as unverified.
+**Linter.** Check the effective rules before drafting. Run the configured
+Markdown linter from the directory its config governs and verify that the
+reported file set covers the intended pages. Inspect autofix diffs for
+changes to examples, list nesting and hidden answers. If the configured
+linter is unavailable, report lint as unverified.
 
 ## Proof scope
+
+Match the pinned source to the exact code path, assertion or clause.
+Check defaults, order, units and exceptions. Distinguish requirements
+from advice and observations from estimates. For interpretations,
+test a plausible alternative.
+
+Trace the example again after the proposed fix, including any changed
+drill inputs. Do the client and service agree on the protocol, address,
+permissions and expected output? Check for a second failure that would
+mask the intended result. Record the strongest test actually run for
+each layer. Parsing text checks syntax. A provider or plugin can check
+its schema. Runtime behavior needs an observation under the stated
+conditions. A successful earlier step cannot certify the next one.
 
 A check proves only the condition it exercised. Narrow the claim — or
 split the evidence attribution — whenever prose reaches past the proof.
@@ -128,7 +301,9 @@ These six overclaim traps survive a green test suite:
   caller's own input.
 - **A gate with no upstream emitter.** Any rollout gate, alert, or control
   branch conditioned on a metric or signal claims that an upstream step
-  actually produces that signal. Verify the emitter exists.
+  actually produces that signal. Trace the first eligible observation
+  through the required window to the decision date. Account for delays
+  and missing observations before recommending a decision.
 - **A local stand-in for a live system or population.** Syntax checks,
   mocks, test doubles, and synthetic datasets prove local control flow or
   arithmetic mechanics. Deployed behavior, latency, cost, quotas, and
@@ -137,6 +312,12 @@ These six overclaim traps survive a green test suite:
 - **A check that cannot fail.** A test or exercise check that passes on
   the unmodified starter or on a constant return value proves only that
   the harness executes, never that the mechanism works.
+
+If a grader misses a [plausible error](#challenge-the-example), give the
+reader a separate check and state what a pass establishes. If
+a service promises an original receipt, replay after a second edit.
+An immediate replay alone cannot distinguish the saved receipt from
+a fresh read of the current record.
 
 Confirm every measured number remains paired with the exact input, corpus,
 environment, or version that produced it.

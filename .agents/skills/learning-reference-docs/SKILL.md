@@ -29,13 +29,25 @@ the line they are on; simulating that working memory from line 1 is the
    - [Draft](#draft-the-page) new or changed content to its page shape.
      For additions, splits, merges, or removals, also
      [repair navigation](#add-split-or-remove-a-page).
-4. **Check** — verify the final text or test findings against the
-   unedited target. Report any checks that failed or could not run.
-5. **Report** — return the result, evidence, limits, and audit findings.
+4. **[Check](#check)** — select the relevant checks for this change.
+5. **[Report](#report)** — use the results from that pass.
 
 For **multi-page work**, sketch prerequisites in working notes first.
-Follow them in order and flag cycles. Ordinary cross-links can run both
+Walk one real task from the reader's first decision through the result
+and one failure. Where does each necessary idea first appear? A repository
+may start halfway through the task. If a newcomer cannot reach page one
+without prior domain knowledge, teach the missing step or link a short
+prerequisite. Naming a prerequisite alone does not teach it. Show returning
+readers what they can skip with a concrete readiness question and a direct
+link to the decision or command. Give each shared contract one home.
+At other entry points repeat only the conditions needed to act safely,
+then link to that contract for the derivation and exceptions. Check
+repeated values together when the contract changes.
+
+Follow dependencies in order and flag cycles. Ordinary cross-links can run both
 ways. Check routes, counts, boundary notes, and shared terms together.
+Reuse a case across pages when it saves the reader setup. Restate enough
+for direct entry and change cases when the old one would give away a drill.
 Update a governing map only when one exists and edits are in scope.
 
 ## Fix the job
@@ -44,6 +56,8 @@ Decide these five things before drafting or auditing. They are working
 notes that constrain the work, not a preamble pasted onto the page.
 
 - **Outcome.** What the reader can do, explain, or look up when finished.
+  If serving newcomers and returning readers, name one task for each.
+  Decide where the newcomer starts and where a search should land.
 - **Prerequisites and scope boundary.** What the page may assume, what is
   out of scope (and which sibling page or topic owns it), and any target
   study-time envelope.
@@ -105,9 +119,15 @@ would settle the claim and report it as unverified.
 
 [references/binding-note.md](references/binding-note.md) lists the
 facts worth recording across source modes and gives examples. Recheck
-any earlier note against the target snapshot.
+any earlier note against the target snapshot. Share one verified source
+record across pages that rely on the same facts under the same conditions.
+Follow the reuse limits in the binding note.
 
 ### Repository knowledge base
+
+Distinguish evidence of local practice from evidence of external behavior.
+A checked-in manifest shows what the project requests. Older study notes
+suggest questions to investigate. Neither establishes a vendor default.
 
 Read the project's own instructions for agents and contributors first
 (`AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING`, or a docs style guide) — they
@@ -121,13 +141,20 @@ specification behind every claim. Record, as working notes:
   numbers diverge across layers);
 - which page shapes, document format, study-time markers, term policies,
   and answer-hiding conventions the tree already uses;
-- which linter, renderer, build, and test commands the project documents,
-  plus the working directory each expects;
+- which linter and renderer settings apply to the target files, including
+  overrides, plus the build and test commands and their working directories;
 - which files are generated (edit the generator input) or preserved
   verbatim (never edit or reformat), and which code paths are read-only
   interfaces owned elsewhere;
 - which evidence labels (tags marking what establishes a claim) the
   project defines.
+
+If a checked-in example conflicts with its governing contract, show the
+specific mismatch and its consequence before anyone might copy it. Separate
+the original excerpt from any illustrative correction. Give a check that
+would distinguish the two and say whether it ran. Preserve read-only sources.
+For formatting-only archives, verify that examples and meaning survive the
+edit. Report substantive defects separately.
 
 ### Public source
 
@@ -138,7 +165,11 @@ Show the relevant grammar, formula, interface, or a permitted excerpt.
 Where quoting is impractical, paraphrase faithfully and point to the
 exact passage. Preserve the source's distinction between requirements,
 recommendations, and informative notes. Give a locator the reader can
-reopen (section or clause plus canonical identifier or URL).
+reopen (section or clause plus canonical identifier or URL). Place it
+beside a changing default or in a clearly linked source table. A check
+date records an actual inspection. When offline, identify the exact local
+snapshot inspected or label a link as further reading. Remove unsupported
+precision and report unresolved claims. Never inherit a verification date.
 
 Tutorials, blog posts, and encyclopedia articles may suggest where to
 look; they do not establish a contract. When primary sources disagree,
@@ -162,6 +193,11 @@ wherever the page lives.
 
 ## Draft the page
 
+Write headings a reader would search for. Replace “Canonical trace” with
+“What survives a container restart?” or “Build the Flask image”. Keep
+planning terms like “page shape” and “scope boundary” in working notes.
+Convey the useful information through the example, headings and links.
+
 ### The model and the eight rules
 
 A page is a chain of earned claims. Each line either exhibits a fact the
@@ -172,22 +208,23 @@ eight rules below names one way that chain breaks; when a sentence fails a
 rule, repair the link in the chain rather than adding a caveat.
 
 1. **Just-in-time dependency order.** Define only immediate prerequisites
-   upfront; introduce every remaining term, symbol, acronym, and mechanism
-   inline in the exact sentence where it first does work. Never "fix" a
-   forward reference with a front-loaded glossary dump, and never rely on
-   a mechanism "explained later" to make the current line intelligible.
+   upfront. Define new terms, symbols and mechanisms at first use, including
+   in figure labels and tables. If two terms depend on each other, introduce
+   them together through one action the reader can picture, then use them
+   immediately. Defer vocabulary that only matters on a later branch.
    Use one term per concept; expand acronyms at first use unless listed in
    prerequisites, and note a source alias once at introduction.
-2. **Concrete and canonical before abstract and exceptional.** After at
-   most a brief motivating problem and a compact statement of the
-   organizing model, trace one concrete, end-to-end normal case cleanly to
-   its output (even when the mechanism's normal input is an error signal
-   such as an HTTP `503` or a fault alarm). Only after that canonical path
-   completes introduce multi-type classification tables, component maps,
-   taxonomies, secondary formats, caveats, threats, edge cases, or
-   optimizations. A taxonomy built from already-defined terms still fails
-   this rule when placed ahead of the trace. Do not branch into alternate
-   error paths mid-walkthrough.
+2. **Concrete and canonical before abstract and exceptional.** Open a
+   lesson with a situation, input or symptom the reader can recognize.
+   If the first decision depends on two unfamiliar parts, show just those
+   parts interacting before tracing the whole case. For example, explain
+   who sends a request and who answers before tracing a retry.
+   Trace one case to an observable result. Derive the general rule from
+   that case as you go or just after it. A small diagram can carry the
+   trace if every label makes sense at that point. Save system overviews,
+   taxonomies, alternate formats and exceptional paths until the reader
+   has seen the first case work. Put essential warnings before the action
+   they govern. A reference still opens with the lookup answer.
 3. **Authentic artifact anchoring.** Show and annotate the real primary
    artifact (actual notation, formula, clause, schematic, request, config,
    trace, or interface) — never prose-only descriptions or toy surrogates
@@ -217,10 +254,12 @@ rule, repair the link in the chain rather than adding a caveat.
    distinct rules or failure modes share one surface verdict (such as
    `rejected`, `0`, or `invalid`), require the check's output or predicted
    reason to identify which rule fired so a wrong trace cannot pass by
-   coincidence. Prompt the reader to commit to a concrete prediction
+   coincidence. For a consequential decision, try a plausible wrong
+   implementation that passes the obvious example. Find a case that
+   exposes it. Prompt the reader to commit to a concrete prediction
    immediately before the reveal, and never leak the answer in surrounding
-   prose, diagrams, hints, or maps. Hide the worked resolution behind the
-   project's answer convention (a fold, reveal flag, or solution block, or
+   prose, diagrams, hints, maps, or program output. Hide the resolution in
+   the project's usual format (a fold, reveal flag, solution block, or
    a clearly marked answer break when none exists). Keep hints conceptual:
    name the rule or boundary to inspect, never the expression or answer.
    When a subject genuinely admits no check that can fail, state that
@@ -270,8 +309,9 @@ These bullets add the easy-to-miss structural constraint for each shape
 (plus timed pages of any shape):
 
 - **Any timed page.** Budget reading, artifact tracing, predictions, and
-  checks together. Follow the project's per-page figure when it sets one,
-  and mark unmeasured figures as estimates.
+  checks together. For independent drills or lookup routes, state whether
+  the estimate covers one item, a selected route or the whole collection.
+  Follow project conventions and mark unmeasured figures as estimates.
 - **Lesson / primer.** State concrete prerequisites upfront. A standalone
   primer uses self-contained examples requiring zero repository setup,
   credentials, or live services; keep repository-coupled code on a
@@ -289,24 +329,42 @@ These bullets add the easy-to-miss structural constraint for each shape
   boundaries (ingress, trust validation, orchestration, durable vs
   ephemeral state, external calls). Place each decision, state change,
   and failure or retry owner inside one boundary. Check for missing
-  handoffs when a component has no clear place.
+  handoffs when a component has no clear place. For a consequential
+  write, trace success and interruption across the commit boundary.
+  See the [worked trace](references/worked-pass.md#did-the-upload-finish).
 - **Playbook / troubleshooting.** Open on an outer symptom observable
   without a hypothesis (log line, status, metric, wrong output) or, for a
   design fork, the constraint that forces the choice. Order checks by the
   cheapest eliminating signal first, explain *why* the tempting wrong fix
   fails, and give every branch its own decisive verification check.
-- **Index / course map.** Keep the map shorter than the pages it routes
-  to. Use one numbering scheme per layer, stating explicitly where two
-  layers number topics differently. State what each route assumes and what
-  finishing it proves, without leaking exercise answers.
-- **Exercise / drill.** For a runnable or starter-code exercise, the same
-  check must reject a constant and the starter if one is supplied,
-  distinguish which rule fired when multiple rules share one verdict, and
-  pass when the mechanism is implemented. For an analytical, diagnostic,
-  or spoken drill, fix concrete inputs or constraints, ask for a
-  prediction before the reveal, and pair the hidden resolution with
-  discriminating criteria (including which rule fired) that a vague
-  restatement fails.
+- **Index / course map.** Help readers pick a route before presenting a
+  system overview. Link to the first lesson and, where useful, offer
+  shortcuts by task or symptom. Give prerequisites and outcomes without
+  duplicating lessons or revealing answers. Explain differing numbering
+  schemes where they affect navigation. When a preserved source contains
+  a known error, warn before the link and point to the corrected lesson.
+  Keep the diagnosis out of any route used for blind practice.
+- **Exercise / drill.** Apply Rule 6 to the actual attempt. For spoken
+  practice, change one constraint and ask what would change or hold.
+  Give credit for evidence that distinguishes the alternatives.
+
+### Choosing how to reveal an answer
+
+A short lesson can pause for a prediction and show the result in the
+next paragraph. Vary the rhythm across a series. Keep commands, warnings
+and decision tables visible and directly linkable even when a practice
+answer uses a fold. If an optional hint gives away the decision, rewrite
+it as a question about what to inspect. Reveal it separately so readers
+can try again before seeing the solution.
+
+An incident lookup needs an immediate next check.
+Give a diagnostic drill its own route past the lookup so it stays blind.
+
+For spoken practice, separate each follow-up prompt from its answer.
+Keep reasoning, scoring and solution links hidden until the reader has
+attempted the relevant turns. If a source bank shows solutions inline,
+offer a [prompt-only route](references/verification.md#timed-practice)
+that preserves the same questions and clock.
 
 ## Add, split, or remove a page
 
@@ -325,11 +383,33 @@ route exists, leave the destination intact and report the dependency.
 
 ## Revise or audit an existing page
 
+For a focused correction, capture the disputed passage, its evidence
+and affected callers. Check those paths and their dependencies. Reserve
+a full collection inventory for changes to routes or coverage. In a
+read-only review, leave the original and its dependencies unchanged.
+
+For a substantial rewrite, write down a few tasks the original lets a
+reader perform. Include a first-time explanation and a direct lookup.
+Which worked example, diagnostic branch, command, counterexample or hint
+makes each possible? After editing, repeat those tasks from their original
+entry points. A shorter replacement is fine if the reader can still do
+the work. Include a distinctive bookmark or cross-chapter prerequisite
+where relevant. Preserve the unit of a timed task, its scoring criteria
+and the evidence the reader must supply. Include timed tasks embedded
+in longer lessons. Before replacing a figure, name the comparison,
+branch or boundary a reader can trace with it. Try the same task on
+the replacement. Keep the clearest form, whether visual or written.
+
+When correcting an obsolete explanation, preserve the useful question.
+Account for any task deliberately retired and why. See the
+[worked collection revision](references/worked-pass.md#revising-a-lesson-a-map-and-a-drill-together).
+
 Before changing an existing page, identify preserved files and inventory
 incoming links and fragments, including those from outside the folder.
-For timed pages record pre-edit prose words, diagrams, and exercise
-load. For a standalone text, use the supplied material and state any
-limits on checking incoming links.
+For timed pages, capture the
+[original route](references/verification.md#timed-practice) before editing.
+For a standalone text, use the supplied material and state any limits on
+checking incoming links.
 
 When auditing (either read-only or before a refactor without supplied
 findings), pin the target snapshot (commit, version/date, or supplied
@@ -377,38 +457,28 @@ baseline.
 
 ## Check
 
-On an authored or revised page, confirm all four closure gates on the
-final text before running mechanical checks (on a read-only audit, test
-these gates against the unedited target to surface and verify findings):
+Use one [verification checklist](references/verification.md) for the
+collection. Start with claims that change a decision, permission or
+persistent state. Cover every row that applies to the edit or audit.
+Share checks across pages when the inputs and conditions match. Check
+the final formatted text, or the original for a read-only audit.
+Repeat affected checks after a repair.
 
-- The page delivers the stated **Outcome**, teaches every unassumed term
-  just-in-time, and respects its **Prerequisites and scope boundary**.
-- The page carries its **Page shape** elements and avoids that shape's
-  failure condition; any two-job page keeps each path independently
-  usable.
-- Every factual claim follows the bound **Source mode** (and multi-mode
-  pages state which artifact settles which fact).
-- The **line-by-line read** passes on the final text, not an earlier
-  draft; for a reference, complete the lookup from the searched heading
-  alone without reading narrative lessons.
+Read the final text in order, then enter directly at a lookup. At the
+first unexplained term, including in a table or diagram, identify what
+the reader knows so far. Supply the missing step or move the term.
+Try the lookup directly from its heading. Can the reader make the
+decision without reconstructing the lesson? Cut repeated introductions
+and labels that only describe the writing process.
 
-Apply [references/verification.md](references/verification.md) within
-the task's execution and write limits. Inspect effects before running
-commands, including builds and generators. Recompute a lesson's canonical
-case or an exercise's check from the stated inputs. Vary the deciding
-input and confirm the outcome changes, or explain why no check can fail.
-Reopen public specifications at the cited version or date, and recompute
-analytical derivations and units from the canonical statement. Any
-applicable check not run on the final text is unverified.
-
-Keep evidence boundaries explicit. On the page, distinguish verified
-behavior, documented contracts, synthetic inputs, target design, and
-unmeasured live claims using the project's convention or concise inline
-attribution — never pasting robotic boilerplate tags into prose unless the
-page is an evidence ledger or the project requires literal tags. When
-stating formal evidence status (on a ledger page or in `Report`), use the
-project's own labels or the following defaults as applicable. Identify
-interpretations explicitly. Leave unsupported claims **unverified**.
+Keep author test limitations in the handoff. On the page, tell readers
+what the result depends on and how to check it in their own environment.
+State a shared evidence limit once where it applies. Mark exceptions
+next to the claim, especially when a reader arriving by a direct link
+might mistake an illustration for a tested result. Use formal labels in
+reports, evidence ledgers or where the project requires them. Follow local
+conventions or use these defaults. Identify interpretations explicitly.
+Leave unsupported claims **unverified**.
 
 - **Observed** — name the run, observation, or measurement, its inputs,
   conditions and result. Bound the claim to that evidence.
@@ -426,22 +496,12 @@ interpretations explicitly. Leave unsupported claims **unverified**.
 
 ## Report
 
-Scale the report to the task and return:
+Name the snapshot, affected paths and the reader problem each change
+addresses. Reuse the checklist results as the evidence section. Give
+shared results once, then list exceptions by location. Include source
+bindings that affect a decision, unresolved claims and what would settle
+them. Keep detailed working notes out of the learner's pages.
 
-- **Target and snapshot** — changed paths (or audited target on a
-  read-only audit) at the pinned commit, version/date, or input snapshot,
-  the gap each edit closes, and any review finding declined with its
-  reason.
-- **Checks** — exact commands, computations, and source reads run on the
-  final text, what each showed, and any applicable check not run with the
-  reason.
-- **Unverified claims** — design-intent claims, claims needing a live run
-  or empirical measurement, and claims stopped short by an unopened source
-  (write `none` when every claim is verified).
-- **Binding notes** — only load-bearing source bindings and any divergence
-  found between project instructions, cited specs, and live artifacts.
-- **Findings** (audits and prior-audit reconciliations only) — each
-  finding's locator, reader state, violation and rule, observed fact vs
-  teaching judgment, settling evidence, repair or disposition, and
-  `Closes when` check, plus the `adopted / modified / disputed` table when
-  reconciling a prior audit.
+For audits use the [finding fields](#revise-or-audit-an-existing-page).
+Group repeated defects with their locators. Give disputed or consequential
+findings their own evidence, disposition and closure check.

@@ -1,10 +1,15 @@
 # Binding note: what to record before drafting or auditing
 
 `Bind the sources` in `SKILL.md` settles what is true before you write or
-judge a line. These working notes stay in scratch space or `Report`
-(never pasted onto the reader's page) and are rebuilt from the live
-source on every task. A note from another project or an earlier snapshot
-binds nothing.
+judge a line. Keep the evidence in working notes or the report.
+
+Reuse a prior check only when the artifact and relevant dependencies
+match by revision or digest and the claim, context and assumptions still
+apply. Record the original locator and what you compared. An unchanged
+lesson alone says nothing about its sources. Reopen changed, disputed,
+mutable or high-impact contracts. If you cannot verify the match, follow
+the skill's rules for unavailable evidence. Rerun affected tests on the
+final text.
 
 Record the facts that affect a decision or check. Skip irrelevant fields.
 
