@@ -3,6 +3,12 @@
 
 # Playwright MCP Reference
 
+Apply the [shared browser rules](../SKILL.md#shared-rules) first. The branch
+names, service layout, environment files and commands below describe one
+deployment. Use them only where the checkout confirms that mapping. If the
+application and tests run from separate trees, record both revisions and
+verify which build serves the browser.
+
 ## Purpose
 
 Use this skill when browser MCP browser tools are available and you

@@ -1,6 +1,6 @@
 ---
 name: work-orchestration
-description: Route example-app repository work to the smallest safe lane or specialist. Use for ambiguous or multi-phase work, current external research and web-search routing, approved-plan execution, scope changes, delegation and concurrency, side-effect and external-system boundaries, critical shared mutations, stale-state recovery, diagnosis, validation, review, release verification, waiting, recovery, handoff, and precise completion claims. Do not use as a generic project-management framework or outside the example-app repository context.
+description: Route repository work to the smallest safe lane or specialist. Use for ambiguous or multi-phase work, current external research and web-search routing, approved-plan execution, scope changes, delegation and concurrency, side-effect and external-system boundaries, critical shared mutations, stale-state recovery, diagnosis, validation, review, release verification, waiting, recovery, handoff, and precise completion claims. Do not use as a generic project-management framework or outside repository work.
 ---
 
 <!-- markdownlint-disable MD013 -->
@@ -8,7 +8,7 @@ description: Route example-app repository work to the smallest safe lane or spec
 
 # Work Orchestration
 
-This skill is the dispatcher for example-app work. It selects the **next
+This skill is the dispatcher for repository work. It selects the **next
 safe phase**, its owner, its side-effect boundary, and the evidence that ends
 it. It does not replace domain specialists and it does not require the whole
 workflow to be predicted before the next decision is ready.
@@ -18,6 +18,16 @@ actually makes: what the words mean, what to do first, how to classify, whether
 the fast path applies, which gate owns the next decision, and what the selected
 owner must have before it acts. Load a reference only when the kernel has
 selected it.
+
+## Before using a project example
+
+Use the target checkout's instructions, manifests and CI definitions to identify
+the real service, command, working directory and environment. Treat example
+names, paths, branch conventions and tool rosters in linked skills as examples.
+If a script or specialist is absent, identify which guarantee it supplies.
+Use a supported equivalent only when it preserves that guarantee and stays
+within the requested scope. Otherwise report the missing proof and continue
+independent work. Never substitute a sample target for a missing one.
 
 ## Operating Model
 
@@ -714,7 +724,7 @@ routes through `pr-workflow`.
 
 ## Out Of Scope
 
-This dispatcher governs example-app repository work. When a request is
+This dispatcher governs repository work. When a request is
 outside that context, do not force it onto a lane and do not invent a generic
 project-management workflow.
 

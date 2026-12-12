@@ -1,6 +1,6 @@
 ---
 name: antigravity-operating-contract
-description: Use before every headed or headless Antigravity/Gemini task in example-app, and again immediately before handoff, to align AGY behavior across PR reviews, CI reads, planning, implementation critique, MCP smoke tests, documentation, and other repo-facing work.
+description: Use before every headed or headless Antigravity/Gemini task in a repository, and again immediately before handoff, to align AGY behavior across PR reviews, CI reads, planning, implementation critique, MCP smoke tests, documentation, and other repo-facing work.
 ---
 
 <!-- markdownlint-disable MD013 -->

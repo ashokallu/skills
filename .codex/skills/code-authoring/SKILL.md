@@ -1,6 +1,6 @@
 ---
 name: code-authoring
-description: Use for example-app code authoring, refactoring, tests, workflow/config/script/dependency changes, backend codegen, SQL/migrations, cross-store data migration/cutover, APIs/integrations, auth/permissions, Sanity CMS, environment config/secrets, LLM/AI integration, analytics/event tracking, observability, resilience, rollout flags, production data safety, security, and code readiness.
+description: Use for code authoring, refactoring, tests, workflow/config/script/dependency changes, backend codegen, SQL/migrations, cross-store data migration/cutover, APIs/integrations, auth/permissions, Sanity CMS, environment config/secrets, LLM/AI integration, analytics/event tracking, observability, resilience, rollout flags, production data safety, security, and code readiness.
 ---
 
 <!-- markdownlint-disable MD013 -->
@@ -39,7 +39,7 @@ Soft words such as "quick", "light", or "sanity check" do not make substantive
 work non-substantive.
 
 Before using this skill for substantive work, read
-[docs/agents/pr-4685-lane-discipline-case-study.md](../../../docs/agents/pr-4685-lane-discipline-case-study.md)
+[docs/agents/lane-discipline-case-study.md](../../../docs/agents/lane-discipline-case-study.md)
 and state the required agreement from that document to the user. This is a
 hard gate: naming lanes is not applying lanes. Tiny typo, formatting-only,
 quick lookup, and straightforward explanation tasks do not require the case
@@ -50,7 +50,7 @@ to concrete probes, and answered with evidence or marked `Pending Verification`.
 
 Before substantive work that may be published, handed off as PR-ready, or
 reviewed as a PR-bound branch, also read
-[docs/agents/pr-4706-publication-gate-case-study.md](../../../docs/agents/pr-4706-publication-gate-case-study.md)
+[docs/agents/publication-gate-case-study.md](../../../docs/agents/publication-gate-case-study.md)
 and state its required agreement to the user. Opening a PR is not handoff:
 authoring self-audit, native reviewer subagent, Codex review helper, PR
 template, review-thread handling, and current-head CI/readback gates remain
@@ -128,8 +128,8 @@ Entry Contract TODO:
 - plan acceptance: not triggered | accepted <plan-id>@v<version> content=<identity>, approval=<evidence>, critic=<disposition> | blocked
 - plan conformance: not triggered | initialized, steps=<stable IDs>, preservation/deletion=<obligations>
 - objective conformance: not activated | complete, fields=<applicable authority fields>, mechanisms=<direct/protective/contract-changing/unrelated dispositions>, blocked=<none or item>
-- pr-4685 lane discipline: pending | complete, agreement=<required agreement stated>
-- pr-4706 publication gate: not triggered | pending | complete, agreement=<required agreement stated>
+- lane discipline: pending | complete, agreement=<required agreement stated>
+- publication gate: not triggered | pending | complete, agreement=<required agreement stated>
 - case-study transfer preflight: not triggered | pending | complete, commitments=<C1-C3 or reason not triggered>
 - forward analysis: not triggered | pending | complete, record=<ID/version>, transport=<exact record | verified same-session reference>
 - violation examples: pending | complete, audit=<negative-pattern result>
@@ -154,7 +154,7 @@ TODO/routing ledger before editing. Mark each item complete only after the
 required agreement or audit result is visible, not merely because the file was
 opened. Mark `case-study transfer preflight` as `not triggered` only when no
 mandatory agreement case study was triggered. Keep `forward analysis` as `not
-triggered` unless high-risk triggers apply. Keep `pr-4706 publication gate` as
+triggered` unless high-risk triggers apply. Keep `publication gate` as
 `not triggered` only when the work will not be published, handed off as
 PR-ready, or reviewed as a PR-bound branch. If the task changes shape, reopen
 or reread the relevant contract item and update the ledger before continuing.
@@ -179,8 +179,8 @@ the closeout boundary.
 
 1. Treat this skill as the code-authoring boot contract. There is no separate
    code-authoring agent role file. Complete the mandatory case-study gates for
-   `pr-4685-lane-discipline` and, for PR-bound work,
-   `pr-4706-publication-gate`, then complete the Case-study Transfer Preflight
+   `lane-discipline` and, for PR-bound work,
+   `publication-gate`, then complete the Case-study Transfer Preflight
    before target-specific evidence. Apply the task-time forward-analysis
    contract for high-risk work before substantive authoring.
 2. Select lanes from the current task, changed surface, and planned code-change
@@ -222,7 +222,7 @@ the closeout boundary.
   metadata collection before code authoring begins; use `pr-workflow`
 - validation strategy as the main task after code is already written; use the
   validation lane in `work-orchestration`
-- generic programming advice outside example-app repo work
+- generic programming advice outside repository work
 
 ## Always-Loaded Authoring Core
 
@@ -248,8 +248,8 @@ authoring contract, validation obligation, or handoff checklist.
 ## Core Flow
 
 1. Complete the Entry Contract case-study gate first: for substantive work read
-   `docs/agents/pr-4685-lane-discipline-case-study.md`; for PR-bound work also
-   read `docs/agents/pr-4706-publication-gate-case-study.md`, and state their
+   `docs/agents/lane-discipline-case-study.md`; for PR-bound work also
+   read `docs/agents/publication-gate-case-study.md`, and state their
    required agreements. Then complete
    [references/case-study-transfer-preflight.md](references/case-study-transfer-preflight.md)
    before target-specific evidence. For high-risk work, complete the task-time
@@ -461,7 +461,7 @@ git readiness, or the read-only assessment gate.
 | Backend SQL, sqlc, mockery, generated Go code, domain mocks, or Postgres schema migrations must change together                                                                                                 | [references/backend-codegen.md](references/backend-codegen.md)                                     |
 | SQL queries, schema migrations, generated data contracts, seed/fixture data, cache/event schemas, old/new deploy compatibility, or persistence contract movement                                                | [references/sql-migrations-and-data-contracts.md](references/sql-migrations-and-data-contracts.md) |
 | Sanity CMS fetches, webhooks, GROQ, caches, Mongo-to-Sanity ID mapping, CMS-backed endpoints, or Sanity dataset mutation safety                                                                                 | [references/sanity-schema.md](references/sanity-schema.md)                                         |
-| Cross-store data migration, source-of-truth moves, Mongo-to-Postgres domains, dual-read/dual-write, backfill parity, datasource cutover, reverse cutover, or legacy store decommission                          | [references/data-migration-and-cutover.md](references/data-migration-and-cutover.md)               |
+| Cross-store data migration, source-of-truth moves, Mongo-to-Postgres domains, dual-read/dual-write, backfill parity, multi-snapshot rehearsal, datasource cutover, reverse cutover, or legacy store decommission                          | [references/data-migration-and-cutover.md](references/data-migration-and-cutover.md)               |
 | Runtime LLM/AI calls, prompt templates, model output parsing/validation, streaming handlers, token/cost budgets, AI-generated content rendering, retrieval pipelines, or prompt-injection trust boundaries      | [references/llm-and-ai-integration.md](references/llm-and-ai-integration.md)                       |
 | Environment variables, `.env*` files, config keys/defaults/types, dataset/project targeting, connection strings, secret references, or local/CI/staging/production config parity                                | [references/environment-config-and-secrets.md](references/environment-config-and-secrets.md)       |
 | Product analytics events, event properties, tracking calls, identity traits, consent-gated telemetry, experiment exposure events, or tracking-plan contract movement                                            | [references/analytics-and-event-tracking.md](references/analytics-and-event-tracking.md)           |

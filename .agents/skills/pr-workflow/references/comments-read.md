@@ -1,6 +1,6 @@
 ---
 name: pr-comments-read-mcp
-description: Use when routed here by pr-workflow for a example-app task starts from a GitHub pull request URL and the goal is to inspect review comments, review summaries, or inline threads through the repo-configured GitHub MCP without making code changes yet.
+description: Use when routed here by pr-workflow for a task that starts from a GitHub pull request URL and the goal is to inspect review comments, review summaries, or inline threads through the repo-configured GitHub MCP without making code changes yet.
 ---
 
 <!-- markdownlint-disable MD013 -->

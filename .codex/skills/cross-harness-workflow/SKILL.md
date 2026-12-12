@@ -1,6 +1,6 @@
 ---
 name: cross-harness-workflow
-description: Use when example-app work explicitly needs two or more harnesses, cross-harness review, council planning, direct Claude Code/Codex/Grok/Muse/Pi/Copilot calls, explicit Pi council or bounded contributor/workhorse requests, lane-selected source-native Grok research, tmux-backed persistent harness sessions, wrapper/session routing, bridge audits, PR-bound pre-push collaborator review, fanout plans, plan stealing, artifact implementation review, recursive final-package evaluation, or multi-harness consolidation.
+description: Use when work explicitly needs two or more harnesses, cross-harness review, council planning, direct Claude Code/Codex/Grok/Muse/Pi/Copilot calls, explicit Pi council or bounded contributor/workhorse requests, lane-selected source-native Grok research, tmux-backed persistent harness sessions, wrapper/session routing, bridge audits, PR-bound pre-push collaborator review, fanout plans, plan stealing, artifact implementation review, recursive final-package evaluation, or multi-harness consolidation.
 ---
 
 <!-- markdownlint-disable MD013 -->
@@ -8,7 +8,7 @@ description: Use when example-app work explicitly needs two or more harnesses, c
 
 # Cross-Harness Workflow
 
-Use this skill when example-app work should move across runtime harnesses
+Use this skill when repository work should move across runtime harnesses
 instead of staying inside the current parent agent. This is the umbrella for
 direct peer calls, critic/reviewer gates, bridge audits, reusable sessions,
 multi-harness councils, plan stealing, artifact contracts, and final

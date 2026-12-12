@@ -1,6 +1,6 @@
 ---
 name: claude-code-configuration
-description: Use when installing, setting up, doctoring, changing, auditing, explaining, or troubleshooting Claude Code settings, local token setup, env vars, MCP context usage, project MCP allowlists, Claude skills/rules/agents, or .claude/settings*.json in example-app.
+description: Use when installing, setting up, doctoring, changing, auditing, explaining, or troubleshooting Claude Code settings, local token setup, env vars, MCP context usage, project MCP allowlists, Claude skills/rules/agents, or .claude/settings*.json in a repository.
 ---
 
 <!-- markdownlint-disable MD013 MD060 -->

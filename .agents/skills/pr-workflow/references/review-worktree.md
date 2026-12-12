@@ -1,6 +1,6 @@
 ---
 name: pr-review-worktree
-description: Use when routed here by pr-workflow for an .agents runtime ordinary example-app GitHub PR review with a PR URL or number, including simple prompts like review this PR, and when posting review comments is explicitly requested.
+description: Use when routed here by pr-workflow for an .agents runtime ordinary GitHub PR review with a PR URL or number, including simple prompts like review this PR, and when posting review comments is explicitly requested.
 ---
 
 <!-- markdownlint-disable MD013 -->
@@ -57,9 +57,9 @@ mention "reviews", "changed files", or "current CI status".
 
 Use this skill when the user asks to:
 
-- review a example-app PR with a GitHub PR URL or PR number, even if the
+- review a PR with a GitHub PR URL or PR number, even if the
   prompt is only "review this PR";
-- review a specific example-app PR URL or PR number;
+- review a specific PR URL or PR number;
 - review a PR like the reviewer agent, maintainer, owner, or final gate;
 - create or reuse a worktree to inspect a PR branch;
 - add GitHub PR review comments after reviewing;
@@ -198,7 +198,7 @@ forward-analysis and production-ready scope contracts are applied directly
 from reviewer bootstrap;
 production-ready scope contracts are not added to this packet as narratives or
 acknowledgements.
-For a example-app GitHub PR review, treat the reviewer-to-parent response as
+For a GitHub PR review, treat the reviewer-to-parent response as
 a parser-facing review packet. Also read the
 shared canonical packet format at
 `docs/agents/pr-review-packet-format.md`
@@ -361,7 +361,7 @@ preflight before Step 1 and before any GitHub call, fetch, clone, or worktree
 creation. Inspect the checkout's repository identity, remotes, worktree state,
 branch, head, and cleanliness. Resolve the repository from that evidence and
 the explicit PR URL when present; if they disagree, stop with the mismatch
-instead of defaulting to example-app. Reuse the checkout when it is clean
+instead of assuming a default repository. Reuse the checkout when it is clean
 and can be pinned to the requested PR head and base. Do not choose another
 local target unless this checkout is contaminated, belongs to a different
 repository, cannot represent the target safely, or the user explicitly asks
@@ -369,9 +369,9 @@ for isolation.
 
 1. Parse the PR URL or number. Use the repository resolved by the
    supplied-checkout preflight when present, and require any explicit PR URL to
-   agree with it. Otherwise use the repository named by the URL. Default to
-   `example-org/example-app` only when neither source identifies a
-   repository.
+   agree with it. Otherwise use the repository named by the URL. For a bare number,
+   verify the intended base repository from the checkout and upstream. Ask
+   before lookup if the host or repository remains ambiguous.
 2. The parent fetches one authoritative dispatch snapshot through the owning
    runtime GitHub workflow. Bind it to a collection timestamp and include
    repository and PR identity, title/body/author, base and head refs and SHAs,

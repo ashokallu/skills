@@ -1,6 +1,6 @@
 ---
 name: pr-comments-worktree
-description: Use when routed here by pr-workflow for a example-app task that starts from a GitHub pull request URL and specifically asks to inspect, classify, reply to, resolve, or fix PR review comments or unresolved review threads.
+description: Use when routed here by pr-workflow for a task that starts from a GitHub pull request URL and specifically asks to inspect, classify, reply to, resolve, or fix PR review comments or unresolved review threads.
 ---
 
 <!-- markdownlint-disable MD013 -->

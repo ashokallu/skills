@@ -1,6 +1,6 @@
 ---
 name: skill-quality-evals
-description: Use when changing example-app skills, instructions, Waza evals, mirrored agents, or skill routing quality.
+description: Use when changing skills, instructions, Waza evals, mirrored agents, or skill routing quality.
 ---
 
 <!-- markdownlint-disable MD013 -->

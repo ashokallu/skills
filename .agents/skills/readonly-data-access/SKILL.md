@@ -1,6 +1,6 @@
 ---
 name: readonly-data-access
-description: Use for read-only example-app data access including Cloud SQL metadata or replica reads, Staging or Production Mongo secondary reads, database MCP probes, SSH tunnel triage, query-safety planning, and secret-safe data inspection.
+description: Use for read-only data access including Cloud SQL metadata or replica reads, Staging or Production Mongo secondary reads, database MCP probes, SSH tunnel triage, query-safety planning, and secret-safe data inspection.
 ---
 
 <!-- markdownlint-disable MD013 -->
@@ -9,7 +9,7 @@ description: Use for read-only example-app data access including Cloud SQL metad
 # Readonly Data Access
 
 Use this skill when the task needs secret-safe, read-only inspection of
-example-app data stores. This is the umbrella for bounded database metadata,
+the selected data stores. This is the umbrella for bounded database metadata,
 Cloud SQL read-replica probes, Staging and Production Mongo secondary reads,
 MCP connection triage, and query-safety planning.
 

@@ -1,6 +1,6 @@
 ---
 name: local-browser-workflow
-description: Superset skill for example-app + connect-backend local dev - app-local routing/TLS/auth verification AND browser automation (validating/testing UI components, click-through flows, screenshots, console/HAR diagnostics) using agent-browser. Prefer browser-e2e instead for Playwright test authoring, CI triage, or visual-regression work.
+description: Superset skill for local development with a separate authentication backend - app-local routing/TLS/auth verification AND browser automation (validating/testing UI components, click-through flows, screenshots, console/HAR diagnostics) using agent-browser. Prefer browser-e2e instead for Playwright test authoring, CI triage, or visual-regression work.
 ---
 
 <!-- markdownlint-disable MD013 MD060 MD046-->

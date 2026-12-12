@@ -128,6 +128,54 @@ already-migrated data exists or the missing evidence is explicitly
   consumers, and the declared rollback window are drained or unable to use the
   old shape or authority?
 
+## Rehearse changes across snapshots
+
+Use this when an import must converge as the source changes. A single clean
+load cannot show whether reconciliation handles updates and removals.
+
+1. **Bound the run.** Verify disposable source and target destinations, the
+   build, schema, mapping rules and reset scope. Use approved fixtures ordered
+   by capture watermark. Record each input digest and give each phase a
+   distinct run ID. Inspect existing stage counts, exceptions and failed
+   attempts before paying for another full scan. A dry run may still write
+   staging data, consume storage and require cleanup.
+2. **Establish a baseline.** Restore the earliest input into the isolated
+   source, dry-run normalization and check expected cardinality. Apply within
+   approved limits, then compare the target to that same input. Preserve the
+   target between snapshots. Replace the source completely so a removed key
+   cannot survive from a previous restore.
+3. **Measure drift before repair.** Validate the next snapshot against the
+   previous target. Record source-only keys, target-only keys and mismatched
+   values separately. A nonzero exit counts as observed drift only when the
+   tool documents that result and the run saved a complete exception set.
+   A timeout, partial scan or missing completion record blocks reconciliation.
+4. **Bound the repair.** Tie reconciliation to that exact validation run.
+   Count distinct affected entities separately from upserts and deletes.
+   Check each against its own approved limit. A target-only key requires a
+   deletion or retention policy. If the tool cannot enforce a zero-delete
+   budget, stop before applying a plan that could delete rows.
+5. **Prove convergence.** Validate the unchanged input again. Require zero
+   unexplained differences and verify a repeat plan schedules no further
+   mutations. Save the before and after counts before advancing. Record what
+   remains restored, which artifacts are needed for rollback and when they
+   can be retired.
+
+For example, start with two keys, then increase one value by five and decrease
+the other by five. Counts and totals still match. Validation should report two
+value mismatches. Add a removed key and a new key in a separate fixture to
+test whether the deletion policy is enforced.
+
+A synthetic audit ledger derived from the staged rows can exercise the audit
+path locally. Regenerate it for each input and label its provenance. It shares
+the importer's mistakes. Use an independently computed fixture or authoritative
+ledger to test correctness, including one deliberately inconsistent entry.
+
+Track the last completed phase and next eligible action per environment.
+Before reusing a run, verify that its input, release, settings, checkpoint,
+retained rows and freshness still satisfy that phase. After a reset, cancellation
+or deployment, establish which evidence survives. A staging pass alone cannot
+establish a production starting point.
+
 ## Validation
 
 Prefer: dry-run backfill output over a bounded production-representative

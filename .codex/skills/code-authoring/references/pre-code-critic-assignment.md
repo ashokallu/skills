@@ -62,7 +62,7 @@ non-convergence.
 
 Before the first contact:
 
-1. Read the PR 4685 lane-discipline case study and make its required agreement.
+1. Read the lane-discipline case study and make its required agreement.
 2. Resolve cheap current repo or environment evidence that can change the
    design.
 3. Select the implementation lanes and convert them into concrete probes.

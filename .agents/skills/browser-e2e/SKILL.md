@@ -1,6 +1,6 @@
 ---
 name: browser-e2e
-description: Use for example-app E2E, Playwright, browser, local UI or auth, visual-regression, screenshot, trace, selector, locator, snapshot, red or retry-healed GitHub Actions Playwright runs, E2E artifact classification, e2e/pd test authoring, playwright-cli app-local exploration, and browser MCP workflows.
+description: Use for E2E, Playwright, browser, local UI or auth, visual-regression, screenshot, trace, selector, locator, snapshot, red or retry-healed GitHub Actions Playwright runs, E2E artifact classification, e2e/pd test authoring, playwright-cli app-local exploration, and browser MCP workflows.
 ---
 
 <!-- markdownlint-disable MD013 -->
@@ -8,7 +8,7 @@ description: Use for example-app E2E, Playwright, browser, local UI or auth, vis
 
 # Browser E2E
 
-Use this .agents skill as the single first-class example-app route for browser
+Use this .agents skill as the single first-class project route for browser
 automation, E2E failures, Playwright test work, local UI/auth verification, and
 visual-regression evidence. Keep this file small; load only the reference that
 matches the selected lane.
@@ -22,7 +22,7 @@ Before loading a detailed reference, classify the request:
 | Request shape                                                                                                                                      | Load                                                                                                               | Why                                                                                                                 |
 | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
 | GitHub Actions E2E run is red/flaky, retry-healed, or needs classification before a fix                                                            | `references/flakiness-triage.md`                                                                                   | Read-only evidence gathering and failure-family classification should happen before changing specs or product code. |
-| User asks to write/update Playwright specs, inspect selectors, generate test code, use `playwright-cli`, or work directly in `e2e/pd/`             | `references/playwright-cli-overlay.md` plus `.agents/skills/playwright-cli/SKILL.md` when command syntax is needed | The overlay owns example-app routing/auth/TLS; the base skill owns generic `playwright-cli` commands.            |
+| User asks to write/update Playwright specs, inspect selectors, generate test code, use `playwright-cli`, or work in the E2E test tree             | `references/playwright-cli-overlay.md` plus `.agents/skills/playwright-cli/SKILL.md` when command syntax is needed | The overlay owns project routing/auth/TLS; the base skill owns generic `playwright-cli` commands.            |
 | browser MCP/browser tools are available and the task needs local login, authenticated UI proof, MCP screenshots, snapshots, or browser interaction | `references/playwright-mcp.md`                                                                                     | MCP browser workflows have different auth and secret-handling constraints from `playwright-cli`.                    |
 | Unknown root cause spans browser/E2E plus non-browser systems                                                                                      | Start with the `work-orchestration` diagnose lane, then return here for the browser/E2E lane                 | The diagnose lane owns general root-cause loops; this skill owns browser/E2E mechanics.                             |
 
@@ -33,77 +33,36 @@ only after the failing titles and artifacts are known.
 
 ## Shared Rules
 
-- Do not run, fix, refresh, or validate E2E tests from `local-dev-reference`.
-  Create or reuse a dedicated `origin/main`-based worktree under
-  `tmp/worktrees/<slug>` for any smoke, regression, auth, Playwright, or visual
-  regression command. Use `local-dev-reference` only as a reference for current
-  instructions, skills, rules, and `.env` / `.env.local` values, copied or
-  recreated into the E2E worktree before running commands.
-- If the user explicitly asks to validate E2E changes that currently live on a
-  non-`main` branch, still do not run from that branch's root checkout. Create
-  a sibling scratch worktree from that branch tip (for example
-  `tmp/worktrees/local-dev-reference-e2e`) and run the E2E/auth commands there.
-- Choose the `e2e/pd` env file by target environment before copying or sourcing
-  anything into a worktree: Staging uses `.env.local`, Production uses `.env`,
-  and local Learn auth uses the local bootstrap flow. Do not let a copied file,
-  shell-exported variable, or "latest" auth run silently decide the target
-  environment. State which env file was used without printing its contents.
-- Before a Production or Staging auth/browser run, perform an explicit env
-  preflight in the target worktree:
-  - confirm the worktree is not `local-dev-reference`
-  - confirm the intended env file exists in `e2e/pd/`
-  - confirm the opposite env file is not accidentally driving the run
-  - confirm the Playwright command is run from that worktree's `e2e/pd/`
-    directory
-  If the target worktree lacks the ignored env file, copy only the intended
-  local env file from the trusted checkout or stop with `Pending Verification`.
-  Do not print env contents.
-- Leverage the monorepo intentionally: use the repo root as a read-only source
-  of truth for `app/env/**`, `e2e/pd/.env*`, and `infrastructure/caddy/Caddyfile`,
-  then copy only the needed non-secret values into the target E2E worktree and
-  run from that worktree's `e2e/pd/` directory.
-- Before treating local `/u/` / My Learning failures as product regressions or
-  adding local-only skips, verify the sibling connect-backend `dev_server`
-  view-server path is actually running. Missing view-server processes can cause
-  404/500 shells that look like app failures but are really local setup issues.
-- Reuse a recent compatible `e2e/pd/.auth` run when it already proves the
-  target environment, base URL, and user state needed for the scenario. Create
-  a new Genesis user only when no compatible run exists, the previous auth is
-  expired or polluted for the scenario, or the test explicitly needs user
-  isolation.
-- Load `.github/instructions/e2e-playwright-tests.instructions.md` before
-  changing or judging E2E specs, fixtures, page objects, auth helpers, or visual
-  baselines.
-- Load `.github/instructions/github-workflows.instructions.md` before
-  interpreting CI parity, active E2E workflows, workflow steps, or artifact
-  names.
-- Verify exact scripts in `e2e/pd/package.json` and exact workflow lines before
-  running or recommending commands.
-- Treat `.auth/` storage state, cookies, passwords, and tokens as sensitive.
-  Never print or paste raw secret material.
-- For read-only triage, do not update specs, snapshots, selectors, product
-  code, or retry workflows reflexively. Produce classification and evidence.
-- For implementation or validation requests, run the narrowest repo-proven
-  command that exercises the changed browser/E2E surface.
-- When a spec explicitly targets a named tutorial, course, or pathway, do not
-  silently fall back to unrelated content. Fail explicitly with the missing
-  item name, or make the env-specific route choice explicit in the spec when
-  local behavior genuinely differs.
-- Put reusable local evidence under repo-local `tmp/`; do not reference
-  disposable `tmp/` artifacts from durable docs.
-- For model-driven browser MCP executors in CI, use Claude models only unless
-  a repo-owned workflow explicitly adds a budget cap, turn cap, and schema
-  compliance guard for another provider. Non-Claude browser MCP executor runs
-  can become disproportionately expensive and may fail to satisfy recorder
-  contracts even when the action exits successfully. Non-Claude model
-  comparison belongs in planning or acceptance-criteria generation, not in
-  browser MCP execution, until those guards exist.
+- For read-only triage, use the supplied run, artifacts and source. Record the
+  first failing step and whether a retry used the same revision, environment
+  and fixture. Keep reruns, baseline updates and code changes separate.
+- For execution, identify the revision and any uncommitted changes under test.
+  Use the project's isolation rules. A clean worktree at the branch tip misses
+  uncommitted fixes. Verify the intended diff is present before claiming proof.
+- Read the runner config, package scripts and CI job to find the working
+  directory, project, setup dependencies and artifact paths. The reference
+  layouts are examples. Confirm the effective origin after environment and
+  command-line overrides, before signing in or sending credentials. Stop on a
+  target mismatch. Never copy an entire environment file as a setup shortcut.
+- Reuse saved authentication only when origin, role, tenant, expiry and fixture
+  state match. Use the approved bootstrap for fresh state if authorized.
+  Keep cookies, storage state and sensitive traces out of shared artifacts.
+- For a blank page or unexpected redirect, trace the first failing request
+  through the proxy, session endpoint and page service. A running container
+  can lack a listening process. Compare a known working route with the failing
+  route before adding a skip, extending a timeout or changing selectors.
+- If the scenario requires a named record, verify its identity. A fallback to
+  the first available record can pass while the intended route is broken.
+- Run the smallest matching test. Record the final URL without sensitive
+  parameters and the visible assertion that proves the requested behavior.
+  For model-driven CI, confirm the configured provider, cost and turn limits,
+  and validate the returned evidence against the expected schema.
 
 ## Base Tool Reference
 
-Do not edit `.agents/skills/playwright-cli/SKILL.md` as part of example-app
+Do not edit `.agents/skills/playwright-cli/SKILL.md` as part of project
 workflow tuning. It is the base command manual. This skill and
-`references/playwright-cli-overlay.md` provide the example-app overlay.
+`references/playwright-cli-overlay.md` provide the project overlay.
 
 ## Closeout
 

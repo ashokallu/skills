@@ -1,6 +1,6 @@
 ---
 name: pr-ci-worktree
-description: Use when routed here by pr-workflow for fixing failing or allegedly failing CI from a GitHub pull request URL in example-app. Inspect live PR checks first, reproduce the concrete failing lane in a repo-local disposable worktree, validate the root-cause fix with CI-matching commands, and keep unrelated local checkout drift out of the PR path.
+description: Use when routed here by pr-workflow for fixing failing or allegedly failing CI from a GitHub pull request URL. Inspect live PR checks first, reproduce the concrete failing lane in a repo-local disposable worktree, validate the root-cause fix with CI-matching commands, and keep unrelated local checkout drift out of the PR path.
 ---
 
 <!-- markdownlint-disable MD013 -->

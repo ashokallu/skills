@@ -44,7 +44,7 @@ initiative into implementation slices once a phase is known to be code-only.
 
 - tiny tasks or a single obvious edit
 - code implementation details; use `code-authoring`
-- generic project management outside example-app repo work
+- generic project management outside repository work
 - bypassing `idea-challenge` when the user-proposed direction itself needs
   pressure testing
 

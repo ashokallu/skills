@@ -3,7 +3,7 @@
 
 # gh-auth-session
 
-Use this skill when the task needs `gh` against `example-org/example-app` and the built-in GitHub tools are not enough.
+Use this skill when the task needs `gh` against the verified target repository and the built-in GitHub tools are not enough.
 
 ## USE FOR
 

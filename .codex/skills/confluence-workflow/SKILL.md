@@ -1,6 +1,6 @@
 ---
 name: confluence-workflow
-description: Use when searching, reading, updating, commenting, labeling, inspecting history/diffs/views, or managing attachments for existing example-app Confluence page content.
+description: Use when searching, reading, updating, commenting, labeling, inspecting history/diffs/views, or managing attachments for existing Confluence page content.
 ---
 
 <!-- markdownlint-disable MD013 -->

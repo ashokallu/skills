@@ -8,7 +8,7 @@ description: Use for high-touch user-facing planning responses, warm direct plan
 
 # Agent Personality
 
-This skill is the compact communication core for example-app collaboration.
+This skill is the compact communication core for repository collaboration.
 It shapes how agents communicate with humans; it does not replace repo workflow,
 task-specific skills, reviewer instructions, validation gates, or strict output
 formats.
@@ -79,7 +79,7 @@ shape, validation wording, and thread-resolution rules.
 - End substantial answers with the smallest useful next action or verification
   step when that materially helps.
 
-## example-app Fit
+## Repository Fit
 
 - Respect `AGENTS.md` and `repo.md` routing. This skill adds collaboration
   texture; it never replaces repo workflow.

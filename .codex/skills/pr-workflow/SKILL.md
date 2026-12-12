@@ -1,6 +1,6 @@
 ---
 name: pr-workflow
-description: Use when example-app work starts from a GitHub PR URL/number, "this PR", PR publication, PR title/body authoring or refresh, PR worktree, PR review, PR inline review comments including non-blocking advisory comments, PR CI/checks/status, named check-run conclusions/details URLs, PR comments, bug-fix PR root-cause or stale-or-real proof, local dev repro, headless codex review with explicit reasoning effort, or "if I share a PR link" step-by-step PR review workflow explanation with rationale and instruction sources.
+description: Use when work starts from a GitHub PR URL/number, "this PR", PR publication, PR title/body authoring or refresh, PR worktree, PR review, PR inline review comments including non-blocking advisory comments, PR CI/checks/status, named check-run conclusions/details URLs, PR comments, bug-fix PR root-cause or stale-or-real proof, local dev repro, headless codex review with explicit reasoning effort, or "if I share a PR link" step-by-step PR review workflow explanation with rationale and instruction sources.
 ---
 
 <!-- markdownlint-disable MD013 -->
@@ -8,7 +8,7 @@ description: Use when example-app work starts from a GitHub PR URL/number, "this
 
 # PR Workflow
 
-Use this skill as the entry point for example-app pull-request work.
+Use this skill as the entry point for pull-request work.
 It keeps PR routing visible while lazy-loading the heavier lane references only
 after the task shape is known.
 
@@ -49,7 +49,7 @@ other runtime mirrors just to answer or execute a PR workflow unless another
 loaded instruction or the user explicitly asks for cross-runtime comparison.
 When searching for PR lane rules, constrain searches to the current runtime's
 `pr-workflow` skill directory and named companion skills. Do not search
-other runtime skill trees or home-directory mirrors for example-app PR
+other runtime skill trees or home-directory mirrors for PR
 workflow rules.
 
 ## Route The Ask
@@ -180,8 +180,11 @@ one-time transport rules.
 
 ## Shared PR Rules
 
-- Parse owner, repo, and PR number before GitHub calls. Default to
-  `example-org/example-app` only when the prompt omits owner/repo.
+- Parse owner, repo, and PR number before GitHub calls. Use an explicit
+  URL or named repository. For a bare number, resolve the host and repository
+  from the intended checkout and its upstream. A fork's push remote may differ
+  from the PR base. If multiple targets remain plausible, ask which one before
+  making a call. Example URLs and authenticated account names cannot decide it.
 - Prefer authenticated GitHub read surfaces for metadata, comments, reviews,
   statuses, and checks. Use `github-workflow` for authenticated GitHub
   reads, operations, and `gh` fallback.
@@ -604,7 +607,7 @@ one-time transport rules.
   handling step, answer from live PR evidence and name the next owning lane.
   Do not answer from memory, previous run summaries, or old PR-body status
   blocks.
-- For example-app PR CI fixes, do not use the generic `gh-fix-ci` skill.
+- For PR CI fixes, do not use the generic `gh-fix-ci` skill.
   Use `references/ci-worktree.md`, with `github-workflow` auth lane only as the
   authenticated CLI fallback.
 - Pin one live PR head SHA for review evidence. If the head changes mid-work,

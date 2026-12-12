@@ -1,6 +1,6 @@
 ---
 name: pr-ci-read
-description: Use when routed here by pr-workflow for a example-app task starts from a GitHub pull request URL and the goal is to inspect live CI state, status contexts, or check runs without doing local reproduction or write actions yet.
+description: Use when routed here by pr-workflow for a task that starts from a GitHub pull request URL and the goal is to inspect live CI state, status contexts, or check runs without doing local reproduction or write actions yet.
 ---
 
 <!-- markdownlint-disable MD013 -->

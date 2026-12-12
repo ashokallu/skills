@@ -1,6 +1,6 @@
 ---
 name: clawpatch-review
-description: Use when running Clawpatch as an extra example-app reviewer for a branch, PR worktree, or scoped code area, especially when configuring scoped mapper include/exclude paths before `clawpatch map --source agent` and interpreting Clawpatch findings.
+description: Use when running Clawpatch as an extra reviewer for a branch, PR worktree, or scoped code area, especially when configuring scoped mapper include/exclude paths before `clawpatch map --source agent` and interpreting Clawpatch findings.
 ---
 
 <!-- markdownlint-disable MD013 -->

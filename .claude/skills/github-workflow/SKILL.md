@@ -1,6 +1,6 @@
 ---
 name: github-workflow
-description: Use when example-app work needs authenticated GitHub primitives including GitHub MCP smoke tests, missing-field PR reads requested as a primitive, PR title or body mutation after publish-lane content preparation, thread replies or resolution, GitHub Actions job logs or artifacts, or gh CLI and API fallback through the repo auth helper.
+description: Use when work needs authenticated GitHub primitives including GitHub MCP smoke tests, missing-field PR reads requested as a primitive, PR title or body mutation after publish-lane content preparation, thread replies or resolution, GitHub Actions job logs or artifacts, or gh CLI and API fallback through the repo auth helper.
 ---
 
 <!-- markdownlint-disable MD013 -->
@@ -8,7 +8,7 @@ description: Use when example-app work needs authenticated GitHub primitives inc
 
 # GitHub Workflow
 
-Use this skill as the Claude Code entry point for example-app GitHub
+Use this skill as the Claude Code entry point for GitHub
 primitives. It keeps GitHub routing visible while lazy-loading the heavier read,
 mutation, and auth references only after the task shape is known.
 
@@ -38,8 +38,11 @@ mutation IDs, or Actions job logs.
 
 ## Shared GitHub Rules
 
-- Parse owner, repo, and resource ID before GitHub calls. Default to
-  `example-org/example-app` only when the prompt omits owner/repo.
+- Parse owner, repo, and resource ID before GitHub calls. Use an explicit
+  URL or named repository. For a bare number, resolve the host and repository
+  from the intended checkout and its upstream. A fork's push remote may differ
+  from the PR base. If multiple targets remain plausible, ask which one before
+  making a call. Example URLs and authenticated account names cannot decide it.
 - Prefer the repo-configured GitHub MCP or active runtime GitHub tools for
   supported reads and writes.
 - Name the active GitHub surface precisely when a tool fails. In Codex,
@@ -60,7 +63,7 @@ mutation IDs, or Actions job logs.
   switch immediately to the repo helper through the `gh` auth lane. Do not keep
   retrying the stale token, and do not paste or print token values while
   diagnosing.
-- For example-app Actions CI, never use `gh pr checks` or GraphQL
+- For GitHub Actions workflow-run evidence, never use `gh pr checks` or GraphQL
   `statusCheckRollup`, including as quicker confirmation, secondary,
   corroborating, or fallback evidence. Use branch workflow runs and exact
   head-SHA readback. If a GitHub GraphQL query is malformed, retry once only

@@ -1,6 +1,6 @@
 ---
 name: database-reviewer
-description: Independently review example-app database changes for schema design, SQL correctness, migration safety, performance, locking, data transitions, rollback, recovery, and operational readiness. Read-only and verdict-owning.
+description: Independently review database changes for schema design, SQL correctness, migration safety, performance, locking, data transitions, rollback, recovery, and operational readiness. Read-only and verdict-owning.
 ---
 
 <!-- markdownlint-disable MD013 -->

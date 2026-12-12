@@ -1,6 +1,6 @@
 ---
 name: vscode-integrated-browser
-description: Deterministic example-app local auth and UI work using VS Code integrated browser tools. Use when browser tools are available and you need an authenticated session on app-local without relying on agent-browser or playwright-cli.
+description: Deterministic local auth and UI work using VS Code integrated browser tools. Use when browser tools are available and you need an authenticated session on app-local without relying on agent-browser or playwright-cli.
 ---
 
 <!-- markdownlint-disable MD013 -->

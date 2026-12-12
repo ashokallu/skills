@@ -5,7 +5,7 @@
 
 ```text
 Type: owning lane
-Use when: example-app work needs current external web research, a social URL,
+Use when: repository work needs current external web research, a social URL,
           live thread or sentiment coverage, broad source discovery, or a decision
           about Grok, Parallel Search, or bounded fanout
 Skip when: the task is local repository search, one known non-social page only needs a

@@ -60,13 +60,15 @@ For this repo, GitHub URLs are authenticated surfaces:
 
 ## Repository PR Baseline
 
-- Repository: `example-org/example-app`.
-- Default PR base: `main`, unless the live PR metadata or the user identifies a
-  stacked parent branch.
+- Resolve the host and base repository before using the examples below.
+  Substitute the verified owner and repository in every command.
+- Read the live base for an existing PR. For a new PR verify the intended
+  parent branch, including any stack, before falling back to the repository's
+  confirmed default branch.
 - Local instruction-maintenance branches are local execution context only, not reviewer-facing PR context.
 - Use `worktree-readiness` for branch, worktree, push, and hook mechanics.
 - Use the `pr-workflow` publication lane when validated local work
-  must become a clean `main`-based GitHub PR.
+  must become a clean GitHub PR against that base.
 - Use the `pr-workflow` local-ci, ci-read, or ci-worktree lane for
   PR-triggered validation and CI reproduction.
 - Before creating a PR, follow the `pr-workflow` publication lane and
@@ -104,10 +106,9 @@ review threads are often the actionable surface.
 
 ## Actions CI Read Path
 
-For example-app GitHub Actions CI, never call `gh pr checks` or request
+For GitHub Actions workflow-run evidence, never call `gh pr checks` or request
 GraphQL `statusCheckRollup`, including through a `gh pr view --json` field
-list. They are known token-restricted surfaces, not primary, secondary, or
-fallback reads. Start with the branch workflow-run path. REST check-run and
+list. A rollup can omit jobs or be inaccessible to the current token. Start with the branch workflow-run path. REST check-run and
 annotation reads are optional secondary surfaces only when workflow runs lack
 required evidence; a permission failure closes that path. Resolve
 `<gh-auth-session-helper>` through `references/gh-auth-session.md`, get the PR
@@ -240,7 +241,7 @@ logical operations used in this skill are:
 Do not assume a specific callable naming form is available until the active
 runtime shows it. If multiple authenticated GitHub surfaces are available,
 prefer the repo-configured GitHub MCP or runtime GitHub tooling for
-`example-org/example-app`; use `references/gh-auth-session.md` only when the active
+the verified repository. Use `references/gh-auth-session.md` only when the active
 authenticated tool surface lacks the needed field or operation.
 
 ## Practical Fallback
@@ -339,10 +340,10 @@ review threads, reply with verified fix evidence, resolve eligible bot threads,
 and mark any missing optional review as `Pending Verification` instead of
 spending another review.
 
-For example-app PRs whose base is `main`, repo settings normally request
-the first Copilot review automatically. Do not manually request that first
-Copilot pass just because the PR was opened, retargeted to `main`, or because
-GitHub CI is still running. Wait for the automatic current-head review to
+Check whether automatic Copilot review applies to this base branch.
+If enabled, check for a review on the current head before requesting one. Do not manually request that first
+Copilot pass just because the PR was opened, retargeted, or because
+GitHub CI is still running. If scheduled, wait for the automatic current-head review to
 complete: use Luna as a bounded read-only monitor when available, or poll
 every three minutes for the Copilot workflow/review state and live review
 threads. Only use the manual request path below for an explicit rerun, an

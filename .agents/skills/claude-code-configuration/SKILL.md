@@ -1,6 +1,6 @@
 ---
 name: claude-code-configuration
-description: Use when an agent is asked to install, configure, doctor, or repair Claude Code setup for example-app, including local settings.local.json and user ~/.claude/settings.json.
+description: Use when an agent is asked to install, configure, doctor, or repair Claude Code setup for a repository, including local settings.local.json and user ~/.claude/settings.json.
 ---
 
 <!-- markdownlint-disable MD013 -->

@@ -162,10 +162,10 @@ phases run; it does not let that action run before its prerequisites.
 
 ## Out-Of-Scope Requests
 
-This dispatcher governs example-app repository work. Intake is where a request
+This dispatcher governs repository work. Intake is where a request
 outside that context is recognized, before any lane is selected.
 
-Return `out-of-scope` when the request has no example-app repository target
+Return `out-of-scope` when the request has no repository target
 and no repository side effect would advance it. Name the closest owner when one
 exists, then stop. Do not force the request onto a lane, invent a generic
 project-management workflow, or perform a repository side effect to make an

@@ -1,6 +1,6 @@
 ---
 name: clawpatch-review
-description: Use when running Clawpatch as an extra scoped reviewer for a example-app branch, PR worktree, or code area.
+description: Use when running Clawpatch as an extra scoped reviewer for a branch, PR worktree, or code area.
 ---
 
 <!-- markdownlint-disable MD013 -->

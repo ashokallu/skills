@@ -1,6 +1,6 @@
 ---
 name: vr-failure-analyzer
-description: Use when a example-app visual-regression GitHub Actions run fails and you need to download VR artifacts, inspect Playwright expected/actual/diff images, and prepare release-management/Jira-ready evidence. If you have image-analysis tools or are a vision-language model, use them to summarize UI differences and classify the likely cause, such as Sanity content drift, frontend layout regression, baseline drift, or test instability.
+description: Use when a visual-regression GitHub Actions run fails and you need to download VR artifacts, inspect Playwright expected/actual/diff images, and prepare release-management/Jira-ready evidence. If you have image-analysis tools or are a vision-language model, use them to summarize UI differences and classify the likely cause, such as Sanity content drift, frontend layout regression, baseline drift, or test instability.
 ---
 
 <!-- markdownlint-disable MD013 -->

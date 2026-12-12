@@ -1,6 +1,6 @@
 ---
 name: pr-bugfix-review-repro
-description: Use when routed here by pr-workflow for a example-app task starts from a GitHub PR URL or number and asks for review of a bug-fix PR where correctness may require root-cause analysis, stale-or-real triage, local reproduction, or proof that the proposed fix is the right shape. Use for colleague bug-fix review requests, regression-fix PRs, and PRs claiming "fixes", "root cause", or repro steps.
+description: Use when routed here by pr-workflow for a task that starts from a GitHub PR URL or number and asks for review of a bug-fix PR where correctness may require root-cause analysis, stale-or-real triage, local reproduction, or proof that the proposed fix is the right shape. Use for colleague bug-fix review requests, regression-fix PRs, and PRs claiming "fixes", "root cause", or repro steps.
 ---
 
 <!-- markdownlint-disable MD013 -->

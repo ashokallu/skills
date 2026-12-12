@@ -4,7 +4,7 @@
 # GitHub Auth Session Reference
 
 Use this reference when the task needs `gh` against
-`example-org/example-app` and the built-in GitHub tools are not
+the verified target repository and the built-in GitHub tools are not
 enough.
 
 ## USE FOR

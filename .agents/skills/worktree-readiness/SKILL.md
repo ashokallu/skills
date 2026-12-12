@@ -1,6 +1,6 @@
 ---
 name: worktree-readiness
-description: Use when creating, preparing, checking readiness, committing, rewriting history, or pushing from a example-app git worktree. Do not use it to choose PR CI commands or application validation coverage.
+description: Use when creating, preparing, checking readiness, committing, rewriting history, or pushing from a Git worktree. Do not use it to choose PR CI commands or application validation coverage.
 ---
 
 <!-- markdownlint-disable MD013 -->
@@ -20,7 +20,7 @@ detail, not separate user-visible lanes.
 
 ## Ownership
 
-This skill owns git worktree mechanics for example-app:
+This skill owns git worktree mechanics for the target repository:
 
 - where worktrees live
 - how they are named

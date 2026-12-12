@@ -66,8 +66,8 @@ Entry Contract TODO:
 - plan acceptance: not triggered | accepted <plan-id>@v<version> content=<identity>, approval=<evidence>, critic=<disposition> | blocked
 - plan conformance: not triggered | initialized, steps=<stable IDs>, preservation/deletion=<obligations>
 - objective conformance: not activated | complete, fields=<applicable authority fields>, mechanisms=<direct/protective/contract-changing/unrelated dispositions>, blocked=<none or item>
-- pr-4685 lane discipline: pending | complete, agreement=<required agreement stated>
-- pr-4706 publication gate: not triggered | pending | complete, agreement=<required agreement stated>
+- lane discipline: pending | complete, agreement=<required agreement stated>
+- publication gate: not triggered | pending | complete, agreement=<required agreement stated>
 - case-study transfer preflight: not triggered | pending | complete, commitments=<C1-C3 or reason not triggered>
 - forward analysis: not triggered | pending | complete, record=<ID/version>, transport=<exact record | verified same-session reference>
 - violation examples: pending | complete, audit=<negative-pattern result>
