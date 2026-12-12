@@ -16,7 +16,7 @@ waza --no-update-check run evals/work-orchestration/eval.yaml -v
 waza --no-update-check run evals/pr-workflow/eval.yaml -v
 ```
 
-To run all 21 trigger suites:
+To run all 20 trigger suites:
 
 ```sh
 (

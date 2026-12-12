@@ -186,7 +186,6 @@ In the catalog, **Shared** means an edition is shipped under `.agents/skills/`,
 | [local-browser-workflow](.agents/skills/local-browser-workflow/SKILL.md) | Shared, Claude | Diagnoses local UI failures across service readiness, routing, TLS, cookies, login, and API behavior before exploring the page with `agent-browser`. Useful when a browser symptom could originate in the local stack. |
 | [vscode-integrated-browser](.agents/skills/vscode-integrated-browser/SKILL.md) | Shared | Verifies local login and UI behavior through VS Code's integrated browser tools. Provides a repeatable route from session setup to evidence that the authenticated page actually loaded. |
 | [vr-failure-analyzer](.agents/skills/vr-failure-analyzer/SKILL.md) | Shared, Codex, Claude | Collects visual regression artifacts and compares expected, actual, and diff images. Turns a failed screenshot check into a release- or ticket-ready diagnosis with likely causes and evidence. |
-| [connect-backend-services](.agents/skills/connect-backend-services/SKILL.md) | Shared, Codex, Claude | Starts, stops, and checks the documented Docker-based backend and view-server layout. Confirms the app processes and logs are healthy before depending on them for browser, auth, or API verification. Requires a compatible local stack. |
 
 ### Data, research, and collaboration tools
 
@@ -195,6 +194,7 @@ In the catalog, **Shared** means an edition is shipped under `.agents/skills/`,
 | [readonly-data-access](.agents/skills/readonly-data-access/SKILL.md) | Shared, Codex, Claude | Plans and runs authorized read-only Cloud SQL and MongoDB inspection through configured replicas, secondaries, or MCP tools. Helps verify the data source, bound the query, and keep sensitive data out of evidence. |
 | [jira-agent-workflow](.agents/skills/jira-agent-workflow/SKILL.md) | Shared, Codex, Claude | Handles Jira searches, assigned-work selection, issue drafting, updates, and PR linkage. Connects an issue to a branch and PR while keeping project settings and write approvals explicit. |
 | [jira-ticket-writer](.claude/skills/jira-ticket-writer/SKILL.md) | Claude | Chooses an issue type and turns a rough request into a structured Jira draft with acceptance criteria, risks, and open questions. Supports filing and readback after approval. |
+| [learning-reference-docs](.agents/skills/learning-reference-docs/SKILL.md) | Shared, Codex, Claude | Creates, revises, and audits tutorials, exercises, course maps, and technical references. Checks prerequisites, source accuracy, and links from a newcomer’s perspective. |
 | [confluence-workflow](.agents/skills/confluence-workflow/SKILL.md) | Shared, Codex, Claude | Searches and reads pages, updates content, and works with comments, labels, history, or attachments when supported by the configured MCP server. Uses the current page version and readback to verify documentation edits. |
 | [gws](.agents/skills/gws/SKILL.md) | Shared, Codex, Claude | Guides Google Workspace CLI tasks such as Drive searches, uploads, shared-drive navigation, and Docs edits. Includes auth, schema discovery, and quota-project troubleshooting alongside the workflows. |
 | [parallel-search-mcp](.claude/skills/parallel-search-mcp/SKILL.md) | Claude | Uses the configured search MCP to find current sources, fetch pages, and compare evidence. Helps narrow queries and corroborate results when the answer depends on external information. |
@@ -208,7 +208,7 @@ In the catalog, **Shared** means an edition is shipped under `.agents/skills/`,
 
 ## Run the skill evaluations
 
-The [Waza evaluation guide](evals/README.md) explains how to run the 21
+The [Waza evaluation guide](evals/README.md) explains how to run the 20
 offline trigger suites and six model-backed behavior suites. Run an offline
 suite first to verify skill routing and fixture wiring.
 

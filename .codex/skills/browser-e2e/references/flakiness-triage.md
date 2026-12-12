@@ -42,7 +42,7 @@ lines in source before running commands.
 - Fixing the underlying product bug
 - Bringing local E2E infrastructure up from scratch
 
-Use `references/playwright-cli-overlay.md` and `connect-backend-services` for the setup path.
+Use [the Playwright CLI overlay](playwright-cli-overlay.md) for the setup path.
 
 ## Repo-specific facts
 

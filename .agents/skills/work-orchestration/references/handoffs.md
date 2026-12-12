@@ -60,7 +60,8 @@ next owner can be selected safely.
   pointer from prose.
 - Strict specialist packets override this generic format.
 
-For documentation work, include intent, audience, doc type, in/out scope, file
+For learning and reference pages, route drafting, revision, and read-only
+audits to `learning-reference-docs`. For documentation work, include intent, audience, doc type, in/out scope, file
 targets, outline, verified sources, decisions/invariants, and gaps. Do not turn
 the handoff into the full draft unless the current owner owns authoring.
 

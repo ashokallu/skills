@@ -327,5 +327,4 @@ Avoid these mistakes:
 - `e2e/pd/docs/scripts-guide.md`
 - `e2e/pd/scripts/bootstrap-local-auth.ts`
 - `.agents/skills/vscode-integrated-browser/SKILL.md`
-- `.agents/skills/connect-backend-services/SKILL.md`
 - `docs/vscode-integrated-browser-auth.md`

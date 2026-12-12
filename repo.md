@@ -27,6 +27,7 @@ by the active runtime, or read the shared copy when working without discovery.
 | PR preparation, review, or check triage | `pr-workflow` |
 | GitHub operations | `github-workflow` |
 | Jira issues | `jira-agent-workflow` |
+| Learning and reference documentation, including read-only audits | `learning-reference-docs` |
 | Confluence documentation | `confluence-workflow` |
 
 ## Commands and validation

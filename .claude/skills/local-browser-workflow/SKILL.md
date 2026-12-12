@@ -105,7 +105,7 @@ docker compose -f docker-compose.dev.connect.yml ps
 `Up` is only container evidence. It does not prove the sibling
 connect-backend backend or view-server processes are running inside
 `dev_server`. For auth/session failures after the example-app containers
-are up, load `connect-backend-services` and verify the backend and
+are up, verify the backend and
 view-server processes directly before blaming browser state or product code.
 
 If they’re missing or not healthy:

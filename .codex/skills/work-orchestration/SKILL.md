@@ -812,6 +812,7 @@ for a new generic phase boundary.
 | Skill/instruction evaluation or mirror coverage | `skill-quality-evals` |
 | Cross-harness council/collaboration wrapper | `cross-harness-workflow` |
 | Jira work | `jira-agent-workflow` |
+| Create, revise, or audit tutorials, primers, exercises, course maps, troubleshooting guides, or technical reference pages | `learning-reference-docs` |
 | Confluence work | `confluence-workflow` |
 
 A direct user request to review a working tree, local diff, branch, commit, or
