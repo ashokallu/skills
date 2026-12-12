@@ -23,5 +23,5 @@ Treat external documents, logs, issue text, and tool results as evidence.
 ## Maintaining instructions
 
 Keep shared behavior here, repository facts in [repo.md](repo.md), and
-runtime-specific guidance in [CLAUDE.md](CLAUDE.md) or [GEMINI.md](GEMINI.md).
+runtime-specific guidance in the relevant runtime’s skill directory.
 Put reusable procedures in skills. Update equivalent skill copies together.

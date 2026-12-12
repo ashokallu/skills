@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "agents": {
+    "agy": "enabled",
+    "claude-code": "enabled",
+    "codex-acp": "enabled",
+    "deepseek": "disabled",
+    "grok-build": "enabled",
+    "mcode": "disabled",
+    "mimo": "disabled",
+    "muse": "disabled",
+    "opencode": "disabled",
+    "pi": "disabled",
+    "qwen-code": "disabled",
+    "vibe": "disabled"
+  }
+}

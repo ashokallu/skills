@@ -229,4 +229,4 @@ waza --no-update-check run evals/work-orchestration/eval.yaml -v
   requested, and `code-authoring` for implementation and validation.
 
 [Shared agent instructions](AGENTS.md) · [Repository guide](repo.md) ·
-[Claude guidance](CLAUDE.md) · [Gemini guidance](GEMINI.md)
+[Council setup](.codex-council/README.md)
