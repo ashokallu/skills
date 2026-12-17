@@ -24,6 +24,8 @@ to the evidence even when reusing a reading.
 | Technical claim | [Match the claim to its evidence](#proof-scope). |
 | Calculation or metric | [Check the numbers](#challenge-the-example). |
 | Lesson or drill | [Try to fool the check](#challenge-the-example). |
+| Every page or path | [Replay the sequence](problem-driven-storytelling.md#replay-the-sequence) and [apply the critic rubric](problem-driven-storytelling.md#critic-rubric) for its page shape. |
+| Solution or interacting controls | [Test the guarantee](problem-driven-storytelling.md#when-a-solution-contributes-to-the-failure) with questions 14–20 and change one control. Compare the local result with the end-to-end outcome. |
 | Reference or playbook | [Enter at the symptom](#close-the-pages-setups). |
 | Architecture or diagram | [Trace a decision](#trace-a-decision). |
 | Executable example | Check status, output and side effects. |
@@ -35,6 +37,10 @@ Run permitted examples in the documented environment and directory.
 For standalone code use a clean interpreter in a fresh disposable
 directory. That isolates local dependencies but cannot prevent external
 effects. Clean up only your own artifacts, including after failures.
+For a walkthrough that builds across blocks, run them in the documented
+order in one clean directory and confirm each later block still finds
+the files earlier blocks created. A side check should not overwrite an
+artifact a later step reads.
 
 ## Challenge the example
 
@@ -125,7 +131,7 @@ changing the clock. Label estimates separately from timed rehearsals.
 
 For a prose prompt in a rendered preview, pass its visible text including
 the follow-up, the slot length in seconds and the assumed words per minute.
-Check each slot. A negative result means reading alone exceeds the budget.
+Check each slot. A zero or negative result leaves no time to answer.
 
 ```js
 function secondsLeft(text, seconds, wpm) {

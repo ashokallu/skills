@@ -3,9 +3,10 @@ name: learning-reference-docs
 description: >-
   Create, revise, and audit tutorials, primers, exercises, architecture
   notes, troubleshooting playbooks, course maps, and technical reference
-  pages. Use for a repository knowledge base, a public or internet topic,
-  or another subject, including read-only audits and applying review
-  findings.
+  pages, with a problem-driven storytelling workflow and worked examples
+  for teaching beginners and intermediate learners. Use for a repository
+  knowledge base, a public or internet topic, or another subject,
+  including read-only audits and applying review findings.
 ---
 
 # Learning and Reference Documentation
@@ -16,33 +17,57 @@ The reader knows only the page's stated prerequisites and the lines above
 the line they are on; simulating that working memory from line 1 is the
 **line-by-line read**.
 
-1. **Fix the job** — identify the outcome, prerequisites and scope, page
-   shape, source mode, and page action. Confirm what may change.
-2. **Bind the sources** — pin the inputs and settle the facts. Revisit
-   the page choice if a neighboring page already owns the outcome.
-3. **Follow the applicable steps in order.**
-   - For a read-only audit, inspect the original using
-     [Revise or audit](#revise-or-audit-an-existing-page), then go
-     directly to Check and Report. Leave files and external state alone.
-   - Before changing **any** existing page, including a map, capture its
-     baseline and verify supplied findings in that same section.
-   - [Draft](#draft-the-page) new or changed content to its page shape.
-     For additions, splits, merges, or removals, also
-     [repair navigation](#add-split-or-remove-a-page).
-4. **[Check](#check)** — select the relevant checks for this change.
-5. **[Report](#report)** — use the results from that pass.
+Every agent using this skill, including reviewers and agents receiving a
+handoff, must read and follow the full
+[problem-driven storytelling guide](references/problem-driven-storytelling.md)
+before drafting, revising or auditing. Then use the
+[task map](references/problem-driven-storytelling.md#find-the-guidance-and-the-example)
+to choose and read the closest worked example in full. Apply both to
+the reader's task, level and page shape. Keep
+authoring notes out of the finished material. For a lookup, playbook or
+drill, preserve its entry point and answer visibility. A read-only
+assignment stays read-only.
 
-For **multi-page work**, sketch prerequisites in working notes first.
-Walk one real task from the reader's first decision through the result
-and one failure. Where does each necessary idea first appear? A repository
-may start halfway through the task. If a newcomer cannot reach page one
-without prior domain knowledge, teach the missing step or link a short
-prerequisite. Naming a prerequisite alone does not teach it. Show returning
-readers what they can skip with a concrete readiness question and a direct
-link to the decision or command. Give each shared contract one home.
-At other entry points repeat only the conditions needed to act safely,
-then link to that contract for the derivation and exceptions. Check
-repeated values together when the contract changes.
+1. [Fix the job](#fix-the-job) and confirm what may change. For several
+   pages, [plan the collection](#plan-multi-page-work).
+2. [Bind the sources](#bind-the-sources) using the
+   [sample notes](references/binding-note.md). Revisit the page choice
+   if another page already owns the outcome.
+3. For any existing page, including a map,
+   [capture the baseline and verify findings](#revise-or-audit-an-existing-page).
+   See the [Retry-After audit](references/worked-pass.md#line-by-line-read).
+   **Read-only audits** go straight from here to step 5. Leave files
+   and external state alone.
+4. [Draft](#draft-the-page) to the [page contract](#shape-specific-contracts).
+   For additions, splits, merges or removals,
+   [repair navigation](#add-split-or-remove-a-page).
+5. [Check](#check) with the [verification guide](references/verification.md)
+   and [critic rubric](references/problem-driven-storytelling.md#critic-rubric).
+   [Report](#report) the evidence and remaining gaps.
+
+<!-- markdownlint-disable MD013 -->
+| Reference | Open it for |
+| --- | --- |
+| [problem-driven-storytelling.md](references/problem-driven-storytelling.md) | Required reading. Planning, craft, reader level, trade-offs, replay and critic rubric, with a table that routes each need to its section and example |
+| [storytelling-examples.md](references/storytelling-examples.md) | Seven worked examples: Bash `pipefail`, Kubernetes to GitOps, Service selectors, contrasting drafts, locking, retry storm and the sixth copy |
+| [binding-note.md](references/binding-note.md) | Source-binding fields, reuse limits and filled notes by source mode |
+| [worked-pass.md](references/worked-pass.md) | Line-by-line audit, lesson repair (`Retry-After`), collection revision and commit-boundary trace |
+| [verification.md](references/verification.md) | Verification checklist, timed practice, answer visibility, format mechanics and proof scope |
+<!-- markdownlint-enable MD013 -->
+
+## Plan multi-page work
+
+Sketch prerequisites in working notes first. Walk one real task from the
+reader's first decision through the result and one failure. Where does each
+necessary idea first appear? A repository may start halfway through the
+task. If a newcomer cannot reach page one without prior domain knowledge,
+teach the missing step or link a short prerequisite. Naming a prerequisite
+alone does not teach it. Show returning readers what they can skip with a
+concrete readiness question and a direct link to the decision or command.
+Give each shared contract one home. At other entry points repeat only the
+conditions needed to act safely, then link to that contract for the
+derivation and exceptions. Check repeated values together when the contract
+changes.
 
 Follow dependencies in order and flag cycles. Ordinary cross-links can run both
 ways. Check routes, counts, boundary notes, and shared terms together.
@@ -73,12 +98,9 @@ notes that constrain the work, not a preamble pasted onto the page.
 - **Prerequisites and scope boundary.** What the page may assume, what is
   out of scope (and which sibling page or topic owns it), and any target
   study-time envelope.
-- **Page shape.** One row of the table below, chosen by what the reader
-  arrives to do. The last column is the failure that shape exists to
-  prevent. The common near-miss is a reference that narrates *why* a value
-  holds versus a lesson that accumulates a lookup table: the reader's
-  arrival question (`why does this work` vs `what is the exact contract`)
-  decides, and the other material moves to its own page or separated path.
+- **Page shape.** Use the reader's question below to find the contract
+  for drafting and review. For [timed work](#shape-specific-contracts),
+  include practice and checks in the estimate.
 - **Source mode.** Where each disputed fact is settled: a repository, a
   public source, or another subject. When one page combines modes — such
   as repository code implementing an external standard or an analytical
@@ -97,22 +119,22 @@ notes that constrain the work, not a preamble pasted onto the page.
     obsolete.
   - *Audit read-only* when asked to evaluate without modifying files.
 
-<!-- markdownlint-disable MD013 -->
-| Page shape | Reader arrives to | The page carries | It fails when |
-| --- | --- | --- | --- |
-| Lesson / primer | understand one mechanism and explain why it works | one compact organizing model (loop, causal order, or trade-off), one clean end-to-end normal case, the annotated real artifact (actual notation, clause, request, or code), a near-miss contrast (the look-alike and what flips the choice), and an observable check | rules stay abstract, or taxonomies, caveats, and edge cases arrive before the normal case |
-| Reference | look up an exact fact, contract, or command during work | a heading in searched terms, the full decision contract beside the fact, and a minimal valid invocation where executable | finishing the lookup requires reading a narrative lesson first, or defaults and precedence sit elsewhere |
-| Architecture / synthesis | see how boundaries, state, and decisions connect | one end-to-end trace, the owner of each decision, trust check, and state change, and explicit verified-vs-target boundaries | boxes omit who decides or recovers on failure, or blur verified reality with target or illustrative design |
-| Playbook / troubleshooting | narrow an observable symptom or design fork to an action | the outer symptom or forcing constraint, an outward-in causal triage order, the rejected wrong fix, and a decisive check | it opens from internal causes, omits the forcing constraint, or hides the signal that separates options |
-| Index / course map | choose a route, check prerequisites, or find a page | dependency order, per-route assumptions and outcomes, stable links, parity with target pages, and zero exercise spoilers | counts, labels, or routes drift from the pages listed, or map summaries leak drill answers |
-| Exercise / drill | practice a mechanism and judge an attempt | concrete starting state or inputs, a prediction or task prompt, a discriminating check, and a hidden worked resolution | pass and fail look identical, distinct mechanisms yield one indistinguishable verdict, a constant guess passes, or surrounding prose or hints leak the answer |
-<!-- markdownlint-enable MD013 -->
+| Reader's question | Page contract |
+| --- | --- |
+| Why does this work? | [Lesson or primer](#lesson-or-primer) |
+| What is the exact rule or command? | [Reference](#reference) |
+| Who decides or changes what? | [Architecture](#architecture-or-synthesis) |
+| What should I check first? | [Playbook](#playbook-or-troubleshooting) |
+| Where should I start? | [Course map](#index-or-course-map) |
+| Can I do it and judge my attempt? | [Exercise](#exercise-or-drill) |
 
-When one page intentionally serves two jobs (such as a reference ledger
-paired with closing drills, or a lesson followed by a lookup table),
-separate the paths visually so each works without reading the other first.
-A lesson may link to a reference for lookup; a reference may link to a
-lesson for reasoning.
+Let the question the reader arrives with choose the shape. If a reference
+starts teaching why, or a lesson starts collecting a lookup table, move
+that material to its own page or a separate path and link the two.
+
+When a page serves two jobs, separate the paths visually. A reader
+should be able to use the lookup table without reading the lesson, or
+attempt a drill without seeing the worked answer.
 
 ## Bind the sources
 
@@ -210,6 +232,24 @@ Write headings a reader would search for. Replace “Canonical trace” with
 planning terms like “page shape” and “scope boundary” in working notes.
 Convey the useful information through the example, headings and links.
 
+### Let the problem lead the lesson
+
+Use the [spine](references/problem-driven-storytelling.md#plan-the-change)
+to trace one task from a
+[working baseline and a true stake](references/problem-driven-storytelling.md#earn-the-world-before-and-choose-a-true-stake)
+through a changed condition. Show
+[what each actor can see](references/problem-driven-storytelling.md#follow-what-each-actor-can-see)
+so the reader can predict where the obvious repair falls short. Name
+the concept once they can ask for the capability.
+Carry the state of the failure into the repair and repeat the original
+check. Use a [look-alike](references/problem-driven-storytelling.md#give-the-failure-a-look-alike)
+to show when the same symptom calls for a different response.
+
+Return to the person who needed help. What can they do now, at what
+cost, and where would the simpler approach still win? Stop there or
+[hand over a real question](references/problem-driven-storytelling.md#hand-the-reader-the-next-question).
+For other page shapes, keep the [reader's entry point](#shape-specific-contracts).
+
 ### The model and the eight rules
 
 A page is a chain of earned claims. Each line either exhibits a fact the
@@ -296,12 +336,8 @@ Rule 5 when contrasting alternatives, and Rule 6 to practice and worked
 examples. In a drill, keep the teaching trace inside the resolution so
 the prompt still tests the reader's reasoning.
 
-Draft directly to the chosen row in the `Fix the job` shape table — pin
-down all five lesson anchors before writing a lesson, and never force
-lesson scaffolding onto a pure lookup reference or index map. After
-drafting, run the line-by-line read from line 1 as that newcomer and
-repair every sentence the rules reject. For a lesson example, see
-[the worked pass](references/worked-pass.md).
+After drafting, read from line 1 as the newcomer. Repair each gap
+where it first appears, as in the [worked pass](references/worked-pass.md).
 
 ### Hard anti-regression guardrails
 
@@ -321,48 +357,75 @@ repair every sentence the rules reject. For a lesson example, see
 
 ### Shape-specific contracts
 
-These bullets add the easy-to-miss structural constraint for each shape
-(plus timed pages of any shape):
+For **any timed page**, budget reading, artifact tracing, predictions
+and checks together. Specify whether an estimate covers one item, one
+route or the whole collection. Follow project conventions and mark
+unmeasured figures as estimates.
 
-- **Any timed page.** Budget reading, artifact tracing, predictions, and
-  checks together. For independent drills or lookup routes, state whether
-  the estimate covers one item, a selected route or the whole collection.
-  Follow project conventions and mark unmeasured figures as estimates.
-- **Lesson / primer.** State concrete prerequisites upfront. A standalone
-  primer uses self-contained examples requiring zero repository setup,
-  credentials, or live services; keep repository-coupled code on a
-  separate route or chapter. When a curriculum defines tracks or levels,
-  use identical track names across the map, lesson, and exercise, pairing
-  each track with a check in dependency order.
-- **Reference.** Put the lookup answer directly under the searched
-  heading. Give the conditions that change it. For a formula, include
-  domain, symbols, and units. For an interface, cover applicable types,
-  accepted values, units, required vs optional/null handling, upstream vs
-  project defaults, precedence, permissions, mutability, repeat effects,
-  and errors. Where executable, give one minimal valid invocation with
-  marked placeholders and its output. Date or version mutable facts.
-- **Architecture / synthesis.** When planning, draw the outer
-  boundaries (ingress, trust validation, orchestration, durable vs
-  ephemeral state, external calls). Place each decision, state change,
-  and failure or retry owner inside one boundary. Check for missing
-  handoffs when a component has no clear place. For a consequential
-  write, trace success and interruption across the commit boundary.
-  See the [worked trace](references/worked-pass.md#did-the-upload-finish).
-- **Playbook / troubleshooting.** Open on an outer symptom observable
-  without a hypothesis (log line, status, metric, wrong output) or, for a
-  design fork, the constraint that forces the choice. Order checks by the
-  cheapest eliminating signal first, explain *why* the tempting wrong fix
-  fails, and give every branch its own decisive verification check.
-- **Index / course map.** Help readers pick a route before presenting a
-  system overview. Link to the first lesson and, where useful, offer
-  shortcuts by task or symptom. Give prerequisites and outcomes without
-  duplicating lessons or revealing answers. Explain differing numbering
-  schemes where they affect navigation. When a preserved source contains
-  a known error, warn before the link and point to the corrected lesson.
-  Keep the diagnosis out of any route used for blind practice.
-- **Exercise / drill.** Apply Rule 6 to the actual attempt. For spoken
-  practice, change one constraint and ask what would change or hold.
-  Give credit for evidence that distinguishes the alternatives.
+#### Lesson or primer
+
+State prerequisites upfront. Before drafting, choose one organizing
+model, an ordinary case to trace end to end, a real artifact to annotate,
+a near miss that changes the decision and an observable check. Tell the
+[causal story](#let-the-problem-lead-the-lesson) before introducing
+taxonomies or exceptions.
+
+A standalone primer needs no repository setup, credentials or live
+services. Keep project-specific work on a separate route. Use identical
+track or level names across maps, lessons and exercises, with a check
+for each in dependency order.
+
+#### Reference
+
+Put the answer and the conditions that change it under the searched
+heading. Explain a cause briefly where a default, precedence rule or
+edge case is easy to misapply. Date or version mutable facts.
+
+For formulas, include domain, symbols and units. For interfaces, cover
+types, accepted values, units, required and optional fields, null
+handling, upstream and project defaults, precedence, permissions,
+mutability, repeat effects and errors as applicable. Where executable,
+show a minimal valid invocation with marked placeholders and its output.
+
+#### Architecture or synthesis
+
+Sketch the boundaries of ingress, trust validation, orchestration,
+durable and ephemeral state, and external calls. Trace one request.
+Place each decision, trust check, state change, retry and recovery
+with its owner. If a component has no clear place, look for a missing
+handoff. Name the assumption that can fail at each crossing. Distinguish
+verified behavior from proposed design. For a consequential write, trace
+success and interruption across the commit boundary, as in the
+[upload example](references/worked-pass.md#did-the-upload-finish).
+
+#### Playbook or troubleshooting
+
+Open on a symptom visible without a hypothesis (log line, status, metric
+or wrong output) or the constraint forcing a design choice. Compare it
+with expected behavior or the last known good state. Work inward from
+the cheapest check that eliminates a cause. Explain why the tempting
+fix fails and give every branch a decisive recovery check.
+
+#### Index or course map
+
+Help readers choose a route before presenting a system overview. Order
+it by dependencies and the problem each page solves. Give prerequisites,
+outcomes, a stable link to the first lesson and useful shortcuts by task
+or symptom, without duplicating the lessons. Match counts, labels and
+routes to the pages. Explain any numbering differences that affect
+navigation.
+
+Warn before linking a preserved source with a known error and point to
+the corrected lesson. Keep diagnoses and answers off blind practice
+routes, including their map summaries.
+
+#### Exercise or drill
+
+Apply [Rule 6](#the-model-and-the-eight-rules) to the actual attempt.
+Give the starting state and changed condition. Ask for a prediction
+and hide the worked explanation until the attempt. Require evidence
+that distinguishes the alternatives. For spoken practice, change one
+constraint and ask what would change or hold.
 
 ### Choosing how to reveal an answer
 
@@ -436,8 +499,9 @@ finding with these fields (illustrated in
 
 - **Locator:** exact line, heading, or excerpt.
 - **Reader state:** what the newcomer knows at that line.
-- **Violation and rule:** what broke and which rule (1–8) or shape/proof
-  contract rejected it.
+- **Violation and rule:** what broke and which
+  [rule (1–8)](#the-model-and-the-eight-rules) or shape/proof contract
+  rejected it.
 - **Finding kind:** *observed fact* (verifiable directly from text, code,
   command output, or primary spec) versus *teaching judgment* (scoping,
   pacing, or structural trade-off).
@@ -480,6 +544,14 @@ persistent state. Cover every row that applies to the edit or audit.
 Share checks across pages when the inputs and conditions match. Check
 the final formatted text, or the original for a read-only audit.
 Repeat affected checks after a repair.
+
+Apply the [critic rubric](references/problem-driven-storytelling.md#critic-rubric)
+to the final text. Include the beginner and direct-entry results in the
+handoff. Name the passage, prediction and check that support the verdict.
+When teaching a solution, use the relevant questions from 14–20 to
+test its guarantees, interactions and limits. Put only the cases that
+change the reader's decision in the lesson.
+Report skipped checks and unresolved gaps explicitly.
 
 Read the final text in order, then enter directly at a lookup. At the
 first unexplained term, including in a table or diagram, identify what

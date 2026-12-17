@@ -1,6 +1,11 @@
 # Worked pass: repair one lesson excerpt
 
-This example shows the diagnosis and repair stages of `SKILL.md`.
+This example shows the diagnosis and repair stages of
+[SKILL.md](../SKILL.md). It then revises a small collection and traces
+an upload across its commit boundary. To build a lesson from scratch,
+use the [storytelling guide](problem-driven-storytelling.md) and its
+[worked examples](storytelling-examples.md).
+
 The exchanges and retry policy are synthetic. RFC 9110 (*HTTP Semantics*,
 June 2022), §§9.2.2, 10.2.3 and 15.6.4 supplies the method semantics,
 header grammar and status code. RFC 6585 (April 2012), §4 covers `429`.
