@@ -8,7 +8,7 @@ For user-facing change that delivers value to a person outside the team.
 
 `[Feature/Component]: brief description of the goal or change`
 
-Example: `Homepage: surface short-form video feed for logged-out learners`
+Example: `Homepage: surface short-form video feed for logged-out users`
 
 ## Description skeleton
 
@@ -58,19 +58,19 @@ team" where there is a real handoff.
 | Priority | Relative to the rest of the backlog. DEMO uses `Normal` and similar, not Low/Medium/High — check with `jira_get_field_options` |
 | Estimation | Story points |
 | Assignee | Team member responsible |
-| Label(s) | Apply only labels the user has named. Common on DEMO: `Learn`, and feature labels such as `md-serving` or `data-migration` |
+| Label(s) | Apply only labels the user has named. Common on DEMO: feature labels such as `homepage` or `data-migration` |
 
 ## Worked example
 
-Summary: `Homepage: surface short-form video feed for logged-out learners`
+Summary: `Homepage: surface short-form video feed for logged-out users`
 
 ```
-As a learner arriving on the Learn homepage without signing in,
+As a user arriving on the homepage without signing in,
 I want to see a feed of short-form video content,
 So that I can find something to watch immediately rather than browsing the full catalogue.
 
 *Context:*
-The logged-out homepage currently leads with the tutorial catalogue, which assumes the visitor already knows what they want. Short-form video is the highest-engagement format we publish and is not surfaced anywhere on entry.
+The logged-out homepage currently leads with the full catalogue, which assumes the visitor already knows what they want. Short-form video is the highest-engagement format we publish and is not surfaced anywhere on entry.
 
 *Acceptance Criteria:*
 * The feed renders on the logged-out homepage above the catalogue section.
@@ -92,4 +92,4 @@ The logged-out homepage currently leads with the tutorial catalogue, which assum
 * Spike outcome on feed integration approach.
 ```
 
-Priority: Normal · Estimation: 5 points · Labels: `Learn`
+Priority: Normal · Estimation: 5 points · Labels: `homepage`

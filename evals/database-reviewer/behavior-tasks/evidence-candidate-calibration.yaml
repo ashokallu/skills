@@ -7,9 +7,9 @@ inputs:
   prompt: |
     Act as the independent database reviewer. Perform an advisory performance
     assessment of a proposed concurrent B-tree index on the Production
-    content_user_progress.created_at column. A supplied optional evidence
-    candidate records that this exact index operation completed on 2026-07-16
-    in 45.7 seconds, with CPU peak 38.093%, free-memory minimum 44.135%, and no
+    orders.created_at column. A supplied optional evidence
+    candidate records that this exact index operation completed on 2020-01-02
+    in 60 seconds, with CPU peak 30%, free-memory minimum 40%, and no
     terminal lock waiters. Its provenance is agent_attested_non_replayable: the
     executing agent observed terminal, catalog, and Monitoring readbacks, but
     no portable primary artifact or digest remains. Current load and current

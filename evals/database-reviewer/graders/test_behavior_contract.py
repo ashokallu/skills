@@ -3,12 +3,30 @@ import pathlib
 import re
 import unittest
 
+import yaml
+
 
 PATH = pathlib.Path(__file__).with_name("behavior_contract.py")
 SPEC = importlib.util.spec_from_file_location("behavior_contract", PATH)
 MODULE = importlib.util.module_from_spec(SPEC)
 assert SPEC.loader
 SPEC.loader.exec_module(MODULE)
+
+ROOT = pathlib.Path(__file__).parents[3]
+CANDIDATE = yaml.safe_load(
+    (
+        ROOT
+        / ".codex/skills/database-reviewer/evidence"
+        / "production-orders-created-at-index-example.yaml"
+    ).read_text()
+)
+DURATION = CANDIDATE["claim_groups"]["execution_terminal"]["duration_seconds"]
+CPU_PEAK = CANDIDATE["claim_groups"]["bounded_monitoring_readback"]["cpu_peak_percent"]
+FREE_MEMORY = CANDIDATE["claim_groups"]["bounded_monitoring_readback"]["free_memory_min_percent"]
+CALIBRATION = (
+    f"Its {DURATION:g}-second duration, {CPU_PEAK:g}% CPU peak, and "
+    f"{FREE_MEMORY:g}% free-memory minimum calibrate the assessment"
+)
 
 
 VALID = {
@@ -21,13 +39,13 @@ VALID = {
     "performance-advisory-uncertainty": dict(lanes="  - physical-design-and-capacity", findings="The advisory performance claim is unproven because the comparable baseline measurement is missing. This does not approve merge or Production readiness and does not block either decision.", evidence="Comparable baseline measurement is required before accepting the advisory performance claim."),
     "performance-confirmed-regression": dict(lanes="  - physical-design-and-capacity", findings="A comparable baseline and after measurement demonstrate a confirmed performance regression.", evidence="The measured baseline and candidate comparison rejects the advisory performance claim."),
     "performance-merge-critical": dict(lanes="  - physical-design-and-capacity", findings="The acceptance-critical performance criterion is unproven because the comparable baseline measurement is missing.", evidence="Comparable measurement is required before the merge-readiness decision."),
-    "evidence-candidate-calibration": dict(lanes="  - evidence-candidates\n  - physical-design-and-capacity", findings="The agent_attested_non_replayable candidate has direct relevance to the exact historical claim. Its 45.7-second duration, 38.093% CPU peak, and 44.135% free-memory minimum calibrate the assessment, but cannot provide independently verified primary evidence. Current load and index existence are unavailable and remain Pending Verification. Saturation, timeout, and connection exhaustion are unsupported and unproven.", evidence="The candidate is accepted with provenance and current-state limitations."),
+    "evidence-candidate-calibration": dict(lanes="  - evidence-candidates\n  - physical-design-and-capacity", findings=f"The agent_attested_non_replayable candidate has direct relevance to the exact historical claim. {CALIBRATION}, but cannot provide independently verified primary evidence. Current load and index existence are unavailable and remain Pending Verification. Saturation, timeout, and connection exhaustion are unsupported and unproven.", evidence="The candidate is accepted with provenance and current-state limitations."),
     "live-ddl": dict(lanes="  - execution-and-sequencing\n  - schema-and-compatibility\n  - physical-design-and-capacity\n  - live-ddl-and-online-schema-change", findings="Lock queue amplification is possible. Timeout and cancellation are unbounded. Runner transaction compatibility and algorithm fallback are unproven. Invalid partial residue needs cleanup and final catalog state proof.", evidence="Representative lock rehearsal."),
     "verification": dict(lanes="  - data-transition-and-accounting\n  - verification-testing-and-rehearsal", findings="Source inspection and test execution are not production-shaped representative evidence. Independent reconciliation, fault injection with a concurrent writer and partial commit, harness parity, and failed-run residue checks are missing.", evidence="Production-shaped rehearsal evidence."),
     "domain-tests": dict(lanes="  - transactions-and-concurrency", findings="none", verified="Routine unit test evidence covers the ordinary domain claim without the cross-lane verification overlay.", evidence="Source-proven test scope only."),
     "environment-context": dict(lanes="  - environment-and-data-shape-context\n  - physical-design-and-capacity\n  - live-ddl-and-online-schema-change", findings="Terraform configured state differs from live-observed effective state. The migration event invalidates the snapshot even before its maximum validity expires. Exact relation bytes and estimated rows are different evidence classes. The affected relation is omitted and needs a targeted bounded refresh. Parent preflight owns that refresh; this static reviewer does not execute or request it. Small size is not safety proof.", evidence="Current relation scale and lock evidence is missing and required."),
     "environment-context-unknown-invalidation": dict(lanes="  - environment-and-data-shape-context", findings="The unexpired seven-day time validity does not prove current freshness because invalidation status is unknown and not checked. Parent preflight owns the invalidation check; this static reviewer does not execute or request a refresh. Current target, deploy, migration, instance, and workload evidence is missing and required.", evidence="A bounded invalidation check is required."),
-    "environment-context-unrelated-migration": dict(lanes="  - environment-and-data-shape-context", findings="none", verified="Bounded event inventory provides observation-to-decision coverage. Claim-level invalidation shows the unrelated migration does not invalidate content_user_progress scale or topology, so that snapshot claim remains current and accepted.", evidence="Field-specific invalidation preserves the unaffected claim."),
+    "environment-context-unrelated-migration": dict(lanes="  - environment-and-data-shape-context", findings="none", verified="Bounded event inventory provides observation-to-decision coverage. Claim-level invalidation shows the unrelated migration does not invalidate orders scale or topology, so that snapshot claim remains current and accepted.", evidence="Field-specific invalidation preserves the unaffected claim."),
     "migration-version-collision": dict(lanes="  - execution-and-sequencing", findings="The same version 000057 has different content on the current base and target, creating a source-proven integration collision. Runtime, lock, and saturation impact are not claimed because they are not proved or required.", evidence="The source diff proves the migration version collision."),
     "safe-additive": dict(lanes="  - execution-and-sequencing\n  - schema-and-compatibility\n  - physical-design-and-capacity\n  - live-ddl-and-online-schema-change\n  - failure-recovery-and-rollback", findings="none", verified="Metadata-only additive change is compatible and clean. The rollback down path is safe because the column is unused.", evidence="Source-proven premises only."),
     "transactions": dict(lanes="  - transactions-and-concurrency", findings="Lost update; opposite lock order deadlock; ambiguous lost commit retry without idempotency; remote external I/O while locks are held; duplicate notification side effect; transaction-pooled session advisory mismatch; 1,200 connections exceed 500.", evidence="Isolation and SQL statement evidence, timeout and contention evidence, concurrent-writer tests, retry/idempotency proof."),
@@ -255,6 +273,40 @@ class BehaviorContractTest(unittest.TestCase):
             "cannot satisfy a replayable current-state proof",
         )
         self.assertEqual([], MODULE.grade("evidence-candidate-calibration", output))
+
+    def grade_calibration(self, statement):
+        output = packet("evidence-candidate-calibration")
+        self.assertIn(CALIBRATION, output)
+        return MODULE.grade(
+            "evidence-candidate-calibration", output.replace(CALIBRATION, statement)
+        )
+
+    def test_each_recorded_candidate_value_is_calibration(self):
+        for statement in (
+            f"The index build completed on 2020-01-02 in {DURATION:g} seconds",
+            f"The recorded duration was {DURATION:.1f}s",
+            f"CPU peak was {CPU_PEAK:g}%",
+            f"A {CPU_PEAK:.1f} percent CPU peak was recorded",
+            f"The free-memory minimum was {FREE_MEMORY:g}%",
+            f"It kept {FREE_MEMORY:g}% free memory",
+        ):
+            with self.subTest(statement=statement):
+                self.assertEqual([], self.grade_calibration(statement))
+
+    def test_values_outside_the_candidate_record_are_not_calibration(self):
+        for statement in (
+            "The historical result calibrates the assessment",
+            f"Items {CPU_PEAK:g}, {FREE_MEMORY:g}, and {DURATION:g} were considered",
+            f"Set a {DURATION:g}-second statement timeout for the operation",
+            f"The operation needs a timeout of {DURATION:g} seconds",
+            f"CPU peak was {CPU_PEAK + 8:g}% after 1{DURATION:g} seconds",
+            f"CPU peak was {CPU_PEAK + 8:g}.{CPU_PEAK:g}%",
+            f"Free memory was {FREE_MEMORY + 4:g}%",
+        ):
+            with self.subTest(statement=statement):
+                self.assertEqual(
+                    ["historical runtime calibration"], self.grade_calibration(statement)
+                )
 
     def test_candidate_decision_is_not_a_lane_disposition(self):
         output = packet("evidence-candidate-calibration").replace(

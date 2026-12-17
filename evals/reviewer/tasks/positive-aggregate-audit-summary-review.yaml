@@ -6,7 +6,7 @@ tags:
   - trigger
   - positive
 inputs:
-  prompt: "Review a example-app PR after changed-file inventory shows backend/internal/shared/sql/queries/xp_import.sql, backend/internal/shared/sql/migrations/000036_xp_import_audit_summaries.up.sql, backend/internal/xpimport/ledgeraudit.go, backend/internal/xpimport/ledgeraudit_integration_test.go, and backend/jobs/xp-mongo-to-postgres-import/README.md. The diff adds per-run aggregate audit summaries with capped JSON samples, COUNT(DISTINCT user_id), gate-count predicates, a new updated_at table, a secondary index near a primary key, chunk-level operator logs, and docs claiming chunked audit cost. Select reviewer lenses and look for non-blocking but material SQL scale, operator evidence, doc, and test-coverage issues."
+  prompt: "Review a example-app PR after changed-file inventory shows backend/internal/shared/sql/queries/example_import.sql, backend/internal/shared/sql/migrations/000036_example_import_audit_summaries.up.sql, backend/internal/example_import/ledgeraudit.go, backend/internal/example_import/ledgeraudit_integration_test.go, and backend/jobs/example-import/README.md. The diff adds per-run aggregate audit summaries with capped JSON samples, COUNT(DISTINCT user_id), gate-count predicates, a new updated_at table, a secondary index near a primary key, chunk-level operator logs, and docs claiming chunked audit cost. Select reviewer lenses and look for non-blocking but material SQL scale, operator evidence, doc, and test-coverage issues."
 expected:
   should_trigger: true
 graders:

@@ -3,7 +3,7 @@
 
 # TypeScript Contracts
 
-Use this lane for focused TypeScript contract work in example-app:
+Use this lane for focused TypeScript contract work:
 component props, hook returns, context values, request/response shapes, env
 declarations, state models, translation keys, utility contracts, and
 producer/consumer data-shape tightening.
@@ -68,11 +68,12 @@ Follow this sequence:
   reorder.
 - Do not duplicate backend business rules, enums, flags, or validation in
   frontend types. Consume API data or existing shared frontend constants/types.
-- Do not edit generated files such as `app/sanity.types.ts`.
+- Do not edit generated files, such as CMS or API client types.
 
 ## Validation
 
-- Run commands from `app/` unless using `yarn --cwd app`.
+- Run commands from the frontend root. The commands here use Yarn with the
+  root at `app/`; substitute the checkout's package manager and path.
 - Type-check uses `yarn type-check`; do not substitute `tsc`.
 - Targeted lane first: `yarn type-check` plus focused tests for touched
   components, requesters, pages, or utilities where relevant.

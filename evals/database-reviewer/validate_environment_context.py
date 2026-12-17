@@ -231,6 +231,8 @@ def validate_snapshot(
     limit = data["collection_bounds"]["relation_limit"]
     if listed != len(rows) or listed > limit or listed + omitted != total:
         raise ValidationError("relation listing/count/limit invariants do not match")
+    if omitted and listed != limit:
+        raise ValidationError("relations were omitted before the listing reached its limit")
     for index, row in enumerate(rows):
         for field in (
             "total_bytes", "heap_bytes", "index_bytes", "toast_bytes", "auxiliary_bytes"

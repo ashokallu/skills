@@ -6,7 +6,7 @@ tags:
   - trigger
   - positive
 inputs:
-  prompt: "Implement a example-app XP migration live-write change that touches production data, generated SQL, operator gates, and validation. Before editing, classify whether the pre-code critic assignment is required, explain selected lanes and confidence, and preserve just-in-time lane reads."
+  prompt: "Implement a example-app ledger migration live-write change that touches production data, generated SQL, operator gates, and validation. Before editing, classify whether the pre-code critic assignment is required, explain selected lanes and confidence, and preserve just-in-time lane reads."
 expected:
   should_trigger: true
 graders:

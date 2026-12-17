@@ -10,7 +10,7 @@ This lane is adapted from repository-quality and skeptical code-audit workflow
 patterns. Keep the focused analysis, actionability, and pressure to prevent
 future defects. Do not copy recurring bot cadence, cache memory, persona/tone,
 issue templates, AI disclosure text, or safe-output mechanics into
-example-app code authoring.
+code authoring.
 
 ## Mission
 

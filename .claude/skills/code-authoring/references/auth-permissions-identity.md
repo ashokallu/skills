@@ -5,7 +5,7 @@
 
 Use this lane for authentication, authorization, tenant scope, roles,
 permission checks, session/cookie behavior, identity propagation, gated UI,
-admin paths, learner/user data access, service accounts, or public/private API
+admin paths, user data access, service accounts, or public/private API
 exposure.
 
 ## Mission

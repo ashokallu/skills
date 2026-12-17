@@ -1,17 +1,14 @@
 ---
 name: jira-ticket-writer
-description: "Writes well-structured Jira tickets using the team's official issue-type templates (Story, Task, Bug, Epic, Initiative, Risk, Collaboration), then files them in the the organization Learn (DEMO) Jira project once the user approves. Use this skill whenever the user wants to raise, write, draft, file, or log a Jira ticket, issue, story, bug, epic, or task — and also when they describe a piece of work, a defect, or a plan in a way that clearly wants to become a ticket (\"we need to fix X\", \"can you write this up for the backlog\", \"turn this into a ticket\"), even if they never say the word \"Jira\"."
+description: "Writes well-structured Jira tickets using the team's official issue-type templates (Story, Task, Bug, Epic, Initiative, Risk, Collaboration), then files them in the configured Jira project once the user approves. Use this skill whenever the user wants to raise, write, draft, file, or log a Jira ticket, issue, story, bug, epic, or task — and also when they describe a piece of work, a defect, or a plan in a way that clearly wants to become a ticket (\"we need to fix X\", \"can you write this up for the backlog\", \"turn this into a ticket\"), even if they never say the word \"Jira\"."
 ---
 
 <!-- markdownlint-disable MD013 -->
-<!--
-Last verified: 2026-08-10
--->
-
 # Jira Ticket Writer
 
 Turns a rough description of work into a ticket that matches the team's agreed
-templates, then files it in the the organization Learn (`DEMO`) Jira project.
+templates, then files it in the configured Jira project. `DEMO` is the
+placeholder project key in this skill.
 
 The value here is structure and honesty. A ticket that follows the template is
 easier to estimate, pick up, and close — and a ticket that clearly marks what
@@ -20,34 +17,35 @@ filled with plausible fiction.
 
 ## Prerequisites
 
-Drafting works anywhere. Filing needs the team's Jira MCP server, which this
-repository declares in `.mcp.json` at the root. Claude Code prompts for
-approval per project directory, so each new worktree asks again.
+Drafting works anywhere. Filing needs a Jira MCP server that the user has
+configured and enabled. A project can declare one in `.mcp.json` at the root.
+Claude Code prompts for approval per project directory, so each new worktree
+asks again.
 
-The server authenticates with a personal bearer token read from
-`JIRA_MCP_TOKEN` in the environment. Export it from your shell profile
+The examples assume the server reads a personal bearer token from
+`JIRA_MCP_TOKEN` in the environment. Use the variable name your server
+configuration references. Export it from your shell profile
 (`~/.zshrc` or equivalent):
 
 ```sh
 export JIRA_MCP_TOKEN=<your token>
 ```
 
-The shell profile is the right home for it rather than the repo's `.envrc`.
-`.envrc` is gitignored and per-clone, so a token set there is absent from every
+Prefer the shell profile to a repository `.envrc`. An `.envrc` is usually
+gitignored and per-clone, so a token set there is absent from every
 worktree under `tmp/worktrees/`, while `.mcp.json` is tracked and present in
 all of them — the combination fails only in worktrees, which is the harder bug
 to recognise.
 
-`Pending Verification`: how a token is issued is an internal process, and this
-setup has not yet been confirmed end to end by anyone other than its author.
-Ask the team for the current route rather than guessing.
+Token issuance differs by organization. Follow the approved process, or ask the
+user for the current route rather than guessing.
 
 Tool names in this document are written bare (`jira_create_issue`). The real
-names are namespaced by server name, so with this repository's `.mcp.json` the
+names are namespaced by server name, so with a server named `jira` the
 create call is `mcp__jira__jira_create_issue`. If someone has the server
 configured under a different name, the prefix changes and the bare names do
-not. A `jira` server defined in personal config at local scope overrides this
-repository's `.mcp.json` entirely, since local scope outranks project scope and
+not. A `jira` server defined in personal config at local scope overrides the
+project's `.mcp.json` entirely, since local scope outranks project scope and
 entries are never merged.
 
 Two different failures, with different responses:
@@ -64,9 +62,9 @@ Two different failures, with different responses:
 
 ## Project
 
-**Default to `DEMO` (the organization Learn).** This is the team's project and effectively
-all tickets belong there, so don't ask which project unless there's a reason
-to.
+**Default to the project's documented key.** Look in the repository instructions,
+then `JIRA_PROJECT_KEY`. This skill writes that key as `DEMO`. If neither source
+names one, ask once and reuse the answer.
 
 Still show `Project: DEMO` in the draft rather than filing silently — a visible
 default can be corrected in one word, an invisible one gets discovered after
@@ -132,16 +130,16 @@ correct them:
 - **Issue type** — as above.
 
 **Labels are not inferred.** Apply only labels the user has explicitly named.
-DEMO's label vocabulary is inconsistent and largely ad hoc, so a
+Label vocabularies are often inconsistent and ad hoc, so a
 plausible-looking guess is more likely to be wrong than right — and a wrong
 label quietly skews whatever board or filter depends on it. If a label seems
 like it would help, suggest it in the draft and let the user confirm.
 
-Labels actually in use on DEMO, for recognising rather than guessing: `Learn`,
-`infrastructure`, `terraform`, `test`, `documentation`, `coordination`,
-`Sanity`, `Alerts`, plus workstream labels such as `md-serving`,
-`data-migration`, `legacy-decommission`, `genesis`, `SP/EP`. Bugs additionally
-carry paired `Impact:*` and `Severity:*` labels.
+To recognise existing labels rather than guess, read them from comparable recent
+tickets with `jira_search`. Typical examples are `infrastructure`, `terraform`,
+`test`, `documentation`, and workstream labels such as `data-migration`. Some
+projects also require paired labels on Bugs, such as `Impact:*` and
+`Severity:*`.
 
 Facts that aren't in the conversation must never be invented. Write `[TBC]`
 instead, and list what's missing under the draft so the user can fill it in:
@@ -197,7 +195,7 @@ Never infer who owns something. Use `[TBC]` and ask.
 
 **The Jira MCP tools accept Markdown and convert it to Jira wiki markup
 themselves.** Sending wiki markup gets double-converted and renders wrongly.
-This has bitten the team more than once, so it is worth being precise about:
+It is worth being precise about:
 
 | Intent | Write this (Markdown) | Do NOT write | Why the wrong one breaks |
 |---|---|---|---|
@@ -243,8 +241,8 @@ Once the user approves, create the issue with `jira_create_issue`.
 
 - Set the type-specific fields (Environment for Bugs, parent Epic link where
   relevant) rather than burying that detail in the description.
-- **Don't assume the priority vocabulary.** It varies by issue type on DEMO — a
-  Task create was rejected for `Medium`, while Bugs carry `High`. An unaccepted
+- **Don't assume the priority vocabulary.** It can vary by issue type: a
+  Task may reject `Medium` while a Bug accepts `High`. An unaccepted
   value fails the whole create call. Resolve the accepted values with
   `jira_get_field_options` or `jira_search_fields` *before* presenting the
   draft, so the priority shown is one the server will take. If a value is
@@ -252,13 +250,13 @@ Once the user approves, create the issue with `jira_create_issue`.
   a working one — approval covers what was shown, and quietly filing a
   different priority means the ticket that exists is not the ticket the user
   agreed to.
-- **Story points live on `customfield_10002`** on DEMO — the field named
-  `Story Points`. Do not pick a field by name alone: the instance also carries
-  `Story point estimate` (`customfield_46115`), `Story Points (Actual)`
-  (`customfield_46305`), `Original story points` (`customfield_14302`) and
-  `Epic Story Points` (`customfield_21003`), and writing to the wrong one
-  achieves nothing visible on the board. The scale in practice runs 1–5 for
-  most Stories and Tasks, with 8 and 13 reserved for genuinely large items.
+- **Story points live on a custom field whose ID differs per instance.** Resolve
+  it with `jira_search_fields`. Do not pick a field by name alone: an instance
+  can also carry `Story point estimate`, `Story Points (Actual)`, `Original
+  story points`, and `Epic Story Points`, and writing to the wrong one achieves
+  nothing visible on the board. Read a comparable ticket that shows points on
+  the board to confirm which `customfield_<id>` is populated. A common scale
+  runs 1–5 for most Stories and Tasks, with 8 and 13 for genuinely large items.
   Check comparable tickets before pointing rather than assuming a generic
   Fibonacci reading.
 - **Sprint assignment is a separate call.** `jira_create_issue` cannot set the
@@ -299,19 +297,20 @@ on an ambiguous "thanks".
 Read the one matching the chosen type, from `references/`:
 
 - `references/story.md` — worked example: surfacing a short-form video feed on
-  the Learn homepage
-- `references/task.md` — hosting GitHub Actions test artefacts via Tessen
+  the homepage
+- `references/task.md` — hosting GitHub Actions test artefacts on an internal
+  artefact host
 - `references/bug.md` — expired session returning HTTP 500 instead of the
   logged-out homepage
 - `references/epic.md` — decommissioning legacy Example App infrastructure
-- `references/initiative.md` — moving Learn to unattended multi-daily releases
+- `references/initiative.md` — moving Example App to unattended multi-daily releases
 - `references/risk.md` — single-person coverage of release tooling
 - `references/collaboration.md` — standing up app.test.example.com across
-  Learn, PRE and Ops
+  Example App, Networking and Platform
 
-These are the Learn team's own templates. The worked examples are drawn from
-real Example App work so the shape of a good ticket is recognisable, and
-names are left as `[TBC]` deliberately — fill in the real ones per ticket
+The worked examples use a fictional Example App so the shape of a good ticket is
+recognisable. Replace them with the team's own templates when it has them.
+Names are left as `[TBC]` deliberately — fill in the real ones per ticket
 rather than copying whoever appears in the template.
 
 ## Maintaining this skill
@@ -329,5 +328,5 @@ raised afterwards:
 - Field IDs, priority vocabularies, and label sets drift. Re-check them against
   the live instance (`jira_search_fields`, `jira_get_field_options`) before
   changing what this file asserts about them, rather than editing from memory.
-- Update `Last verified` above when the workflow, field IDs, or tool names
-  change, and note what you checked in the PR description.
+- When the workflow, field lookup, or tool names change, note what you checked
+  in the PR description.

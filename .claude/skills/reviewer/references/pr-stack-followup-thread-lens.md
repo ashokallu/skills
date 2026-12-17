@@ -3,7 +3,7 @@
 
 # PR, Stack, Follow-Up, And Thread Lens
 
-Use this lens for example-app GitHub PR reviews, stacked PRs, follow-up
+Use this lens for GitHub PR reviews, stacked PRs, follow-up
 patches, PR body/title checks, unresolved review comments, prior review
 artifacts, CI/check freshness, closeout, and variance-ledger work.
 

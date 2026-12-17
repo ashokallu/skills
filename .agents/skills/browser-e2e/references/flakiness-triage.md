@@ -35,7 +35,7 @@ lines in source before running commands.
 ## When to use
 
 - A GitHub Actions E2E run is red or flaky
-- A local `e2e/pd` spec fails and the user asks for classification before a fix
+- A local `e2e` spec fails and the user asks for classification before a fix
 - A test passes on retry and someone is calling it flake without evidence
 
 ## When not to use
@@ -52,9 +52,10 @@ Use [the Playwright CLI overlay](playwright-cli-overlay.md) for the setup path.
 
 ## Repo-specific facts
 
-- The E2E suite lives at `e2e/pd/`
-- Main config is `e2e/pd/playwright.config.ts`
-- Auth-specific flows also depend on `connect-backend`
+- These are example defaults; confirm each one in the checkout
+- The E2E suite lives at `e2e/`
+- Main config is `e2e/playwright.config.ts`
+- Auth-specific flows also depend on `auth-backend`
 - Shared fixtures and page objects can break many specs at once
 - CI workflow definitions live under `.github/workflows/e2e-*.yml`
 
@@ -62,18 +63,19 @@ Use [the Playwright CLI overlay](playwright-cli-overlay.md) for the setup path.
 
 When the user asks to check or fix an environment-level E2E surface such as
 "Staging E2E", "Production E2E", or "hourly E2E", inspect the latest runs for
-the active workflow set before choosing a failing job to triage.
+the active workflow set before choosing a failing job to triage. List
+`.github/workflows` first; the file names below are examples of a typical set.
 
 Staging active workflows:
 
 - `.github/workflows/e2e-smoke-stg.yml`
-- `.github/workflows/e2e-connect-backend-regression-stg.yml`
+- `.github/workflows/e2e-regression-stg.yml`
 - `.github/workflows/e2e-visual-regression-test-stg.yml`
 
 Production active workflows:
 
-- `.github/workflows/e2e-connect-backend-smoke-prod.yml`
-- `.github/workflows/e2e-connect-backend-regression-prod.yml`
+- `.github/workflows/e2e-smoke-prod.yml`
+- `.github/workflows/e2e-regression-prod.yml`
 - `.github/workflows/e2e-visual-regression-test-prod.yml`
 
 Hourly E2E workflow:
@@ -86,12 +88,12 @@ do not contaminate the result:
 ```bash
 for workflow in \
   e2e-smoke-stg.yml \
-  e2e-connect-backend-regression-stg.yml \
+  e2e-regression-stg.yml \
   e2e-visual-regression-test-stg.yml
 do
   GH_PAGER=cat PAGER=cat LESS=FRX \
   scripts/dev/gh-auth-session.sh gh run list \
-    --repo example-org/example-app \
+    --repo <owner>/<repo> \
     --workflow "$workflow" \
     --limit 3
 done
@@ -108,8 +110,8 @@ asks for deeper health verification.
 1. Establish blast radius:
 
     ```bash
-    gh run list --repo example-org/example-app --limit 10 --workflow e2e
-    gh run view <run-id> --repo example-org/example-app --log-failed | tail -200
+    gh run list --repo <owner>/<repo> --limit 10 --workflow e2e
+    gh run view <run-id> --repo <owner>/<repo> --log-failed | tail -200
     ```
 
     If the user shares a job URL, parse `/actions/runs/<run-id>/job/<job-id>`
@@ -119,12 +121,12 @@ asks for deeper health verification.
     ```bash
     GH_PAGER=cat PAGER=cat LESS=FRX \
     scripts/dev/gh-auth-session.sh gh api \
-       repos/example-org/example-app/actions/runs/<run-id>/jobs \
+       repos/<owner>/<repo>/actions/runs/<run-id>/jobs \
        > tmp/gha-run-<run-id>-jobs.json
 
     GH_PAGER=cat PAGER=cat LESS=FRX \
     scripts/dev/gh-auth-session.sh gh run view <run-id> \
-       --repo example-org/example-app \
+       --repo <owner>/<repo> \
        --job <job-id> \
        --log-failed \
        > tmp/gha-job-<job-id>.log
@@ -147,7 +149,7 @@ asks for deeper health verification.
     artifacts cannot answer the question. Prefer saved JSON, `error-context.md`,
     traces, and screenshots first.
 
-3. For any local staging reproduction, first check whether Learn Staging is
+3. For any local staging reproduction, first check whether Staging is
    reachable from the same execution surface that will run the tests:
 
     ```bash
@@ -170,8 +172,8 @@ asks for deeper health verification.
     probe for Docker-based runs. If Chrome/browser or the user's terminal can
     reach staging but the agent sandbox cannot, report a sandbox limitation and
     keep using the reachable surface. If browser reaches staging but host shell
-    or Docker does not, report a local routing split for that surface, not Learn
-    Staging downtime.
+    or Docker does not, report a local routing split for that surface, not Staging
+    downtime.
 
 4. Match the failure against known signatures
 5. Optionally reproduce locally with `--repeat-each=10 --workers=1`
@@ -192,10 +194,10 @@ asks for deeper health verification.
 ### Smoke workflows
 
 Smoke workflows run public smoke first, then auth smoke, then authenticated
-Coveo smoke. Triage them in that order and do not let a later placeholder JSON
+search smoke. Triage them in that order and do not let a later placeholder JSON
 artifact hide an earlier failed step.
 
-For authenticated Coveo smoke:
+For authenticated search smoke:
 
 - Start with the failed step log when JSON artifacts are absent or incomplete.
 - Distinguish retry-healed tests from final failures. A title that fails first
@@ -203,7 +205,7 @@ For authenticated Coveo smoke:
   blocker.
 - If `submitHeaderSearchFromHome()` times out before reaching `/search`, inspect
   screenshot/trace for homepage modal, banner, or header-search readiness before
-  changing Coveo assertions.
+  changing search assertions.
 - If a visible `Load more` button cannot be clicked because a result-card image
   or grid subtree intercepts pointer events, treat it as a layout interaction
   regression unless trace evidence proves the test scrolled to an impossible
@@ -217,12 +219,12 @@ For authenticated Coveo smoke:
 ### Regression workflows
 
 Regression workflows have multiple lanes in one job: localization/public
-regression, auth bootstrap, auth regression, search-sorting auth, my-learning
+regression, auth bootstrap, auth regression, search-sorting auth, account-page
 auth, and unpublished-content regression. Identify the first failed lane from
 job steps, then download that lane's raw JSON artifact. A skipped workflow-run
 regression job after a manual release is not a failing E2E test.
 
-For auth regression, keep worker counts conservative. Shared learner progress
+For auth regression, keep worker counts conservative. Shared user progress
 mutation means parallel failures are often test isolation issues until proven
 otherwise.
 
@@ -241,7 +243,7 @@ Classify common VR shapes this way:
 - Small stable height-only deltas across the same public/auth page family, such
   as desktop pages moving by a few pixels or mobile pages by tens of pixels,
   are snapshot drift until diff images prove a product defect.
-- Broad production homepage/pathway/tutorial/quiz drift with large pixel ratios
+- Broad production homepage/listing/detail/form drift with large pixel ratios
   can still be snapshot drift after a real content/layout change, but inspect
   the HTML report or diff images before refreshing baselines.
 - A missing snapshot is not the same as a visual mismatch. Confirm the baseline
@@ -249,9 +251,9 @@ Classify common VR shapes this way:
 - Auth and public baselines are separate when the authenticated experience
   diverges. Do not reuse one `imageFilename` for both public and auth rows.
 
-For a baseline refresh, use the Docker snapshot container from `e2e/pd`, not a
+For a baseline refresh, use the Docker snapshot container from `e2e`, not a
 host-side Playwright run, and run it from a dedicated `origin/main`-based
-worktree instead of `local-dev-reference`. Use `local-dev-reference` only as the
+worktree instead of a shared integration branch. Use that branch only as the
 source for instructions, skills, rules, and env values copied into that E2E
 worktree. After `UPDATE_SNAPSHOTS=true`, inspect `git diff` and restore
 unrelated regenerated PNGs before committing. Finish with the same Docker
@@ -265,7 +267,7 @@ compare command using `UPDATE_SNAPSHOTS=false`.
 | `expect(page).toHaveURL` immediately after navigation                                                                                             | Test bug                                                                                  |
 | `ECONNREFUSED` or backend fetch failure                                                                                                           | Infra outage or environment issue                                                         |
 | Sandboxed `curl -I --max-time 20 https://app.staging.example.com/` cannot resolve or connect, but non-sandbox shell/browser/manual terminal works | Inconclusive sandbox network limitation; use the reachable execution surface              |
-| Non-sandbox host probe or Docker container probe cannot reach staging before a local staging run                                                  | Blocked for that execution surface: local VPN/routing/DNS issue or Learn Staging downtime |
+| Non-sandbox host probe or Docker container probe cannot reach staging before a local staging run                                                  | Blocked for that execution surface: local VPN/routing/DNS issue or Staging downtime       |
 | `401` after successful login                                                                                                                      | Auth race                                                                                 |
 | `Target page, context or browser has been closed`                                                                                                 | Test bug                                                                                  |
 | Intermittent TLS trust failure on local env                                                                                                       | Environment issue                                                                         |
@@ -273,19 +275,19 @@ compare command using `UPDATE_SNAPSHOTS=false`.
 | Stale Sanity content                                                                                                                              | Cache invalidation issue; use Sanity lane                                                 |
 | Search/results page loads but the asserted control role or heading copy drifted (`searchbox` vs labeled `combobox`, exact heading text changed)   | Test bug                                                                                  |
 | CMS-driven section renders cards but omits optional CTAs such as download buttons                                                                 | Test bug                                                                                  |
-| `EACCES` under `e2e/pd/test-results`, `.auth`, or report directories after Docker-based runs                                                      | Environmental flake                                                                       |
+| `EACCES` under `e2e/test-results`, `.auth`, or report directories after Docker-based runs                                                      | Environmental flake                                                                       |
 | `browserType.launch: Executable doesn't exist` before test logic runs                                                                             | Environmental flake                                                                       |
 | Stable visual geometry drift across many cases when baselines were refreshed from host instead of Docker/CI surface                               | Snapshot drift                                                                            |
 | Generic completion text such as `/complete/i` matches progress copy, action copy, or unrelated CTAs                                               | Test bug                                                                                  |
-| Pathway/course completion code clicks `Mark step as incomplete` while trying to progress                                                          | Test bug                                                                                  |
-| Sidebar or page chrome text such as `the organization Version:` is used as proof of pathway/mission progress                                                 | Test bug                                                                                  |
+| Multi-step completion code clicks `Mark step as incomplete` while trying to progress                                                          | Test bug                                                                                  |
+| Sidebar or page chrome text such as `Product Version:` is used as proof of step progress                                                            | Test bug                                                                                  |
 | Optional modal or chooser probes burn the full expect timeout inside repeat loops while the optional state is usually absent                      | Test bug                                                                                  |
 | A workflow finishes green but Playwright JSON contains `flaky` tests or retry-healed failures                                                     | Flaky until classified from final attempt evidence                                        |
 | Missing Firefox visual baselines while the active workflow runs only Chromium visual projects                                                     | Not an active CI blocker unless Firefox is enabled                                        |
 | Staging and production reruns share a reused `.auth` run or stale `E2E_PROJECT_ROOT` from another checkout                                        | Environmental flake                                                                       |
 | Auth visual-regression runs use ephemeral users or mismatched static credential env vars                                                          | Environmental flake                                                                       |
 | A staging auth VR title times out in `page.goto()` once, then passes on retry after the refreshed Docker compare ends `status: passed`            | Environmental flake                                                                       |
-| Coveo `Load more` is visible but a result-card image/grid subtree intercepts pointer events                                                       | Layout regression unless trace proves an impossible test scroll position                  |
+| Search `Load more` is visible but a result-card image/grid subtree intercepts pointer events                                                       | Layout regression unless trace proves an impossible test scroll position                  |
 | VR failures are stable height-only deltas across the same page family                                                                             | Snapshot drift until diff images prove a product defect                                   |
 | VR optional matrix leg fails while the standard leg passes                                                                                        | Non-blocking optional drift unless the user asks to fix optional baselines                |
 
@@ -294,13 +296,13 @@ compare command using `UPDATE_SNAPSHOTS=false`.
 - Treat copy-only selectors as suspicious when the same words appear in
   sidebars, progress text, CTAs, or toggles. In traces, confirm the matched
   locator is the intended control before calling it an app regression.
-- For course, mission, and pathway completion, terminal proof should be a
+- For multi-step flow completion, terminal proof should be a
   terminal-only signal: completion dialog, rating prompt, next-item or summary
   CTA, explicit "mark all complete" variant, or a completed-step toggle used
   only as read-only evidence. A visible `Mark step as incomplete` means the
   current step is already completed; do not recommend clicking it.
-- `the organization Version:` and other sidebar/chrome labels do not prove that a version
-  chooser, mission step, or pathway progress state is active. Require
+- `Product Version:` and other sidebar/chrome labels do not prove that a version
+  chooser, content step, or progress state is active. Require
   chooser-scoped copy, a chooser-scoped Continue CTA, a content step marker
   such as `Step x of y`, `Get Started`, or `Mark step as complete`.
 - If an optional overlay, version chooser, or dashboard tile is absent in most
@@ -361,9 +363,9 @@ skill) after you record the verdicts and evidence.
 
 ## References
 
-- `e2e/pd/playwright.config.ts`
-- `e2e/pd/global.setup.ts`
-- `e2e/pd/global.teardown.ts`
+- `e2e/playwright.config.ts`
+- `e2e/global.setup.ts`
+- `e2e/global.teardown.ts`
 - `.github/instructions/e2e-playwright-tests.instructions.md`
 - `.github/instructions/github-workflows.instructions.md`
 - `.github/workflows/e2e-*.yml`

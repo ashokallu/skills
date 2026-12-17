@@ -128,7 +128,7 @@ EXPLICIT_ACTIVE_CALLER_PATHS = %w[
   .agents/skills/reviewer/SKILL.md
   .claude/skills/reviewer/SKILL.md
   .codex/agents/reviewer.toml
-  .agents/plugins/project/agents/reviewer.md
+  .agents/plugins/project-tools/agents/reviewer.md
   .claude/agents/reviewer.md
   .github/agents/reviewer.agent.md
   .codex/skills/pr-workflow/references/review-worktree.md
@@ -148,7 +148,7 @@ end.freeze
 ACTIVE_CALLER_PATHS = (EXPLICIT_ACTIVE_CALLER_PATHS + ACTIVE_REFERENCE_PATHS).uniq.sort.freeze
 ROLE_PATHS = %w[
   .codex/agents/reviewer.toml
-  .agents/plugins/project/agents/reviewer.md
+  .agents/plugins/project-tools/agents/reviewer.md
   .claude/agents/reviewer.md
   .github/agents/reviewer.agent.md
 ].freeze
@@ -363,10 +363,21 @@ def strict_packet_scope_errors(sample, forbidden_tokens)
   forbidden_tokens.select { |token| sample.include?(token) }
 end
 
-def preservation_row_errors(body, row_ids)
-  row_ids.reject do |row_id|
-    body.include?("Instruction preservation row `#{row_id}`")
-  end
+PRESERVATION_ROW_FIELDS = [
+  "source rule",
+  "canonical owner",
+  "activation/load path",
+  "load capability",
+  "required inline fallback",
+  "coverage",
+  "disposition"
+].freeze
+
+def preservation_row_errors(body)
+  row = body[/^```text\nInstruction preservation row <stable-id>:\n(.*?)^```$/m, 1]
+  return ["row header"] unless row
+
+  PRESERVATION_ROW_FIELDS.reject { |field| row.match?(/^- #{Regexp.escape(field)}: \S/) }
 end
 
 closeout_bodies = CANONICAL_CLOSEOUT_PATHS.map do |relative|
@@ -496,21 +507,16 @@ fail_fixture("canonical closeout category order drifted") unless category_offset
   fail_fixture("database reviewer lost exact accepted scope token") unless database_skill.include?("`REVIEW_SCOPE_ACCEPTED:`") && database_skill.include?("Preserve the\ntrailing colon")
 end
 
-preservation_ledger = ROOT.join("docs/agents/instruction-preservation-ledger.md").read
-preservation_row_ids = %w[
-  reviewer-depth-common-closure
-  pr-4685-review-lane-application
-  pr-4713-coherent-and-residual-review
-  pr-4713-soft-pedal-and-edge-state
-  pr-4706-current-pr-truth
-  pr-4706-publication-gates
-  reviewer-background-read-retirement
-  reviewer-full-initial-thoroughness-primer
-  reviewer-owned-publication-and-progress
-].freeze
-missing_preservation_rows = preservation_row_errors(preservation_ledger, preservation_row_ids)
-fail_fixture("proportional-depth preservation rows missing: #{missing_preservation_rows.join(', ')}") unless missing_preservation_rows.empty?
-fail_fixture("conditional FULL primer lacks append-only supersession") unless preservation_ledger.include?("supersede only the universal-runtime portion of `reviewer-background-read-retirement`") && preservation_ledger.include?("archival-runtime disposition of `pr-4713-soft-pedal-and-edge-state`")
+# The portable repository keeps no historical ledger. The row schema that every
+# instruction move must record is owned by instruction-maintenance.
+preservation_contracts = %w[.codex .agents .claude].to_h do |runtime|
+  relative = "#{runtime}/skills/work-orchestration/references/instruction-maintenance.md"
+  [relative, ROOT.join(relative).read]
+end
+preservation_contracts.each do |relative, body|
+  missing = preservation_row_errors(body)
+  fail_fixture("instruction preservation row fields missing in #{relative}: #{missing.join(', ')}") unless missing.empty?
+end
 
 packet_doc = PACKET_DOC_PATH.read
 fail_fixture("ordinary packet carrier lost lens trigger") unless packet_doc.include?("current-target trigger") && packet_doc.include?("concrete PR surface")
@@ -797,11 +803,16 @@ expect_fixture_failure("missing-full-primer") do
   fail_fixture("ordinary FULL lost initial-review primer") unless missing_full_primer.fetch("required_work").include?("full_initial_review_primer")
 end
 
-missing_preservation_ledger = preservation_ledger.sub(
-  "Instruction preservation row `reviewer-depth-common-closure`:",
+preservation_contract = preservation_contracts.values.first
+missing_preservation_row = preservation_contract.sub(
+  "Instruction preservation row <stable-id>:",
   "Instruction preservation row removed by mutation:"
 )
-fail_fixture("missing-preservation-row negative mutation was not detected") if preservation_row_errors(missing_preservation_ledger, preservation_row_ids).empty?
+fail_fixture("missing-preservation-row negative mutation was not detected") if preservation_row_errors(missing_preservation_row).empty?
+PRESERVATION_ROW_FIELDS.each do |field|
+  mutated = preservation_contract.sub("- #{field}: ", "- removed by mutation: ")
+  fail_fixture("missing preservation field mutation was not detected: #{field}") unless preservation_row_errors(mutated) == [field]
+end
 
 progress_packet = "Verdict: PASS\nREVIEW_PROGRESS:\nPacket ends.\n"
 fail_fixture("progress-in-strict-packet negative mutation was not detected") if strict_packet_scope_errors(progress_packet, forbidden_tokens).empty?
@@ -1388,12 +1399,15 @@ expect_packet_rule!(
   packet_acceptance_result(colon_label_mutation, github_transport, review_comments_transport, target: "fixture head", mode: "STANDARD", comments: "required_if_findings"),
   "RPPA-011"
 )
-absolute_path_mutation = valid_finding_sample.sub("`fixture/path:1`", "`/absolute-fixture-path/file:1`")
-expect_packet_rule!(
-  "RPPA-011 absolute local path",
-  packet_acceptance_result(absolute_path_mutation, github_transport, review_comments_transport, target: "fixture head", mode: "STANDARD", comments: "required_if_findings"),
-  "RPPA-011"
-)
+# The roots named by docs/agents/pr-comment-conventions.md.
+%w[home Users tmp var].each do |root|
+  absolute_path_mutation = valid_finding_sample.sub("`fixture/path:1`", "`/#{root}/fixture/file:1`")
+  expect_packet_rule!(
+    "RPPA-011 absolute local path under #{root}",
+    packet_acceptance_result(absolute_path_mutation, github_transport, review_comments_transport, target: "fixture head", mode: "STANDARD", comments: "required_if_findings"),
+    "RPPA-011"
+  )
+end
 file_url_mutation = valid_finding_sample.sub("`fixture/path:1`", "file://fixture/path")
 expect_packet_rule!(
   "RPPA-011 file URL",

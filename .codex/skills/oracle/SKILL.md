@@ -6,7 +6,7 @@ description: Use Oracle browser mode for second-model repo review through a logg
 <!-- markdownlint-disable MD013 -->
 <!-- Last verified: 2026-07-03 -->
 
-# Oracle — browser only in example-app
+# Oracle — browser only
 
 Oracle bundles your prompt + selected files into one “one-shot” request so
 another model can answer with real repo context through browser automation.
@@ -14,7 +14,7 @@ Treat outputs as advisory: verify against the codebase + tests.
 
 ## Hard rule for this repo
 
-- Do not use Oracle API mode in `example-app`.
+- Do not use Oracle API mode in this project.
 - Do not rely on Oracle's engine auto-selection in this repo.
 - Always use browser mode backed by a real logged-in Chrome session over CDP.
 - Inside Codex, call Oracle through the MCP tool with `engine: "browser"` when
@@ -105,7 +105,7 @@ Important behavior from Oracle:
 
 ## Browser-only settings
 
-Oracle exposes these browser flags, but `example-app` must omit
+Oracle exposes these browser flags, but this project must omit
 `browserThinkingTime` entirely because it is not reliable here.
 
 - `--browser-model-strategy <select|current|ignore>`
@@ -155,9 +155,10 @@ Do not suggest broad refactors.
 - Prefer “just enough context” over repo dumps.
 - Verify Oracle output locally before acting on it.
 
-## Browser/CDP preflight for example-app
+## Browser/CDP preflight
 
-This repo has a verified Oracle browser setup for ChatGPT Pro:
+Use this Oracle browser setup for ChatGPT Pro when the checkout provides the
+referenced scripts. Replace `<profile-name>` with the Chrome profile you use:
 
 1. Make sure the desktop session is visible to the process that will launch
    Chrome.
@@ -166,7 +167,7 @@ This repo has a verified Oracle browser setup for ChatGPT Pro:
 printf 'DISPLAY=%s\nXAUTHORITY=%s\n' "${DISPLAY-}" "${XAUTHORITY-}"
 ```
 
-Expected on the current workstation:
+Example output:
 
 ```text
 DISPLAY=:0
@@ -178,13 +179,13 @@ process cannot launch visible Chrome. Restart the MCP server or use the CLI
 copy-profile path below from a shell that has `DISPLAY`.
 
 2. Start a CDP-safe cloned Chrome profile instead of trying to add DevTools to
-   an already-running default Chrome session. Close the real `Person 2` Chrome
+   an already-running default Chrome session. Close the real `<profile-name>` Chrome
    window first when possible, because copied Chrome lock files can cause the
    clone to exit or hand off to the already-running browser.
 
 ```bash
 bash scripts/dev/start-chrome-cdp-from-profile.sh \
-  --profile-name "Person 2" \
+  --profile-name "<profile-name>" \
   --url "about:blank" \
   --port 9222
 ```
@@ -202,7 +203,7 @@ ready.
    the cloned profile only, then recreate or relaunch the clone:
 
 ```bash
-find ~/.cache/agent-browser-cdp/google-chrome-Person_2 -maxdepth 2 \
+find "$HOME/.cache/agent-browser-cdp/google-chrome-<profile>" -maxdepth 2 \
   \( -name 'Singleton*' -o -name 'LOCK' -o -name 'lockfile' -o -name '.cdp.pid' \) \
   -print -delete
 ```
@@ -261,7 +262,7 @@ strict `OK` assertion.
 
 ```bash
 bash scripts/dev/stop-chrome-cdp.sh \
-  --pidfile ~/.cache/agent-browser-cdp/google-chrome-Person_2/.cdp.pid
+  --pidfile "$HOME/.cache/agent-browser-cdp/google-chrome-<profile>/.cdp.pid"
 ```
 
 This stops the cloned CDP browser safely without touching your primary Chrome
@@ -270,7 +271,7 @@ profile under `~/.config/google-chrome`.
 ## Working CLI path when MCP lacks the desktop
 
 Use this path when `mcp__oracle__.consult` fails with `Missing X server or
-$DISPLAY` in `~/.cache/agent-browser-cdp/google-chrome-Person_2/chrome-err.log`
+$DISPLAY` in `~/.cache/agent-browser-cdp/google-chrome-<profile>/chrome-err.log`
 or then reports `connect ECONNREFUSED 127.0.0.1:9222`. The failure means the
 Oracle MCP server was started without the desktop display environment, so its
 Chrome exits before CDP is reachable.
@@ -310,7 +311,7 @@ Why this works:
 - `--copy-profile ~/.config/google-chrome` lets Oracle own the throwaway
   browser profile and avoids the attach-metadata mismatch from
   `--browser-attach-running`.
-- The command still uses browser mode and the logged-in `Person 2` Chrome data;
+- The command still uses browser mode and the logged-in `<profile-name>` Chrome data;
   it does not use Oracle API mode.
 
 ## MCP usage rule in Codex
@@ -345,7 +346,7 @@ Useful MCP verification pattern:
 - Use `mcp__oracle__.sessions` to inspect the stored run if you need to confirm
   which session Oracle attached to or whether a browser-backed run was stored.
 
-## example-app Oracle rules
+## Project Oracle rules
 
 - Restart Codex after changing `.codex/config.toml`.
 - Never use `browserThinkingTime` in this repo. Omit it entirely from Oracle

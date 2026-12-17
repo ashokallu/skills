@@ -14,8 +14,8 @@ and auth references only after the task shape is known.
 
 ## First Reads
 
-Before repo-facing GitHub work, read `AGENTS.md`, then `GEMINI.md`, then
-`repo.md`, then this skill, if you have not already read them in this checkout.
+Before repo-facing GitHub work, read `AGENTS.md`, then `GEMINI.md` when
+present, then `repo.md`, then this skill, if you have not already read them in this checkout.
 Those are live file reads; pasted context, memory, or previous sessions do not
 replace them.
 

@@ -3,7 +3,7 @@
 
 # Council Planning
 
-Use this skill when a broad example-app planning question needs several
+Use this skill when a broad repository planning question needs several
 harnesses to produce independent plans, cross-review each other, steal the best
 ideas, and then review or aggregate the final documents.
 
@@ -107,7 +107,7 @@ changed unrelated files.
 
 ## Captured Output Contract
 
-Many example-app harness wrappers capture the final assistant message into
+Many harness wrappers capture the final assistant message into
 the requested output path. Therefore every document-producing prompt must make
 the output contract explicit:
 
@@ -549,7 +549,7 @@ that could change how results are interpreted.
 
 ## Phase 1: Fan Out Independent Plans
 
-1. Start from the current root branch, usually `local-dev-reference`, but cut each
+1. Start from the current root branch, but cut each
    harness worktree from `main` unless the user says otherwise.
 2. Preflight the root checkout and existing worktrees:
 

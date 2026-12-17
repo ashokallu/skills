@@ -237,12 +237,12 @@ touching files. Do not let `comments-worktree`, `local-ci-checks`, or
   to ordinary author replies.
 - When a PR comment depends on code evidence, cite the repository-relative
   path and include the most useful file, symbol, constant, query, or endpoint
-  reference. Always use repository-relative paths (e.g. `app/data/quiz.ts`)
+  reference. Always use repository-relative paths (e.g. `app/data/example.ts`)
   rather than absolute local file paths (e.g. `file:///home/...`), which leak
   machine-local details and create dead links on GitHub.
 - When referencing files alongside line numbers, wrap the entire file path and
   line numbers together inside a single backtick block (e.g.
-  `` `app/components/templates/QuizContent/QuizAnswerList.tsx:74, 100` ``) so it
+  `` `app/components/example/ExampleList.tsx:74, 100` ``) so it
   formats and highlights neatly as a single code unit.
 - Reply via the active runtime's GitHub review-comment reply tool using the
   numeric `commentId` of the root comment in the thread. Resolve via the active
@@ -648,5 +648,5 @@ only adds reviewer-facing push prerequisites:
 - `github-workflow` `references/pr-operations.md` skill — PR metadata and status-check primitives
 - `references/ci-worktree.md` skill — clean worktree reproduction and sync-back discipline
 - `AGENTS.md` — dirty-worktree and repo `tmp/` discipline
-- `CLAUDE.md` — mirrored-skill maintenance and local workflow rules
+- `CLAUDE.md` (when present) — mirrored-skill maintenance and local workflow rules
 - `.github/copilot-instructions.md` — repo workflow and validation expectations

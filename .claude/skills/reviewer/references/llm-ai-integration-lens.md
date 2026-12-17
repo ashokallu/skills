@@ -48,7 +48,7 @@ and cost/usage logging are all in-scope evidence at the reviewed head.
   schema-valid-but-invariant-violating responses handled as decided states, or
   swallowed into defaults that keep the happy path green?
 - Do prompts, logs, error reports, or third-party payloads carry secrets,
-  tokens, internal URLs, PII, or learner records?
+  tokens, internal URLs, PII, or user records?
 - Can retries or stream reconnects double-apply a side effect triggered by a
   completion, with no idempotency key?
 - Are per-request and aggregate token/cost caps enforced in code, and can a
@@ -66,7 +66,7 @@ and cost/usage logging are all in-scope evidence at the reviewed head.
 
 Promote to formal findings: reachable prompt injection into tool calls or
 data access, unvalidated output reaching execution/persistence/rendering,
-secret or learner-data leakage into prompts or vendor payloads, unbounded
+secret or user-data leakage into prompts or vendor payloads, unbounded
 retry/cost loops, and silent fabricated-or-stale content substitution on paths
 users trust as fresh. Keep style preferences about prompt wording, model
 choice within approved providers, and speculative injection paths with no

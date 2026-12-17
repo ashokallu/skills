@@ -36,14 +36,14 @@ permissions, model selection, logical-session identity, and result readback.
   - Codex task/thread: user-visible work ownership
   - tmux session: operating-system process and terminal lifetime
   - tmux pane: exact input/output target
-  - wrapper alias: Learn thread or lane ownership
+  - wrapper alias: project thread or lane ownership
   - harness session or conversation ID: model-side continuation
 - Do not use tmux as a replacement for the parent agent's ownership of waits,
   terminal-state readback, or user notification.
 
 ## Private Socket
 
-Use one private socket for Learn agent sessions. Never depend on the user's
+Use one private socket for project agent sessions. Never depend on the user's
 personal tmux configuration or default server.
 
 ```bash
@@ -309,6 +309,6 @@ and bounded-wait ideas from
 It deliberately fixes the source's mixed `-S`/`-L` examples and does not use
 its socket-unaware wait helper.
 
-Do not import a general tmux agent framework here. Learn's existing wrappers
+Do not import a general tmux agent framework here. Existing project wrappers
 already own harness permissions, aliases, output artifacts, budgets, and
 timeouts; a second orchestration engine would create conflicting truth.

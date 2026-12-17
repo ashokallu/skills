@@ -8,7 +8,7 @@ description: Use when installing, setting up, doctoring, changing, auditing, exp
 
 # Claude Code Configuration
 
-Use this skill for Claude Code configuration work in example-app. Keep the
+Use this skill for Claude Code configuration work in a repository. Keep the
 work split by scope: shared project defaults belong in committed files; secrets
 and personal experiments belong in local ignored files.
 
@@ -19,11 +19,11 @@ setting may have changed:
 
 1. `.claude/settings.json` - committed project defaults.
 2. `.claude/settings.local.json` - local ignored overrides; never copy secrets.
-3. `.mcp.json` - project MCP server inventory.
-4. `docs/claude-code-local-configuration.md` - rationale for env and MCP
-   defaults.
-5. `docs/claude-code-guide.md` - repo Claude layers: `CLAUDE.md`,
-   `.claude/rules`, `.claude/agents`, and `.claude/skills`.
+3. `.mcp.json` - project MCP server inventory, when present.
+4. Project docs on Claude settings, when present, for the rationale behind env
+   and MCP defaults.
+5. The repo Claude layers: `CLAUDE.md` (when present), `.claude/rules`,
+   `.claude/agents`, and `.claude/skills`.
 6. Current Claude docs for drift-prone settings:
    - `https://code.claude.com/docs/en/settings`
    - `https://code.claude.com/docs/en/env-vars`
@@ -43,8 +43,8 @@ turn, mark it `Pending Verification` or fetch the current source.
 - Local settings override project settings. Use local overrides for experiments
   such as `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=0`.
 - Do not commit machine-specific values unless the team has intentionally
-  standardized them. The current shared Claude Code path uses the Claude
-  Enterprise plan, so do not add repo-level `ANTHROPIC_BASE_URL` or
+  standardized them. Each user signs in with their own Claude account or
+  plan, so do not add repo-level `ANTHROPIC_BASE_URL` or
   `ANTHROPIC_AUTH_TOKEN` defaults.
 - Do not move token names from `.mcp.json` into real token values. MCP headers
   should reference env placeholders such as `${GITHUB_PAT_TOKEN}`.
@@ -54,7 +54,7 @@ turn, mark it `Pending Verification` or fetch the current source.
 ## Current Project Defaults
 
 The committed Claude project config is optimized for low MCP context cost,
-Claude Enterprise compatibility, and repo productivity:
+per-user sign-in, and safe opt-in tooling:
 
 - `CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS=1` in project settings because the
   shared default strips beta headers and beta schema fields.
@@ -64,11 +64,17 @@ Claude Enterprise compatibility, and repo productivity:
   models in normal repo sessions.
 - `ENABLE_CLAUDEAI_MCP_SERVERS=false` to keep Gmail/Calendar/Drive-style
   account MCPs out of repo sessions.
-- `enableAllProjectMcpServers=false` with an explicit allowlist. Enabled by
-  default: `github`, `gopls`, `context7_remote`, `parallel-search`, and
-  `google-developer-knowledge`.
-- Heavy or task-specific MCPs stay disabled by default: Sentry, TypeScript LSP,
-  staging Google Cloud, staging Mongo, local SQL, and local Redis.
+- `enableAllProjectMcpServers=false` with an empty `enabledMcpjsonServers`
+  list. Each user opts in to the servers they need through
+  `.claude/settings.local.json`.
+- The `allow` list covers read-only inspection only. Network, package,
+  container, Git write, external-write, web search/fetch, MCP tool, and
+  `Agent` (subagent dispatch) calls prompt by default; users who want
+  non-prompted access can opt in through `.claude/settings.local.json`. The
+  `deny` list blocks destructive commands.
+- A `PreToolUse` hook runs the destructive-command guard from
+  `scripts/dev/agent-destructive-command-guard.py`. Install that script before
+  copying the hook to another repository.
 - `MAX_MCP_OUTPUT_TOKENS`, `MCP_TIMEOUT`, and `MCP_TOOL_TIMEOUT` bound noisy or
   stalled MCP interactions.
 - `CLAUDE_CODE_SUBPROCESS_ENV_SCRUB=1` and
@@ -76,6 +82,31 @@ Claude Enterprise compatibility, and repo productivity:
 - `CLAUDE_CODE_ATTRIBUTION_HEADER=0` keeps Claude Code request metadata small
   and improves prompt-cache stability.
 - The status line should stay short and context-oriented.
+
+## Optional Format-On-Edit Hook
+
+Formatting edits automatically runs project tooling, so it is opt-in. Review
+`scripts/dev/claude-format-on-edit.sh` against the repository's layout and
+package manager, then add the hook to `.claude/settings.local.json`:
+
+```json
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash -c 'test -n \"$CLAUDE_PROJECT_DIR\" || exit 0; bash \"$CLAUDE_PROJECT_DIR/scripts/dev/claude-format-on-edit.sh\"'",
+            "timeout": 45
+          }
+        ]
+      }
+    ]
+  }
+}
+```
 
 ## MCP Context Workflow
 
@@ -109,8 +140,8 @@ After editing:
 
 ```bash
 node -e "for (const f of ['.claude/settings.json','.claude/settings.local.json']) JSON.parse(require('fs').readFileSync(f,'utf8'))"
-markdownlint-cli2 docs/claude-code-local-configuration.md
-git diff --check -- .claude/settings.json docs/claude-code-local-configuration.md
+markdownlint-cli2 <changed-doc>
+git diff --check -- .claude/settings.json <changed-doc>
 ```
 
 Run the Markdown lint only when the doc changed. If `markdownlint-cli2` is not
@@ -119,7 +150,7 @@ available, say so and use `git diff --check` plus careful review.
 Secret scan commit-ready files before handoff:
 
 ```bash
-rg -n "sk-[A-Za-z0-9]{20,}|ANTHROPIC_AUTH_TOKEN\\\": \\\"sk|GITHUB_PAT_TOKEN|GOOGLE_MCP_ACCESS_TOKEN|CONTEXT7_API_KEY|PARALLEL_SEARCH_API_TOKEN|DEVELOPERKNOWLEDGE_API_KEY" .claude/settings.json docs/claude-code-local-configuration.md
+rg -n "sk-[A-Za-z0-9]{20,}|ANTHROPIC_AUTH_TOKEN\\\": \\\"sk|GITHUB_PAT_TOKEN|GOOGLE_MCP_ACCESS_TOKEN|CONTEXT7_API_KEY|PARALLEL_SEARCH_API_TOKEN|DEVELOPERKNOWLEDGE_API_KEY" .claude/settings.json <changed-doc>
 ```
 
 This scan should not inspect `.claude/settings.local.json` unless the user asks;
@@ -131,32 +162,32 @@ When asked to install, set up, or doctor Claude Code for a user:
 
 1. Install Claude Code on macOS or Linux when `claude --version` is missing.
 2. Do not require `scripts/dev/agent-collab-vpn-smoke.sh` before Claude Code
-   checks. Claude Code uses the Claude Enterprise plan for this repo. VPN can
-   still be required for repo services, staging, or Copilot LiteLLM calls, but
+   checks. VPN can still be required for private services, staging, or a
+   private model gateway, but
    it is not a Claude Code auth prerequisite.
 3. Preserve `.claude/settings.local.json` if it exists, but do not create a
-   dummy `ANTHROPIC_AUTH_TOKEN` file for Enterprise setup. If a local file still
+   dummy `ANTHROPIC_AUTH_TOKEN` file during setup. If a local file still
    contains `ANTHROPIC_AUTH_TOKEN`, treat it as sensitive local state and do not
-   print it. Tell the user that a stale local token can shadow Claude Enterprise
-   auth and may need to be removed locally if Enterprise login keeps failing.
-4. Run a small Enterprise smoke test before doctoring when possible:
+   print it. Tell the user that a stale local token can shadow account
+   auth and may need to be removed locally if login keeps failing.
+4. Run a small smoke test before doctoring when possible:
 
    ```bash
    scripts/dev/agent-call-claude.sh --profile haiku --tool-mode none \
      --timeout-sec 180 --no-session-persistence \
-     --prompt 'Smoke test only. Reply exactly: claude-enterprise-haiku-ok'
+     --prompt 'Smoke test only. Reply exactly: claude-haiku-ok'
    ```
 
-   Treat exit code 0 plus the exact `claude-enterprise-haiku-ok` response as
+   Treat exit code 0 plus the exact `claude-haiku-ok` response as
    the smoke pass condition.
 
    If the smoke hangs or fails, inspect the wrapper diagnostic before
    concluding Claude is unavailable.
 5. Run `claude doctor` after Claude Code is installed and the smoke path is
-   reachable. If the user is not logged in to Claude Enterprise, stop and ask
+   reachable. If the user is not logged in to Claude, stop and ask
    them to complete `claude auth` or the interactive login flow locally.
-   Claude Code 2.1.140 does not expose a `claude doctor --yes` or
-   `--non-interactive` flag. If the runtime provides terminal control tools,
+   Check `claude doctor --help` before assuming a `--yes` or
+   `--non-interactive` flag exists. If the runtime provides terminal control tools,
    run `claude doctor` in async/background terminal mode so the agent receives a
    terminal ID immediately. Do not run it as a sync terminal command in Copilot
    because Claude Code may print diagnostics and then wait at
@@ -200,7 +231,7 @@ personal opt-in.
 
 Use user/global settings for:
 
-- preferences that should apply outside example-app
+- preferences that should apply outside this repository
 - user-level MCPs unrelated to this repository
 - personal plugin choices
 
@@ -208,7 +239,7 @@ Use user/global settings for:
 
 Keep configuration changes aligned with the repo's Claude layering:
 
-- `CLAUDE.md` is the global project guidance loaded every session.
+- `CLAUDE.md` (when present) is the global project guidance loaded every session.
 - `.claude/rules/` contains path-scoped domain rules.
 - `.claude/agents/` contains Claude project subagents.
 - `.claude/skills/` contains reusable workflows. Add a skill here only when the

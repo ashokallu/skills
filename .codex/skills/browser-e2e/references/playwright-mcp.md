@@ -12,7 +12,7 @@ verify which build serves the browser.
 ## Purpose
 
 Use this skill when Playwright MCP browser tools are available and you
-need a deterministic authenticated session for local example-app work.
+need a deterministic authenticated session for local application work.
 
 This skill complements `.agents/skills/vscode-integrated-browser/SKILL.md`.
 That VS Code skill remains current for Copilot.
@@ -26,7 +26,7 @@ The deterministic local-auth rule is:
    session
 
 Use `https://app.local.example.com:8443/` only as a legacy fallback when you are
-explicitly debugging the old connect-backed surface. It is no longer the default
+explicitly debugging the old auth-backend surface. It is no longer the default
 local auth entry point.
 
 ## Instruction file routing
@@ -46,7 +46,7 @@ Apply this skill when the task mentions:
 
 - browser MCP tools
 - Playwright MCP
-- local UI verification on example-app
+- local UI verification on the application
 - login on app-local
 - authenticated UI work on `:4443`
 - local browser debugging in this runtime
@@ -54,20 +54,20 @@ Apply this skill when the task mentions:
 
 ## Non-negotiable rules
 
-- **Run local example-app services from `local-dev-reference`, not `main`.**
-  This service-hosting rule does not allow E2E test execution or baseline
-  generation in `local-dev-reference`; run E2E commands from an `origin/main`-
-  based worktree and use `local-dev-reference` only as the source of service,
+- **Run local services from the branch the project documents for them.** When
+  that is a shared integration branch, it does not allow E2E test execution or
+  baseline generation there; run E2E commands from an `origin/main`-based
+  worktree and use the integration branch only as the source of service,
   instruction, skill, rule, and env-value references.
-- **Start connect-backend dependencies before local auth.**
+- **Start auth-backend dependencies before local auth.**
 - **Start local auth on `:4443` first.**
 - **Always prove the session with `:4444/api/users/me` before trusting the UI.**
 - **Use `:8443` only when intentionally reproducing legacy local-auth behavior.**
-- **For local dev auth, prefer the static credentials in `e2e/pd/.env.local`.**
+- **For local dev auth, prefer the static credentials in `e2e/.env.local`.**
 - **For visual regression auth, always use static test-user credentials; do not
-  create fresh Genesis users.**
-- **Only create a fresh Genesis user through the staging bootstrap path in
-  `e2e/pd`, and only for regression-test or auth-flow debugging when reusable
+  create fresh auth users.**
+- **Only create a fresh auth user through the staging bootstrap path in
+  `e2e`, and only for regression-test or auth-flow debugging when reusable
   auth is unavailable.**
 - Prefer the same Playwright MCP page/context for login, auth probe, and
   follow-up navigation.
@@ -76,60 +76,60 @@ Apply this skill when the task mentions:
 
 ## Local Stack Preconditions
 
-Genesis auth is still built in the sibling `connect-backend` checkout. Even
-though login starts from example-app unified login on `:4443`, local dev and
-staging Learn both use Genesis staging auth services. Local auth depends on
-connect-backend services and its dependencies being available.
+This example keeps the auth backend in a separate `auth-backend` checkout. Even
+though login starts from the application's unified login on `:4443`, local dev
+and staging can both use the staging identity provider. Local auth depends on
+auth-backend services and their dependencies being available. Take the service,
+container, and start-command names from that checkout's documentation.
 
-Use the sibling checkout beside the main example-app checkout:
+Point at that checkout explicitly:
 
 ```bash
-CONNECT_BACKEND_ROOT="$(cd "$(dirname "$(git rev-parse --path-format=absolute --git-common-dir)")/../connect-backend" && pwd)"
+: "${AUTH_BACKEND_ROOT:?set to the auth backend checkout}"
 ```
 
-Start the required connect-backend containers:
+Start the required auth-backend containers:
 
 ```bash
-docker compose -f "$CONNECT_BACKEND_ROOT/docker/docker-compose-development.yml" up -d mp elasticsearch mongo redis redis2
+docker compose -f "$AUTH_BACKEND_ROOT/docker-compose.dev.yml" up -d <auth-services>
 ```
 
-Then inspect `dev_server` before starting processes:
+Then inspect the auth development container before starting processes:
 
 ```bash
-docker exec dev_server ps aux
+docker exec <auth-dev-container> ps aux
 ```
 
 If backend or view-server processes are absent, start them in separate
 persistent terminals:
 
 ```bash
-docker exec -it dev_server bash
-cd server && make run
+docker exec -it <auth-dev-container> bash
+<documented-backend-start-command>
 ```
 
 ```bash
-docker exec -it dev_server bash
-cd view_server && yarn dev
+docker exec -it <auth-dev-container> bash
+<documented-view-server-start-command>
 ```
 
-Then start all example-app services from the root checkout on
-`local-dev-reference`:
+Then start the application services from the checkout that hosts them:
 
 ```bash
-docker compose -f docker-compose.dev.connect.yml up -d caddy mongo-express postgres pgadmin redis-insight learnapi nextjs
+docker compose -f docker-compose.dev.yml up -d caddy postgres api nextjs
 ```
 
 Useful status and readiness checks:
 
 ```bash
-docker compose -f "$CONNECT_BACKEND_ROOT/docker/docker-compose-development.yml" ps
-docker compose -f docker-compose.dev.connect.yml ps
-docker exec dev_server ps aux
+docker compose -f "$AUTH_BACKEND_ROOT/docker-compose.dev.yml" ps
+docker compose -f docker-compose.dev.yml ps
+docker exec <auth-dev-container> ps aux
 curl -kfsS https://app.local.example.com:4444/api/health-check >/dev/null
 curl -kfsS https://app.local.example.com:4443/ >/dev/null
 ```
 
-The connect-backend view server can take a while to compile. Expect a cold
+The auth-backend view server can take a while to compile. Expect a cold
 start to need more than a few seconds before declaring it broken.
 
 ## Tool choice
@@ -156,25 +156,25 @@ Prefer these tools first:
 
 Best local-dev source:
 
-- read `e2e/pd/.env.local`
+- read `e2e/.env.local`
 - use `TEST_USER_EMAIL` as the primary local dev auth user
 - use `TEST_USER_PASS` as the password
 - `e2e-user@example.com` is also valid for local dev auth and uses
   the same `TEST_USER_PASS` value
 
 Do not hardcode the password or paste it into chat. Read the value from
-`e2e/pd/.env.local` or the current process environment, then fill the Genesis
+`e2e/.env.local` or the current process environment, then fill the login
 iframe without printing secrets.
 
 Fallback source for generated or CI-like auth flows:
 
-- inspect `e2e/pd/.auth/run-*/meta/run-meta.json`
+- inspect `e2e/.auth/run-*/meta/run-meta.json`
 - prefer a run where `baseURL` is `https://app.staging.example.com`
 - prefer a run where `env` is `stg`
 - if multiple `stg` runs exist, prefer the newest one by `timestamp`
 - then read that run's `users/worker-0.json`
 
-Do not make `e2e/pd/.auth/run-*/storage/` a dependency for this browser workflow.
+Do not make `e2e/.auth/run-*/storage/` a dependency for this browser workflow.
 Those session artifacts can be stale, and interactive unified login does not
 need them.
 
@@ -191,16 +191,16 @@ If no valid staging-backed run exists for a regression-test or auth-flow debug
 task, create one first:
 
 ```bash
-cd e2e/pd && npm run tests:stg-auth-bootstrap
+cd e2e && npm run tests:stg-auth-bootstrap
 ```
 
 If you also need refreshed local auth artifacts:
 
 ```bash
-cd e2e/pd && npm run tests:local-auth-bootstrap
+cd e2e && npm run tests:local-auth-bootstrap
 ```
 
-Repo note: `e2e/pd/scripts/bootstrap-local-auth.ts` already follows this order:
+Repo note: `e2e/scripts/bootstrap-local-auth.ts` already follows this order:
 
 1. reuse a valid local run if available
 2. otherwise reuse a valid staging run
@@ -242,19 +242,19 @@ Do not begin on `:8443` unless you are deliberately debugging the legacy surface
 ### 2. Dismiss blockers
 
 Dismiss cookie or consent modals that intercept the current action. Do not
-over-clean the page if the Genesis iframe is already open and interactive.
+over-clean the page if the login iframe is already open and interactive.
 
 If normal click tools get intercepted, use `browser_run_code` for the visible
 blocking control, then take a fresh snapshot before continuing.
 
-### 3. Open the Genesis login dialog
+### 3. Open the login dialog
 
 Click the `Sign in` control on `:4443`.
 
 Resolve the login iframe by live state rather than assuming a static selector.
 Useful signals include iframe URLs containing:
 
-- `id.staging.example.com/en/conversations/`
+- `id.staging.example.com/`
 - `login.staging.example.com`
 
 ### 4. Submit login from the same page/context
@@ -273,10 +273,10 @@ inconclusive until a fresh snapshot or auth probe confirms state.
 
 Observed branches from previous local auth validation include:
 
-- direct return to authenticated Learn after a previously accepted-terms
+- direct return to the authenticated application after a previously accepted-terms
   staging user
-- a the organization ID updated-terms interstitial on
-  `https://id.staging.example.com/en/conversations/...`
+- an identity-provider updated-terms interstitial on
+  `https://id.staging.example.com/...`
 
 If the updated-terms page appears:
 
@@ -302,11 +302,11 @@ Expected result:
 Navigate the already-authenticated page to:
 
 - `https://app.local.example.com:4443/`
-- or a target route like `/pathways`
+- or a target route like `/collections`
 
 Strong authenticated signals:
 
-- `My Learning` points to `/u/<user-id>`
+- `My Workspace` points to `/u/<user-id>`
 - user menu contains `Settings`
 - user menu contains `Sign out`
 
@@ -314,23 +314,22 @@ Strong authenticated signals:
 
 Avoid these mistakes:
 
-- running the local example-app stack from `main`
-- starting example-app without the connect-backend dependencies needed for
-  Genesis auth
+- running the local stack from a branch the project does not designate
+- starting the application without the auth-backend dependencies needed for
+  login
 - opening `:8443` first and assuming it is still the deterministic local login
   path
 - reusing credentials from a non-staging run
 - typing passwords directly into `browser_fill_form` or `browser_type`
 - treating `browser_run_code` as a full Node shell
 - trusting auth because the page looks logged in without the `:4444` probe
-- accepting the organization legal terms without explicit user approval
+- accepting legal terms without explicit user approval
 
 ## References
 
 - `repo.md`
 - `.github/instructions/e2e-playwright-tests.instructions.md`
 - `.github/instructions/github-workflows.instructions.md`
-- `e2e/pd/docs/scripts-guide.md`
-- `e2e/pd/scripts/bootstrap-local-auth.ts`
+- `e2e/scripts/bootstrap-local-auth.ts`
 - `.agents/skills/vscode-integrated-browser/SKILL.md`
-- `docs/vscode-integrated-browser-auth.md`
+- project docs for integrated-browser auth, when present

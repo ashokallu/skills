@@ -34,11 +34,11 @@ helper when:
 - the task specifically needs `gh api`, `gh pr`, or another authenticated CLI flow
 
 Do not `source .envrc` just to get GitHub auth. Use the helper script instead.
-When working inside example-app, the repo-local mirror at
+When the target repository provides it, the repo-local mirror at
 `scripts/dev/gh-auth-session.sh` may also be used if present.
 
 For old or `origin/main`-based feature worktrees, the repo-local helper or
-`.envrc` may be missing even though the root `local-dev-reference` checkout has a
+`.envrc` may be missing even though the root checkout has a
 working helper and token context. In that case, run GitHub reads or mutations
 from the root checkout with `scripts/dev/gh-auth-session.sh`, but pass explicit
 `--repo`, `--head`, `--base`, branch, PR, or run identifiers so the operation
@@ -60,7 +60,7 @@ Before concluding a resource is absent:
 
    ```bash
    .agents/skills/github-workflow/scripts/gh-auth-session.sh gh api \
-     repos/example-org/example-app/actions/workflows
+     repos/<owner>/<repo>/actions/workflows
    ```
 
 2. Check whether the MCP host process actually inherited the token env it
@@ -93,14 +93,14 @@ Token lookup order:
 - `.agents/skills/github-workflow/scripts/gh-auth-session.sh summary`
 - `.agents/skills/github-workflow/scripts/gh-auth-session.sh gh auth status`
 - `.agents/skills/github-workflow/scripts/gh-auth-session.sh gh api user`
-- `.agents/skills/github-workflow/scripts/gh-auth-session.sh gh pr view <pr-number> --repo example-org/example-app`
-- `.agents/skills/github-workflow/scripts/gh-auth-session.sh gh api repos/example-org/example-app/issues/comments/<comment-id> -X DELETE`
-- `.agents/skills/github-workflow/scripts/gh-auth-session.sh gh api repos/example-org/example-app/actions/runs/<run-id>/jobs`
-- `.agents/skills/github-workflow/scripts/gh-auth-session.sh gh api repos/example-org/example-app/actions/runs/<run-id>/artifacts`
-- `.agents/skills/github-workflow/scripts/gh-auth-session.sh gh run list --repo example-org/example-app --branch <head-branch> --limit 10`
-- `.agents/skills/github-workflow/scripts/gh-auth-session.sh gh run watch <run-id> --repo example-org/example-app --exit-status`
-- `GH_PAGER=cat PAGER=cat LESS=FRX .agents/skills/github-workflow/scripts/gh-auth-session.sh gh run view <run-id> --repo example-org/example-app --job <job-id> --log-failed > tmp/gha-job-<job-id>.log`
-- `GH_PAGER=cat PAGER=cat LESS=FRX .agents/skills/github-workflow/scripts/gh-auth-session.sh gh run download <run-id> --repo example-org/example-app -n smoke-test-results-json -D tmp/gha-run-<run-id>-smoke`
+- `.agents/skills/github-workflow/scripts/gh-auth-session.sh gh pr view <pr-number> --repo <owner>/<repo>`
+- `.agents/skills/github-workflow/scripts/gh-auth-session.sh gh api repos/<owner>/<repo>/issues/comments/<comment-id> -X DELETE`
+- `.agents/skills/github-workflow/scripts/gh-auth-session.sh gh api repos/<owner>/<repo>/actions/runs/<run-id>/jobs`
+- `.agents/skills/github-workflow/scripts/gh-auth-session.sh gh api repos/<owner>/<repo>/actions/runs/<run-id>/artifacts`
+- `.agents/skills/github-workflow/scripts/gh-auth-session.sh gh run list --repo <owner>/<repo> --branch <head-branch> --limit 10`
+- `.agents/skills/github-workflow/scripts/gh-auth-session.sh gh run watch <run-id> --repo <owner>/<repo> --exit-status`
+- `GH_PAGER=cat PAGER=cat LESS=FRX .agents/skills/github-workflow/scripts/gh-auth-session.sh gh run view <run-id> --repo <owner>/<repo> --job <job-id> --log-failed > tmp/gha-job-<job-id>.log`
+- `GH_PAGER=cat PAGER=cat LESS=FRX .agents/skills/github-workflow/scripts/gh-auth-session.sh gh run download <run-id> --repo <owner>/<repo> -n smoke-test-results-json -D tmp/gha-run-<run-id>-smoke`
 
 Use `shell` only for interactive shell sessions or when multiple `gh` commands
 need the token in the same process. It is disabled by default because it prints
@@ -161,7 +161,7 @@ mode instead of trying to recover from the pager session mid-workflow.
 When the user gives a GitHub Actions job URL such as:
 
 ```text
-https://github.com/example-org/example-app/actions/runs/<run-id>/job/<job-id>
+https://github.com/<owner>/<repo>/actions/runs/<run-id>/job/<job-id>
 ```
 
 prefer this sequence:
@@ -172,7 +172,7 @@ prefer this sequence:
 
     ```bash
     .agents/skills/github-workflow/scripts/gh-auth-session.sh gh api \
-      repos/example-org/example-app/actions/runs/<run-id>/jobs \
+      repos/<owner>/<repo>/actions/runs/<run-id>/jobs \
       > tmp/gha-run-<run-id>-jobs.json
     ```
 
@@ -182,7 +182,7 @@ prefer this sequence:
     ```bash
     GH_PAGER=cat PAGER=cat LESS=FRX \
     .agents/skills/github-workflow/scripts/gh-auth-session.sh gh run view <run-id> \
-      --repo example-org/example-app \
+      --repo <owner>/<repo> \
       --job <job-id> \
       --log-failed \
       > tmp/gha-job-<job-id>.log
@@ -193,12 +193,12 @@ prefer this sequence:
 
     ```bash
     .agents/skills/github-workflow/scripts/gh-auth-session.sh gh api \
-      repos/example-org/example-app/actions/runs/<run-id>/artifacts \
+      repos/<owner>/<repo>/actions/runs/<run-id>/artifacts \
       > tmp/gha-run-<run-id>-artifacts.json
 
     GH_PAGER=cat PAGER=cat LESS=FRX \
     .agents/skills/github-workflow/scripts/gh-auth-session.sh gh run download <run-id> \
-      --repo example-org/example-app \
+      --repo <owner>/<repo> \
       -n smoke-test-results-json \
       -D tmp/gha-run-<run-id>-smoke
     ```
@@ -219,27 +219,27 @@ prefer this sequence:
 
 ## PR Branch Workflow Run Reads
 
-When the task starts from a example-app PR and needs GitHub Actions CI
+When the task starts from a repository PR and needs GitHub Actions CI
 state, use the branch workflow surface as the primary read path. Start with the
 PR head branch and head SHA, then list workflow runs for that branch:
 
 ```bash
 .agents/skills/github-workflow/scripts/gh-auth-session.sh gh pr view <pr-number> \
-  --repo example-org/example-app \
+  --repo <owner>/<repo> \
   --json headRefName,headRefOid
 
 .agents/skills/github-workflow/scripts/gh-auth-session.sh gh run list \
-  --repo example-org/example-app \
+  --repo <owner>/<repo> \
   --branch <head-branch> \
   --limit 10
 
 .agents/skills/github-workflow/scripts/gh-auth-session.sh gh run watch <run-id> \
-  --repo example-org/example-app \
+  --repo <owner>/<repo> \
   --exit-status
 ```
 
-This avoids the known token restrictions on `gh pr checks`, GraphQL
-`statusCheckRollup`, and REST check-run reads in this repo. Never call
+This avoids common token restrictions on `gh pr checks`, GraphQL
+`statusCheckRollup`, and REST check-run reads. Never call
 `gh pr checks` or request `statusCheckRollup`; they are not fallback reads.
 REST check-run reads remain optional secondary evidence only when branch
 workflow runs are insufficient, and a permission failure closes that path. If
@@ -247,19 +247,14 @@ workflow runs are insufficient, and a permission failure closes that path. If
 and final run result as evidence, then fetch failed job logs only if the run
 fails.
 
-This helper still uses GitHub authentication. It does not grant Okta-backed
+This helper still uses GitHub authentication. It does not grant single sign-on
 access to Terraform Cloud or SAST provider detail pages, private Terraform
 Cloud module registry operations, remote state, plan, or apply. For failed
 Terraform/SAST provider checks, report provider details as `Pending
 Verification` and ask the user for copied logs, screenshots, exported
 artifacts, or, for Terraform state evidence, stop the state-dependent work until
-the user supplies a manually downloaded local state file path. Staging state
-downloads are available to the user at
-`https://app.terraform.io/app/example-org/workspaces/example-terraform-services-test/states`;
-Staging state downloads are at
-`https://app.terraform.io/app/example-org/workspaces/example-terraform-services-stg/states`;
-Production state downloads are at
-`https://app.terraform.io/app/example-org/workspaces/example-terraform-services-prd/states`.
+the user supplies a manually downloaded local state file path. Find the
+workspace in the environment's backend configuration and name it in the request.
 
 `gh run list` rows are not head-pinned: the listing omits the commit SHA, and a
 branch can carry older runs from earlier pushes. Before citing a workflow run as

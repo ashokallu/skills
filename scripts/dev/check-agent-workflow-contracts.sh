@@ -200,6 +200,7 @@ forbid_text() {
   local text="$2"
   local scenario="$3"
 
+  require_file "$file" "$scenario"
   if rg -q -F -- "$text" "$file"; then
     echo "workflow contract failed [$scenario]: forbidden '$text' in $file" >&2
     exit 1
@@ -229,6 +230,47 @@ require_peer_challenge_schema() {
     printf 'expected:\n%s\nactual:\n%s\n' "$expected" "$actual" >&2
     exit 1
   fi
+}
+
+# Every skill that repo.md routes to must ship in each checked runtime.
+require_repo_skill_index() {
+  local guide="$1"
+  local scenario="$2"
+  shift 2
+
+  python3 - "$guide" "$scenario" "$@" <<'PY'
+from pathlib import Path
+import re
+import sys
+
+guide, scenario, *runtimes = sys.argv[1:]
+
+def fail(message):
+    print(f"workflow contract failed [{scenario}]: {message}", file=sys.stderr)
+    raise SystemExit(1)
+
+text = Path(guide).read_text(encoding="utf-8")
+sections = re.findall(
+    r"^## Skill routing\n(.*?)(?=^## |\Z)", text, re.MULTILINE | re.DOTALL
+)
+if len(sections) != 1:
+    fail(f"expected one 'Skill routing' section in {guide}, found {len(sections)}")
+skills = re.findall(r"^\|[^|]+\| `([a-z0-9-]+)` \|$", sections[0], re.MULTILINE)
+required = {
+    "work-orchestration",
+    "code-authoring",
+    "reviewer",
+    "database-reviewer",
+    "pr-workflow",
+}
+missing = sorted(required - set(skills))
+if missing:
+    fail(f"{guide} does not route to {missing}")
+for runtime in runtimes:
+    for skill in skills:
+        if not Path(runtime, "skills", skill, "SKILL.md").is_file():
+            fail(f"{guide} routes to {skill}, which is missing from {runtime}")
+PY
 }
 
 require_route_node_inventory() {
@@ -419,15 +461,13 @@ require_universal_reference_interface() {
   local references_dir="$1"
   local workflow_contracts="$2"
   local instruction_maintenance="$3"
-  local preservation_ledger="$4"
-  local scenario="$5"
-  local canonical_references_dir="$6"
+  local scenario="$4"
+  local canonical_references_dir="$5"
 
   python3 - \
     "$references_dir" \
     "$workflow_contracts" \
     "$instruction_maintenance" \
-    "$preservation_ledger" \
     "$scenario" \
     "$canonical_references_dir" <<'PY'
 from pathlib import Path
@@ -437,9 +477,8 @@ import sys
 references_dir = Path(sys.argv[1])
 workflow_contracts = Path(sys.argv[2])
 instruction_maintenance = Path(sys.argv[3])
-preservation_ledger = Path(sys.argv[4])
-scenario = sys.argv[5]
-canonical_references_dir = Path(sys.argv[6])
+scenario = sys.argv[4]
+canonical_references_dir = Path(sys.argv[5])
 
 expected_fields = [
     "Type",
@@ -655,22 +694,6 @@ for index, block in enumerate(maintenance_blocks[1:], start=2):
             f"{instruction_maintenance} duplicates the universal interface "
             f"in text block {index}"
         )
-
-ledger_text = preservation_ledger.read_text(encoding="utf-8")
-correlation_rows = re.findall(
-    r"Instruction preservation row "
-    r"`lane-correlation-([a-z0-9-]+)`:",
-    ledger_text,
-)
-if (
-    len(correlation_rows) != 47
-    or len(set(correlation_rows)) != 47
-    or "critical-mutation-control" not in correlation_rows
-):
-    fail(
-        "the historical staged-to-Codex snapshot must retain 47 unique "
-        "lane-correlation rows, including critical-mutation-control"
-    )
 PY
 }
 
@@ -720,74 +743,32 @@ require_before() {
   fi
 }
 
+# The root guides stay portable: AGENTS.md owns the shared workflow rules,
+# repo.md indexes skills, and the skills own each detailed contract.
 require_text AGENTS.md \
-  "When the user asks the current agent to review working-directory changes" \
-  "root-direct-local-review-ownership"
+  "Read [repo.md](repo.md) for repository layout" \
+  "root-repo-guide-bootstrap"
 require_text AGENTS.md \
-  "Reserve autonomy acceptance packets when a planned action either targets a" \
-  "root-critical-shared-mutation-confirmation-latch"
-require_text repo.md \
-  'The current agent owns the direct verdict; `review` alone does not request another worker.' \
-  "repo-direct-local-review-ownership"
-require_text repo.md \
-  "## Runtime Identity Bootstrap" \
-  "repo-runtime-bootstrap-index"
-require_text repo.md \
-  'AGENTS.md` -> `GEMINI.md` -> `repo.md` -> `.agents/skills/work-orchestration/SKILL.md' \
-  "repo-agy-bootstrap-order"
-require_text repo.md \
-  "## Review And Publication Ownership" \
-  "repo-review-owner-index"
+  "Confirm the scope of authorization before writing to an external service." \
+  "root-external-write-authority"
 forbid_text repo.md \
   "## Review Closeout" \
   "repo-does-not-own-pr-closeout-procedure"
-require_text repo.md \
-  "Google Cloud resource MCP authentication recovery is owned by" \
-  "repo-cloudsql-recovery-owner-pointer"
 forbid_text repo.md \
   "First mint a fresh token and do a read-only direct API" \
   "repo-does-not-own-cloudsql-token-procedure"
-require_text repo.md \
-  "Route Terraform plan/state/apply advice through" \
-  "repo-terraform-owner-pointer"
-require_file docs/agents/instruction-preservation-ledger.md \
-  "instruction-preservation-ledger"
-for preservation_row in \
-  root-bootstrap-order \
-  agy-grok-defensive-kernel \
-  terraform-apply-authority \
-  terraform-auth-and-state-boundary \
-  terraform-attribute-evidence \
-  direct-local-review-ownership \
-  pr-review-gates \
-  pr-review-packet-closeout \
-  pr-thread-ownership \
-  pr-commit-topology-and-correction \
-  pr-current-head-closeout \
-  pr-metadata-truth \
-  pr-review-rerun-economy \
-  workflow-violation-correction \
-  orchestration-phase-readiness-preservation-repair \
-  universal-interface-conformance-trigger-repair \
-  universal-interface-database-applicability-trigger-repair \
-  universal-interface-terraform-advice-trigger-repair \
-  universal-interface-exact-block-repair \
-  reviewer-thoroughness-recovery-anchor-d78b1cdca \
-  reviewer-full-initial-thoroughness-primer \
-  google-mcp-token-recovery; do
-  require_text docs/agents/instruction-preservation-ledger.md \
-    "Instruction preservation row \`$preservation_row\`:" \
-    "instruction-preservation-row-$preservation_row"
-done
-require_text GEMINI.md \
-  "## Bootstrap Completeness Verification Gate (Non-Negotiable)" \
+require_repo_skill_index repo.md "repo-skill-index" "${contract_runtimes[@]}"
+
+agy_contract=".agents/skills/antigravity-operating-contract/SKILL.md"
+require_text "$agy_contract" \
+  '`AGENTS.md`, `GEMINI.md` when present, `repo.md`, and `work-orchestration/SKILL.md`' \
+  "agy-bootstrap-order"
+require_text "$agy_contract" \
+  "**Bootstrap Completeness Verification Gate**" \
   "agy-defensive-bootstrap-kernel-retained"
-require_text GEMINI.md \
-  "## One-Shot PR Review Closeout (Grok, Grok Build, Antigravity, Gemini)" \
+require_text "$agy_contract" \
+  "Re-read this contract, the selected workflow skill, and the reviewer" \
   "agy-defensive-review-kernel-retained"
-require_text GEMINI.md \
-  "This native-reviewer gate is scoped to ordinary GitHub PR review" \
-  "runtime-pr-only-native-reviewer-boundary"
 require_file \
   "scripts/dev/check-codex-review-helper.sh" \
   "codex-review-helper-contract"
@@ -815,7 +796,6 @@ for obsolete_path in \
   fi
 done
 
-reviewer_recovery_anchor="d78b1cdca7e4709fa25c26a29aa59388eebc45d6" # pragma: allowlist secret
 
 for runtime in "${contract_runtimes[@]}"; do
   orchestration="$runtime/skills/work-orchestration/SKILL.md"
@@ -969,12 +949,42 @@ for runtime in "${contract_runtimes[@]}"; do
   require_text "$publish_pr" \
     "small diffs do not bypass authoring" \
     "publish-pr-native-small-diff-doctrine"
+  require_text "$reviewer" \
+    "For a direct request to review working-directory changes" \
+    "direct-local-review-ownership"
+  require_text "$reviewer" \
+    "this skill's three phases itself. Loading this skill does not authorize a nested" \
+    "direct-local-review-no-extra-worker"
+  require_text "$reviewer" \
+    "Separate reviewer sessions exist only when the user explicitly asks for an" \
+    "runtime-pr-only-native-reviewer-boundary"
+  require_text "$risk_side_effects" \
+    "An autonomy acceptance packet is required when the action either targets a" \
+    "critical-shared-mutation-confirmation-latch"
+  require_text "$orchestration" \
+    "Classify the task before its first meaningful tool call" \
+    "classification-before-action-invariant"
+  require_text "$orchestration" \
+    "precede it; target inspection and every other meaningful action may not" \
+    "classification-bootstrap-target-boundary"
+  require_text "$orchestration" \
+    "[release-terraform-plan-analysis](references/release-terraform-plan-analysis.md)" \
+    "terraform-owner-pointer"
+  require_text "$runtime/skills/readonly-data-access/SKILL.md" \
+    "[references/cloudsql-readonly.md](references/cloudsql-readonly.md)" \
+    "cloudsql-recovery-owner-pointer"
   require_text "$instruction_maintenance" \
     "## Instruction Ownership And Compaction Gate" \
     "instruction-compaction-canonical-owner"
   require_text "$instruction_maintenance" \
     "Instruction preservation row <stable-id>:" \
     "instruction-row-level-preservation-ledger"
+  require_text "$instruction_maintenance" \
+    "preservation ledger before deleting source text" \
+    "instruction-preservation-before-deletion"
+  require_text "$instruction_maintenance" \
+    "record the rows in the change artifact" \
+    "instruction-preservation-portable-location"
   require_text "$instruction_maintenance" \
     "reachable without following a pointer back to the source" \
     "instruction-relocation-non-circular-owner"
@@ -988,7 +998,6 @@ for runtime in "${contract_runtimes[@]}"; do
     "$runtime/skills/work-orchestration/references" \
     "$workflow_contracts" \
     "$instruction_maintenance" \
-    "docs/agents/instruction-preservation-ledger.md" \
     "universal-reference-interface-structural-contract" \
     ".codex/skills/work-orchestration/references"
   require_text "$workflow_contracts" \
@@ -1061,8 +1070,14 @@ for runtime in "${contract_runtimes[@]}"; do
     'A summary such as `0 to destroy` is never enough' \
     "terraform-plan-attribute-evidence-owner"
   require_text "$release_terraform_plan" \
-    "si-terraform-services-prd/states" \
+    "Read the workspace name for Test/Integration, Staging, or Production from" \
     "terraform-plan-environment-state-owner"
+  require_text "$release_terraform_plan" \
+    "that environment's backend configuration" \
+    "terraform-plan-environment-state-owner"
+  forbid_text "$release_terraform_plan" \
+    "app.terraform.io/app/" \
+    "terraform-plan-no-hardcoded-workspace"
   require_text "$pr_workflow" \
     "Native Reviewer Dispatch Gate for ordinary PR review" \
     "pr-review-native-gate-canonical-owner"
@@ -2004,8 +2019,11 @@ for runtime in "${contract_runtimes[@]}"; do
     "semantic fidelity check" \
     "requested-artifact-instruction-maintenance"
   require_text "$instruction_maintenance" \
-    "$reviewer_recovery_anchor" \
-    "reviewer-recovery-anchor-sha"
+    "find the owner-designated known-good revision and use it as the reviewer" \
+    "reviewer-recovery-anchor-owner-designated"
+  require_text "$instruction_maintenance" \
+    "Do not guess a revision from the log" \
+    "reviewer-recovery-anchor-no-guess"
   require_text "$instruction_maintenance" \
     "Do not use an unscoped repository-wide" \
     "reviewer-recovery-anchor-bounded-comparison"
@@ -2204,12 +2222,6 @@ for runtime in "${contract_runtimes[@]}"; do
   forbid_text "$planning_philosophy" \
     "tmp/programming-idioms" \
     "planning-philosophy-no-tmp-runtime-dependency"
-  require_text docs/agents/instruction-preservation-ledger.md \
-    'Instruction preservation row `planning-philosophy-two-to-four-selection-retirement`:' \
-    "planning-philosophy-selection-preservation-row"
-  require_text docs/agents/instruction-preservation-ledger.md \
-    'Instruction preservation row `planning-philosophy-stop-rules`:' \
-    "planning-philosophy-stop-preservation-row"
   require_text "$idea_challenge" \
     "[planning-philosophy.md](planning-philosophy.md) once" \
     "planning-philosophy-idea-consumer"
@@ -2789,7 +2801,7 @@ for runtime in "${contract_runtimes[@]}"; do
     "Copilot and other paid or slow AI reviewers are optional external escape" \
     "copilot-optional-escape-audit"
   require_text "$improve" \
-    "canonical durable \`plan_root\` is" \
+    "Use the plan directory the repository documents as the durable \`plan_root\`" \
     "improve-durable-plan-root"
   require_text "$improve" \
     "\`advisor-plans/\`" \
@@ -3078,6 +3090,9 @@ for runtime in "${contract_runtimes[@]}"; do
   require_text "$orchestration" \
     "For generic work, \`Luna wrapper unavailable\` is a valid visible skip" \
     "generic-luna-scout-unavailable"
+  require_text "$luna_scouting" \
+    "\`BLOCKED\`/\`Pending Verification\` when Luna is mandatory" \
+    "mandatory-luna-scout-pending"
   require_text "$orchestration" \
     "A partial capability result never satisfies a mandatory independent gate" \
     "mandatory-luna-scout-pending"
@@ -3335,12 +3350,9 @@ for runtime in "${contract_runtimes[@]}"; do
     forbid_text "$delegation" \
       "classification unsuitable for Luna" \
       "codex-luna-reader-subjective-trigger"
-    require_text "repo.md" \
-      "normal Sol and Luna scout routes from experimental Terra" \
-      "codex-root-routing-summary"
-    require_text "repo.md" \
-      "Luna roles whose use remains constrained by that card" \
-      "codex-root-routing-summary"
+    require_text "$delegation" \
+      "Terra and Luna readers never satisfy or replace a required verdict gate" \
+      "codex-experimental-reader-verdict-boundary"
     forbid_text "repo.md" \
       "inactive candidate tiers" \
       "codex-root-routing-summary"
@@ -3848,6 +3860,9 @@ for runtime in "${contract_runtimes[@]}"; do
     "The parent neither repairs the semantics nor silently drops a" \
     "review-parent-no-semantic-repair"
   forbid_text "$review_worktree" "no-agreement-through-EOF" "retired-negative-pattern-marker"
+  require_text "$reviewer_handoff" \
+    "changing either never resets or removes review history." \
+    "production-ready-scope-no-version-reset"
   forbid_text "$reviewer_handoff" \
     "case-study" \
     "review-depth-no-background-narrative-routing"
@@ -3894,24 +3909,37 @@ for runtime in "${contract_runtimes[@]}"; do
   require_text "$authoring" \
     "full contract below once" \
     "incremental-authoring-stable-closeout"
+  # The Codex edition words the project-designated branch differently.
+  if [[ "$runtime" == ".codex" ]]; then
+    integration_branch="<integration-branch>"
+    integration_branch_optional="branch that project guidance designates. When the project designates none,"
+    integration_branch_non_pr="Treat \`$integration_branch\` and every branch cut from it as non-PR"
+  else
+    integration_branch="<local-integration-branch>"
+    integration_branch_optional="no such branch exists, skip rules that depend on it."
+    integration_branch_non_pr="Treat it and every branch cut from it as non-PR branches."
+  fi
   require_text "$worktree_readiness" \
-    "Treat \`local-dev-reference\` and every branch cut from it as non-PR" \
-    "local-dev-reference-never-pr"
+    "$integration_branch_optional" \
+    "integration-branch-project-designated"
+  require_text "$worktree_readiness" \
+    "$integration_branch_non_pr" \
+    "integration-branch-never-pr"
   require_text "$worktree_readiness" \
     "never open a PR from those branches" \
-    "local-dev-reference-never-pr"
+    "integration-branch-never-pr"
   require_text "$worktree_readiness" \
     "Instruction files are" \
-    "local-dev-reference-instruction-push-allowed"
+    "integration-branch-instruction-push-allowed"
   require_text "$worktree_readiness" \
     "expected on the non-PR integration path" \
-    "local-dev-reference-instruction-push-allowed"
+    "integration-branch-instruction-push-allowed"
   require_text "$worktree_readiness" \
     "a verified non-PR branch cut from it" \
-    "local-dev-reference-descendant-push-allowed"
+    "integration-branch-descendant-push-allowed"
   require_text "$worktree_readiness" \
-    "For \`local-dev-reference\` or its verified non-PR descendants" \
-    "local-dev-reference-upstream-mismatch"
+    "For \`$integration_branch\` or its verified non-PR descendants" \
+    "integration-branch-upstream-mismatch"
   require_text "$worktree_readiness" \
     "For an actual open-PR branch, also confirm the live PR head" \
     "open-pr-upstream-mismatch"
@@ -3920,10 +3948,10 @@ for runtime in "${contract_runtimes[@]}"; do
     "worktree-routine-git-recovery-no-autonomy-packet"
   forbid_text "$worktree_readiness" \
     "confirm no instruction or skill files are in the worktree diff unless this is" \
-    "local-dev-reference-instruction-push-allowed"
+    "integration-branch-instruction-push-allowed"
   require_text "$publish_pr" \
-    "commits, cherry-picks, or direct pushes to \`local-dev-reference\`" \
-    "local-dev-reference-never-pr"
+    "commits, cherry-picks, or direct pushes to a designated non-PR branch" \
+    "integration-branch-never-pr"
 
   idea="$runtime/skills/work-orchestration/references/idea-challenge.md"
   critic="$runtime/skills/code-authoring/references/pre-code-critic-assignment.md"
@@ -4069,7 +4097,7 @@ require_same \
   ".claude/skills/work-orchestration/references/orchestration-conformance.md" \
   "orchestration-conformance-codex-claude-mirror"
 
-evidence_candidate="production-content-user-progress-created-at-index-20260716.yaml"
+evidence_candidate="production-orders-created-at-index-example.yaml"
 for runtime in "${contract_runtimes[@]}"; do
   require_file \
     "$runtime/skills/database-reviewer/references/evidence-candidates.md" \
@@ -4136,7 +4164,7 @@ require_same \
   "database-evidence-candidate-record-codex-claude-mirror"
 
 for reviewer_role in \
-  .agents/plugins/project/agents/reviewer.md \
+  .agents/plugins/project-tools/agents/reviewer.md \
   .codex/agents/reviewer.toml \
   .claude/agents/reviewer.md \
   .github/agents/reviewer.agent.md; do
@@ -4555,7 +4583,7 @@ require_text \
   "entry-precedence-behavior-eval"
 require_text \
   "$orchestration_behavior_eval_dir/entry-and-explanation-routing.yaml" \
-  "loaded project dispatcher" \
+  "loaded example-app dispatcher" \
   "entry-explanation-self-contained-task"
 require_text \
   "$orchestration_rubric_dir/entry-and-explanation-routing.md" \
@@ -4839,18 +4867,6 @@ require_file \
   "scripts/dev/check-lane-journey-transcript.py" \
   "lane-journey-transcript-verifier"
 require_text \
-  "AGENTS.md" \
-  "Classify every repo task before its first meaningful tool call" \
-  "root-classification-before-action-invariant"
-require_text \
-  "CLAUDE.md" \
-  'emit the complete `Classification receipt`' \
-  "claude-classification-before-action-invariant"
-require_text \
-  "CLAUDE.md" \
-  "If a single read mixes" \
-  "claude-mixed-read-meaningful-action-boundary"
-require_text \
   "scripts/dev/check-lane-journey-transcript.py" \
   '"CLAUDE.md"' \
   "claude-bootstrap-transcript-exemption"
@@ -4866,6 +4882,8 @@ for classification_fixture in \
   positive-claude-bootstrap-before-receipt.json \
   positive-multiple-instruction-bootstrap-before-receipt.json \
   negative-mixed-claude-and-target-before-receipt.json \
+  positive-plugin-bootstrap-before-receipt.json \
+  negative-plugin-script-before-receipt.json \
   negative-fast-exit-multiple-lookups.json \
   negative-fast-exit-mutation.json \
   negative-incomplete-classification-receipt.json \
@@ -5077,7 +5095,7 @@ require_text \
   "objective-lock-cold-activation-manifest"
 require_text \
   "$orchestration_behavior_eval_dir/objective-lock-cold-activation.yaml" \
-  "Change the existing XP read path so Postgres becomes primary" \
+  "Change the existing balance read path so Postgres becomes primary" \
   "objective-lock-cold-activation-raw-input"
 require_text \
   "$orchestration_behavior_eval_dir/objective-lock-subordinate-mechanism-scope.yaml" \
@@ -6009,16 +6027,13 @@ for forbidden_improve_text in \
   fi
 done
 
-require_text AGENTS.md \
-  "Commit, cherry-pick, or direct push to \`local-dev-reference\` or a branch cut from it" \
-  "local-dev-reference-never-pr"
 
 if rg -n -F 'cloudsql-readonly' \
   .codex/skills/reviewer \
   .agents/skills/reviewer \
   .claude/skills/reviewer \
   .codex/agents/reviewer.toml \
-  .agents/plugins/project/agents/reviewer.md \
+  .agents/plugins/project-tools/agents/reviewer.md \
   .claude/agents/reviewer.md \
   .github/agents/reviewer.agent.md; then
   echo "workflow contract failed [retired-reviewer-route]: active cloudsql-readonly reference" >&2
@@ -6036,7 +6051,7 @@ done
 
 for reviewer_role in \
   .codex/agents/reviewer.toml \
-  .agents/plugins/project/agents/reviewer.md \
+  .agents/plugins/project-tools/agents/reviewer.md \
   .claude/agents/reviewer.md \
   .github/agents/reviewer.agent.md; do
   require_text "$reviewer_role" \
@@ -6108,7 +6123,7 @@ require_portable_contract_same \
   "Decision Provenance Contract" \
   "orchestration-conformance-reviewer-portable-parity" \
   .codex/agents/reviewer.toml \
-  .agents/plugins/project/agents/reviewer.md \
+  .agents/plugins/project-tools/agents/reviewer.md \
   .claude/agents/reviewer.md \
   .github/agents/reviewer.agent.md
 
@@ -6117,7 +6132,7 @@ require_portable_contract_same \
   "Review Thoroughness Contract" \
   "decision-provenance-reviewer-portable-parity" \
   .codex/agents/reviewer.toml \
-  .agents/plugins/project/agents/reviewer.md \
+  .agents/plugins/project-tools/agents/reviewer.md \
   .claude/agents/reviewer.md \
   .github/agents/reviewer.agent.md
 
@@ -6134,7 +6149,7 @@ done
 
 for critic_role in \
   .codex/agents/critic.toml \
-  .agents/plugins/project/agents/critic.md \
+  .agents/plugins/project-tools/agents/critic.md \
   .claude/agents/critic.md \
   .github/agents/critic.agent.md; do
   require_text "$critic_role" \
@@ -6230,7 +6245,7 @@ require_portable_contract_same \
   "Decision Provenance Contract" \
   "orchestration-conformance-critic-portable-parity" \
   .codex/agents/critic.toml \
-  .agents/plugins/project/agents/critic.md \
+  .agents/plugins/project-tools/agents/critic.md \
   .claude/agents/critic.md \
   .github/agents/critic.agent.md
 
@@ -6239,7 +6254,7 @@ require_portable_contract_same \
   "Production-Ready Scope Contract" \
   "decision-provenance-critic-portable-parity" \
   .codex/agents/critic.toml \
-  .agents/plugins/project/agents/critic.md \
+  .agents/plugins/project-tools/agents/critic.md \
   .claude/agents/critic.md \
   .github/agents/critic.agent.md
 
@@ -6248,24 +6263,18 @@ require_portable_contract_same \
   "Role Boundaries" \
   "production-ready-scope-critic-portable-parity" \
   .codex/agents/critic.toml \
-  .agents/plugins/project/agents/critic.md \
+  .agents/plugins/project-tools/agents/critic.md \
   .claude/agents/critic.md \
   .github/agents/critic.agent.md
 
-require_file docs/agents/collaborative-lane-workflow-example.md \
-  "peer-collaboration-worked-example"
-require_text docs/agents/collaborative-lane-workflow-example.md \
-  "optional mentorship, not a mandatory read" \
-  "peer-collaboration-no-ceremony"
-require_text docs/agents/collaborative-lane-workflow-example.md \
-  "A peer challenge resolves disagreement about an existing claim" \
-  "peer-collaboration-reh-boundary"
-require_peer_challenge_schema \
-  .codex/skills/work-orchestration/references/conflict-resolution.md \
-  "peer-challenge-canonical-schema"
-require_peer_challenge_schema \
-  docs/agents/collaborative-lane-workflow-example.md \
-  "peer-challenge-example-schema"
+for runtime in "${contract_runtimes[@]}"; do
+  conflict_resolution="$runtime/skills/work-orchestration/references/conflict-resolution.md"
+  require_peer_challenge_schema "$conflict_resolution" \
+    "peer-challenge-canonical-schema"
+  require_text "$conflict_resolution" \
+    "\`REH-n\` row as the disagreement evidence instead." \
+    "peer-challenge-reh-boundary"
+done
 require_text docs/agents/pr-review-packet-format.md \
   "- Target relevance:" \
   "review-packet-target-relevance"
@@ -6293,31 +6302,6 @@ require_text \
   "refresh or query" \
   "peer-challenge-static-database-eval"
 
-require_text docs/agents/production-ready-scope-spiral-case-study.md \
-  "## Reference Use Contract" \
-  "production-ready-scope-case-study-activation"
-require_text docs/agents/production-ready-scope-spiral-case-study.md \
-  "Removing this document must not weaken or break the active" \
-  "production-ready-scope-case-study-native-dependency-inversion"
-require_text docs/agents/production-ready-scope-spiral-case-study.md \
-  "## Task-Time Behavioral Contract" \
-  "production-ready-scope-case-study-behavior"
-require_text docs/agents/production-ready-scope-spiral-case-study.md \
-  "reread acknowledgement the circuit breaker" \
-  "production-ready-scope-no-reread-circuit"
-require_text docs/agents/production-ready-scope-spiral-case-study.md \
-  "broad_round_count_overall" \
-  "production-ready-scope-append-only-review-count"
-require_text docs/agents/production-ready-scope-spiral-case-study.md \
-  "Changing the objective or mechanism version never resets or removes review" \
-  "production-ready-scope-no-version-reset"
-forbid_text docs/agents/production-ready-scope-spiral-case-study.md \
-  "## Required Agreements" \
-  "production-ready-scope-no-agreement-section"
-forbid_text docs/agents/production-ready-scope-spiral-case-study.md \
-  "I have read docs/agents/production-ready-scope-spiral-case-study.md through EOF" \
-  "production-ready-scope-no-recital"
-
 for optional_contract_caller in \
   .codex/skills/code-authoring/SKILL.md \
   .agents/skills/code-authoring/SKILL.md \
@@ -6336,58 +6320,32 @@ for optional_contract_caller in \
     "optional-case-study-no-caller-recital"
 done
 
-production_scope_narrative='docs/agents/production-ready-scope-spiral-''case-study.md'
-if rg -n -F -- "$production_scope_narrative" \
-  .codex/skills \
-  .codex/agents \
-  .agents/skills \
-  .agents/plugins/project/agents \
-  .claude/skills \
-  .claude/agents \
-  .github/agents; then
-  echo "workflow contract failed [production-ready-scope-narrative-independence]: active workflow depends on $production_scope_narrative" >&2
-  exit 1
-fi
-
-require_text docs/agents/requested-plan-policy-substitution-case-study.md \
-  "document must not weaken or break the active workflow" \
-  "requested-plan-case-study-native-dependency-inversion"
-forbid_text docs/agents/requested-plan-policy-substitution-case-study.md \
-  "I have read docs/agents/requested-plan-policy-substitution-case-study.md through EOF" \
-  "requested-plan-case-study-no-recital"
-
-requested_plan_narrative='docs/agents/requested-plan-policy-substitution-''case-study.md'
-if rg -n -F -- "$requested_plan_narrative" \
-  .codex/skills \
-  .codex/agents \
-  .agents/skills \
-  .agents/plugins/project/agents \
-  .claude/skills \
-  .claude/agents \
-  .github/agents; then
-  echo "workflow contract failed [requested-plan-narrative-independence]: active workflow depends on $requested_plan_narrative" >&2
-  exit 1
-fi
-
-require_text docs/agents/source-of-truth-scope-rewrite-case-study.md \
-  "Removing this document must not weaken or" \
-  "source-of-truth-case-study-native-dependency-inversion"
-forbid_text docs/agents/source-of-truth-scope-rewrite-case-study.md \
-  "I have read docs/agents/source-of-truth-scope-rewrite-case-study.md through EOF" \
-  "source-of-truth-case-study-no-recital"
-
-source_of_truth_narrative='docs/agents/source-of-truth-scope-rewrite-''case-study.md'
-if rg -n -F -- "$source_of_truth_narrative" \
-  .codex/skills \
-  .codex/agents \
-  .agents/skills \
-  .agents/plugins/project/agents \
-  .claude/skills \
-  .claude/agents \
-  .github/agents; then
-  echo "workflow contract failed [source-of-truth-narrative-independence]: active workflow depends on $source_of_truth_narrative" >&2
-  exit 1
-fi
+# These background documents and the historical preservation ledger are not part
+# of this repository. No active workflow may depend on them.
+for absent_document in \
+  production-ready-scope-spiral-case-study \
+  requested-plan-policy-substitution-case-study \
+  source-of-truth-scope-rewrite-case-study \
+  codex-weekly-limit-exhaustion-case-study \
+  collaborative-lane-workflow-example \
+  instruction-preservation-ledger; do
+  dependency_status=0
+  active_dependency="$(rg -n -F -- "docs/agents/$absent_document.md" \
+    AGENTS.md \
+    repo.md \
+    .codex/skills \
+    .codex/agents \
+    .agents/skills \
+    .agents/plugins/project-tools \
+    .claude/skills \
+    .claude/agents \
+    .github)" || dependency_status=$?
+  if [[ "$dependency_status" -ne 1 ]]; then
+    printf '%s\n' "$active_dependency" >&2
+    echo "workflow contract failed [optional-narrative-independence]: docs/agents/$absent_document.md is referenced or could not be scanned" >&2
+    exit 1
+  fi
+done
 
 prompt_grader_pass_token='Return only `Passed.`'
 if rg -n -F -- "$prompt_grader_pass_token" evals; then
@@ -6429,9 +6387,6 @@ end
   exit 1
 }
 
-require_text docs/agents/codex-weekly-limit-exhaustion-case-study.md \
-  "mandatory, such as post-publication PR closeout" \
-  "mandatory-luna-scout-pending"
 require_text docs/agents/agent-violation-examples.md \
   "through its end. Read this whole document through EOF only" \
   "targeted-violation-catalog"
@@ -6583,6 +6538,12 @@ for runtime in "${contract_runtimes[@]}"; do
   require_text "$local_ci_reference" \
     "yarn --cwd app prettier:files path/to/file.tsx" \
     "frontend-targeted-prettier-contract"
+  require_text "$local_ci_reference" \
+    "yarn --cwd app prettier:fix:files path/to/file.tsx" \
+    "frontend-targeted-prettier-fix-contract"
+  require_text "$local_ci_reference" \
+    "Do not count a Prettier exit code as proof when it warns that configured" \
+    "frontend-targeted-prettier-plugin-proof"
   forbid_text "$worktree_skill" \
     "--immutable --immutable-cache --update-lockfile" \
     "frontend-dependency-install-rejects-yarn2-flags"
@@ -6590,12 +6551,6 @@ for runtime in "${contract_runtimes[@]}"; do
     "--immutable --immutable-cache --update-lockfile" \
     "frontend-local-ci-rejects-yarn2-flags"
 done
-require_text app/package.json \
-  '"prettier:files": "prettier --plugin=@trivago/prettier-plugin-sort-imports --check"' \
-  "frontend-targeted-prettier-script"
-require_text app/package.json \
-  '"prettier:fix:files": "prettier --plugin=@trivago/prettier-plugin-sort-imports --write"' \
-  "frontend-targeted-prettier-fix-script"
 require_text scripts/dev/claude-format-on-edit.sh \
   "yarn --silent prettier:fix:files" \
   "claude-format-hook-uses-targeted-prettier-script"
@@ -6714,10 +6669,6 @@ done
 require_text docs/agents/agent-violation-examples.md \
   "## Treating File Scope As Plan Conformance" \
   "plan-conformance-violation-example"
-require_text docs/agents/instruction-preservation-ledger.md \
-  'Instruction preservation row `bidirectional-plan-conformance`:' \
-  "plan-conformance-preservation-ledger"
-
 require_file scripts/dev/run-behavior-eval.rb \
   "behavior-eval-vpn-route-selector"
 require_text scripts/dev/run-behavior-eval.rb \

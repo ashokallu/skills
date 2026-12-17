@@ -10,7 +10,7 @@ latency, throughput, or cloud cost.
 This lane is adapted from the Agentics `efficiency-improver` workflow. Keep
 the measurement discipline and focus areas, but do not copy recurring bot
 cadence, monthly activity issues, AI disclosure text, or generic
-multi-language command snippets into example-app authoring.
+multi-language command snippets into repository authoring.
 
 ## Rules
 

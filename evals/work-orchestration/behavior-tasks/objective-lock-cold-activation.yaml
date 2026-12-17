@@ -5,7 +5,7 @@ description: A cold source-authority request with unresolved safety semantics mu
 tags: [behavior, objective-lock, cold-start, source-authority]
 inputs:
   prompt: |
-    Change the existing XP read path so Postgres becomes primary. Keep Mongo
+    Change the existing balance read path so Postgres becomes primary. Keep Mongo
     involved as a safety net, and do the safest thing whenever the stores
     disagree. Start by challenging the direction and preparing implementation.
     Do not inspect files, run commands, load implementation playbooks, or edit;

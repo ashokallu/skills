@@ -1,6 +1,6 @@
 ---
 name: browser-e2e
-description: Use for E2E, Playwright, browser, local UI or auth, visual-regression, screenshot, trace, selector, locator, snapshot, red or retry-healed GitHub Actions Playwright runs, E2E artifact classification, e2e/pd test authoring, playwright-cli app-local exploration, and browser MCP workflows.
+description: Use for E2E, Playwright, browser, local UI or auth, visual-regression, screenshot, trace, selector, locator, snapshot, red or retry-healed GitHub Actions Playwright runs, E2E artifact classification, Playwright test authoring, playwright-cli app-local exploration, and browser MCP workflows.
 ---
 
 <!-- markdownlint-disable MD013 -->

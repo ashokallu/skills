@@ -1,9 +1,11 @@
+<!-- markdownlint-disable MD013 -->
 <!-- Last verified: 2026-08-11 -->
-<!-- MCP opt-in defaults, scripts/dev/open-vscode-with-mcp-env.sh, scripts/dev/check-vscode-mcp-env.sh, and XP import smoke-query review behavior -->
-<!-- Deliberately diverges from .codex/skills/app-stg-mongo-mcp/SKILL.md: .agents skills are for Copilot/VS Code agents. -->
 <!-- VS Code MCP environment validation is mandatory here. -->
 
 # Staging Mongo MCP
+
+Project, VM, port, and version values below describe one example deployment.
+Confirm each one against the checkout and live inventory before use.
 
 ## Core Rules
 
@@ -24,11 +26,11 @@ from local `127.0.0.1:37017` to MongoDB on the selected staging secondary VM at
 
 Component flow:
 
-1. `scripts/dev/app_stg_mongo_tunnel.sh` checks the three staging Mongo VMs in project `example-service-staging`.
+1. `scripts/dev/app_stg_mongo_tunnel.sh` checks the staging Mongo VMs named by `APP_STG_MONGO_INSTANCES` in project `APP_STG_MONGO_PROJECT` (for example `example-service-staging`).
 2. The script uses `gcloud compute ssh --internal-ip` to run `db.isMaster()` inside each VM's Mongo container and skips the current primary.
 3. After it finds a secondary, it starts an SSH tunnel with:
    `-L 127.0.0.1:37017:localhost:27017`
-4. `APP_STG_MONGO_URL`, `mongosh`, and the MCP connect to `127.0.0.1:37017`, not directly to `198.51.100.22:27017`.
+4. `APP_STG_MONGO_URL`, `mongosh`, and the MCP connect to `127.0.0.1:37017`, not directly to a VM address.
 5. Mongo traffic goes through the SSH tunnel to `localhost:27017` from the VM's perspective, then results return over the same tunnel.
 
 VPN note: the current script does not use `--tunnel-through-iap`; it uses `--internal-ip`.
@@ -56,9 +58,11 @@ would be needed.
 
 ## Tunnel Workflow
 
-If `127.0.0.1:37017` is not listening and the VS Code MCP env check is ready, start staging access with:
+If `127.0.0.1:37017` is not listening and the VS Code MCP env check is ready, export `APP_STG_MONGO_PROJECT` and `APP_STG_MONGO_INSTANCES`, then start staging access with:
 
 ```bash
+: "${APP_STG_MONGO_PROJECT:?set to the GCP project hosting staging Mongo VMs}"
+: "${APP_STG_MONGO_INSTANCES:?set to the space-separated staging Mongo VM names}"
 scripts/dev/app_stg_mongo_tunnel.sh
 ```
 
@@ -67,11 +71,11 @@ is listening, prints a ready/failure message, and exits. Use
 `scripts/dev/app_stg_mongo_tunnel.sh --foreground` only when a blocking SSH
 tunnel process is explicitly needed.
 
-The tunnel script checks these VMs, discovers zones dynamically, skips the current primary, and binds the first secondary to `127.0.0.1:37017`:
+The tunnel script checks the VMs in `APP_STG_MONGO_INSTANCES`, discovers zones dynamically, skips the current primary, and binds the first secondary to `127.0.0.1:37017`, for example:
 
-- `example-mongodb-001-us-central1`
-- `example-mongodb-002-us-central1`
-- `example-mongodb-003-us-central1`
+- `example-mongodb-001`
+- `example-mongodb-002`
+- `example-mongodb-003`
 
 If failover happens while the tunnel is open, restart the tunnel. The MCP also runs `isMaster` before every tool call and refuses to query a member that reports primary.
 
@@ -124,7 +128,7 @@ For an explicit staging Mongo task, add a client-local registration for
 `scripts/dev/app_stg_mongo_readonly_mcp.sh`; do not commit the personal
 opt-in.
 
-It uses `scripts/dev/app_stg_mongo_readonly_mcp.sh`, which installs MongoDB Node driver `3.7.4` under `/tmp/app-stg-mongo-readonly-mcp` because staging runs MongoDB `3.2.20` and modern `mongosh` / official MongoDB MCP clients cannot connect.
+It uses `scripts/dev/app_stg_mongo_readonly_mcp.sh`, which installs MongoDB Node driver `3.7.4` under `/tmp/app-stg-mongo-readonly-mcp` because this staging example runs MongoDB `3.2` and modern `mongosh` / official MongoDB MCP clients cannot connect.
 
 The wrapper loads `.envrc` itself if `APP_STG_MONGO_URL` is missing from the inherited environment.
 This supports Codex CLI and other MCP launchers that do not inherit the expected shell or IDE environment.
@@ -157,7 +161,7 @@ Read-only constraints:
 
 The registered MCP `explain` tool is suitable for simple find or aggregation
 plans, but it may not expose every query option needed to reproduce application
-queries exactly. For example, the XP import smoke preflight uses projection,
+queries exactly. For example, an import smoke preflight may use projection,
 `sort({userId: 1})`, and `hint({userId: 1})` together. Do not conclude that
 the real smoke query will `COLLSCAN` from an MCP explain call that omitted the
 sort or hint.
@@ -170,7 +174,7 @@ switch to the repo MCP/wrapper or compatible driver instead of retrying it.
 
 ## Large Query Safety
 
-For staging audits against dense collections such as `app_experience`, keep
+For staging audits against dense collections such as `app_records`, keep
 queries bounded and index-aware:
 
 - Add a small `limit` or `batchSize` for exploratory reads before widening.
@@ -194,7 +198,7 @@ Use a small count or collection listing when a registered MCP tool is unavailabl
 printf '%s\n' \
   '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
   '{"jsonrpc":"2.0","method":"notifications/initialized","params":{}}' \
-  '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"count","arguments":{"database":"mp","collection":"app_experience","filter":{}}}}' |
+  '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"count","arguments":{"database":"legacy","collection":"app_records","filter":{}}}}' |
   timeout 25s zsh -lc 'set -a; source .envrc >/dev/null 2>&1; set +a; bash ./scripts/dev/app_stg_mongo_readonly_mcp.sh'
 ```
 

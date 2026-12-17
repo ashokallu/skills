@@ -171,7 +171,7 @@ packet.
 ### Workflow companion skills (load next, as needed by the task)
 
 Load the relevant companion skill bodies before PR metadata, worktree, and
-review-target inspection. For an ordinary example-app PR review verdict, load
+review-target inspection. For an ordinary project PR review verdict, load
 the full companion set below by default, even when the user only says "review
 this PR"; comments, CI, worktree readiness, and authenticated fallback rules are
 part of the review evidence and final packet shape:
@@ -183,7 +183,7 @@ part of the review evidence and final packet shape:
 - `github-workflow` auth lane when `gh` auth or API fallback is needed.
 - `references/comments-read.md` when existing review threads matter.
 - `references/ci-read.md` when fetching or reporting PR statuses, check runs,
-  or CI state. For example-app GitHub Actions CI, use that skill's
+  or CI state. For project GitHub Actions CI, use that skill's
   head-pinned workflow-run path first instead of starting with restricted
   status-rollup or check-run APIs.
 

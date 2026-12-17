@@ -95,13 +95,15 @@ function run(command, args, options = {}) {
   return result;
 }
 
-async function setup(t, { deepCheckout = false } = {}) {
+async function setup(t, { deepCheckout = false, ignoreArtifacts = true } = {}) {
   const dir = await fs.mkdtemp(path.join(os.tmpdir(), 'grok-wrapper-test-'));
   t.after(async () => { await fs.rm(dir, { recursive: true, force: true }); });
   const repo = path.join(dir, deepCheckout ? 'deep-checkout-'.repeat(8) : 'repo');
   // Copy existing objects only. No source checkout changes or new commits.
   const cloned = run('git', ['clone', '--quiet', '--no-local', '--depth', '1', pathToFileURL(root).href, repo]);
   assert.equal(cloned.status, 0, cloned.stderr);
+  // The adopting checkout must ignore the artifact root; declare it in the clone.
+  if (ignoreArtifacts) await fs.appendFile(path.join(repo, '.git/info/exclude'), '/tmp/codex-claude\n');
   const binary = path.join(dir, 'grok');
   await fs.writeFile(binary, fake, { mode: 0o700 });
   // The fixture must pass the same capability checks as an installed CLI.
@@ -145,6 +147,17 @@ test('deep worktree paths do not exceed the broker Unix socket address limit', a
   assert.ok(Buffer.byteLength(previousSocketPath) > 107, 'fixture must exceed the Linux sun_path limit');
   const { result } = await fixture.call({ exit: 0 }, ['--role', 'none', '--answer-only', '--max-turns', '1']);
   assert.equal(result.status, 0, result.stderr);
+});
+
+test('a checkout that does not ignore the artifact root is refused before launch', async t => {
+  const fixture = await setup(t, { ignoreArtifacts: false });
+  // Neutralize a tracked ignore rule so the precondition is tested in any checkout.
+  await fs.writeFile(path.join(fixture.repo, '.gitignore'), '');
+  const result = run(fixture.wrapper, ['--prompt-file', fixture.prompt, '--model', 'grok-4.6'],
+    { cwd: fixture.repo, env: { ...fixture.env, FAKE_CALL_INDEX: 'unused' } });
+  assert.notEqual(result.status, 0);
+  assert.match(result.stderr, /must remain Git-ignored/);
+  assert.equal(await exists(path.join(fixture.repo, 'tmp/codex-claude')), false);
 });
 
 test('new CLI releases pass without repinning, but missing flags and within-run changes fail', async t => {

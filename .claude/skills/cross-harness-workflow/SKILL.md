@@ -80,9 +80,10 @@ This skill routes these work shapes after it is invoked:
 
 ## First Reads
 
-`CLAUDE.md` imports the shared repo instructions by default in this runtime, so
-do not re-read it. Before using a lane, make sure you have read `repo.md` and
-this `SKILL.md`, and read either one you have not already read.
+When `CLAUDE.md` is present and imports `AGENTS.md`, Claude Code loads it by
+default; otherwise read `AGENTS.md` first. Before using a lane, make sure you
+have read `repo.md` and this `SKILL.md`, and read any required file you have
+not already read.
 
 If the work is high-touch council synthesis, peer consultation, or handoff
 prose, also read `agent-personality` before drafting the first

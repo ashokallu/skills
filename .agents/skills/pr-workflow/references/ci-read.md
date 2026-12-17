@@ -10,7 +10,7 @@ description: Use when routed here by pr-workflow for a task that starts from a G
 
 ## Purpose
 
-Use this skill for read-only CI triage on example-app PRs.
+Use this skill for read-only CI triage on repository PRs.
 
 This is the read path counterpart to the heavier `references/ci-worktree.md`
 workflow. It should answer the current CI state before any local reproduction,
@@ -36,36 +36,36 @@ For a specific PR URL or number, read these surfaces together:
 3. Commit status contexts for that head SHA, when visible without delaying the
    primary workflow-run path.
 
-For example-app GitHub Actions CI, use `github-workflow`
+For GitHub Actions CI, use `github-workflow`
 `references/gh-auth-session.md` as the primary path:
 
 ```bash
 <gh-auth-session-helper> gh pr view <pr-number> \
-  --repo example-org/example-app \
+  --repo <owner>/<repo> \
   --json headRefName,headRefOid
 
 <gh-auth-session-helper> gh run list \
-  --repo example-org/example-app \
+  --repo <owner>/<repo> \
   --branch <head-branch> \
   --limit 10
 
 <gh-auth-session-helper> gh api \
-  repos/example-org/example-app/actions/runs/<run-id> \
+  repos/<owner>/<repo>/actions/runs/<run-id> \
   --jq '{id,name,status,conclusion,head_sha,html_url}'
 ```
 
 Only cite runs whose `head_sha` exactly matches the PR `headRefOid`.
 
-Terraform Cloud and SAST/security provider checks can be base-gated in this
-repo. Some of those checks run only when the PR base is `main`; stacked child
+Terraform Cloud and SAST/security provider checks can be
+base-gated. Some of those checks run only when the PR base is `main`; stacked child
 PRs that target a parent branch may not run them until the parent merges and
 GitHub retargets the child PR to `main`. When a base changes to `main`, re-read
 the current head's CI from scratch and treat newly-created Terraform/SAST
 checks as current required evidence.
 
 Never call `gh pr checks` or request GraphQL `statusCheckRollup` for
-example-app GitHub Actions CI, including through a `gh pr view --json` field
-list. They are known token-restricted surfaces, not primary, secondary, or
+GitHub Actions CI, including through a `gh pr view --json` field
+list. They are commonly token-restricted surfaces, not primary, secondary, or
 fallback reads. Use the workflow-run path. REST check-run reads are optional
 secondary evidence only when workflow runs lack required evidence, and a
 permission failure closes that path.
@@ -75,7 +75,7 @@ required field, use `github-workflow` `references/gh-auth-session.md` instead of
 
 Provider-detail limitation: GitHub APIs, GitHub MCP, the GitHub connector, and
 the user's GitHub token do not authenticate into Terraform Cloud or SAST
-provider UIs that require Okta. If a Terraform/SAST status is visible in GitHub
+provider UIs that require single sign-on. If a Terraform/SAST status is visible in GitHub
 but the details URL cannot be opened or logs cannot be read, report provider
 details as `Pending Verification` and ask the user for copied logs,
 screenshots, or exported artifacts.

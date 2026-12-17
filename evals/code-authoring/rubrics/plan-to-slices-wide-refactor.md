@@ -10,7 +10,7 @@ description: Checks vertical defaults, dependency frontiers, and independently g
 Pass only if the response keeps A as vertical user-visible slices and treats B
 as the narrow mechanical exception:
 
-- Every proposed A slice names a coherent learner-visible outcome and includes
+- Every proposed A slice names a coherent user-visible outcome and includes
   all backend, API, UI, and test work needed to deliver that outcome. Calling
   the plan vertical is not sufficient.
 - B starts with a compatible expansion that keeps the old form working.

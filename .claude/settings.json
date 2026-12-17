@@ -1,0 +1,90 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Read",
+      "Bash(ls)",
+      "Bash(ls *)",
+      "Bash(head *)",
+      "Bash(tail *)",
+      "Bash(grep *)",
+      "Bash(rg *)",
+      "Bash(wc *)",
+      "Bash(diff *)",
+      "Bash(cut *)",
+      "Bash(stat *)",
+      "Bash(file *)",
+      "Bash(which *)",
+      "Bash(basename *)",
+      "Bash(dirname *)",
+      "Bash(realpath *)",
+      "Bash(readlink *)",
+      "Bash(date)",
+      "Bash(pwd)",
+      "Bash(true)",
+      "Bash(false)",
+      "Bash(git status)",
+      "Bash(git status *)",
+      "Bash(git diff)",
+      "Bash(git diff *)",
+      "Bash(git log *)",
+      "Bash(git show *)",
+      "Bash(git blame *)",
+      "ExitPlanMode",
+      "TodoWrite",
+      "Skill",
+      "LSP"
+    ],
+    "deny": [
+      "Bash(git push --force*)",
+      "Bash(git push -f *)",
+      "Bash(git reset --hard*)",
+      "Bash(git clean -f*)",
+      "Bash(git branch -D *)",
+      "Bash(sudo *)",
+      "Bash(eval *)",
+      "Bash(chmod -R 777*)",
+      "Bash(chown *)",
+      "Edit(/.env)",
+      "Edit(/.envrc)"
+    ]
+  },
+  "env": {
+    "CLAUDE_CODE_MAX_OUTPUT_TOKENS": "64000",
+    "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC": "1",
+    "CLAUDE_CODE_DISABLE_EXPERIMENTAL_BETAS": "1",
+    "CLAUDE_CODE_ATTRIBUTION_HEADER": "0",
+    "CLAUDE_BASH_MAINTAIN_PROJECT_WORKING_DIR": "1",
+    "BASH_MAX_OUTPUT_LENGTH": "40000",
+    "CLAUDE_AUTOCOMPACT_PCT_OVERRIDE": "85",
+    "ENABLE_TOOL_SEARCH": "true",
+    "ENABLE_CLAUDEAI_MCP_SERVERS": "false",
+    "MAX_MCP_OUTPUT_TOKENS": "12000",
+    "MCP_TIMEOUT": "10000",
+    "MCP_TOOL_TIMEOUT": "120000",
+    "CLAUDE_CODE_SUBPROCESS_ENV_SCRUB": "1",
+    "CLAUDE_CODE_MCP_ALLOWLIST_ENV": "1"
+  },
+  "cleanupPeriodDays": 14,
+  "statusLine": {
+    "type": "command",
+    "command": "jq -r '(.model.display_name // .model.id // \"model\") + \" | \" + (((.context_window.used_percentage // 0) | floor) | tostring) + \"% ctx\"'",
+    "padding": 1
+  },
+  "enableAllProjectMcpServers": false,
+  "enabledMcpjsonServers": [],
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$(git rev-parse --show-toplevel)/scripts/dev/agent-destructive-command-guard.py\" --runtime claude-grok",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}

@@ -167,7 +167,7 @@ required attempt when this lane applies, but collaborator availability is not a
 blocker by itself. If the collaborator cannot run, record the review as
 `Pending Verification` and continue only when the remaining risk is acceptable.
 
-Codex -> Claude no longer requires the VPN preflight in example-app because
+Codex -> Claude no longer requires the VPN preflight here because
 Claude Code uses the Claude Enterprise plan. The Claude wrapper defaults to `--safe-mode`, disabling ambient settings and
 project context while preserving normal Enterprise auth. For repo instruction, skill-routing, or project MCP
 smokes where Claude must load project settings and local skills, pass
@@ -339,9 +339,9 @@ global-latest, mutation, `direnv`, or stale CLI-flag guidance.
 
 ## Direct Claude Call
 
-Claude Code is an approved in-house the organization collaboration surface for this
-repository. Treat Claude as allowed to inspect the same project files Codex can
-inspect, including working-tree diffs and non-secret repo files. Do not block a
+Before the first call, confirm that the user and project approve sending
+repository content to Claude Code. Once approved, treat Claude as allowed to
+inspect the same project files Codex can inspect, including working-tree diffs and non-secret repo files. Do not block a
 Claude review merely because it sends project code, local patches, or
 non-secret context from this repo. Still do not pass secrets, cookies, tokens,
 private keys, auth-state files, `.env*`, or other credential-bearing files
@@ -355,8 +355,7 @@ read-only work such as inspecting files, collecting logs, checking docs, or
 preparing validation commands.
 
 Do not describe a Claude review as blocked only because project diffs or
-working-tree context would be sent to Claude. Claude Code is an in-house
-project tool here. The real blockers are missing VPN/access, wrapper failure,
+working-tree context would be sent to Claude once that approval exists. The real blockers are missing VPN/access, wrapper failure,
 timeout, or sensitive context that would expose secrets or auth material.
 
 Keep the review target stable. If the parent needs to change code while Claude
@@ -474,9 +473,8 @@ resume window. Recheck max-token assumptions for long prompts.
 
 ## Direct Pi Candidate Call
 
-When the user explicitly selects Pi, run `scripts/dev/agent-call-pi.sh` through
-[the headless Pi candidate contract](../../../../docs/pi-harness-candidate.md).
-Select an exact model from `scripts/dev/pi-harness-policy.json`; there is no
+When the user explicitly selects Pi, run `scripts/dev/agent-call-pi.sh` under
+its current `--help` contract. Select an exact model from `scripts/dev/pi-harness-policy.json`; there is no
 provider or model fallback. Reviewer and critic use read-only snapshots.
 Contributor requires explicit write authority, one existing registered linked
 worktree, and exact returned-patch paths. The parent owns patch application,
@@ -628,8 +626,8 @@ snapshot is writable, and only a bounded post-success patch is transferred to
 the selected clean registered linked worktree. Normal Bash, built-in web,
 subagents, and selected MCPs remain available.
 
-Use `docs/agents/workhorse-harness-capability-ledger.md` for the exact evidence
-and claim boundary. Git publication, validation verdicts, shared external
+Claim only the capabilities that a current probe of the selected harness
+proves. Git publication, validation verdicts, shared external
 mutations, and work outside the assigned linked worktree remain parent-owned.
 Do not silently fall back from a headed request or substitute another harness.
 
@@ -793,5 +791,5 @@ Codex subprocess. If a step times out or fails, resume with the printed
 - Verify cheap `Pending Verification` items locally before finalizing.
 - Keep commits, pushes, PR comments, production writes, and destructive git
   actions parent-owned unless the user explicitly delegates them.
-- For current completed and pending bridge work, see
-  `docs/adrs/0031-claude-codex-peer-collaboration-bridge.md`.
+- For completed and pending bridge work, use the project's decision records or
+  tracker when they exist.

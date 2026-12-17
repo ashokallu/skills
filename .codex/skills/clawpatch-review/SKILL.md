@@ -8,7 +8,7 @@ description: Use when running Clawpatch as an extra scoped reviewer for a branch
 
 # Clawpatch Review
 
-Use this skill to run Clawpatch as an advisory reviewer in a example-app
+Use this skill to run Clawpatch as an advisory reviewer in a project
 worktree. Clawpatch is useful when it gets a focused inventory. Do not rely on
 the default whole-repo mapper for this repository.
 
@@ -17,7 +17,7 @@ the default whole-repo mapper for this repository.
 - running a Clawpatch review on a PR or branch before handoff, push follow-up,
   or reviewer reply
 - creating a scoped `tmp/clawpatch-*.config.json` for frontend, backend,
-  workflow, or XP-import review
+  workflow, or data-import review
 - deciding whether Clawpatch feature slices actually cover the changed files
 - summarizing Clawpatch findings as triage leads, not final truth
 
@@ -30,14 +30,15 @@ the default whole-repo mapper for this repository.
 
 ## Core Rules
 
-- Run Clawpatch from the PR/worktree branch, not from `local-dev-reference`, unless
+- Run Clawpatch from the PR/worktree branch, not from a shared integration or
+  instruction branch, unless
   the branch under review is intentionally the root checkout.
 - For PRs, use the live PR base or stack parent in `--since`; do not default to
   `origin/main` for stacked branches.
 - Keep Clawpatch state local and ignored: use `tmp/clawpatch-<area>.config.json`
   plus `stateDir: "tmp/clawpatch-<area>-state"`.
 - Always use `clawpatch map --source agent` with a scoped config. In tested
-  example-app worktrees, default `clawpatch map` produced zero useful
+  project worktrees, default `clawpatch map` produced zero useful
   features, and broad agent mapping missed backend implementation files.
 - After mapping, inspect generated features before review. A useful feature map
   must own or context the changed implementation files, not only tests.
@@ -49,15 +50,14 @@ the default whole-repo mapper for this repository.
 
 ## Optional Provider Routing
 
-The repo default is `provider.name: "codex"` with `model: "gpt-6.1-sol"` and
+The example default is `provider.name: "codex"` with `model: "gpt-6.1-sol"` and
 `reasoningEffort: "high"`. Keep that default unless the user explicitly wants
 to test another provider path.
 
 Clawpatch 0.5.0 does not have a native `litellm`, `base_url`, `baseUrl`,
 `api_base`, or OpenAI-compatible endpoint field in its config. It delegates to
-provider CLIs. In this environment, `opencode` is installed and
-`clawpatch doctor --provider opencode --plain` has verified that Clawpatch can
-call it. `acpx` is supported by Clawpatch but may need installation.
+provider CLIs. Confirm an installed provider with
+`clawpatch doctor --provider opencode --plain` before relying on it. `acpx` is supported by Clawpatch but may need installation.
 
 When testing LiteLLM or another OpenAI-compatible gateway, route through a
 provider CLI that owns that gateway configuration instead of putting endpoint
@@ -159,24 +159,24 @@ Frontend component or utility PR:
 }
 ```
 
-XP-import/backend job PR:
+Data-import/backend job PR:
 
 ```json
 {
   "schemaVersion": 1,
-  "stateDir": "tmp/clawpatch-xpimport-state",
+  "stateDir": "tmp/clawpatch-import-state",
   "include": [
-    "backend/internal/xpimport/**",
-    "backend/jobs/xp-mongo-to-postgres-import/**",
+    "backend/internal/example_import/**",
+    "backend/jobs/example-import/**",
     "backend/go.mod"
   ],
   "exclude": [".git/**", ".clawpatch/**", ".data/**", "tmp/**"],
   "provider": { "name": "codex", "model": "gpt-6.1-sol", "reasoningEffort": "high" },
   "commands": {
-    "typecheck": "go test ./internal/xpimport ./jobs/xp-mongo-to-postgres-import",
+    "typecheck": "go test ./internal/example_import ./jobs/example-import",
     "lint": null,
     "format": null,
-    "test": "go test ./internal/xpimport ./jobs/xp-mongo-to-postgres-import"
+    "test": "go test ./internal/example_import ./jobs/example-import"
   },
   "review": { "maxContextFiles": 24, "maxOwnedFiles": 12, "maxFindingsPerFeature": 10, "minConfidenceToFix": "medium" },
   "git": { "requireCleanWorktreeForFix": true, "commit": false, "openPr": false }

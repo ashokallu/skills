@@ -32,11 +32,11 @@ helper when:
 - the task specifically needs `gh api`, `gh pr`, or another authenticated CLI flow
 
 Do not `source .envrc` just to get GitHub auth. Use the helper script instead.
-When working inside example-app, the repo-local mirror at
+When working inside the project, the repo-local mirror at
 `scripts/dev/gh-auth-session.sh` may also be used if present.
 
 For old or `origin/main`-based feature worktrees, the repo-local helper or
-`.envrc` may be missing even though the root `local-dev-reference` checkout has a
+`.envrc` may be missing even though the root checkout has a
 working helper and token context. In that case, run GitHub reads or mutations
 from the root checkout with `scripts/dev/gh-auth-session.sh`, but pass explicit
 `--repo`, `--head`, `--base`, branch, PR, or run identifiers so the operation
@@ -216,7 +216,7 @@ prefer this sequence:
 
 ## PR Branch Workflow Run Reads
 
-When the task starts from a example-app PR and needs GitHub Actions CI
+When the task starts from a project PR and needs GitHub Actions CI
 state, use the branch workflow surface as the primary read path. Start with the
 PR head branch and head SHA, then list workflow runs for that branch:
 

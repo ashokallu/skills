@@ -1,13 +1,13 @@
 # Illustrative fixture. Values are synthetic and cannot establish environment readiness.
 schema_version: 1
-snapshot_id: production-cloudsql-20200716T172419Z
+snapshot_id: production-cloudsql-example
 environment: production
 project: example-app-prod
-observed_at: "2020-07-16T17:24:19Z"
-valid_until: "2020-07-23T17:24:19Z"
+observed_at: "2020-01-02T00:00:00Z"
+valid_until: "2020-01-09T00:00:00Z"
 maximum_validity_days: 7
 status: illustrative_fixture
-declared_source_commit: 1f822f35a1ccd88af2a28e40d21a44501eb45e2b # pragma: allowlist secret
+declared_source_commit: "0000000000000000000000000000000000000000" # pragma: allowlist secret
 collector:
   id: production-cloudsql-context-v1
   path: production-cloudsql-collector.sql
@@ -20,7 +20,7 @@ collector:
 non_sql_collector:
   id: cloudsql-environment-metadata-v1
   path: cloudsql-metadata-collector.yaml
-  sha256: 415ac04cc59ea2f1d9d01549ab2e178327e5cb123b69fb4e46f63c48fa0fb7dd # pragma: allowlist secret
+  sha256: 9ef4eea4dc179be36298118bcb30d9cbfa1830d40be89b1d45dc3ff2217f68bc # pragma: allowlist secret
   query_ids:
     - cloudsql_instance_metadata_v1
     - cloudsql_disk_used_v1
@@ -29,7 +29,7 @@ collection_bounds:
   source: confirmed_read_replica
   transaction_mode: read_only
   statement_timeout_ms: 10000
-  relation_limit: 20
+  relation_limit: 5 # Illustrative fixture cap; tracked SQL collector uses LIMIT 20.
   system_schemas_excluded: true
   partition_parents_excluded: true
   exact_counts_run: false
@@ -52,76 +52,76 @@ invalidation_check:
 
 declared_topology:
   classification: configured
-  source_commit: 1f822f35a1ccd88af2a28e40d21a44501eb45e2b # pragma: allowlist secret
+  source_commit: "0000000000000000000000000000000000000000" # pragma: allowlist secret
   fields:
     project:
       value: example-app-prod
       classification: configured
-      source: infrastructure/prd/locals.tf:3
+      source: path/to/database.tf:1
     region:
       value: us-central1
       classification: configured
-      source: infrastructure/prd/locals.tf:4
+      source: path/to/database.tf:2
     primary_name:
       value: app-api
       classification: configured
-      source: infrastructure/modules/example-app/sql.tf:24
+      source: path/to/database.tf:3
     replica_name:
       value: app-api-replica
       classification: configured
-      source: infrastructure/modules/example-app/sql.tf:86
+      source: path/to/database.tf:4
     engine_major:
       value: POSTGRES_14
       classification: configured
-      source: infrastructure/modules/example-app/sql.tf:26
+      source: path/to/database.tf:5
     tier:
       value: db-f1-micro
       classification: configured
-      source: infrastructure/modules/example-app/sql.tf:29
+      source: path/to/database.tf:6
     initial_disk_gb:
       value: 30
       classification: configured
-      source: infrastructure/prd/main.tf:71
+      source: path/to/database.tf:7
       limitation: Terraform ignores later disk-size drift after auto-growth.
     max_connections:
       value: 50
       classification: configured
-      source: infrastructure/modules/example-app/sql.tf:10-11
+      source: path/to/database.tf:8
     backup_enabled:
       value: true
       classification: configured
-      source: infrastructure/prd/main.tf:69
+      source: path/to/database.tf:9
     point_in_time_recovery_enabled:
       value: true
       classification: configured
-      source: infrastructure/prd/main.tf:70
+      source: path/to/database.tf:10
     backend_max_instances:
       value: 10
       classification: configured
-      source: infrastructure/prd/main.tf:66
+      source: path/to/database.tf:11
     backend_write_pool_per_instance:
       value: 4
       classification: configured
-      source: backend/internal/shared/cmd/connect.go:24-27
+      source: path/to/database.tf:12
 
 live_observed:
   access_preflight:
     provenance:
       query_id: production_access_preflight_v1
-      observed_at: "2020-07-16T17:24:19Z"
+      observed_at: "2020-01-02T00:00:00Z"
     vpn_smoke_passed: { value: true, classification: observed }
 
   instance_metadata:
     provenance:
       query_id: cloudsql_instance_metadata_v1
-      observed_from: "2020-07-16T17:24:14Z"
-      observed_to: "2020-07-16T17:24:16Z"
+      observed_from: "2020-01-02T00:00:00Z"
+      observed_to: "2020-01-02T00:00:05Z"
     primary:
       name: app-api
       role: { value: primary, classification: observed }
       state: { value: RUNNABLE, classification: observed }
       engine_major: { value: POSTGRES_14, classification: observed }
-      installed_version: { value: POSTGRES_14_22, classification: observed }
+      installed_version: { value: POSTGRES_14_0, classification: observed }
       region: { value: us-central1, classification: observed }
       tier: { value: db-f1-micro, classification: observed }
       availability_type: { value: ZONAL, classification: observed }
@@ -146,10 +146,10 @@ live_observed:
       sql_recovery_state:
         value: true
         classification: observed
-        observed_at: "2020-07-16T17:20:08Z"
+        observed_at: "2020-01-02T00:00:00Z"
       state: { value: RUNNABLE, classification: observed }
       engine_major: { value: POSTGRES_14, classification: observed }
-      installed_version: { value: POSTGRES_14_22, classification: observed }
+      installed_version: { value: POSTGRES_14_0, classification: observed }
       region: { value: us-central1, classification: observed }
       tier: { value: db-f1-micro, classification: observed }
       availability_type: { value: ZONAL, classification: observed }
@@ -172,29 +172,29 @@ live_observed:
       query_id: cloudsql_disk_used_v1
       metric: cloudsql.googleapis.com/database/disk/bytes_used
       window_minutes: 30
-      point_timestamp: "2020-07-16T17:22:00Z"
-    primary_disk_used_bytes: { value: 13000000000, classification: observed }
-    replica_disk_used_bytes: { value: 13000000000, classification: observed }
+      point_timestamp: "2020-01-02T00:00:00Z"
+    primary_disk_used_bytes: { value: 2000000000, classification: observed }
+    replica_disk_used_bytes: { value: 2000000000, classification: observed }
 
   database:
     provenance:
       query_id: production_database_identity_v1
-      observed_at: "2020-07-16T17:20:08Z"
+      observed_at: "2020-01-02T00:00:00Z"
       target_instance: app-api-replica
       transaction_mode: read_only
       statement_timeout_ms: 10000
     name: { value: example_app, classification: observed }
-    server_version: { value: "14.22", classification: observed }
+    server_version: { value: "14.0", classification: observed }
     is_replica: { value: true, classification: observed }
     database_bytes:
-      value: 13000000000
+      value: 1800000000
       classification: exact
       limitation: Exact on the replica at observation time only.
 
   settings:
     provenance:
       query_id: production_live_observed_settings_v1
-      observed_at: "2020-07-16T17:20:08Z"
+      observed_at: "2020-01-02T00:00:00Z"
       target_instance: app-api-replica
       transaction_mode: read_only
       statement_timeout_ms: 10000
@@ -209,26 +209,26 @@ live_observed:
   relation_summary:
     provenance:
       query_id: production_physical_relation_summary_v1
-      observed_at: "2020-07-16T17:20:08Z"
+      observed_at: "2020-01-02T00:00:00Z"
       target_instance: app-api-replica
       transaction_mode: read_only
       statement_timeout_ms: 10000
-    physical_relation_count: { value: 46, classification: exact }
-    user_relation_total_bytes: { value: 12622600000, classification: exact }
-    heap_total_bytes: { value: 7300000000, classification: exact }
-    index_total_bytes: { value: 5300000000, classification: exact }
-    toast_total_bytes: { value: 20000000, classification: exact }
-    auxiliary_total_bytes: { value: 2600000, classification: exact }
-    listed_relation_count: { value: 20, classification: exact }
+    physical_relation_count: { value: 10, classification: exact }
+    user_relation_total_bytes: { value: 1746586000, classification: exact }
+    heap_total_bytes: { value: 1165000000, classification: exact }
+    index_total_bytes: { value: 577000000, classification: exact }
+    toast_total_bytes: { value: 4072000, classification: exact }
+    auxiliary_total_bytes: { value: 514000, classification: exact }
+    listed_relation_count: { value: 5, classification: exact }
     omitted_relation_count:
-      value: 26
+      value: 5
       classification: exact
       limitation: Omission never proves an affected relation is small.
 
   largest_physical_relations:
     provenance:
       query_id: production_largest_physical_relations_v1
-      observed_at: "2020-07-16T17:20:08Z"
+      observed_at: "2020-01-02T00:00:00Z"
       target_instance: app-api-replica
       transaction_mode: read_only
       statement_timeout_ms: 10000
@@ -236,260 +236,65 @@ live_observed:
       row_estimate_source: replicated pg_class.reltuples
       statistics_timestamps: unavailable_on_replica
     rows:
-      - relation: public.xp_import_stage_rows
-        total_bytes: { value: 4200695900, classification: exact }
-        heap_bytes: { value: 2500000000, classification: exact }
-        index_bytes: { value: 1700000000, classification: exact }
-        toast_bytes: { value: 5900, classification: exact }
-        auxiliary_bytes: { value: 690000, classification: exact }
-        estimated_live_rows: { value: 11000000, classification: estimated }
+      - relation: public.orders
+        total_bytes: { value: 900208000, classification: exact }
+        heap_bytes: { value: 600000000, classification: exact }
+        index_bytes: { value: 300000000, classification: exact }
+        toast_bytes: { value: 8000, classification: exact }
+        auxiliary_bytes: { value: 200000, classification: exact }
+        estimated_live_rows: { value: 4000000, classification: estimated }
         statistics_at:
           {
             value: null,
             classification: unavailable,
             reason: Primary statistics timestamps are not replicated.,
           }
-      - relation: public.content_user_progress
-        total_bytes: { value: 2460465900, classification: exact }
-        heap_bytes: { value: 1600000000, classification: exact }
-        index_bytes: { value: 860000000, classification: exact }
-        toast_bytes: { value: 5900, classification: exact }
-        auxiliary_bytes: { value: 460000, classification: exact }
-        estimated_live_rows: { value: 4800000, classification: estimated }
+      - relation: public.order_items
+        total_bytes: { value: 600108000, classification: exact }
+        heap_bytes: { value: 400000000, classification: exact }
+        index_bytes: { value: 200000000, classification: exact }
+        toast_bytes: { value: 8000, classification: exact }
+        auxiliary_bytes: { value: 100000, classification: exact }
+        estimated_live_rows: { value: 8000000, classification: estimated }
         statistics_at:
           {
             value: null,
             classification: unavailable,
             reason: Primary statistics timestamps are not replicated.,
           }
-      - relation: public.user_experience_totals
-        total_bytes: { value: 2300345900, classification: exact }
-        heap_bytes: { value: 1200000000, classification: exact }
-        index_bytes: { value: 1100000000, classification: exact }
-        toast_bytes: { value: 5900, classification: exact }
-        auxiliary_bytes: { value: 340000, classification: exact }
-        estimated_live_rows: { value: 5700000, classification: estimated }
+      - relation: public.customers
+        total_bytes: { value: 150058000, classification: exact }
+        heap_bytes: { value: 100000000, classification: exact }
+        index_bytes: { value: 50000000, classification: exact }
+        toast_bytes: { value: 8000, classification: exact }
+        auxiliary_bytes: { value: 50000, classification: exact }
+        estimated_live_rows: { value: 1000000, classification: estimated }
         statistics_at:
           {
             value: null,
             classification: unavailable,
             reason: Primary statistics timestamps are not replicated.,
           }
-      - relation: public.xp_import_stage_users
-        total_bytes: { value: 1930335900, classification: exact }
-        heap_bytes: { value: 1200000000, classification: exact }
-        index_bytes: { value: 730000000, classification: exact }
-        toast_bytes: { value: 5900, classification: exact }
-        auxiliary_bytes: { value: 330000, classification: exact }
-        estimated_live_rows: { value: 7200000, classification: estimated }
+      - relation: public.audit_events
+        total_bytes: { value: 74040000, classification: exact }
+        heap_bytes: { value: 50000000, classification: exact }
+        index_bytes: { value: 20000000, classification: exact }
+        toast_bytes: { value: 4000000, classification: exact }
+        auxiliary_bytes: { value: 40000, classification: exact }
+        estimated_live_rows: { value: 500000, classification: estimated }
         statistics_at:
           {
             value: null,
             classification: unavailable,
             reason: Primary statistics timestamps are not replicated.,
           }
-      - relation: public.content_user_experience
-        total_bytes: { value: 1570215900, classification: exact }
-        heap_bytes: { value: 720000000, classification: exact }
-        index_bytes: { value: 850000000, classification: exact }
-        toast_bytes: { value: 5900, classification: exact }
-        auxiliary_bytes: { value: 210000, classification: exact }
-        estimated_live_rows: { value: 4100000, classification: estimated }
-        statistics_at:
-          {
-            value: null,
-            classification: unavailable,
-            reason: Primary statistics timestamps are not replicated.,
-          }
-      - relation: public.user_badges
-        total_bytes: { value: 62034900, classification: exact }
-        heap_bytes: { value: 30000000, classification: exact }
-        index_bytes: { value: 32000000, classification: exact }
-        toast_bytes: { value: 5900, classification: exact }
-        auxiliary_bytes: { value: 29000, classification: exact }
-        estimated_live_rows: { value: 260000, classification: estimated }
-        statistics_at:
-          {
-            value: null,
-            classification: unavailable,
-            reason: Primary statistics timestamps are not replicated.,
-          }
-      - relation: public.user_genesis_ids
-        total_bytes: { value: 55034900, classification: exact }
-        heap_bytes: { value: 25000000, classification: exact }
-        index_bytes: { value: 30000000, classification: exact }
-        toast_bytes: { value: 5900, classification: exact }
-        auxiliary_bytes: { value: 29000, classification: exact }
-        estimated_live_rows: { value: 350000, classification: estimated }
-        statistics_at:
-          {
-            value: null,
-            classification: unavailable,
-            reason: Primary statistics timestamps are not replicated.,
-          }
-      - relation: public.xp_import_ledger_overlay_materialized_rows
-        total_bytes: { value: 21124000, classification: exact }
-        heap_bytes: { value: 11000000, classification: exact }
-        index_bytes: { value: 3600000, classification: exact }
-        toast_bytes: { value: 6500000, classification: exact }
-        auxiliary_bytes: { value: 24000, classification: exact }
-        estimated_live_rows: { value: 9200, classification: estimated }
-        statistics_at:
-          {
-            value: null,
-            classification: unavailable,
-            reason: Primary statistics timestamps are not replicated.,
-          }
-      - relation: public.xp_import_effective_xp_overlays
-        total_bytes: { value: 19924000, classification: exact }
+      - relation: public.products
+        total_bytes: { value: 15032000, classification: exact }
         heap_bytes: { value: 10000000, classification: exact }
-        index_bytes: { value: 3500000, classification: exact }
-        toast_bytes: { value: 6400000, classification: exact }
+        index_bytes: { value: 5000000, classification: exact }
+        toast_bytes: { value: 8000, classification: exact }
         auxiliary_bytes: { value: 24000, classification: exact }
-        estimated_live_rows: { value: 9200, classification: estimated }
-        statistics_at:
-          {
-            value: null,
-            classification: unavailable,
-            reason: Primary statistics timestamps are not replicated.,
-          }
-      - relation: public.xp_import_ledger_classification_rows
-        total_bytes: { value: 19824000, classification: exact }
-        heap_bytes: { value: 10000000, classification: exact }
-        index_bytes: { value: 2700000, classification: exact }
-        toast_bytes: { value: 7100000, classification: exact }
-        auxiliary_bytes: { value: 24000, classification: exact }
-        estimated_live_rows: { value: 9700, classification: estimated }
-        statistics_at:
-          {
-            value: null,
-            classification: unavailable,
-            reason: Primary statistics timestamps are not replicated.,
-          }
-      - relation: public.content_structures
-        total_bytes: { value: 7829900, classification: exact }
-        heap_bytes: { value: 3700000, classification: exact }
-        index_bytes: { value: 4100000, classification: exact }
-        toast_bytes: { value: 5900, classification: exact }
-        auxiliary_bytes: { value: 24000, classification: exact }
-        estimated_live_rows: { value: 10000, classification: estimated }
-        statistics_at:
-          {
-            value: null,
-            classification: unavailable,
-            reason: Primary statistics timestamps are not replicated.,
-          }
-      - relation: public.xp_import_apply_deduped_valid_ledger_rows
-        total_bytes: { value: 4729900, classification: exact }
-        heap_bytes: { value: 3300000, classification: exact }
-        index_bytes: { value: 1400000, classification: exact }
-        toast_bytes: { value: 5900, classification: exact }
-        auxiliary_bytes: { value: 24000, classification: exact }
-        estimated_live_rows: { value: 3800, classification: estimated }
-        statistics_at:
-          {
-            value: null,
-            classification: unavailable,
-            reason: Primary statistics timestamps are not replicated.,
-          }
-      - relation: public.user_progress
-        total_bytes: { value: 4329900, classification: exact }
-        heap_bytes: { value: 3100000, classification: exact }
-        index_bytes: { value: 1200000, classification: exact }
-        toast_bytes: { value: 5900, classification: exact }
-        auxiliary_bytes: { value: 24000, classification: exact }
-        estimated_live_rows: { value: 7200, classification: estimated }
-        statistics_at:
-          {
-            value: null,
-            classification: unavailable,
-            reason: Primary statistics timestamps are not replicated.,
-          }
-      - relation: public.xp_import_exceptions
-        total_bytes: { value: 3909900, classification: exact }
-        heap_bytes: { value: 3500000, classification: exact }
-        index_bytes: { value: 380000, classification: exact }
-        toast_bytes: { value: 5900, classification: exact }
-        auxiliary_bytes: { value: 24000, classification: exact }
-        estimated_live_rows: { value: 10000, classification: estimated }
-        statistics_at:
-          {
-            value: null,
-            classification: unavailable,
-            reason: Primary statistics timestamps are not replicated.,
-          }
-      - relation: public.delayed_queue
-        total_bytes: { value: 2617900, classification: exact }
-        heap_bytes: { value: 0, classification: exact }
-        index_bytes: { value: 2600000, classification: exact }
-        toast_bytes: { value: 5900, classification: exact }
-        auxiliary_bytes: { value: 12000, classification: exact }
-        estimated_live_rows: { value: 0, classification: estimated }
-        statistics_at:
-          {
-            value: null,
-            classification: unavailable,
-            reason: Primary statistics timestamps are not replicated.,
-          }
-      - relation: public.course_enrollments
-        total_bytes: { value: 1759900, classification: exact }
-        heap_bytes: { value: 1400000, classification: exact }
-        index_bytes: { value: 330000, classification: exact }
-        toast_bytes: { value: 5900, classification: exact }
-        auxiliary_bytes: { value: 24000, classification: exact }
-        estimated_live_rows: { value: 3000, classification: estimated }
-        statistics_at:
-          {
-            value: null,
-            classification: unavailable,
-            reason: Primary statistics timestamps are not replicated.,
-          }
-      - relation: public.mongoid_to_sanityid
-        total_bytes: { value: 1129900, classification: exact }
-        heap_bytes: { value: 730000, classification: exact }
-        index_bytes: { value: 370000, classification: exact }
-        toast_bytes: { value: 5900, classification: exact }
-        auxiliary_bytes: { value: 24000, classification: exact }
-        estimated_live_rows: { value: 5200, classification: estimated }
-        statistics_at:
-          {
-            value: null,
-            classification: unavailable,
-            reason: Primary statistics timestamps are not replicated.,
-          }
-      - relation: public.xp_import_apply_excluded_unresolved_ledger_rows
-        total_bytes: { value: 373900, classification: exact }
-        heap_bytes: { value: 210000, classification: exact }
-        index_bytes: { value: 140000, classification: exact }
-        toast_bytes: { value: 5900, classification: exact }
-        auxiliary_bytes: { value: 18000, classification: exact }
-        estimated_live_rows: { value: 260, classification: estimated }
-        statistics_at:
-          {
-            value: null,
-            classification: unavailable,
-            reason: Primary statistics timestamps are not replicated.,
-          }
-      - relation: public.course_pod_users
-        total_bytes: { value: 359900, classification: exact }
-        heap_bytes: { value: 190000, classification: exact }
-        index_bytes: { value: 140000, classification: exact }
-        toast_bytes: { value: 5900, classification: exact }
-        auxiliary_bytes: { value: 24000, classification: exact }
-        estimated_live_rows: { value: 1900, classification: estimated }
-        statistics_at:
-          {
-            value: null,
-            classification: unavailable,
-            reason: Primary statistics timestamps are not replicated.,
-          }
-      - relation: public.xp_import_validate_progress
-        total_bytes: { value: 331900, classification: exact }
-        heap_bytes: { value: 290000, classification: exact }
-        index_bytes: { value: 12000, classification: exact }
-        toast_bytes: { value: 5900, classification: exact }
-        auxiliary_bytes: { value: 24000, classification: exact }
-        estimated_live_rows: { value: 0, classification: estimated }
+        estimated_live_rows: { value: 50000, classification: estimated }
         statistics_at:
           {
             value: null,
@@ -501,7 +306,7 @@ limitations:
   - SQL was read from the replica only; primary relation bytes were not queried.
   - Row cardinalities are pg_class estimates, not exact counts.
   - Primary statistics timestamps and dead-row estimates are unavailable on the replica.
-  - The top-20 list omits 26 smaller-at-observation physical relations.
+  - The bounded list omits 5 smaller-at-observation physical relations.
   - Disk-used metrics include storage outside the named database relations.
   - Workload heat, query latency, lock pressure, replica lag, aggregate pool demand, and growth rate were not collected.
 failed_probes:

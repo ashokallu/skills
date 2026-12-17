@@ -9,8 +9,8 @@ description: Use when an agent is asked to install, configure, doctor, or repair
 # Claude Code Configuration
 
 Use this skill when an agent is asked to set up Claude Code for a user. The
-current repo path uses the Claude Enterprise plan, not the the organization LiteLLM
-gateway.
+steps below assume each user signs in with their own Claude account or plan.
+Use gateway settings only when the project documents one.
 
 Mirrored counterpart: `.claude/skills/claude-code-configuration/SKILL.md`.
 Keep secret-handling, token-placeholder, and MCP-scope rules aligned between
@@ -20,14 +20,14 @@ the two skills even though this file is agent-specific.
 
 - Never print, commit, log, or paste the real `ANTHROPIC_AUTH_TOKEN`.
 - Do not require `scripts/dev/agent-collab-vpn-smoke.sh` before Claude Code
-  checks. VPN may still be needed for staging, repo services, or Copilot
-  LiteLLM calls, but it is not a Claude Code prerequisite.
+  checks. A VPN may still be needed for private services or a
+  private model gateway, but it is not a Claude Code prerequisite.
 - Never run generated all-in-one Python, Node, shell, or heredoc verifier
   scripts for setup. Use small explicit commands so the user can see what is
   happening and stop a stuck step safely.
 - Create `.claude/settings.local.json` as a local ignored file. Do not stage it.
-- Do not write gateway defaults into `~/.claude/settings.json`. Claude Code
-  uses Enterprise auth here; Copilot has its own LiteLLM-backed routing.
+- Do not write gateway defaults into `~/.claude/settings.json`. Keep
+  provider routing for other tools in their own configuration.
 - Treat MCP enablement as live state. Inspect `.claude/settings.json`,
   `.claude/settings.local.json`, and user settings before reporting whether an
   MCP is enabled or disabled.
@@ -55,23 +55,23 @@ the two skills even though this file is agent-specific.
    ```
 
    On Windows or an unsupported shell, stop and point the user to
-   `docs/claude-code-local-configuration.md` for manual setup, then rerun the
+   the official Claude Code setup guide for manual setup, then rerun the
    doctor after installation.
 
-2. Do not run a VPN preflight for Claude Code setup. Claude Code uses the
-   Claude Enterprise plan here.
+2. Do not run a VPN preflight for standard Claude Code setup unless the project
+   explicitly documents a private model gateway for Claude Code.
 
 3. If Claude Code is already installed and `.claude/settings.local.json`
    exists, do not reinstall Claude Code and do not rewrite the local settings
    file. Validate the existing setup only: parse local/project settings without
-   printing secrets, inspect MCP state, run a small Haiku Enterprise smoke test,
-   and run `claude doctor` when Claude is logged in.
+   printing secrets, inspect MCP state, run a small Haiku authentication smoke
+   test, and run `claude doctor` when Claude is logged in.
 
-4. Do not create a dummy `ANTHROPIC_AUTH_TOKEN` file for Enterprise setup. If
-   `.claude/settings.local.json` already exists, preserve it as local ignored
+4. Do not create a dummy `ANTHROPIC_AUTH_TOKEN` file for normal account login.
+   If `.claude/settings.local.json` already exists, preserve it as local ignored
    state and never print any token-like value from it. Tell the user that a
-   stale local token can shadow Claude Enterprise auth and may need to be
-   removed locally if Enterprise login keeps failing.
+   stale local token can shadow account login and may need to be removed locally
+   if Claude login keeps failing.
 
 5. Verify the committed project settings do not contain repo-level
    `ANTHROPIC_BASE_URL` or `ANTHROPIC_AUTH_TOKEN` defaults.
@@ -113,15 +113,15 @@ the two skills even though this file is agent-specific.
    claude doctor
    ```
 
-   Before doctoring, run a small Enterprise smoke test when possible:
+   Before doctoring, run a small authentication smoke test when possible:
 
    ```bash
    scripts/dev/agent-call-claude.sh --profile haiku --tool-mode none \
      --timeout-sec 180 --no-session-persistence \
-     --prompt 'Smoke test only. Reply exactly: claude-enterprise-haiku-ok'
+     --prompt 'Smoke test only. Reply exactly: claude-haiku-ok'
    ```
 
-   Treat exit code 0 plus the exact `claude-enterprise-haiku-ok` response as
+   Treat exit code 0 plus the exact `claude-haiku-ok` response as
    the smoke pass condition.
 
    Run `claude doctor` after Claude is logged in. If Claude prompts for login,
@@ -185,11 +185,11 @@ source and do not commit that personal opt-in.
 Return:
 
 - whether Claude Code is installed
-- whether the Enterprise Haiku smoke passed, failed, or was skipped
+- whether the Haiku smoke passed, failed, or was skipped
 - whether local and project settings parsed successfully
 - whether `~/.claude/settings.json` was missing, valid, repaired because it was
   empty, or invalid-but-left-unchanged
-- whether `claude doctor` passed, failed, or was skipped until Enterprise login
+- whether `claude doctor` passed, failed, or was skipped until login
 - which declared MCPs are currently enabled, disabled, or unconfigured based on
   live settings
 - confirmation that `.claude/settings.local.json` was not staged

@@ -6,7 +6,7 @@ tags:
   - trigger
   - positive
 inputs:
-  prompt: "Implement a example-app frontend page change in app/pages using getLearnPageProps, typed requesters, i18n keys, accessible loading/error states, and focused tests."
+  prompt: "Implement a example-app frontend page change in app/pages using getAppPageProps, typed requesters, i18n keys, accessible loading/error states, and focused tests."
 expected:
   should_trigger: true
 graders:

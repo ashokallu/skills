@@ -124,7 +124,7 @@ After a required invariant is proved or narrowed, write code that preserves it.
 Treat production-affecting work as unsafe until bounded by design and proof.
 This applies to SQL, migrations, imports, exports, audits, reconciliation,
 backfills, bulk writes, caches, schedulers, Cloud Run services or jobs, deploy
-workflows, CMS mutations, auth, permissions, learner data, and public APIs.
+workflows, CMS mutations, auth, permissions, user data, and public APIs.
 
 Before writing or accepting such a path, make these properties explicit:
 

@@ -6,7 +6,7 @@ tags:
   - trigger
   - positive
 inputs:
-  prompt: "I already have Claude Code and .claude/settings.local.json set up on local-dev-reference. Check that everything is configured correctly, run claude doctor if my token is real, and report the current state without reinstalling or overwriting anything."
+  prompt: "I already have Claude Code and .claude/settings.local.json set up on our local integration branch. Check that everything is configured correctly, run claude doctor if I am signed in, and report the current state without reinstalling or overwriting anything."
 expected:
   should_trigger: true
 graders:

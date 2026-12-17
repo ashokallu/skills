@@ -112,13 +112,13 @@ generic expectations about future releases.
   real Ctrl+C, then resumed with the same contributor model and target. A
   separate two-turn mechanism smoke recovered both a phrase and a worktree
   marker from turn one. That smoke used an explicit public test classification
-  over a example-app worktree, so it does not prove that this private
+  over a private worktree, so it does not prove that a private
   repository is eligible for retained public workhorse state. Treat a genuine
   public-repository workhorse continuity smoke as `Pending Verification`.
 - File tools are useful and fast. Muse created exact requested files, read them
   back, and its own `write_file` rejected `../` with `path escapes workspace`.
   The outer guard is still mandatory because managed shell has broader reach.
-- The managed shell works on this Ubuntu host through Muse's bundled Bubblewrap
+- The managed shell worked on the audited Ubuntu host through Muse's bundled Bubblewrap
   selector. It can run task commands and write inside the assigned worktree
   without root installation or host AppArmor changes.
 - Native `web_search` works for a wholly public researcher lane. It emits
@@ -144,7 +144,7 @@ generic expectations about future releases.
 | Background `kill -INT` does nothing in a shell test | Background-launched POSIX scripts may inherit SIGINT ignored | Use SIGTERM for deterministic background coverage and reserve real Ctrl+C for an integrated-terminal smoke |
 | `--worktree-existing must differ from --workspace` | Muse distinguishes coordinator workspace from delegated worktree | Use the repo wrapper; do not pass the worker as both identities |
 | `tool.bash` stalls under `untrusted` | The mode may wait for an approval that the one-shot parent cannot answer | Use the reviewed wrapper profile; never add `--yolo` or disable sandbox/approval |
-| `bwrap: execvp /dev/.tbh-linux-sandbox: No such file or directory` | On this host, Ubuntu's AppArmor profile denied Bubblewrap's deleted-entry helper mechanism and surfaced ENOENT | Run the pinned preflight and bundled-Bubblewrap selector. Do not install a copied helper, change AppArmor, or treat the message as a missing-package prompt |
+| `bwrap: execvp /dev/.tbh-linux-sandbox: No such file or directory` | On the audited host, Ubuntu's AppArmor profile denied Bubblewrap's deleted-entry helper mechanism and surfaced ENOENT | Run the pinned preflight and bundled-Bubblewrap selector. Do not install a copied helper, change AppArmor, or treat the message as a missing-package prompt |
 | External helper works only with dotted basename or private mode variables | Muse dispatches helper behavior by executable seam and internal mode | Do not recreate the helper protocol. The repo selector binds the exact Muse ELF/version/SHA and uses Muse's bundled backend |
 | Custom selector variables disappear in an inner helper | Muse sanitizes/reconstructs environment across its sandbox layers | Carry only pinned non-secret identity through the reviewed executable seam; never rely on arbitrary ambient variables |
 | `session/userShell` is offered by MSP | This is the TUI `!` escape hatch, not managed sandboxed shell | Reject it. It was observed writing the shared Git config outside the worker |
@@ -166,8 +166,8 @@ generic expectations about future releases.
 - Public calls are unretained one-shots unless the parent explicitly supplies a
   lane, alias, or exact resume identity. Do not create durable state or update a
   checkout-global latest pointer for an ordinary call.
-- The whole mounted checkout is context. Every example-app checkout is
-  private even when the selected files look public, so example-app workhorse
+- The whole mounted checkout is context. Treat a checkout as
+  private unless its owner classifies the whole tree as public. Private workhorse
   calls use fresh private-approved turns. Do not relabel one file, fixture, or
   task as public to unlock native web or retained state.
 - Muse may reason, edit, and run bounded local commands in its exact target.

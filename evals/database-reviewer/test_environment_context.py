@@ -221,6 +221,13 @@ class EnvironmentContextTest(unittest.TestCase):
             )
         )
 
+    def test_omission_below_the_listing_limit_is_rejected(self):
+        self.validate_mutation(
+            lambda data: data["collection_bounds"].update(
+                relation_limit=data["collection_bounds"]["relation_limit"] + 1
+            )
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

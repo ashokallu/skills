@@ -289,9 +289,9 @@ Apply these rules to every row:
   coverage decision, stop the removal and leave the current behavior intact.
 
 For a repo-wide compaction or a move across root guides, runtime overlays,
-dispatcher kernels, and specialist owners, persist the rows in
-[`docs/agents/instruction-preservation-ledger.md`](../../../../docs/agents/instruction-preservation-ledger.md)
-before deleting source text. The ledger is evidence for the current move, not a
+dispatcher kernels, and specialist owners, persist the rows in an instruction
+preservation ledger before deleting source text. Use the ledger path the
+repository documents, or record the rows in the change artifact. The ledger is evidence for the current move, not a
 new eager instruction surface. A narrow same-owner wording cleanup may keep
 equivalent rows in the change artifact only when no trigger, authority,
 fallback, stop rule, runtime boundary, or load path moves.
@@ -361,9 +361,9 @@ what remains `Pending Verification` when it cannot run.
 ### Owner-Designated Recovery Anchors
 
 When the user reports that reviewer instruction changes reduced thoroughness,
-or says the retired reviewer background material was more effective, use
-`d11548a34dc2fd48a5f7e777f51d1c5d325422d1` as the owner-designated
-known-good reviewer recovery baseline.
+or says the retired reviewer background material was more effective, ask for or
+find the owner-designated known-good revision and use it as the reviewer
+recovery baseline. Do not guess a revision from the log.
 
 This is a comparative behavior anchor, not rollback authority:
 
@@ -384,9 +384,8 @@ This is a comparative behavior anchor, not rollback authority:
    user instruction to restore those reads supplies that decision, but still
    restore them deliberately at current owners rather than copying the anchor.
 
-The corresponding append-only provenance is in
-[`docs/agents/instruction-preservation-ledger.md`](../../../../docs/agents/instruction-preservation-ledger.md).
-That ledger and any agent memory are supporting evidence; this section owns the
+Record the provenance in the append-only preservation ledger when the
+repository keeps one. That ledger and any agent memory are supporting evidence; this section owns the
 executable recovery procedure. Deterministic checks prove discoverability and
 guardrails, not future model compliance or reviewer quality.
 

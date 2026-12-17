@@ -14,10 +14,10 @@ mutation, and auth references only after the task shape is known.
 
 ## First Reads
 
-`CLAUDE.md` (which imports `AGENTS.md`) is loaded by default in this runtime, so
-do not re-read it. Before repo-facing GitHub work, read `repo.md`, then this
-skill, if you have not already. Those are live file reads; pasted context,
-memory, or previous sessions do not replace them.
+When `CLAUDE.md` is present and imports `AGENTS.md`, Claude Code loads it by
+default; otherwise read `AGENTS.md` first. Before repo-facing GitHub work, read
+`repo.md`, then this skill, if you have not already. Those are live file reads;
+pasted context, memory, or previous sessions do not replace them.
 
 Then choose the smallest lane that matches the user's ask. Do not load every
 reference file by default.

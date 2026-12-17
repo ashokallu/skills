@@ -10,7 +10,7 @@ runner settings, workflow scripts, or CI cost/runtime behavior.
 This lane is adapted from the Agentics `ci-coach` workflow. Keep the durable
 optimization and safety behavior, but do not copy scheduled automation, PR
 creation mechanics, safe-output configuration, or daily scan windows into
-example-app code authoring.
+code authoring.
 
 ## Mission
 

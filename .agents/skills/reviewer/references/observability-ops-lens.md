@@ -127,7 +127,7 @@ reachable:
   project, wrong time-window, or unmatched stack-frame evidence
 - logs, metrics, Sentry events, traces, profiles, artifacts, screenshots, or
   runbooks can expose secrets, tokens, cookies, URLs with sensitive params, PII,
-  learner data, or attacker-controlled instructions
+  user data, or attacker-controlled instructions
 - logging/metrics/reporting can mislead operators about skipped, capped,
   sampled, partial, retried, rollback, or unknown-outcome work
 - the same log key is emitted before and after normalization with different

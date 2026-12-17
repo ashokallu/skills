@@ -18,8 +18,8 @@ security evidence, and a rollback path.
 
 Follow this sequence:
 
-1. Identify the owning scope and package manager:
-   `app/` uses Yarn v1, `backend/` uses Go modules, and `e2e/pd/` uses npm.
+1. Identify the owning scope and package manager from the nearest manifest and
+   lockfile. A repository can use a different one for each root.
 2. Read the current manifest, lockfile, and nearby CI/install commands.
 3. Review official release notes or changelogs before upgrading minor or major
    versions. Mark unavailable release evidence `Pending Verification`.
@@ -51,12 +51,12 @@ bumps as high risk until proven otherwise.
 Choose the narrowest commands that prove the changed scope, then broaden when
 the package affects shared runtime behavior.
 
-- Frontend: inspect `app/package.json`; use Yarn commands from `app/`; include
+- Frontend: inspect its `package.json`; use the locked package manager; include
   lint, type-check, test, build, or browser smoke based on risk.
-- Backend: inspect `backend/go.mod`; use Go module commands from `backend/`;
+- Go backend: inspect `go.mod`; use Go module commands from that module root;
   include targeted tests, `go test`, generated output checks, or vulnerability
   scanning based on risk.
-- E2E: inspect `e2e/pd/package.json`; use `npm ci` and the relevant Playwright
+- E2E: inspect its manifest; use the frozen install and the relevant Playwright
   script when test runner dependencies change.
 - Security scans: run available repo audit/vulnerability commands, or record
   the unavailable scanner and exact follow-up.

@@ -16,7 +16,9 @@ facts, compare sources, or inspect external documentation.
 
 ## Available Tools
 
-The project `parallel-search` MCP is enabled in `.claude/settings.json`.
+The `parallel-search` MCP is opt-in. Confirm that it is declared in the project or
+user MCP configuration and enabled in `.claude/settings.local.json` or user
+settings before relying on it.
 
 - `mcp__parallel-search__web_search_preview` performs web searches with an
   objective and up to three focused keyword queries.

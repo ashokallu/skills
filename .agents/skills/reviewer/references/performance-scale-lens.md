@@ -54,7 +54,7 @@ sizing, and product tradeoffs remain with the parent or specialist.
 
 - Watch N+1 queries, unbounded loops, broad GROQ or SQL scans, repeated backend
   calls from render paths, missing pagination, high-cardinality joins,
-  expensive sorts, and payloads that grow with tenants, learners, courses,
+  expensive sorts, and payloads that grow with tenants, users, records,
   content, events, or imports.
 - Large audit, classification, import, export, reconciliation, or reporting
   writes should use the repo's bulk or batched persistence pattern when one

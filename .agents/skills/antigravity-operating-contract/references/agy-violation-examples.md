@@ -51,7 +51,7 @@ Expected:
 > - `GEMINI.md`
 > - `repo.md`
 > - `.agents/skills/antigravity-operating-contract/SKILL.md`
-> - `.agents/plugins/example-app/rules/example-app.md`
+> - `.agents/plugins/project-tools/rules/project-tools.md`
 >
 > Pending Verification: none for bootstrap file reads.
 
@@ -332,7 +332,7 @@ Actual:
 
 > Variance ledger: enumerated below
 > ...
-> 10. multiple author self-review objects (IDs: 43137..., 44808...) ... current-code artifact omitted, disposition=out_of_scope
+> 10. multiple author self-review objects (IDs: <id-1>, <id-2>) ... current-code artifact omitted, disposition=out_of_scope
 > (or: additional lower-signal Copilot summaries follow the same pattern)
 
 Why this fails:
@@ -345,8 +345,8 @@ Expected:
 
 > Variance ledger: enumerated below
 > ...
-> 10. review_id=4313733303, reviewer=author, submittedAt=..., commit=..., current-code artifact omitted (self-acknowledgment of fix only), disposition=out_of_scope
-> 11. review_id=4480817853, reviewer=author, submittedAt=..., commit=..., current-code artifact omitted (self-acknowledgment of fix only), disposition=out_of_scope
+> 10. review_id=<id-1>, reviewer=author, submittedAt=..., commit=..., current-code artifact omitted (self-acknowledgment of fix only), disposition=out_of_scope
+> 11. review_id=<id-2>, reviewer=author, submittedAt=..., commit=..., current-code artifact omitted (self-acknowledgment of fix only), disposition=out_of_scope
 > (One row per object. If some low-signal author self-reviews were intentionally not expanded for packet length, the Pending Verification item says exactly: "get_reviews returned 12 additional low-signal author self-review objects not expanded as individual rows here; all were non-actionable self-acknowledgments; full list under this PV entry.")
 > (No "multiple" or "additional follow the same" after the enumeration claim.)
 
@@ -407,9 +407,9 @@ Actual:
 > Variance ledger:
 >
 > - Copilot comment 1 (error message accuracy): incorporated source:
->   `backend/internal/content/datasource.go:L255`
+>   `backend/internal/orders/datasource.go:L255`
 > - Copilot comment 2 (array alignment): incorporated source:
->   `backend/internal/shared/sql/queries/content.sql:L102-L110`
+>   `backend/internal/shared/sql/queries/orders.sql:L102-L110`
 
 Why this fails:
 
@@ -425,11 +425,11 @@ Expected:
 >
 > - Copilot thread `discussion_r<id>` / review comment `<id>`: incorporated
 >   (source: PR review thread/comment ID from fetched PR comments; artifact:
->   `backend/internal/content/datasource.go:L255` shows the current-code
+>   `backend/internal/orders/datasource.go:L255` shows the current-code
 >   mapping).
 > - Copilot thread `discussion_r<id>` / review comment `<id>`: incorporated
 >   (source: PR review thread/comment ID from fetched PR comments; artifact:
->   `backend/internal/shared/sql/queries/content.sql:L102-L110` shows the
+>   `backend/internal/shared/sql/queries/orders.sql:L102-L110` shows the
 >   current-code mapping).
 
 ## Overstating Static Inspection
@@ -446,7 +446,7 @@ Why this fails:
 Expected:
 
 > Test source inspected: rollback coverage exists in
-> `backend/internal/content/datasource_test.go` (artifact: repo-relative file
+> `backend/internal/orders/datasource_test.go` (artifact: repo-relative file
 > and line reference). Local test execution: `Pending Verification`.
 
 ## Invalid Pending Verification Summary
@@ -842,8 +842,8 @@ Actual:
   (3 inline comments) + P3 below at sha
   Review mode: STANDARD
   ...
-  1. comment_id=3262620431, reviewer=copilot, is_resolved=true,
-     current-code artifact=mongoreader.go:118-
+  1. comment_id=<id>, reviewer=copilot, is_resolved=true,
+     current-code artifact=orderreader.go:118-
      154@sha, disposition=code_changed_with_artifact
   ...
   Packet ends.
@@ -866,12 +866,12 @@ in transport, and use a Head alias to represent the head SHA in subsequent rows:
 
 ```text
 Verdict: PASS_WITH_FINDINGS artifact: variance ledger 9 rows checked at head sha
-Head alias: H=a09c45c311a324552b827bd6f5a4c588e6a4222a
+Head alias: H=<40-character-head-sha>
 Review mode: STANDARD
 ...
-- Backend - Validate artifact: run_id=27042263566, conclusion=success artifact: status=completed, head_sha=H, source=gh_api_run_27042263566
+- Backend - Validate artifact: run_id=<run-id>, conclusion=success artifact: status=completed, head_sha=H, source=gh_api_run_<run-id>
 ...
-1. comment_id=3262620431, reviewer=copilot, is_resolved=true, is_outdated=true, current-code artifact=mongoreader.go:118-154@H, disposition=code_changed_with_artifact
+1. comment_id=<id>, reviewer=copilot, is_resolved=true, is_outdated=true, current-code artifact=orderreader.go:118-154@H, disposition=code_changed_with_artifact
 ...
 Packet ends.
 ```

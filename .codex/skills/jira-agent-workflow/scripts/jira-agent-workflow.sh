@@ -51,13 +51,19 @@ load_env_value_if_unset() {
 load_env_value_if_unset JIRA_PERSONAL_TOKEN
 load_env_value_if_unset JIRA_URL
 load_env_value_if_unset JIRA_PROJECT_KEY
+load_env_value_if_unset JIRA_SPRINT_FIELD_ID
+load_env_value_if_unset JIRA_EPIC_LINK_FIELD_ID
+load_env_value_if_unset JIRA_RANK_FIELD_ID
 load_env_value_if_unset GH_TOKEN
 load_env_value_if_unset GITHUB_PAT_TOKEN
 load_env_value_if_unset COPILOT_GITHUB_TOKEN
 
 jira_base="${JIRA_URL:-}"
 jira_base="${jira_base%/}"
-project_key="${JIRA_PROJECT_KEY:-DEMO}"
+project_key="${JIRA_PROJECT_KEY:-}"
+sprint_field_id="${JIRA_SPRINT_FIELD_ID:-}"
+epic_link_field_id="${JIRA_EPIC_LINK_FIELD_ID:-}"
+rank_field_id="${JIRA_RANK_FIELD_ID:-}"
 limit="10"
 assignee="currentUser()"
 board_id=""
@@ -74,24 +80,29 @@ usage() {
 Usage:
   <skill-dir>/scripts/jira-agent-workflow.sh me
   <skill-dir>/scripts/jira-agent-workflow.sh issue <ISSUE_KEY>
-  <skill-dir>/scripts/jira-agent-workflow.sh assigned-candidates [--project DEMO] [--assignee currentUser()|user.name] [--limit 10]
-  <skill-dir>/scripts/jira-agent-workflow.sh boards [--project DEMO] [--name TEXT] [--limit 50]
+  <skill-dir>/scripts/jira-agent-workflow.sh assigned-candidates [--project KEY] [--assignee currentUser()|user.name] [--limit 10]
+  <skill-dir>/scripts/jira-agent-workflow.sh boards [--project KEY] [--name TEXT] [--limit 50]
   <skill-dir>/scripts/jira-agent-workflow.sh board <BOARD_ID>
   <skill-dir>/scripts/jira-agent-workflow.sh sprints --board <BOARD_ID>
-  <skill-dir>/scripts/jira-agent-workflow.sh workflow-snapshot [--project DEMO] [--assignee currentUser()|user.name] [--board <REST_BOARD_ID>] [--limit 10]
-  <skill-dir>/scripts/jira-agent-workflow.sh start-assigned-work [--project DEMO] [--assignee currentUser()|user.name] [--limit 10] [--base origin/main] [--prefix codex] [--dry-run]
+  <skill-dir>/scripts/jira-agent-workflow.sh workflow-snapshot [--project KEY] [--assignee currentUser()|user.name] [--board <REST_BOARD_ID>] [--limit 10]
+  <skill-dir>/scripts/jira-agent-workflow.sh start-assigned-work [--project KEY] [--assignee currentUser()|user.name] [--limit 10] [--base origin/main] [--prefix codex] [--dry-run]
   <skill-dir>/scripts/jira-agent-workflow.sh dev-info <ISSUE_KEY> [--summary] [--application-type github] [--data-type branch] [--sweep-application-types] [--poll] [--timeout-sec 90]
   <skill-dir>/scripts/jira-agent-workflow.sh branch-assert --issue <ISSUE_KEY> [--branch <BRANCH>]
   <skill-dir>/scripts/jira-agent-workflow.sh run-ledger init --issue <ISSUE_KEY> [--worktree <PATH>] [--branch <BRANCH>]
   <skill-dir>/scripts/jira-agent-workflow.sh run-ledger read --issue <ISSUE_KEY>
   <skill-dir>/scripts/jira-agent-workflow.sh run-ledger update --issue <ISSUE_KEY> --field <NAME> --value <VALUE>
-  <skill-dir>/scripts/jira-agent-workflow.sh create-payload-dry-run --summary <TEXT> [--issue-type Task] [--description-file <PATH>] [--priority <NAME>] [--assignee <USER>]
+  <skill-dir>/scripts/jira-agent-workflow.sh create-payload-dry-run [--project KEY] --summary <TEXT> [--issue-type Task] [--description-file <PATH>] [--priority <NAME>] [--assignee <USER>]
   <skill-dir>/scripts/jira-agent-workflow.sh prepare-pr --issue <ISSUE_KEY> [--base origin/main]
   <skill-dir>/scripts/jira-agent-workflow.sh publish-pr --issue <ISSUE_KEY> [--base origin/main] [--dry-run] [--link-jira-pr]
   <skill-dir>/scripts/jira-agent-workflow.sh link-pr --issue <ISSUE_KEY> --pr-url <URL> --title <TEXT> [--apply]
 
+Project-scoped commands need --project or JIRA_PROJECT_KEY; there is no default project.
+The issue command also reads optional custom fields when these are set to customfield_<digits>:
+  JIRA_SPRINT_FIELD_ID, JIRA_EPIC_LINK_FIELD_ID, JIRA_RANK_FIELD_ID
+Unset fields are not requested; sprints is then [], and epicLink and rank are null.
+
 Safe helper for Jira agent workflows. Set JIRA_URL before using Jira. Reads only JIRA_PERSONAL_TOKEN, JIRA_URL,
-JIRA_PROJECT_KEY, GH_TOKEN, GITHUB_PAT_TOKEN, and COPILOT_GITHUB_TOKEN from .envrc or the
+JIRA_PROJECT_KEY, the field settings above, GH_TOKEN, GITHUB_PAT_TOKEN, and COPILOT_GITHUB_TOKEN from .envrc or the
 environment. Jira mutations must stay in MCP or an explicit apply path; tokens
 are never printed.
 USAGE
@@ -343,9 +354,27 @@ jql_assignee_clause() {
   fi
 }
 
-jql_project_clause() {
+require_project() {
+  [[ -n "${project_key}" ]] ||
+    die "no Jira project given; pass --project <KEY> or set JIRA_PROJECT_KEY"
+}
+
+require_project_key() {
+  require_project
   [[ "${project_key}" =~ ^[A-Za-z][A-Za-z0-9_-]*$ ]] ||
-    die "invalid --project value for JQL helper: ${project_key}"
+    die "invalid Jira project key: ${project_key}"
+}
+
+require_optional_field_id() {
+  local name="$1"
+  local value="$2"
+
+  [[ -z "${value}" || "${value}" =~ ^customfield_[0-9]+$ ]] ||
+    die "${name} must look like customfield_<digits>"
+}
+
+jql_project_clause() {
+  require_project_key
   printf 'project = %s' "${project_key}"
 }
 
@@ -358,10 +387,26 @@ cmd_issue() {
   local issue_key="${1:-}"
   [[ -n "${issue_key}" ]] || die "issue key is required"
   require_issue_key "${issue_key}"
+  require_optional_field_id JIRA_SPRINT_FIELD_ID "${sprint_field_id}"
+  require_optional_field_id JIRA_EPIC_LINK_FIELD_ID "${epic_link_field_id}"
+  require_optional_field_id JIRA_RANK_FIELD_ID "${rank_field_id}"
+
+  local fields="summary,status,priority,assignee,reporter,project,issuetype,created,updated"
+  local field_id
+  for field_id in "${sprint_field_id}" "${epic_link_field_id}" "${rank_field_id}"; do
+    if [[ -n "${field_id}" ]]; then
+      fields+=",${field_id}"
+    fi
+  done
 
   jira_get "/rest/api/2/issue/${issue_key}" \
-    --data-urlencode "fields=summary,status,priority,assignee,reporter,project,issuetype,created,updated,customfield_10004,customfield_10006,customfield_10009" |
-    jq '{
+    --data-urlencode "fields=${fields}" |
+    jq \
+      --arg sprintField "${sprint_field_id}" \
+      --arg epicLinkField "${epic_link_field_id}" \
+      --arg rankField "${rank_field_id}" '
+    def optional_field($id): if $id == "" then null else .fields[$id] end;
+    {
       key,
       summary: .fields.summary,
       status: .fields.status.name,
@@ -373,10 +418,10 @@ cmd_issue() {
       reporter: (.fields.reporter.name // null),
       created: .fields.created,
       updated: .fields.updated,
-      epicLink: .fields.customfield_10006,
-      rank: .fields.customfield_10009,
+      epicLink: optional_field($epicLinkField),
+      rank: optional_field($rankField),
       sprints: [
-        (.fields.customfield_10004 // [])[] |
+        (optional_field($sprintField) // [])[] |
         capture("id=(?<id>[0-9]+).*name=(?<name>[^,\\]]+).*state=(?<state>[^,\\]]+)")?
       ]
     }'
@@ -414,6 +459,7 @@ cmd_assigned_candidates() {
 
 cmd_boards() {
   parse_common_flags "$@"
+  require_project
 
   local args=(
     --data-urlencode "projectKeyOrId=${project_key}"
@@ -501,6 +547,7 @@ cmd_sprints() {
 
 cmd_workflow_snapshot() {
   parse_common_flags "$@"
+  require_project_key
 
   jq -n \
     --argjson me "$(cmd_me)" \
@@ -511,6 +558,7 @@ cmd_workflow_snapshot() {
 
 cmd_start_assigned_work() {
   parse_common_flags "$@"
+  require_project_key
 
   local candidates
   candidates="$(cmd_assigned_candidates --project "${project_key}" --assignee "${assignee}" --limit "${limit}")"
@@ -776,6 +824,7 @@ cmd_create_payload_dry_run() {
   done
 
   [[ -n "${summary}" ]] || die "--summary is required"
+  require_project_key
 
   local description=""
   if [[ -n "${description_file}" ]]; then

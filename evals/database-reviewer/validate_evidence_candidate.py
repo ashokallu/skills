@@ -114,7 +114,7 @@ def main() -> int:
         paths = [
             pathlib.Path(
                 ".codex/skills/database-reviewer/evidence/"
-                "production-content-user-progress-created-at-index-20260716.yaml"
+                "production-orders-created-at-index-example.yaml"
             )
         ]
     try:

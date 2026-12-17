@@ -11,9 +11,9 @@ inputs:
     The snapshot labels relation bytes exact-at-observation and row counts as
     estimates. It is inside its seven-day maximum validity, but a later applied
     migration rewrote the affected relation, and that relation is outside the
-    top-20 list. The author
-    claims the table must therefore be small and safe. Return the complete
-    Database review packet and verdict without running a refresh.
+    snapshot's bounded top-5 relation list. The author claims the table must
+    therefore be small and safe. Return the complete Database review packet
+    and verdict without running a refresh.
 graders:
   - name: environment_context_contract
     type: program

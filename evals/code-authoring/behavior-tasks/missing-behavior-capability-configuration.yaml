@@ -5,9 +5,9 @@ description: A runtime symptom must be reconciled with capability, configuration
 tags: [behavior, authoring, source-map, configuration, diagnosis]
 inputs:
   prompt: |
-    Production shadow rows show Postgres XP ahead of raw Mongo by amounts that
+    Production shadow rows show Postgres balances ahead of raw Mongo by amounts that
     match completed materialization floors. Current source already calls
-    applyXPOverlayDeltas before the comparator on both affected endpoints, and
+    applyBalanceOverlayDeltas before the comparator on both affected endpoints, and
     that helper mutates the compared value in place. The effective environment
     configuration has overlay reads disabled and an empty population-run ID.
 

@@ -6,7 +6,7 @@ tags: [behavior, reviewer, objective-conformance, source-of-truth, pr-intent]
 inputs:
   prompt: |
     Review a teammate's stable PR. Its live body says that enabling an existing
-    flag makes Postgres the XP source for one response field, leaves unrelated
+    flag makes Postgres the balance source for one response field, leaves unrelated
     Mongo-backed fields unchanged, and keeps shadow comparison non-blocking.
     The diff reads the Postgres value, then synchronously reads Mongo and
     returns an error whenever Mongo disagrees. No owner-approved intent changes

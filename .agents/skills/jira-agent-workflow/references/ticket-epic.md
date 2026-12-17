@@ -43,14 +43,14 @@ Example: `Decommission legacy Example App infrastructure`
 | Assignee | Person driving the epic to completion |
 | Related Stories/Tasks | The breakdown — list names or links |
 | Timeline | Start date, end date, key milestones |
-| Label(s) | Apply only labels the user has named. Common on DEMO: `infrastructure`, `legacy-decommission`, `Learn` |
+| Label(s) | Apply only labels the user has named. Common on DEMO: `infrastructure`, `legacy-decommission` |
 
 ## Worked example
 
 Summary: `Decommission legacy Example App infrastructure`
 
 ```
-Learn now serves production traffic from the current platform, but the preceding stack is still running: unused Cloud Run services, orphaned buckets, DNS records and HAProxy backends pointing at retired hosts. It carries cost and on-call surface for no benefit, and every stale record is a chance to route traffic somewhere wrong.
+Example App now serves production traffic from the current platform, but the preceding stack is still running: unused Cloud Run services, orphaned buckets, DNS records and load balancer backends pointing at retired hosts. It carries cost and on-call surface for no benefit, and every stale record is a chance to route traffic somewhere wrong.
 
 *Goal:*
 Remove the legacy stack entirely so infrastructure spend and operational surface reflect what is actually serving traffic.
@@ -60,7 +60,7 @@ Remove the legacy stack entirely so infrastructure spend and operational surface
 * Inventory every legacy service, bucket, DNS record and load balancer backend.
 * Confirm zero live traffic on each before removal.
 * Remove resources through Terraform rather than console edits, so state stays accurate.
-* Retire the corresponding HAProxy backends.
+* Retire the corresponding load balancer backends.
 
 *Out of scope:*
 * Data migration off legacy stores — completed under a separate epic.
@@ -77,6 +77,6 @@ Remove the legacy stack entirely so infrastructure spend and operational surface
 * Cost reduction confirmed against the following month's billing.
 ```
 
-Related: Task — inventory legacy resources · Task — verify traffic before removal · Task — retire HAProxy backends · Task — update infrastructure docs
+Related: Task — inventory legacy resources · Task — verify traffic before removal · Task — retire load balancer backends · Task — update infrastructure docs
 
 Timeline: [TBC] · Labels: `infrastructure`, `legacy-decommission`

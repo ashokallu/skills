@@ -17,7 +17,7 @@ local PR-gate command selection.
 
 ## USE FOR
 
-- investigating failing or allegedly failing CI on a example-app PR
+- investigating failing or allegedly failing CI on a repository PR
 - reading live PR checks before local reproduction
 - reproducing a concrete failing Actions lane in a disposable worktree
 - keeping dirty local checkouts out of the PR-fix diff
@@ -66,7 +66,7 @@ skill instead.
   is retargeted to `main`. If a parent merge changes the PR base from a stack
   branch to `main`, refresh the live CI set before choosing a local
   reproduction path.
-- Terraform Cloud and SAST provider details can require Okta-authenticated UI
+- Terraform Cloud and SAST provider details can require single sign-on
   access that GitHub APIs, GitHub MCP, the GitHub connector, and the user's
   GitHub token cannot provide. If provider details are inaccessible, classify
   the provider log as `Pending Verification` and ask the user for copied logs,
@@ -77,13 +77,8 @@ skill instead.
   `terraform fmt -check` are allowed. If state evidence is needed and no local
   state path was supplied, stop the state-dependent work, ask the user to
   download the relevant Terraform Cloud state file, and resume only after the
-  user provides the local file path. Test state files can be manually
-  downloaded from
-  `https://app.terraform.io/app/example-org/workspaces/example-terraform-services-test/states`;
-  Staging state files can be manually downloaded from
-  `https://app.terraform.io/app/example-org/workspaces/example-terraform-services-stg/states`;
-  Production state files can be manually downloaded from
-  `https://app.terraform.io/app/example-org/workspaces/example-terraform-services-prd/states`.
+  user provides the local file path. Find the workspace for each environment in
+  its backend configuration and name it in the request.
 - Prefer the PR merge ref for reproduction when matching GitHub CI.
 - Keep the root checkout and disposable worktree separate.
 - Create worktrees only under `<repo-root>/tmp/worktrees/<slug>`.

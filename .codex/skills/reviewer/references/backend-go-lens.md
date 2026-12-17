@@ -124,7 +124,7 @@ run-state behavior changes.
   naming as authorization evidence.
 - Check that tenant/user constraints are carried through SQL, Mongo, caches,
   events, jobs, logs, metrics, and external requests.
-- PII and learner data in logs, traces, metrics, events, errors, fixtures, or
+- PII and user data in logs, traces, metrics, events, errors, fixtures, or
   queue payloads must be redacted, minimized, or explicitly allowed by policy.
 - Background jobs and repair scripts often bypass request auth; verify their
   owner, input scope, dry-run/safety controls, and audit trail.

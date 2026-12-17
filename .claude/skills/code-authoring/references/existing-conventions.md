@@ -10,7 +10,7 @@ ownership, tests, validation, and operational shape.
 
 ## Mission
 
-Find how example-app already solves this class of problem, then align the
+Find how the repository already solves this class of problem, then align the
 implementation with that precedent unless current evidence proves a narrower or
 safer divergence is needed.
 

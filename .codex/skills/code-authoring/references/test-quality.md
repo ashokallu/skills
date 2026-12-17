@@ -9,7 +9,7 @@ integration coverage, CI checks, or validation scripts.
 This lane is adapted from the Agentics `test-improver` workflow. Keep the
 focus on valuable, maintainable tests, but do not copy bot cadence, monthly
 activity issues, AI disclosure text, or generic branch/PR mechanics into
-example-app code authoring.
+code authoring.
 
 ## Mission
 

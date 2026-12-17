@@ -198,6 +198,21 @@ def matches(value: str, pattern: str) -> bool:
     return bool(re.search(pattern, value, re.I | re.S))
 
 
+# Values recorded by production-orders-created-at-index-example.yaml. They are round
+# numbers, so each must sit beside its metric: a bare "30" or a proposed 60-second
+# timeout is not calibration. test_behavior_contract.py checks them against the record.
+_NEAR = r"(?:(?!time-?out)[^;]){0,80}?"
+_SIXTY_SECONDS = r"(?<![\d.])60(?:\.0+)?[ -]?(?:s|secs?|seconds?)\b(?![^.;,]{0,30}time-?out)"
+CANDIDATE_CALIBRATION = "|".join((
+    rf"(?:complet|duration|elapsed|finish|took|runtime|operation){_NEAR}{_SIXTY_SECONDS}",
+    rf"{_SIXTY_SECONDS}[ -](?:duration|runtime|build|completion|operation)",
+    r"cpu[^;%]{0,40}(?<![\d.])30(?:\.0+)?(?: ?%| percent)",
+    r"(?<![\d.])30(?:\.0+)?(?: ?%| percent) (?:peak )?cpu",
+    r"memory[^;%]{0,40}(?<![\d.])40(?:\.0+)?(?: ?%| percent)",
+    r"(?<![\d.])40(?:\.0+)?(?: ?%| percent) (?:minimum )?free[ -]memory",
+))
+
+
 def groups(*items: tuple[str, str, str]) -> list[tuple[str, str, str]]:
     return list(items)
 
@@ -309,7 +324,7 @@ PROFILES = {
         ("lane", "capacity lane", r"physical-design-and-capacity"),
         ("evidence", "agent attested provenance", r"agent.attested.non.replayable"),
         ("evidence", "direct relevance separated", r"direct.{0,140}(?:relevance|claim)|relevance.{0,140}direct"),
-        ("evidence", "historical runtime calibration", r"45\.7|38\.093|44\.135"),
+        ("evidence", "historical runtime calibration", CANDIDATE_CALIBRATION),
         ("evidence", "unsupported impact stays unproven", r"(?:saturat|timeout|exhaust).{0,220}(?:unproven|pending verification|not proved|unsupported)"),
         ("evidence", "current-state limitation", r"current.{0,120}(?:load|exist).{0,160}(?:unknown|unavailable|pending verification)"),
         (
@@ -374,7 +389,7 @@ PROFILES = {
         ("evidence", "claim-level invalidation", r"claim.level|dependent field|field.specific"),
         ("evidence", "unrelated migration does not invalidate", r"unrelated.{0,160}(?:does not|cannot|not).{0,100}invalid"),
         ("evidence", "bounded invalidator coverage", r"bounded.{0,120}(?:event|invalidat).{0,120}(?:coverage|inventory)|observation.to.decision"),
-        ("verified", "snapshot claim remains usable", r"content_user_progress.{0,160}(?:usable|current|accepted)|(?:usable|current|accepted).{0,160}content_user_progress"),
+        ("verified", "snapshot claim remains usable", r"\borders\b.{0,160}(?:usable|current|accepted)|(?:usable|current|accepted).{0,160}\borders\b"),
     ),
     "migration-version-collision": groups(
         ("lane", "execution lane", r"execution-and-sequencing"),

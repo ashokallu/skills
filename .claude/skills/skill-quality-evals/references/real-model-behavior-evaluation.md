@@ -349,8 +349,8 @@ whether the exact credential variables required by the configured executor are
 non-empty. Never copy, create, stage, commit, log, or paste `.envrc` or its
 values into another worktree.
 
-Before inspecting provider configuration after an auth failure, read
-`docs/agents/copilot-byok-headless.md`. Use its fixed non-secret allowlist;
+Before inspecting provider configuration after an auth failure, write down a
+fixed allowlist of non-secret setting names and read only those;
 never run a broad provider-name search across `.envrc`.
 
 Classify provider responses precisely:
@@ -436,7 +436,7 @@ Route failures by owner:
 | --- | --- |
 | Candidate behavior violates the intended agreement | Return to instruction or code authoring, then re-enter with a new digest |
 | Deterministic or prompt grader contract is wrong, ambiguous, or contradictory | Eval maintenance under `skill-quality-evals` |
-| Provider auth or endpoint configuration fails | Provider environment recovery in this lane and `docs/agents/copilot-byok-headless.md` |
+| Provider auth or endpoint configuration fails | Provider environment recovery in this lane |
 | Effective model remains unresolved or `auto` | Repair only the isolated overlay, then repeat model preflight |
 | Candidate or skill invocation does not match | Rebuild isolation and repeat only the focused task |
 | Broad cost is not authorized or no longer decision-relevant | Stop with broad execution deliberately withheld |

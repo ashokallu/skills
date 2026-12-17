@@ -42,7 +42,7 @@ incorrect authoritative check.
   operator modes deliberately gated, audited, and excluded from ordinary user
   paths?
 - Do caches, events, metrics, logs, screenshots, artifacts, and analytics avoid
-  leaking tokens, cookies, auth state, role decisions, or raw learner/PII data?
+  leaking tokens, cookies, auth state, role decisions, or raw user/PII data?
 - Does fallback behavior turn auth errors into anonymous reads, public cache
   hits, default owners, or best-effort success?
 - Do tests include at least one allowed and one denied path at the authoritative

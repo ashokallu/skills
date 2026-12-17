@@ -4,18 +4,17 @@ description: Use when searching, reading, updating, commenting, labeling, inspec
 ---
 
 <!-- markdownlint-disable MD013 -->
-<!-- Last verified: 2026-06-03 -->
 
 # Confluence Workflow
 
 ## Use This For
 
 - Confluence search, page, child-page, comment, label, history, diff, view,
-  attachment, or image work through the organization-hosted Confluence MCP.
+  attachment, or image work through the configured Confluence MCP.
 - Choosing the right Confluence MCP tool for a Confluence task.
 - Performing Confluence writes when the user explicitly asks for the mutation
   and the active MCP exposes the needed write tool.
-- Handling known the organization MCP Confluence tool caveats while answering a user request.
+- Handling known Confluence tool caveats while answering a user request.
 
 ## Do Not Use For
 
@@ -30,12 +29,13 @@ description: Use when searching, reading, updating, commenting, labeling, inspec
 
 ## Product And Tool Boundary
 
-- The example-app Confluence path is Server/Data Center Confluence with
-  PAT-backed auth through the organization-hosted `mcp-confluence-prd` server. Do not
+- The default Confluence path is Server/Data Center Confluence with
+  PAT-backed auth through the configured Confluence MCP server. Resolve the
+  server name from the active runtime; do not assume a fixed name. Do not
   apply hosted-service REST, token-flow, or body-format assumptions to
   Server/Data Center content writes.
-- Refer to the the organization MCP server by server name (`mcp-confluence-prd`) and
-  operation capability. Do not hardcode one harness's exact callable-name
+- Refer to the configured MCP server by the name the active runtime exposes
+  and by operation capability. Do not hardcode one harness's exact callable-name
   syntax in shared workflow guidance unless the note is explicitly
   runtime-specific.
 - Hosted-service migration is a setup concern, not this workflow skill's
@@ -45,59 +45,56 @@ description: Use when searching, reading, updating, commenting, labeling, inspec
   harness supports it. For write tasks, expose only the needed Confluence
   toolset and keep setup changes in the harness-specific setup skill.
 
-## the organization MCP Usage
+## MCP Usage
 
 - Harness setup is out of scope for this workflow skill. Use the active runtime
   configuration skill when MCP setup changes are needed.
-- Use the organization-hosted `mcp-confluence-prd` server for Confluence tools. Use
-  `mcp-jira-prd` only for Jira work through `jira-agent-workflow`.
+- Use the configured Confluence MCP server for Confluence tools. Use the
+  configured Jira MCP server only for Jira work through `jira-agent-workflow`.
 - Tool-call names are runtime-specific. Use the active runtime's visible tool
   descriptor or schema to choose the callable Confluence operation exposed by
-  `mcp-confluence-prd`; do not assume a bare logical naming form is callable until the active runtime shows it.
+  the configured Confluence MCP server; do not assume a bare logical naming form is callable until the active runtime shows it.
 - The logical operation names used throughout this skill, such as
   `confluence_get_page`, `confluence_search`, and `confluence_update_page`, are
-  the organization Confluence MCP capabilities, not a required cross-harness callable
+  the configured Confluence MCP capabilities, not a required cross-harness callable
   syntax. At call time, resolve them to the visible equivalent for the active
-  the organization MCP server.
+  configured MCP server.
 - If the needed product tool is missing, report the missing server/tool and
   stop. Do not fall back to REST without explicit user approval.
-- This skill's execution path is organization-hosted `mcp-jira-prd` and
-  `mcp-confluence-prd` only. Harness setup docs may mention other servers for
+- This skill's execution path is the configured Jira and Confluence MCP servers
+  only. Harness setup docs may mention other servers for
   operations; do not treat them as workflow fallbacks unless the user
   explicitly switches setup outside this skill.
 - Keep MCP allowlists read-only unless the user requested a write; permission
   denials are a configuration gate, not a reason to bypass repo safety rules.
 
-## Official the organization Setup Docs
+## Setup Documentation
 
-Use the organization-owned Confluence docs as the source of truth for token creation,
-Claude MCP registration, service URLs, and troubleshooting:
+Use the project-approved setup guide as the source of truth for token creation,
+MCP registration, service URLs, and troubleshooting. Find it through project
+instructions, or ask the user when none is recorded.
 
-- [Atlassian: Personal Access Tokens for MCP Use](https://confluence.example.com/spaces/DOCS/pages/1420/Atlassian+Personal+Access+Tokens+for+MCP+Use)
-- [MCP Atlassian Server - Claude Setup Guide (Staging & Production)](https://confluence.example.com/spaces/DOCS/pages/1036/MCP+Atlassian+Server+-+Claude+Setup+Guide+Staging+Production)
-- [MCP Jira/Confluence - Technical Documentation](https://confluence.example.com/spaces/DOCS/pages/1753/MCP+Jira+Confluence+-+Technical+Documentation)
+Durable rules:
 
-Relevant durable facts from those docs:
-
-- Use the IT Knowledge Base PAT guide as the primary source for creating and
-  handling Confluence Personal Access Tokens.
-- Full VPN is required for the organization MCP access.
+- Follow the organization's token guide for creating and handling Confluence
+  Personal Access Tokens.
+- Connect to the required network or VPN when the service is private.
 - Jira and Confluence use separate PATs; do not reuse a Jira token for
   Confluence or a Confluence token for Jira.
 - Prefer read-only token scope unless the user explicitly needs writes. Use a
   separate read/write PAT only for workflows that create or update Confluence.
 - Do not share PATs across people or unrelated tools. Rotate tokens regularly
   and revoke any token that may have been exposed.
-- For Claude Code setup, follow the official Claude setup guide's
-  `claude mcp add --transport http mcp-confluence-prd ... --header ...`
+- For Claude Code setup, follow the approved setup guide's
+  `claude mcp add --transport http <configured-confluence-mcp-server> ... --header ...`
   command and verify with `/mcp`.
 - Treat raw endpoint `curl` examples in the technical documentation as
   diagnostics, not as replacement Claude Code registration commands.
 
 ## Hosted-Service Migration Guard
 
-As of this skill's Last verified date, the default the organization path is Server/Data
-Center through the organization-hosted `mcp-confluence-prd` server. Treat hosted
+The default path is Server/Data
+Center through the configured Confluence MCP server. Treat hosted
 migration timing as `Pending Verification` until a current setup skill
 changes the default and a live MCP smoke confirms tool names, auth, identity
 fields, body formats, and write behavior. Do not switch to hosted-service REST,
@@ -244,6 +241,6 @@ generic update path.
   image evidence. Summarize filenames and sizes in chat; do not paste full
   base64 bodies unless the user explicitly asks for raw content.
 - Attachment and download tools depend on a patched server build. If the active
-  the organization MCP version is unknown or older than the last live MCP smoke,
+  the configured MCP version is unknown or older than the last live MCP smoke,
   confirm the server version before downloading attachments rather than fetching
   bytes from an unverified server.

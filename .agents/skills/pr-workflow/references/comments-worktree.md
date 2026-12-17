@@ -235,12 +235,12 @@ touching files. Do not let `comments-worktree`, `local-ci-checks`, or
   to ordinary author replies.
 - When a PR comment depends on code evidence, cite the repository-relative
   path and include the most useful file, symbol, constant, query, or endpoint
-  reference. Always use repository-relative paths (e.g. `app/data/quiz.ts`)
+  reference. Always use repository-relative paths (e.g. `app/data/orders.ts`)
   rather than absolute local file paths (e.g. `file:///home/...`), which leak
   machine-local details and create dead links on GitHub.
 - When referencing files alongside line numbers, wrap the entire file path and
   line numbers together inside a single backtick block (e.g.
-  `` `app/components/templates/QuizContent/QuizAnswerList.tsx:74, 100` ``) so it
+  `` `app/components/orders/OrderList.tsx:74, 100` ``) so it
   formats and highlights neatly as a single code unit.
 - Reply via the active runtime's GitHub review-comment reply tool using the
   numeric `commentId` of the root comment in the thread. Resolve via the active
@@ -334,8 +334,8 @@ AFTER_ARGS=()
 [[ -n "${END_CURSOR:-}" ]] && AFTER_ARGS=(-f after="${END_CURSOR}")
 
 gh api graphql \
-  -f owner='example-org' \
-  -f repo='example-app' \
+  -f owner='<owner>' \
+  -f repo='<repo>' \
   -F number=<pr-number> \
   "${AFTER_ARGS[@]}" \
   -f query='query($owner: String!, $repo: String!, $number: Int!, $after: String) { repository(owner: $owner, name: $repo) { pullRequest(number: $number) { reviewThreads(first: 100, after: $after) { pageInfo { hasNextPage endCursor } nodes { id isResolved isOutdated path line originalLine comments(first: 50) { nodes { id databaseId author { login } body createdAt state url } } } } } } }'
@@ -639,7 +639,7 @@ only adds reviewer-facing push prerequisites:
 
 ## Example prompts
 
-- Pull the comments from `https://github.com/example-org/example-app/pull/<number>`, check if they are valid, fix them in a worktree, and sync the touched files back into the requested local working branch.
+- Pull the comments from `https://github.com/<owner>/<repo>/pull/<number>`, check if they are valid, fix them in a worktree, and sync the touched files back into the requested local working branch.
 - Address unresolved Copilot review comments from this PR URL without touching unrelated local working-branch work.
 - Use the PR link, fetch inline review threads, validate each comment, and only then apply the real fixes locally.
 
@@ -648,5 +648,5 @@ only adds reviewer-facing push prerequisites:
 - `github-workflow` `references/pr-operations.md` skill — PR metadata and status-check primitives
 - `references/ci-worktree.md` skill — clean worktree reproduction and sync-back discipline
 - `AGENTS.md` — dirty-worktree and repo `tmp/` discipline
-- `GEMINI.md` — mirrored-skill maintenance and local workflow rules
+- `GEMINI.md`, when present — mirrored-skill maintenance and local workflow rules
 - `.github/copilot-instructions.md` — repo workflow and validation expectations

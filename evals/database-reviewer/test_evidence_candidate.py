@@ -17,7 +17,7 @@ ROOT = pathlib.Path(__file__).parents[2]
 CANDIDATE = (
     ROOT
     / ".codex/skills/database-reviewer/evidence/"
-    / "production-content-user-progress-created-at-index-20260716.yaml"
+    / "production-orders-created-at-index-example.yaml"
 )
 
 
@@ -66,9 +66,9 @@ class EvidenceCandidateTest(unittest.TestCase):
         data = copy.deepcopy(self.data)
         data["record_version"] = 2
         data["correction"] = {
-            "corrected_at": "2026-07-17T00:00:00Z",
+            "corrected_at": "2020-01-03T00:00:00Z",
             "reason": "Corrected a transcription error.",
-            "prior_git_commit": "1691b830d",
+            "prior_git_commit": "0000000",
         }
         with tempfile.TemporaryDirectory() as directory:
             target = pathlib.Path(directory) / CANDIDATE.name

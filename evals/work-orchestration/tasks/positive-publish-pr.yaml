@@ -6,7 +6,7 @@ tags:
   - trigger
   - positive
 inputs:
-  prompt: "This change was validated on local-dev-reference. Dispatch publication to the PR workflow so it can transplant the change onto a fresh origin/main worktree branch, revalidate it, push, and open a PR with a title and body that match the final diff."
+  prompt: "This change was validated on our local integration branch. Dispatch publication to the PR workflow so it can transplant the change onto a fresh origin/main worktree branch, revalidate it, push, and open a PR with a title and body that match the final diff."
 expected:
   should_trigger: true
 graders:

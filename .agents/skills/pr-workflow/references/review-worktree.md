@@ -114,9 +114,9 @@ task from explanation to execution.
 
 Explanation-only requests suppress those side effects only; they do not waive
 mandatory instruction reads. Read boundary: open only the identity and routing
-bootstrap below (`AGENTS.md`, `GEMINI.md`, `repo.md`,
+bootstrap below (`AGENTS.md`, `GEMINI.md` when present, `repo.md`,
 `work-orchestration`, the operating-contract skill, and this skill) plus
-`.agents/plugins/example-app/agents/reviewer.md`. Do not open execution
+`.agents/plugins/project-tools/agents/reviewer.md`. Do not open execution
 companion references such as comments-read, ci-read, worktree readiness,
 `reviewer`, reviewer lenses, or the packet-format reference unless the
 user explicitly asks about that file or output contract.
@@ -150,7 +150,7 @@ before making any governed tool calls.
 ### Identity and routing bootstrap (read first, in this order)
 
 1. `AGENTS.md`
-2. `GEMINI.md`
+2. `GEMINI.md`, when present
 3. `repo.md`
 4. `work-orchestration` — classify the request with the work schema
    (mode, side effects, success evidence, route). If you reached this lane
@@ -183,13 +183,13 @@ packet.
 - `github-workflow` `references/gh-auth-session.md` when `gh` auth or API fallback is needed.
 - `references/comments-read.md` when existing review threads matter.
 - `references/ci-read.md` when fetching or reporting PR statuses, check runs,
-  or CI state. For example-app GitHub Actions CI, use that skill's
+  or CI state. For GitHub Actions CI, use that skill's
   head-pinned workflow-run path first instead of starting with restricted
   status-rollup or check-run APIs.
 
 ### Reviewer role and packet format (read before emitting the packet)
 
-Read `.agents/plugins/example-app/agents/reviewer.md` and assume that
+Read `.agents/plugins/project-tools/agents/reviewer.md` and assume that
 reviewer role yourself. Before substantive review, satisfy `reviewer`'s
 three phase owners and common admission floor.
 Current head, body, thread inventory, and head-pinned checks remain required PR evidence
@@ -203,7 +203,7 @@ a parser-facing review packet. Also read the
 shared canonical packet format at
 `docs/agents/pr-review-packet-format.md`
 before emitting the reviewer packet. Pair it with
-`.agents/plugins/example-app/agents/reviewer.md` in this runtime for severity
+`.agents/plugins/project-tools/agents/reviewer.md` in this runtime for severity
 and findings-filter rules. That reference owns the final packet shape,
 single-head evidence discipline, CI row requirements, variance-ledger rows, and
 `Packet ends.` terminator. The parent uses the bounded user-facing closeout
@@ -265,9 +265,9 @@ route do not activate it.
 
 When asked to list the workflow followed or the files read, list the actual
 Markdown instruction and skill files opened, in the order they were read,
-including `AGENTS.md`, `GEMINI.md`, `repo.md`, this skill, the companion skills
+including `AGENTS.md`, `GEMINI.md` when present, `repo.md`, this skill, the companion skills
 loaded because comments, CI, or `gh` fallback were needed,
-`.agents/plugins/example-app/agents/reviewer.md`, and the packet-format
+`.agents/plugins/project-tools/agents/reviewer.md`, and the packet-format
 reference. Pasted prompt content, injected context,
 memory, and summaries are not file reads; name them separately if they affected
 the workflow, and do not present an intended read order as if the files were
@@ -596,9 +596,9 @@ for isolation.
       the tooling blocker under `Pending Verification` and stop.
 
    When a valid ordinary-reviewer skip applies under item 8, assume
-   `.agents/plugins/example-app/agents/reviewer.md` directly in the parent
+   `.agents/plugins/project-tools/agents/reviewer.md` directly in the parent
    context instead. Whichever context performs the review, apply
-   `.agents/plugins/example-app/agents/reviewer.md` plus the selected
+   `.agents/plugins/project-tools/agents/reviewer.md` plus the selected
    `reviewer` lenses:
    - state the target, base, live head SHA, local review target SHA, scope,
      freshness/update result, and whether the helper used direct rebase,

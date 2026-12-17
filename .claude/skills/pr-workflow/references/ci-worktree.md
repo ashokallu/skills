@@ -12,7 +12,7 @@ local PR-gate command selection.
 
 ## USE FOR
 
-- investigating failing or allegedly failing CI on a example-app PR
+- investigating failing or allegedly failing CI on a repository PR
 - reading live PR checks before local reproduction
 - reproducing a concrete failing Actions lane in a disposable worktree
 - keeping dirty local checkouts out of the PR-fix diff

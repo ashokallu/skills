@@ -5,7 +5,7 @@
 
 Use this lens when the review touches secrets, tokens, cookies, auth state,
 authentication, authorization, permission checks, tenant/user scope, PII or
-learner data, input validation, output encoding, SSRF-like network fetches,
+user data, input validation, output encoding, SSRF-like network fetches,
 security headers, crypto, dependency security, public error/log content,
 privacy-sensitive analytics, or security/audit documentation.
 
@@ -23,7 +23,7 @@ sensitive-evidence risk.
 
 1. Identify trust boundaries: browser, server, queue, cache, database, external
    service, webhook, workflow, operator, and generated artifact.
-2. Map sensitive assets: tokens, cookies, private env vars, PII, learner
+2. Map sensitive assets: tokens, cookies, private env vars, PII, user
    progress, tenant data, admin-only operations, internal URLs, and credentials.
 3. Trace authn/authz, input validation, output encoding, logging, caching,
    dependency, and config behavior for changed paths.
@@ -104,7 +104,7 @@ reachable:
 
 - missing or wrong auth, permission, tenant, role, or environment enforcement
   can expose or mutate protected data
-- secret, cookie, token, private env, auth state, PII, or learner data can leak
+- secret, cookie, token, private env, auth state, PII, or user data can leak
   through source, logs, artifacts, telemetry, browser bundles, docs, or errors
 - unvalidated input reaches SQL, Mongo, GROQ, shell, template, redirect, URL, or
   external fetch behavior

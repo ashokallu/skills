@@ -161,16 +161,16 @@ Terraform Cloud and SAST/security provider checks have extra constraints:
   PRs can miss those provider checks until the parent merges and GitHub
   retargets the child to `main`.
 - GitHub APIs, GitHub MCP, the GitHub connector, and the user's GitHub token do
-  not authenticate into Terraform Cloud or SAST provider UIs that require Okta.
+  not authenticate into Terraform Cloud or SAST provider UIs that require SSO.
   When those details are needed, ask the user for copied logs, screenshots,
   exported artifacts, or, for Terraform state evidence, stop the state-dependent
   work until the user supplies a manually downloaded local state file path
   rather than retrying GitHub auth. Test states are at
-  `https://app.terraform.io/app/example-org/workspaces/example-terraform-services-test/states`;
+  `https://app.terraform.io/app/<organization>/workspaces/<test-workspace>/states`;
   Staging states are at
-  `https://app.terraform.io/app/example-org/workspaces/example-terraform-services-stg/states`;
+  `https://app.terraform.io/app/<organization>/workspaces/<staging-workspace>/states`;
   Production states are at
-  `https://app.terraform.io/app/example-org/workspaces/example-terraform-services-prd/states`.
+  `https://app.terraform.io/app/<organization>/workspaces/<production-workspace>/states`.
 
 After editing a PR body, title, or other metadata, re-check branch-specific
 workflow runs for the same head SHA before final closeout. Metadata-only edits

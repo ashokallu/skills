@@ -125,8 +125,8 @@ treat repo files as the source of truth.
 
 ## Requesters, Data Shapes, And Cross-Stack Contracts
 
-- Use existing LearnRequester, LearnContext, ProgressContext, component
-  hierarchy, Tailwind/SCSS tokens, translation patterns, route helpers, and repo
+- Use existing requesters, contexts, component
+  hierarchy, styling tokens, translation patterns, route helpers, and repo
   request wrappers instead of parallel paths.
 - Compare frontend request/response types to backend handlers, generated
   requesters, API docs, fixtures, and tests when any shape changes.
@@ -210,7 +210,7 @@ locale, RTL, and long-copy probes are explicit in the selected-lens audit.
   every callback when the computed value is unchanged. Check dependency arrays
   for teardown/resubscribe churn caused by broad values such as `children`.
 - Browser logging, terminal-forwarded browser errors, and analytics events must
-  not include tokens, cookies, raw PII, internal stack traces, or learner data
+  not include tokens, cookies, raw PII, internal stack traces, or user data
   beyond the repo's redaction policy.
 - User-visible outages need observable signals: safe logs, metrics, events, or
   error boundaries that let operators distinguish auth, network, backend, and

@@ -289,9 +289,8 @@ its terminal state as the input to steps 4 through 6.
 ## Conditional Worked Example
 
 For a multi-lane task whose collaboration or disagreement path remains
-unclear, a repository may provide optional mentorship material at
-`docs/agents/collaborative-lane-workflow-example.md`. Consult it only when that
-path exists in the current checkout. Its absence is not a blocker. The example
+unclear, a repository may provide an optional collaboration example. Consult it
+only when the current checkout links to one. Its absence is not a blocker. The example
 is not workflow law or completion proof and creates no mandatory read,
 acknowledgement, narration, lane, agent, packet, or per-run artifact.
 Fast-exit, single-lane, and conflict-free work must not load or replay it merely

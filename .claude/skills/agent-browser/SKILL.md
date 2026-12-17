@@ -5,20 +5,23 @@ description: Automates browser interactions for web testing, form filling, scree
 
 # Browser Automation with agent-browser
 
-## example-app local endpoints
+## Local endpoints
 
-These are the repo’s standard local-dev HTTPS endpoints (see also `docs/agent-browser.md`):
+Find the application and API origins before opening a local page. Check the
+repository guide, reverse-proxy configuration, Compose file, and environment
+examples. Open the URL the proxy publishes, because a container port can skip
+TLS, routing, or auth.
 
-- UI (example-app): `https://app.local.example.com:4443/`
-- API (example-app): `https://app.local.example.com:4444/api/...`
-- UI (legacy Learn): `https://app.local.example.com:8443/`
-- API (legacy Learn): Pending Verification (current check `https://app.local.example.com:8443/api/health-check` returned 404)
-
-If you see TLS errors, ensure you’ve trusted the local cert (Linux helper):
+If you see TLS errors, confirm that the hostname resolves locally and that the
+project's development certificate is trusted. Use the project's documented
+trust helper, when it has one. In this repository the Linux example is:
 
 ```bash
 bash scripts/dev/trust-local-dev-cert.sh
 ```
+
+For a separate authentication backend or saved login state, use
+`local-browser-workflow`.
 
 ## Quick start
 

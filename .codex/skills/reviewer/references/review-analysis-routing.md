@@ -219,7 +219,7 @@ side effects.
 Trigger production analysis for mutation-capable jobs, apply/repair/import/
 reconcile paths, production-sized SQL, migrations, cross-store consistency,
 caches, queues, external effects, CMS mutations, Cloud Run, Terraform, secrets,
-IAM, deploy workflows, auth, permissions, PII, learner records, or public APIs.
+IAM, deploy workflows, auth, permissions, PII, user records, or public APIs.
 
 For each applicable category, record:
 

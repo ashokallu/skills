@@ -13,7 +13,7 @@ needed operation or returns auth-limited data, use
 `references/gh-auth-session.md` with `gh` or `gh api`.
 
 This reference is intentionally self-contained for GitHub PR operations. Agents
-running from `main` may not have the latest `AGENTS.md`, `GEMINI.md`, or
+running from `main` may not have the latest `AGENTS.md`, optional `GEMINI.md`, or
 `repo.md`; do not rely on those files for the rules below.
 
 This reference owns authenticated GitHub mutations, not reviewer-facing PR
@@ -129,16 +129,16 @@ token`.
 
 ```bash
 <gh-auth-session-helper> gh pr view <pr-number> \
-  --repo example-org/example-app \
+  --repo <owner>/<repo> \
   --json headRefName,headRefOid
 
 <gh-auth-session-helper> gh run list \
-  --repo example-org/example-app \
+  --repo <owner>/<repo> \
   --branch <head-branch> \
   --limit 10
 
 <gh-auth-session-helper> gh run watch <run-id> \
-  --repo example-org/example-app \
+  --repo <owner>/<repo> \
   --exit-status
 ```
 
@@ -161,16 +161,12 @@ Terraform Cloud and SAST/security provider checks have extra constraints:
   PRs can miss those provider checks until the parent merges and GitHub
   retargets the child to `main`.
 - GitHub APIs, GitHub MCP, the GitHub connector, and the user's GitHub token do
-  not authenticate into Terraform Cloud or SAST provider UIs that require Okta.
+  not authenticate into Terraform Cloud or SAST provider UIs that require single sign-on.
   When those details are needed, ask the user for copied logs, screenshots,
   exported artifacts, or, for Terraform state evidence, stop the state-dependent
   work until the user supplies a manually downloaded local state file path
-  rather than retrying GitHub auth. Test states are at
-  `https://app.terraform.io/app/example-org/workspaces/example-terraform-services-test/states`;
-  Staging states are at
-  `https://app.terraform.io/app/example-org/workspaces/example-terraform-services-stg/states`;
-  Production states are at
-  `https://app.terraform.io/app/example-org/workspaces/example-terraform-services-prd/states`.
+  rather than retrying GitHub auth. Find the workspace from the backend
+  configuration for that environment and name it in the request.
 
 After editing a PR body, title, or other metadata, re-check branch-specific
 workflow runs for the same head SHA before final closeout. Metadata-only edits
@@ -259,10 +255,10 @@ Examples:
 
 ```bash
 <gh-auth-session-helper> gh pr view <pr-number> \
-  --repo example-org/example-app --json title,state,body,files
+  --repo <owner>/<repo> --json title,state,body,files
 
 <gh-auth-session-helper> gh api \
-  repos/example-org/example-app/pulls/<pr-number>/reviews
+  repos/<owner>/<repo>/pulls/<pr-number>/reviews
 ```
 
 `gh api graphql` is needed when MCP output does not expose mutation IDs.
@@ -373,7 +369,7 @@ Use the REST requested-reviewers endpoint instead:
 
 ```bash
 <gh-auth-session-helper> gh api \
-  repos/example-org/example-app/pulls/<pr-number>/requested_reviewers \
+  repos/<owner>/<repo>/pulls/<pr-number>/requested_reviewers \
   -X POST \
   -f 'reviewers[]=copilot-pull-request-reviewer[bot]'
 ```
@@ -414,12 +410,12 @@ request and re-request once:
 
 ```bash
 <gh-auth-session-helper> gh api \
-  repos/example-org/example-app/pulls/<pr-number>/requested_reviewers \
+  repos/<owner>/<repo>/pulls/<pr-number>/requested_reviewers \
   -X DELETE \
   -f 'reviewers[]=Copilot'
 
 <gh-auth-session-helper> gh api \
-  repos/example-org/example-app/pulls/<pr-number>/requested_reviewers \
+  repos/<owner>/<repo>/pulls/<pr-number>/requested_reviewers \
   -X POST \
   -f 'reviewers[]=copilot-pull-request-reviewer[bot]'
 ```

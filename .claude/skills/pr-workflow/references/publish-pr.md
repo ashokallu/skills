@@ -15,7 +15,7 @@ diff freshness, and current-head CI closeout rules before a GitHub mutation is
 reported as done.
 
 This skill is intentionally self-contained for PR publication. Agents running
-from `main` may not have the latest `AGENTS.md`, `CLAUDE.md`, or `repo.md`; do
+from `main` may not have the latest `AGENTS.md`, optional `CLAUDE.md`, or `repo.md`; do
 not rely on those files for the branch split, PR text, or publication rules
 below.
 
@@ -111,8 +111,8 @@ branch that will actually be reviewed.
 
 ## DO NOT USE FOR
 
-- commits, cherry-picks, or direct pushes to `local-dev-reference` or any branch
-  cut from it; those are non-PR integration/instruction branches and use
+- commits, cherry-picks, or direct pushes to a designated non-PR branch
+  (`<local-integration-branch>`) or any branch cut from it; those are non-PR integration/instruction branches and use
   `worktree-readiness` only. Never open a PR, resolve Jira, draft a PR
   template, inspect review threads, or activate PR-CI closeout for those
   branches.
@@ -307,10 +307,9 @@ branch that will actually be reviewed.
   separately. The temporary commit ledger may remain in local notes or review
   artifacts; GitHub must receive one cohesive commit for the PR.
 - Build the PR body from `references/pr-template-guide.md` instead of
-  freehanding it. Do not use the root `pull_request_template.md` as a template
-  source for example-app PRs; it is obsolete and lower quality than this
-  repo-owned guide. If GitHub pre-populates that template, replace it with the
-  structure from `references/pr-template-guide.md`.
+  freehanding it. Keep the fields of a template the repository
+  requires, and apply this guide inside them. Replace an optional pre-populated
+  template with the structure from `references/pr-template-guide.md`.
 - Treat GitHub tools as mutation mechanisms, not PR-body authors. Before any
   `gh pr create`, `gh pr edit`, PR title/body MCP mutation, or equivalent
   operation, prepare the title/body through this lane and
@@ -375,7 +374,7 @@ branch that will actually be reviewed.
   SAST/security provider checks can be base-gated and may run only after the PR
   targets `main`. When a parent merges and GitHub retargets the child to
   `main`, re-read the new current-head provider checks before saying the child
-  PR is green or ready. If provider details require Okta and are inaccessible
+  PR is green or ready. If provider details require single sign-on and are inaccessible
   through GitHub auth, report that as `Pending Verification` and ask the user
   for provider logs, screenshots, exported artifacts, or, for Terraform state
   evidence, stop the state-dependent work until the user supplies a manually
@@ -612,7 +611,7 @@ If Husky blocks continuation in a fresh worktree, return to
 
 Run focused validation for the surfaces touched by the transplanted change.
 
-For `e2e/pd` work:
+For E2E work, from the directory that holds the Playwright config:
 
 1. ensure the worktree has its own `node_modules`
 2. if local env files are required for validation, copy them into the worktree
@@ -625,10 +624,11 @@ If the worktree includes `app/` code, `worktree-readiness` must already
 have installed branch-local `app/node_modules`. Use the `pr-workflow` local-ci lane
 for PR-triggered frontend validation before opening the PR.
 
-Example validation pattern for an E2E/auth transplant:
+Example validation pattern for an E2E/auth transplant. Use the script, spec,
+and project names from the current manifest and Playwright config:
 
 - `npm run tests:auth-bootstrap`
-- `npx playwright test tests/example-app/auth-session-check.spec.ts --config=e2e.config.ts --project=chromium-auth`
+- `npx playwright test <auth-session-spec> --config=e2e.config.ts --project=chromium-auth`
 - targeted `smoke.spec.ts` public login-view check
 - targeted `smoke-auth.spec.ts` authenticated navigation checks
 
@@ -684,8 +684,8 @@ run does not prove that visual's remote branch contains the smoke fix.
 
 The PR body is part of the review surface. Follow
 `references/pr-template-guide.md` explicitly instead of replacing it with a
-freeform summary. Never substitute the root `pull_request_template.md`; it is
-obsolete for our PRs, and this guide is the durable reviewer-facing contract.
+freeform summary. When the repository requires its own template, keep those
+fields and apply this guide's content rules.
 
 Before publishing:
 
@@ -698,7 +698,7 @@ Title rules:
 
 - Keep titles short and conventional, such as `fix(workflows): ...` or
   `feat(docker): ...`.
-- Do not include dependency noise in the title, such as `(depends on #4518)`;
+- Do not include dependency noise in the title, such as `(depends on #<number>)`;
   put stacking and dependency details in `## Dependencies`.
 - Do not use em dashes in PR titles, PR bodies, issue comments, or review
   replies. Use regular hyphens or rephrase.

@@ -1,13 +1,13 @@
 # Illustrative fixture. Values are synthetic and cannot establish environment readiness.
 schema_version: 1
-snapshot_id: staging-cloudsql-20200716T001518Z
+snapshot_id: staging-cloudsql-example
 environment: staging
 project: example-app-staging
-observed_at: "2020-07-16T00:15:18Z"
-valid_until: "2020-07-23T00:15:18Z"
+observed_at: "2020-01-02T00:00:00Z"
+valid_until: "2020-01-09T00:00:00Z"
 maximum_validity_days: 7
 status: illustrative_fixture
-declared_source_commit: 1f822f35a1ccd88af2a28e40d21a44501eb45e2b # pragma: allowlist secret
+declared_source_commit: "0000000000000000000000000000000000000000" # pragma: allowlist secret
 collector:
   id: staging-cloudsql-context-v1
   path: staging-cloudsql-collector.sql
@@ -20,12 +20,12 @@ collector:
 non_sql_collector:
   id: cloudsql-environment-metadata-v1
   path: cloudsql-metadata-collector.yaml
-  sha256: 415ac04cc59ea2f1d9d01549ab2e178327e5cb123b69fb4e46f63c48fa0fb7dd # pragma: allowlist secret
+  sha256: 9ef4eea4dc179be36298118bcb30d9cbfa1830d40be89b1d45dc3ff2217f68bc # pragma: allowlist secret
   query_ids:
     - cloudsql_instance_metadata_v1
     - cloudsql_disk_used_v1
 collection_bounds:
-  relation_limit: 20
+  relation_limit: 5 # Illustrative fixture cap; tracked SQL collector uses LIMIT 20.
   system_schemas_excluded: true
   partition_parents_excluded: true
   exact_counts_run: false
@@ -48,56 +48,56 @@ invalidation_check:
 
 declared_topology:
   classification: configured
-  source_commit: 1f822f35a1ccd88af2a28e40d21a44501eb45e2b # pragma: allowlist secret
+  source_commit: "0000000000000000000000000000000000000000" # pragma: allowlist secret
   fields:
     project:
       value: example-app-staging
       classification: configured
-      source: infrastructure/stg/locals.tf:3
+      source: path/to/database.tf:1
     region:
       value: us-central1
       classification: configured
-      source: infrastructure/stg/locals.tf:4
+      source: path/to/database.tf:2
     primary_name:
       value: app-api
       classification: configured
-      source: infrastructure/modules/example-app/sql.tf:24
+      source: path/to/database.tf:3
     replica_name:
       value: app-api-replica
       classification: configured
-      source: infrastructure/modules/example-app/sql.tf:86
+      source: path/to/database.tf:4
     engine_major:
       value: POSTGRES_14
       classification: configured
-      source: infrastructure/modules/example-app/sql.tf:26
+      source: path/to/database.tf:5
     tier:
       value: db-f1-micro
       classification: configured
-      source: infrastructure/modules/example-app/sql.tf:29
+      source: path/to/database.tf:6
     initial_disk_gb:
       value: 30
       classification: configured
-      source: infrastructure/stg/main.tf:30
+      source: path/to/database.tf:7
       limitation: Terraform ignores later disk-size drift after auto-growth.
     max_connections:
       value: 50
       classification: configured
-      source: infrastructure/modules/example-app/sql.tf:10-11
+      source: path/to/database.tf:8
     backup_enabled:
       value: false
       classification: configured
-      source: infrastructure/modules/example-app/variables.tf:105-108
+      source: path/to/database.tf:9
     point_in_time_recovery_enabled:
       value: false
       classification: configured
-      source: infrastructure/modules/example-app/variables.tf:111-114
+      source: path/to/database.tf:10
 
 live_observed:
   instance_metadata:
     provenance:
       query_id: cloudsql_instance_metadata_v1
-      observed_from: "2020-07-16T00:14:21Z"
-      observed_to: "2020-07-16T00:14:24Z"
+      observed_from: "2020-01-02T00:00:00Z"
+      observed_to: "2020-01-02T00:00:05Z"
     primary:
       name: app-api
       role:
@@ -110,7 +110,7 @@ live_observed:
         value: POSTGRES_14
         classification: observed
       installed_version:
-        value: POSTGRES_14_22
+        value: POSTGRES_14_0
         classification: observed
       region:
         value: us-central1
@@ -163,7 +163,7 @@ live_observed:
         value: POSTGRES_14
         classification: observed
       installed_version:
-        value: POSTGRES_14_22
+        value: POSTGRES_14_0
         classification: observed
       region:
         value: us-central1
@@ -205,37 +205,37 @@ live_observed:
       query_id: cloudsql_disk_used_v1
       metric: cloudsql.googleapis.com/database/disk/bytes_used
       window_minutes: 30
-      point_timestamp: "2020-07-16T00:12:00Z"
+      point_timestamp: "2020-01-02T00:00:00Z"
     primary_disk_used_bytes:
-      value: 6900000000
+      value: 2000000000
       classification: observed
     replica_disk_used_bytes:
-      value: 6900000000
+      value: 2000000000
       classification: observed
 
   database:
     provenance:
       query_id: database_identity_v1
-      observed_at: "2020-07-16T00:14:42Z"
+      observed_at: "2020-01-02T00:00:00Z"
       target_instance: app-api
     name:
-      value: learn
+      value: example_app
       classification: observed
     server_version:
-      value: "14.22"
+      value: "14.0"
       classification: observed
     is_replica:
       value: false
       classification: observed
     database_bytes:
-      value: 6700000000
+      value: 1800000000
       classification: exact
       limitation: Exact at observation time only.
 
   settings:
     provenance:
       query_id: live_observed_settings_v1
-      observed_at: "2020-07-16T00:14:49Z"
+      observed_at: "2020-01-02T00:00:00Z"
       target_instance: app-api
     max_connections:
       value: 50
@@ -265,219 +265,84 @@ live_observed:
   relation_summary:
     provenance:
       query_id: physical_relation_summary_v1
-      observed_at: "2020-07-16T00:14:56Z"
+      observed_at: "2020-01-02T00:00:00Z"
       target_instance: app-api
     physical_relation_count:
-      value: 46
+      value: 10
       classification: exact
     user_relation_total_bytes:
-      value: 6601940000
+      value: 1746586000
       classification: exact
     heap_total_bytes:
-      value: 4000000000
+      value: 1165000000
       classification: exact
     index_total_bytes:
-      value: 2600000000
+      value: 577000000
       classification: exact
     toast_total_bytes:
-      value: 340000
+      value: 4072000
       classification: exact
     auxiliary_total_bytes:
-      value: 1600000
+      value: 514000
       classification: exact
     listed_relation_count:
-      value: 20
+      value: 5
       classification: exact
     omitted_relation_count:
-      value: 26
+      value: 5
       classification: exact
       limitation: Omission never proves an affected relation is small.
 
   largest_physical_relations:
     provenance:
       query_id: largest_physical_relations_v1
-      observed_at: "2020-07-16T00:15:03Z"
+      observed_at: "2020-01-02T00:00:00Z"
       target_instance: app-api
       ordering: total_bytes_descending
     rows:
-      - relation: public.xp_import_stage_rows
-        total_bytes: { value: 3400585900, classification: exact }
-        heap_bytes: { value: 2000000000, classification: exact }
-        index_bytes: { value: 1400000000, classification: exact }
-        toast_bytes: { value: 5900, classification: exact }
-        auxiliary_bytes: { value: 580000, classification: exact }
-        estimated_live_rows: { value: 9400000, classification: estimated }
+      - relation: public.orders
+        total_bytes: { value: 900208000, classification: exact }
+        heap_bytes: { value: 600000000, classification: exact }
+        index_bytes: { value: 300000000, classification: exact }
+        toast_bytes: { value: 8000, classification: exact }
+        auxiliary_bytes: { value: 200000, classification: exact }
+        estimated_live_rows: { value: 4000000, classification: estimated }
         statistics_at:
-          { value: "2020-07-14T06:18:48Z", classification: observed }
-      - relation: public.xp_import_stage_users
-        total_bytes: { value: 1640305900, classification: exact }
-        heap_bytes: { value: 1000000000, classification: exact }
-        index_bytes: { value: 640000000, classification: exact }
-        toast_bytes: { value: 5900, classification: exact }
-        auxiliary_bytes: { value: 300000, classification: exact }
-        estimated_live_rows: { value: 6400000, classification: estimated }
+          { value: "2020-01-01T00:00:00Z", classification: observed }
+      - relation: public.order_items
+        total_bytes: { value: 600108000, classification: exact }
+        heap_bytes: { value: 400000000, classification: exact }
+        index_bytes: { value: 200000000, classification: exact }
+        toast_bytes: { value: 8000, classification: exact }
+        auxiliary_bytes: { value: 100000, classification: exact }
+        estimated_live_rows: { value: 8000000, classification: estimated }
         statistics_at:
-          { value: "2020-07-14T06:18:44Z", classification: observed }
-      - relation: public.user_experience_totals
-        total_bytes: { value: 1530285900, classification: exact }
-        heap_bytes: { value: 960000000, classification: exact }
-        index_bytes: { value: 570000000, classification: exact }
-        toast_bytes: { value: 5900, classification: exact }
-        auxiliary_bytes: { value: 280000, classification: exact }
-        estimated_live_rows: { value: 4700000, classification: estimated }
+          { value: "2020-01-01T00:00:00Z", classification: observed }
+      - relation: public.customers
+        total_bytes: { value: 150058000, classification: exact }
+        heap_bytes: { value: 100000000, classification: exact }
+        index_bytes: { value: 50000000, classification: exact }
+        toast_bytes: { value: 8000, classification: exact }
+        auxiliary_bytes: { value: 50000, classification: exact }
+        estimated_live_rows: { value: 1000000, classification: estimated }
         statistics_at:
-          { value: "2020-07-13T21:58:44Z", classification: observed }
-      - relation: public.content_structures
-        total_bytes: { value: 9529900, classification: exact }
-        heap_bytes: { value: 3700000, classification: exact }
-        index_bytes: { value: 5800000, classification: exact }
-        toast_bytes: { value: 5900, classification: exact }
+          { value: "2020-01-01T00:00:00Z", classification: observed }
+      - relation: public.audit_events
+        total_bytes: { value: 74040000, classification: exact }
+        heap_bytes: { value: 50000000, classification: exact }
+        index_bytes: { value: 20000000, classification: exact }
+        toast_bytes: { value: 4000000, classification: exact }
+        auxiliary_bytes: { value: 40000, classification: exact }
+        estimated_live_rows: { value: 500000, classification: estimated }
+        statistics_at:
+          { value: "2020-01-01T00:00:00Z", classification: observed }
+      - relation: public.products
+        total_bytes: { value: 15032000, classification: exact }
+        heap_bytes: { value: 10000000, classification: exact }
+        index_bytes: { value: 5000000, classification: exact }
+        toast_bytes: { value: 8000, classification: exact }
         auxiliary_bytes: { value: 24000, classification: exact }
-        estimated_live_rows: { value: 10000, classification: estimated }
-        statistics_at:
-          { value: "2020-07-14T18:34:35Z", classification: observed }
-      - relation: public.xp_import_exceptions
-        total_bytes: { value: 2909900, classification: exact }
-        heap_bytes: { value: 2600000, classification: exact }
-        index_bytes: { value: 280000, classification: exact }
-        toast_bytes: { value: 5900, classification: exact }
-        auxiliary_bytes: { value: 24000, classification: exact }
-        estimated_live_rows: { value: 7800, classification: estimated }
-        statistics_at:
-          { value: "2020-07-14T00:13:04Z", classification: observed }
-      - relation: public.xp_import_apply_staging_unknown_category_rows
-        total_bytes: { value: 2359900, classification: exact }
-        heap_bytes: { value: 1500000, classification: exact }
-        index_bytes: { value: 830000, classification: exact }
-        toast_bytes: { value: 5900, classification: exact }
-        auxiliary_bytes: { value: 24000, classification: exact }
-        estimated_live_rows: { value: 3800, classification: estimated }
-        statistics_at:
-          { value: "2020-07-13T18:30:41Z", classification: observed }
-      - relation: public.content_user_progress
-        total_bytes: { value: 1379900, classification: exact }
-        heap_bytes: { value: 740000, classification: exact }
-        index_bytes: { value: 610000, classification: exact }
-        toast_bytes: { value: 5900, classification: exact }
-        auxiliary_bytes: { value: 24000, classification: exact }
-        estimated_live_rows: { value: 2800, classification: estimated }
-        statistics_at:
-          { value: "2020-07-15T16:42:25Z", classification: observed }
-      - relation: public.mongoid_to_sanityid
-        total_bytes: { value: 1089900, classification: exact }
-        heap_bytes: { value: 650000, classification: exact }
-        index_bytes: { value: 410000, classification: exact }
-        toast_bytes: { value: 5900, classification: exact }
-        auxiliary_bytes: { value: 24000, classification: exact }
-        estimated_live_rows: { value: 6000, classification: estimated }
-        statistics_at:
-          { value: "2025-11-26T14:21:56.195001Z", classification: observed }
-      - relation: public.content_user_experience
-        total_bytes: { value: 539900, classification: exact }
-        heap_bytes: { value: 230000, classification: exact }
-        index_bytes: { value: 280000, classification: exact }
-        toast_bytes: { value: 5900, classification: exact }
-        auxiliary_bytes: { value: 24000, classification: exact }
-        estimated_live_rows: { value: 1400, classification: estimated }
-        statistics_at:
-          { value: "2020-07-06T14:43:30Z", classification: observed }
-      - relation: public.xp_import_ledger_classification_rows
-        total_bytes: { value: 213000, classification: exact }
-        heap_bytes: { value: 83000, classification: exact }
-        index_bytes: { value: 53000, classification: exact }
-        toast_bytes: { value: 59000, classification: exact }
-        auxiliary_bytes: { value: 18000, classification: exact }
-        estimated_live_rows: { value: 71, classification: estimated }
-        statistics_at:
-          { value: "2020-07-13T09:09:29Z", classification: observed }
-      - relation: public.user_genesis_ids
-        total_bytes: { value: 165900, classification: exact }
-        heap_bytes: { value: 65000, classification: exact }
-        index_bytes: { value: 71000, classification: exact }
-        toast_bytes: { value: 5900, classification: exact }
-        auxiliary_bytes: { value: 24000, classification: exact }
-        estimated_live_rows: { value: 930, classification: estimated }
-        statistics_at:
-          { value: "2020-07-12T00:02:28Z", classification: observed }
-      - relation: public.xp_import_apply_merge_progress
-        total_bytes: { value: 163900, classification: exact }
-        heap_bytes: { value: 110000, classification: exact }
-        index_bytes: { value: 24000, classification: exact }
-        toast_bytes: { value: 5900, classification: exact }
-        auxiliary_bytes: { value: 24000, classification: exact }
-        estimated_live_rows: { value: 0, classification: estimated }
-        statistics_at:
-          { value: "2020-07-13T22:03:00Z", classification: observed }
-      - relation: public.xp_import_ledger_overlay_materialized_rows
-        total_bytes: { value: 142000, classification: exact }
-        heap_bytes: { value: 47000, classification: exact }
-        index_bytes: { value: 59000, classification: exact }
-        toast_bytes: { value: 18000, classification: exact }
-        auxiliary_bytes: { value: 18000, classification: exact }
-        estimated_live_rows: { value: 37, classification: estimated }
-        statistics_at:
-          { value: "2020-07-13T23:24:02Z", classification: observed }
-      - relation: public.xp_import_validate_statement_timings
-        total_bytes: { value: 141900, classification: exact }
-        heap_bytes: { value: 71000, classification: exact }
-        index_bytes: { value: 47000, classification: exact }
-        toast_bytes: { value: 5900, classification: exact }
-        auxiliary_bytes: { value: 18000, classification: exact }
-        estimated_live_rows: { value: 260, classification: estimated }
-        statistics_at:
-          { value: "2020-07-14T01:48:15Z", classification: observed }
-      - relation: public.xp_import_apply_excluded_unresolved_ledger_rows
-        total_bytes: { value: 135900, classification: exact }
-        heap_bytes: { value: 53000, classification: exact }
-        index_bytes: { value: 59000, classification: exact }
-        toast_bytes: { value: 5900, classification: exact }
-        auxiliary_bytes: { value: 18000, classification: exact }
-        estimated_live_rows: { value: 34, classification: estimated }
-        statistics_at:
-          { value: "2020-07-13T18:30:39Z", classification: observed }
-      - relation: public.xp_import_effective_xp_overlays
-        total_bytes: { value: 136000, classification: exact }
-        heap_bytes: { value: 41000, classification: exact }
-        index_bytes: { value: 59000, classification: exact }
-        toast_bytes: { value: 18000, classification: exact }
-        auxiliary_bytes: { value: 18000, classification: exact }
-        estimated_live_rows: { value: 37, classification: estimated }
-        statistics_at:
-          { value: "2020-07-13T09:16:29Z", classification: observed }
-      - relation: public.xp_import_apply_deduped_valid_ledger_rows
-        total_bytes: { value: 88900, classification: exact }
-        heap_bytes: { value: 18000, classification: exact }
-        index_bytes: { value: 47000, classification: exact }
-        toast_bytes: { value: 5900, classification: exact }
-        auxiliary_bytes: { value: 18000, classification: exact }
-        estimated_live_rows: { value: 7, classification: estimated }
-        statistics_at:
-          { value: "2020-07-08T22:09:34Z", classification: observed }
-      - relation: public.course_week_contents
-        total_bytes: { value: 82900, classification: exact }
-        heap_bytes: { value: 35000, classification: exact }
-        index_bytes: { value: 24000, classification: exact }
-        toast_bytes: { value: 5900, classification: exact }
-        auxiliary_bytes: { value: 18000, classification: exact }
-        estimated_live_rows: { value: 100, classification: estimated }
-        statistics_at:
-          { value: "2024-06-13T20:44:08.980686Z", classification: observed }
-      - relation: public.xp_import_ledger_audit_summaries
-        total_bytes: { value: 76900, classification: exact }
-        heap_bytes: { value: 41000, classification: exact }
-        index_bytes: { value: 12000, classification: exact }
-        toast_bytes: { value: 5900, classification: exact }
-        auxiliary_bytes: { value: 18000, classification: exact }
-        estimated_live_rows: { value: 7, classification: estimated }
-        statistics_at:
-          { value: "2020-07-13T08:07:29Z", classification: observed }
-      - relation: public.courses
-        total_bytes: { value: 71900, classification: exact }
-        heap_bytes: { value: 24000, classification: exact }
-        index_bytes: { value: 24000, classification: exact }
-        toast_bytes: { value: 5900, classification: exact }
-        auxiliary_bytes: { value: 18000, classification: exact }
-        estimated_live_rows: { value: 3, classification: estimated }
+        estimated_live_rows: { value: 50000, classification: estimated }
         statistics_at:
           {
             value: null,
@@ -489,7 +354,7 @@ limitations:
   - Production was not inspected and is outside this snapshot.
   - Replica SQL recovery state was not queried.
   - Row cardinalities are estimates, not exact counts.
-  - The top-20 list omits 26 smaller-at-observation physical relations.
+  - The bounded list omits 5 smaller-at-observation physical relations.
   - Disk-used metrics include storage outside the named database relations.
   - Workload heat, query latency, lock pressure, replica lag, aggregate pool demand, and growth rate were not collected.
 failed_probes:

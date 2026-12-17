@@ -197,12 +197,13 @@ one-time transport rules.
   reads; that lane owns authenticated GitHub writes. Do not request
   `statusCheckRollup` in a `gh pr view --json` field list or call REST
   check-runs as a first attempt; both commonly return `403`/`Resource not
-  accessible by personal access token` for this repo's token.
+  accessible by personal access token` for fine-grained tokens.
 - When the user gives a PR URL or number and describes a problem, bug,
   migration concern, CI failure, review finding, or "this PR" behavior, treat
   the live PR head as the source of truth before searching code. Read PR
   metadata, fetch the head branch or PR head ref, check whether that exact head
-  is already contained in `origin/local-dev-reference`, then create or reuse the
+  is already contained in the local integration
+  branch, when the repository designates one, then create or reuse the
   matching PR-head worktree when it is not contained. Search and inspect code
   in that worktree first. Use the root checkout only for orchestration,
   fetching, containment checks, and explicit base/diff comparison until it is

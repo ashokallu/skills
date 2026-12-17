@@ -6,7 +6,7 @@ tags:
   - trigger
   - positive
 inputs:
-  prompt: "Implement the XP import dry-run audit query, but make sure the production data safety lane catches chunking, timeout, generated sqlc, and operator truth before PR review."
+  prompt: "Implement the example import dry-run audit query, but make sure the production data safety lane catches chunking, timeout, generated sqlc, and operator truth before PR review."
 expected:
   should_trigger: true
 graders:

@@ -8,7 +8,7 @@ For a business-level effort spanning teams and quarters, usually containing seve
 
 `[Initiative name]: concise title reflecting the purpose`
 
-Example: `Release automation: move Learn to unattended multi-daily releases`
+Example: `Release automation: move Example App to unattended multi-daily releases`
 
 ## Description skeleton
 
@@ -59,10 +59,10 @@ Success criteria carry the weight here. If the user hasn't given numbers, ask ra
 
 ## Worked example
 
-Summary: `Release automation: move Learn to unattended multi-daily releases`
+Summary: `Release automation: move Example App to unattended multi-daily releases`
 
 ```
-Learn releases are currently gated on a person being available to run and watch them, which caps release frequency and concentrates risk in large batches. This initiative takes the platform through staged automation until releases run unattended several times a day.
+Example App releases are currently gated on a person being available to run and watch them, which caps release frequency and concentrates risk in large batches. This initiative takes the platform through staged automation until releases run unattended several times a day.
 
 *Goal:*
 Reduce the cost and risk of shipping so that a merged change reaches production the same day without manual coordination.
@@ -95,7 +95,7 @@ Reduce the cost and risk of shipping so that a merged change reaches production 
 
 *Dependencies:*
 * Infrastructure provisioning for ephemeral environments.
-* DNS and load balancer changes owned by the PRE team.
+* DNS and load balancer changes owned by the Networking team.
 
 *Timeline:*
 * *Start Date:* [TBC]

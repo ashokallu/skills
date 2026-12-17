@@ -8,6 +8,9 @@ migrations under `backend/internal/shared/sql/migrations/`, or when SQL/query
 changes depend on concurrent index safety, rolling-deploy schema safety,
 deploy-time locks, or down-migration reversibility.
 
+The paths and scripts below show a common Go and sqlc layout. Locate the
+equivalent migration directory and checks in the reviewed checkout first.
+
 ## Default posture
 
 Read-only. Inspect SQL, run lightweight checks such as
@@ -92,7 +95,7 @@ lens.
 Report findings through the reviewer core packet, P0-P3 severity, and
 confidence model owned by this runtime's reviewer core role file (Claude:
 `.claude/agents/reviewer.md`; Codex: `.codex/agents/reviewer.toml`; Agents:
-`.agents/plugins/example-app/agents/reviewer.md`; Copilot:
+`.agents/plugins/project-tools/agents/reviewer.md`; Copilot:
 `.github/agents/reviewer.agent.md`). This lens contributes
 probes, review sequence, and evidence expectations only; it does not define its
 own report template, numeric score, or reporting threshold. Anchor each finding

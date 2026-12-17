@@ -366,12 +366,12 @@ contract and another gives only a plausible concern.
   to ordinary author replies.
 - When a PR comment depends on code evidence, cite the repository-relative
   path and include the most useful file, symbol, constant, query, or endpoint
-  reference. Always use repository-relative paths (e.g. `app/data/quiz.ts`)
+  reference. Always use repository-relative paths (e.g. `app/data/example.ts`)
   rather than absolute local file paths (e.g. `file:///home/...`), which leak
   machine-local details and create dead links on GitHub.
 - When referencing files alongside line numbers, wrap the entire file path and
   line numbers together inside a single backtick block (e.g.
-  `` `app/components/templates/QuizContent/QuizAnswerList.tsx:74, 100` ``) so it
+  `` `app/components/example/ExampleList.tsx:74, 100` ``) so it
   formats and highlights neatly as a single code unit.
 - Reply via the active runtime's GitHub review-comment reply tool using the
   numeric `commentId` of the root comment in the thread. Resolve via the active

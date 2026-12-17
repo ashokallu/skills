@@ -54,11 +54,11 @@ this worktree setup is complete.
 ### Codex task workspace versus repository code worktree
 
 - Codex Desktop has been observed to create product-managed Git task checkouts
-  under `~/.codex/worktrees/` by default. For Learn, treat that as a product
-  default that this repository policy overrides, not as the Learn worktree
+  under `~/.codex/worktrees/` by default. Treat that as a product
+  default that this repository policy overrides, not as the project worktree
   convention. Do not adopt it merely because Desktop offers or selects it.
-- A Learn Codex Desktop task defaults to the saved Local checkout at
-  `/path/to/project` on `local-dev-reference`. A task-owned
+- A Codex Desktop task defaults to the saved Local checkout at
+  `/path/to/project` on `<integration-branch>`. A task-owned
   integrated terminal defaults to that same checkout so Desktop does not warn
   that the terminal workspace differs from the task workspace.
 - An explicit code-change workflow may create or reuse a Git worktree under
@@ -77,7 +77,10 @@ this worktree setup is complete.
   exceptions, the Codex task remains Local. Existing named repository worktree
   workflows below remain authoritative.
 
-- Treat `local-dev-reference` and every branch cut from it as non-PR
+- `<integration-branch>` means a long-lived local integration or instruction
+  branch that project guidance designates. When the project designates none,
+  the rules that name it do not apply.
+- Treat `<integration-branch>` and every branch cut from it as non-PR
   integration/instruction branches. For commit, cherry-pick, and direct-push
   requests on those branches, use this skill's git readiness and push boundary
   only. Never enter PR publication, Jira, PR-template, review-thread, or remote reviewer
@@ -128,7 +131,7 @@ this worktree setup is complete.
   exists; this does not grant permission to push new work.
 - For PR-scoped problem investigation, do not search the root checkout unless
   it is already proven to be the live PR head. First fetch the PR head, check
-  whether that exact head is contained in `origin/local-dev-reference`, then
+  whether that exact head is contained in `origin/<integration-branch>`, then
   create or reuse the PR-head worktree if it is not contained. Search and read
   files from the PR-head worktree before drawing conclusions about what the PR
   contains.
@@ -406,7 +409,7 @@ git -C <repo-root>/tmp/worktrees/<slug> rev-parse --show-toplevel
 git -C <repo-root>/tmp/worktrees/<slug> rev-parse --abbrev-ref --symbolic-full-name @{u}
 git -C <repo-root>/tmp/worktrees/<slug> config --get core.hooksPath
 test -f <repo-root>/tmp/worktrees/<slug>/.husky/_/husky.sh
-rg -n "version: v[0-9.]+" <repo-root>/tmp/worktrees/<slug>/.github/workflows/backend-validate.yml
+rg -n "version: v[0-9.]+" <repo-root>/tmp/worktrees/<slug>/.github/workflows/<backend-validation>.yml
 rg -n "golangci-lint@" <repo-root>/tmp/worktrees/<slug>/backend/tools.go
 cd <repo-root>/tmp/worktrees/<slug>/backend
 go env GOBIN GOPATH GOENV
@@ -414,9 +417,9 @@ go env GOBIN GOPATH GOENV
 ```
 
 The reported linter version must match the version pinned in that target
-worktree's `.github/workflows/backend-validate.yml` or explicit tool pin. For
+worktree's `.github/workflows/<backend-validation>.yml` or explicit tool pin. For
 PR or worktree validation, the exact target worktree or PR head SHA is the
-source of truth. Do not use the root checkout, `local-dev-reference`, a
+source of truth. Do not use the root checkout, `<integration-branch>`, a
 user-global `golangci-lint`, or memory as CI-parity proof for another branch.
 Stale v1 binaries cannot read the repo's v2 configuration, and newer binaries
 from a different branch can also be wrong. The pre-commit hook prefers
@@ -537,10 +540,10 @@ worktree before any further git write path instead of normalizing the bypass.
 Some older PR branches still carry a pre-commit hook that sources `nvm.sh`
 directly. If a commit fails with `nvm is not compatible with the npm config
 "prefix"` because the shell is currently using mise's Node/npm, rerun the
-commit with NVM's Node 18 binary first on `PATH` instead of bypassing hooks:
+commit with the project's pinned NVM Node version first on `PATH` instead of bypassing hooks:
 
 ```bash
-PATH="$HOME/.nvm/versions/node/v18.20.8/bin:$PATH" git -C <worktree-path> commit
+PATH="$(nvm which <node-version> | xargs dirname):$PATH" git -C <worktree-path> commit
 ```
 
 This preserves the hook while avoiding mise's global npm prefix. The root
@@ -548,8 +551,8 @@ checkout hook uses `mise exec` and should not need this workaround.
 
 If a worktree commit fails with `N/A: version "N/A -> N/A" is not yet
 installed`, treat it as the same class of local Node/Husky setup failure, not a
-product failure. First try the worktree readiness repair path or the NVM Node
-18 `PATH` workaround above. Use `--no-verify` only when the user authorized
+product failure. First try the worktree readiness repair path or the NVM
+`PATH` workaround above. Use `--no-verify` only when the user authorized
 the git write, the hook failure is clearly local setup noise, and the
 equivalent validation commands for the changed surface have already passed;
 state that bypass reason in the handoff.
@@ -601,7 +604,7 @@ described above.
 Before pushing:
 
 - when instruction or skill files are present, confirm the destination is
-  `local-dev-reference`, a verified non-PR branch cut from it, or an explicitly
+  `<integration-branch>`, a verified non-PR branch cut from it, or an explicitly
   requested main-based instruction-only PR branch. Instruction files are
   expected on the non-PR integration path; do not require an instruction-only
   PR classification there
@@ -617,7 +620,7 @@ Before pushing:
   finding-directed commits.
 - If `git push` refuses because the configured upstream branch does not match
   the current branch, stop and inspect the current branch name and upstream.
-  For `local-dev-reference` or its verified non-PR descendants, confirm the
+  For `<integration-branch>` or its verified non-PR descendants, confirm the
   intended same-name remote integration branch and push explicitly to that
   branch. For an actual open-PR branch, also confirm the live PR head before an
   explicit push. Never follow a CLI hint that targets the base branch.

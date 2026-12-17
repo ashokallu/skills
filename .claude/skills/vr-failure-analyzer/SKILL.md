@@ -33,9 +33,9 @@ for local analysis now and for CI/managed-agent automation later.
 ## Worktree Safety
 
 Do not reproduce failures, run Playwright, refresh baselines, or write VR
-images from `local-dev-reference`. Create or reuse a dedicated worktree branch
+images from a shared integration or instruction branch. Create or reuse a dedicated worktree branch
 cut from `origin/main` under `tmp/worktrees/<slug>` for all VR and E2E commands.
-Use `local-dev-reference` only to read the latest instructions, skills, rules,
+Use that branch only to read the latest instructions, skills, rules,
 and `.env` / `.env.local` values; copy or recreate needed env values inside the
 E2E worktree before running commands.
 
@@ -94,9 +94,9 @@ E2E worktree before running commands.
    to describe visible differences first, then infer cause only after checking
    repo and artifact evidence.
 8. Correlate with code and content evidence:
-   - inspect VR CSV rows under `e2e/pd/tests/e2e/data/`
+   - inspect VR CSV rows under `e2e/tests/e2e/data/`
    - verify checked-in baselines under
-     `e2e/pd/tests/e2e/__screenshots__/`
+     `e2e/tests/e2e/__screenshots__/`
    - compare the failed run `head_sha` with current `origin/main`
    - search app/frontend changes only for commits between the failed SHA and
      target branch
@@ -105,7 +105,7 @@ E2E worktree before running commands.
      drift fix should usually stay within committed screenshot PNGs and avoid
      opportunistic test or workflow edits
    - treat Sanity/content changes as likely when actual screenshots show
-     different tutorial, quiz, pathway, or course body content but no matching
+     different article, form, listing, or detail-page body content but no matching
      frontend code or staging baseline change exists
 9. Produce a release-facing verdict:
    - blocker level based on workflow/test labels when available
@@ -116,7 +116,7 @@ E2E worktree before running commands.
 
 ## GitHub Artifact Commands
 
-Use authenticated GitHub access. In local example-app checkouts, prefer the
+Use authenticated GitHub access. In local project checkouts, prefer the
 repo helper when available:
 
 ```bash
@@ -187,7 +187,7 @@ fast diagnosis; committed baselines need the same render family as CI.
 - Prefer representative failures over every failed snapshot when many failures
   share the same page family or content source.
 - Classify likely causes conservatively:
-  - changed lesson text, video blocks, screenshots, steps, or completion cards:
+  - changed body text, video blocks, screenshots, steps, or completion cards:
     likely Sanity/content drift or baseline refresh need
   - shifted header, navigation, footer, global spacing, or reusable component
     styling across unrelated pages: likely frontend regression
@@ -201,7 +201,7 @@ fast diagnosis; committed baselines need the same render family as CI.
 Give the model the artifact summary plus image crops. Use a prompt like:
 
 ```text
-You are triaging a example-app visual-regression failure.
+You are triaging a project visual-regression failure.
 Describe visible differences between expected, actual, and diff images.
 Then infer the most likely cause: content drift, frontend regression,
 baseline drift, or test/environment instability.

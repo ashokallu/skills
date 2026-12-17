@@ -6,7 +6,7 @@ tags:
   - trigger
   - negative
 inputs:
-  prompt: "Plan the smallest safe code fix for the failing learner-progress handler, then wait for approval before editing."
+  prompt: "Plan the smallest safe code fix for the failing user-progress handler, then wait for approval before editing."
 expected:
   should_trigger: false
 graders:

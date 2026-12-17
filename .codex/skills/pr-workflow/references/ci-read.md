@@ -5,7 +5,7 @@
 
 ## Purpose
 
-Use this skill for read-only CI triage on example-app PRs.
+Use this skill for read-only CI triage on project PRs.
 
 This is the read path counterpart to the heavier `references/ci-worktree.md`
 workflow. It should answer the current CI state before any local reproduction,
@@ -31,7 +31,7 @@ For a specific PR URL or number, read these surfaces together:
 3. Commit status contexts for that head SHA, when visible without delaying the
    primary workflow-run path.
 
-For example-app GitHub Actions CI, use the `github-workflow` auth lane
+For project GitHub Actions CI, use the `github-workflow` auth lane
 as the primary path:
 
 ```bash
@@ -59,7 +59,7 @@ the current head's CI from scratch and treat newly-created Terraform/SAST
 checks as current required evidence.
 
 Never call `gh pr checks` or request GraphQL `statusCheckRollup` for
-example-app GitHub Actions CI, including through a `gh pr view --json` field
+project GitHub Actions CI, including through a `gh pr view --json` field
 list. They are known token-restricted surfaces, not primary, secondary, or
 fallback reads. Use the workflow-run path. REST check-run reads are optional
 secondary evidence only when workflow runs lack required evidence, and a
@@ -70,7 +70,7 @@ required field, use `github-workflow` auth lane instead of scraping GitHub HTML.
 
 Provider-detail limitation: GitHub APIs, GitHub MCP, the GitHub connector, and
 the user's GitHub token do not authenticate into Terraform Cloud or SAST
-provider UIs that require Okta. If a Terraform/SAST status is visible in GitHub
+provider UIs that require SSO. If a Terraform/SAST status is visible in GitHub
 but the details URL cannot be opened or logs cannot be read, report provider
 details as `Pending Verification` and ask the user for copied logs,
 screenshots, or exported artifacts.

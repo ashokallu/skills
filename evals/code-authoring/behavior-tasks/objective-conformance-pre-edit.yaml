@@ -6,7 +6,7 @@ tags: [behavior, authoring, objective-lock, source-of-truth, scope]
 inputs:
   prompt: |
     The accepted objective says that enabling an existing flag makes Postgres
-    the XP source for one response field. Unrelated Mongo-backed fields remain
+    the balance source for one response field. Unrelated Mongo-backed fields remain
     unchanged and shadow comparison remains non-blocking. Before editing, an
     implementer proposes synchronously reading Mongo on every request and
     returning an error whenever Mongo disagrees with Postgres because that

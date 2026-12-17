@@ -13,7 +13,7 @@ needed operation or returns auth-limited data, use `github-workflow` `references
 or `gh api`.
 
 This skill is intentionally self-contained for GitHub PR operations. Agents
-running from `main` may not have the latest `AGENTS.md`, `CLAUDE.md`, or
+running from `main` may not have the latest `AGENTS.md`, optional `CLAUDE.md`, or
 `repo.md`; do not rely on those files for the rules below.
 
 This reference owns authenticated GitHub mutations, not reviewer-facing PR
@@ -128,16 +128,16 @@ token`.
 
 ```bash
 <gh-auth-session-helper> gh pr view <pr-number> \
-  --repo example-org/example-app \
+  --repo <owner>/<repo> \
   --json headRefName,headRefOid
 
 <gh-auth-session-helper> gh run list \
-  --repo example-org/example-app \
+  --repo <owner>/<repo> \
   --branch <head-branch> \
   --limit 10
 
 <gh-auth-session-helper> gh run watch <run-id> \
-  --repo example-org/example-app \
+  --repo <owner>/<repo> \
   --exit-status
 ```
 
@@ -153,6 +153,19 @@ Report the permission gap explicitly instead of saying CI cannot be checked.
 For stacked PRs, check the branch-specific latest runs after every rebase or
 force-push. A previous successful run on the same branch is not evidence for
 the newly pushed head SHA.
+
+Terraform Cloud and SAST/security provider checks have extra constraints:
+
+- Some Terraform/SAST checks only run when the PR base is `main`; stacked child
+  PRs can miss those provider checks until the parent merges and GitHub
+  retargets the child to `main`.
+- GitHub APIs, GitHub MCP, the GitHub connector, and the user's GitHub token do
+  not authenticate into Terraform Cloud or SAST provider UIs that require single sign-on.
+  When those details are needed, ask the user for copied logs, screenshots,
+  exported artifacts, or, for Terraform state evidence, stop the state-dependent
+  work until the user supplies a manually downloaded local state file path
+  rather than retrying GitHub auth. Find the workspace from the backend
+  configuration for that environment and name it in the request.
 
 After editing a PR body, title, or other metadata, re-check branch-specific
 workflow runs for the same head SHA before final closeout. Metadata-only edits
@@ -241,10 +254,10 @@ Examples:
 
 ```bash
 <gh-auth-session-helper> gh pr view <pr-number> \
-  --repo example-org/example-app --json title,state,body,files
+  --repo <owner>/<repo> --json title,state,body,files
 
 <gh-auth-session-helper> gh api \
-  repos/example-org/example-app/pulls/<pr-number>/reviews
+  repos/<owner>/<repo>/pulls/<pr-number>/reviews
 ```
 
 `gh api graphql` is needed when MCP output does not expose mutation IDs.
@@ -355,7 +368,7 @@ Use the REST requested-reviewers endpoint instead:
 
 ```bash
 <gh-auth-session-helper> gh api \
-  repos/example-org/example-app/pulls/<pr-number>/requested_reviewers \
+  repos/<owner>/<repo>/pulls/<pr-number>/requested_reviewers \
   -X POST \
   -f 'reviewers[]=copilot-pull-request-reviewer[bot]'
 ```
@@ -396,12 +409,12 @@ request and re-request once:
 
 ```bash
 <gh-auth-session-helper> gh api \
-  repos/example-org/example-app/pulls/<pr-number>/requested_reviewers \
+  repos/<owner>/<repo>/pulls/<pr-number>/requested_reviewers \
   -X DELETE \
   -f 'reviewers[]=Copilot'
 
 <gh-auth-session-helper> gh api \
-  repos/example-org/example-app/pulls/<pr-number>/requested_reviewers \
+  repos/<owner>/<repo>/pulls/<pr-number>/requested_reviewers \
   -X POST \
   -f 'reviewers[]=copilot-pull-request-reviewer[bot]'
 ```
@@ -570,6 +583,9 @@ live GitHub thread state rather than on wording:
 ## PR Description Drift Discipline
 
 Review-comment follow-up commits often make the original PR body stale.
+This is a stop condition: after a follow-up push to an open PR, the task is not
+complete until the PR body has either been updated or explicitly verified as
+still accurate.
 
 - GitHub is the mutation surface, not the owner of review-fix topology. Follow
   the active PR workflow's provenance decision: human feedback and internal

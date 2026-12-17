@@ -31,10 +31,10 @@ Apply this skill when work creates or changes:
 - `AGENTS.md`, `repo.md`, `.github/instructions/**`, or other instruction files
   that affect skill routing
 - `evals/**` or `.waza.yaml`
-- reviewer agent instructions in `.agents/plugins/example-app/agents/reviewer.md`,
+- reviewer agent instructions in `.agents/plugins/project-tools/agents/reviewer.md`,
   `.codex/agents/reviewer.toml`, `.claude/agents/reviewer.md`, or
   `.github/agents/reviewer.agent.md`
-- critic agent instructions in `.agents/plugins/example-app/agents/critic.md`,
+- critic agent instructions in `.agents/plugins/project-tools/agents/critic.md`,
   `.codex/agents/critic.toml`, `.claude/agents/critic.md`, or
   `.github/agents/critic.agent.md`
 
@@ -103,7 +103,7 @@ skill quality, or actionable signals from skills.
 9. If reviewer agent instructions changed, sync the durable reviewer guidance
    across all reviewer surfaces in the same change:
 
-   - `.agents/plugins/example-app/agents/reviewer.md`
+   - `.agents/plugins/project-tools/agents/reviewer.md`
    - `.codex/agents/reviewer.toml`
    - `.claude/agents/reviewer.md`
    - `.github/agents/reviewer.agent.md`
@@ -117,7 +117,7 @@ skill quality, or actionable signals from skills.
 10. If critic agent instructions changed, sync the durable critic guidance across
    all critic surfaces in the same change:
 
-   - `.agents/plugins/example-app/agents/critic.md`
+   - `.agents/plugins/project-tools/agents/critic.md`
    - `.codex/agents/critic.toml`
    - `.claude/agents/critic.md`
    - `.github/agents/critic.agent.md`

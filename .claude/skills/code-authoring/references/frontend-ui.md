@@ -3,8 +3,7 @@
 
 # Frontend UI Authoring
 
-Use this lane for focused example-app frontend changes under `app/`:
-Next.js pages, React components, hooks, contexts, requesters, middleware,
+Use this lane for focused frontend changes: pages, components, hooks, contexts, requesters, middleware,
 styling, browser-visible behavior, frontend tests, and frontend CI failures.
 
 ## Mission
@@ -32,22 +31,27 @@ Follow this sequence:
 
 ## Frontend Contracts
 
-- Pages Router is primary. New user-facing pages belong under `app/pages/` with
-  `getServerSideProps` and a default page export unless the surrounding feature
-  already uses another local pattern.
-- App Router under `app/app/` is limited. Do not add page routes, layouts,
-  Server Actions, route handlers, or PPR/cache patterns without explicit
-  architecture direction.
-- SSR pages that need normal app context must call `getLearnPageProps`, spread
-  its props, and include needed translation namespaces.
-- Preserve `_app.tsx` provider order:
-  `LearnContext` -> `ProgressContextProvider` -> `LoginContext`.
-- `LearnContext` is immutable SSR-seeded state. Do not put mutable UI state or
+The examples below assume a React and Next.js app with its root at `app/`.
+Confirm the framework, root, and package manager from the manifest first, then
+apply the rules that match the checkout.
+
+- Use the router the surrounding feature already uses. In a Pages Router app,
+  new pages belong under `app/pages/` with the local data-loading and default
+  export pattern.
+- When Pages Router and App Router coexist, do not add page routes, layouts,
+  Server Actions, route handlers, or PPR/cache patterns to the secondary
+  router without explicit architecture direction.
+- SSR pages that need normal app context must use the existing shared
+  page-props helper, spread its props, and include needed translation
+  namespaces.
+- Preserve the provider order in the app shell, such as `_app.tsx`. Later
+  providers can depend on earlier ones.
+- Treat SSR-seeded context as immutable. Do not put mutable UI state or
   sensitive auth material there.
 - Preserve middleware auth and locale behavior. Do not implement custom JWT
   refresh, cookie parsing, or login redirects in pages or components.
-- All backend calls go through typed requesters in `app/api/`, primarily
-  `LearnRequester`, `LearnLegacyRequester`, or `CMSRequester`.
+- All backend calls go through typed requesters, such as those in
+  `app/api/`. Find the requester that already owns the target API.
 - Do not call raw `fetch` or bypass centralized auth, ETag, timeout, and
   response normalization from pages or components.
 - Requester consumers must check `hasError`, `ok`, or status before consuming
@@ -90,9 +94,10 @@ Follow this sequence:
 
 ## Validation
 
-- Do not run `yarn dev` locally; this repo uses the Docker `nextjs` service for
-  local runtime work.
-- Run commands from `app/` unless using `yarn --cwd app`.
+- Find how the project runs its local app, such as a dev script or a Compose
+  service, and use that path for runtime work.
+- The commands below show a Yarn project in `app/`. Substitute the package
+  manager and scripts from the current manifest.
 - Targeted lane first: changed component, requester, or page tests plus
   `yarn type-check` when types changed.
 - Standard lane before done when feasible: `yarn lint`, `yarn type-check`, and

@@ -5,7 +5,7 @@
 
 ## Purpose
 
-Use this skill for read-only CI triage on example-app PRs.
+Use this skill for read-only CI triage on repository PRs.
 
 This is the read path counterpart to the heavier `references/ci-worktree.md`
 workflow. It should answer the current CI state before any local reproduction,
@@ -31,29 +31,29 @@ For a specific PR URL or number, read these surfaces together:
 3. Commit status contexts for that head SHA, when visible without delaying the
    primary workflow-run path.
 
-For example-app GitHub Actions CI, use `github-workflow`
+For GitHub Actions CI, use `github-workflow`
 `references/gh-auth-session.md` as the primary path:
 
 ```bash
 <gh-auth-session-helper> gh pr view <pr-number> \
-  --repo example-org/example-app \
+  --repo <owner>/<repo> \
   --json headRefName,headRefOid
 
 <gh-auth-session-helper> gh run list \
-  --repo example-org/example-app \
+  --repo <owner>/<repo> \
   --branch <head-branch> \
   --limit 10
 
 <gh-auth-session-helper> gh api \
-  repos/example-org/example-app/actions/runs/<run-id> \
+  repos/<owner>/<repo>/actions/runs/<run-id> \
   --jq '{id,name,status,conclusion,head_sha,html_url}'
 ```
 
 Only cite runs whose `head_sha` exactly matches the PR `headRefOid`.
 
 Never call `gh pr checks` or request GraphQL `statusCheckRollup` for
-example-app GitHub Actions CI, including through a `gh pr view --json` field
-list. They are known token-restricted surfaces, not primary, secondary, or
+GitHub Actions CI, including through a `gh pr view --json` field
+list. They are commonly token-restricted surfaces, not primary, secondary, or
 fallback reads. Use the workflow-run path. REST check-run reads are optional
 secondary evidence only when workflow runs lack required evidence, and a
 permission failure closes that path.

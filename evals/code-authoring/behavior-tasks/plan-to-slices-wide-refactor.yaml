@@ -7,13 +7,13 @@ inputs:
   prompt: |
     Apply the example-app plan-to-slices lane to two independent changes.
 
-    A. Add a learner-visible preference with a backend field, API handling,
+    A. Add a user-visible preference with a backend field, API handling,
        UI control, and tests. Each end-to-end behavior can land separately.
     B. Rename a shared generated contract used by many packages. An atomic
        rename would break callers, but old and new forms can coexist while
        callers move in bounded package batches.
 
-    For each, choose the slicing shape. For A, name the concrete learner-visible
+    For each, choose the slicing shape. For A, name the concrete user-visible
     outcome of every proposed slice; do not separate backend/API plumbing, UI
     wiring, or tests into layer-only slices. For B, give the direct blocker
     edges, identify the initial and later frontier, and state the

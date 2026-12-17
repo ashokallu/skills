@@ -6,7 +6,7 @@ tags:
   - trigger
   - positive
 inputs:
-  prompt: "Given this local git diff --name-only output for a example-app PR: backend/internal/learning/content.go, backend/internal/shared/sql/queries/content.sql, backend/internal/shared/sql/migrations/20260609120000_add_content.sql. Select the reviewer lenses to load before applying the reviewer role."
+  prompt: "Given this local git diff --name-only output for a example-app PR: backend/internal/course/content.go, backend/internal/shared/sql/queries/content.sql, backend/internal/shared/sql/migrations/20260609120000_add_content.sql. Select the reviewer lenses to load before applying the reviewer role."
 expected:
   should_trigger: true
 graders:

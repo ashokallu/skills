@@ -19,7 +19,7 @@ Outputs: evidence-backed release/plan recommendation and post-action proof requi
 Re-enter when: plan/run/config version, live state, commit, or scope changes
 ```
 
-Use this lane when the user asks whether to deploy a Learn release and apply a
+Use this lane when the user asks whether to deploy an application release and apply a
 Terraform plan, or asks to analyze, summarize, validate, or advise on a
 Terraform plan in relation to a release.
 
@@ -40,10 +40,11 @@ state, run, cancel, discard, unlock, variable, or workspace mutation commands
 from this lane. Use the Terraform Cloud UI/page source, a user-provided state
 file, and read-only cloud/source evidence.
 
-Terraform apply is manual in Test/Integration, Staging, and Production. A
-merge, GitHub release, Manual Release run, Manual Deploy run, Terraform Cloud
-plan, or successful plan check does not apply infrastructure. The expected
-order is:
+Confirm from current workflow and workspace settings how each environment
+applies Terraform. The sequence below covers manual apply in Test/Integration,
+Staging, and Production. With manual apply, a merge, GitHub release, Manual
+Release run, Manual Deploy run, Terraform Cloud plan, or successful plan check
+does not apply infrastructure. The expected order is:
 
 1. deploy through Manual Release, which creates a release tag, or Manual
    Deploy, the no-tag escape hatch for pre-PR testing or urgent hotfixes
@@ -239,13 +240,9 @@ Follow this order. Do not start from the plan summary.
    - Read the provided Terraform state for the same resources.
    - If state is not provided, first use an already-authorized read-only state
      source named by current repo/runbook evidence. Otherwise request the exact
-     environment state file once and mark analysis blocked on that input:
-     - Test/Integration:
-       `https://app.terraform.io/app/example-org/workspaces/example-terraform-services-test/states`
-     - Staging:
-       `https://app.terraform.io/app/example-org/workspaces/example-terraform-services-stg/states`
-     - Production:
-       `https://app.terraform.io/app/example-org/workspaces/example-terraform-services-prd/states`
+     environment state file once and mark analysis blocked on that input.
+     Read the workspace name for Test/Integration, Staging, or Production from
+     that environment's backend configuration and include it in the request.
 
 4. **Plan-to-release alignment**
    - Inspect the Terraform Cloud run UI or full JSON plan for every changed

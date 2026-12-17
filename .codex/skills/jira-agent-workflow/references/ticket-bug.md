@@ -55,17 +55,17 @@ Attachment convention: create the ticket first, then name attachments after the 
 Summary: `Homepage: expired session returns HTTP 500 instead of the logged-out page`
 
 ```
-When a learner returns to the Learn homepage with an expired session cookie, server-side rendering throws and the request fails with a 500. Expected behaviour is for the stale session to be discarded and the logged-out homepage served. Affected users see an error page and cannot recover without manually clearing cookies.
+When a user returns to the homepage with an expired session cookie, server-side rendering throws and the request fails with a 500. Expected behaviour is for the stale session to be discarded and the logged-out homepage served. Affected users see an error page and cannot recover without manually clearing cookies.
 
 *Environment and build details:*
-* OS: macOS 15.3
-* Browser: Chrome 138
-* Version: example-app v0.302.0, Production
+* OS: [version]
+* Browser: Chrome [version]
+* Version: example-app v1.2.3, Production
 * Sentry: [link to the grouped issue]
 
 *Steps to reproduce:*
-# Sign in to Learn, then let the session expire (or edit the session cookie to a past expiry).
-# Navigate to the Learn homepage.
+# Sign in, then let the session expire (or edit the session cookie to a past expiry).
+# Navigate to the homepage.
 
 *Expected Result:*
 The expired session is cleared and the logged-out homepage renders.

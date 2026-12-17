@@ -53,6 +53,10 @@ ruby scripts/dev/run-behavior-eval.rb \
   --route vpn --waza-model example-model --dry-run
 ```
 
+The Pi route has its own provider-free check. Replace the route arguments with
+`--route no-vpn --dry-run`; this route takes no `--waza-model`. It still needs a
+complete local Pi runtime, which `--pi-bin` can select.
+
 Some behavior tasks need a linked reference in addition to `SKILL.md`.
 Pass the exact reference with `--instruction-file`. The helper's
 `--help` describes the explicit Waza and Pi routes. Supply approved execution
@@ -71,5 +75,20 @@ python3 evals/database-reviewer/validate_environment_context.py --fixture \
   .codex/skills/database-reviewer/evidence/production-cloudsql.yaml
 ```
 
-Python 3 and PyYAML are required for the snapshot validator. Operational
+The operation record for an example index build has its own validator:
+
+```sh
+python3 evals/database-reviewer/validate_evidence_candidate.py \
+  .codex/skills/database-reviewer/evidence/production-orders-created-at-index-example.yaml
+```
+
+Some behavior prompts and graders repeat values from these fixtures. Update them
+with the fixture, then run the alignment and grader tests:
+
+```sh
+python3 -m unittest evals/test_fixture_alignment.py
+python3 -m unittest evals/database-reviewer/graders/test_behavior_contract.py
+```
+
+Python 3 and PyYAML are required for the validators and tests. Operational
 evidence requires current source and environment verification.

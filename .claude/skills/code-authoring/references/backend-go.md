@@ -3,7 +3,7 @@
 
 # Backend Go Authoring
 
-Use this lane for focused example-app Go backend changes: services,
+Use this lane for focused Go backend changes: services,
 controllers, datasources, REST handlers, SQL-backed behavior, backend tests,
 interfaces, generated mocks, and generated-code-aware edits.
 
@@ -17,7 +17,8 @@ Follow this sequence:
 
 1. Read the relevant path in execution order before editing:
    `datasource.go` -> `controller.go` -> `rest_service.go`, plus
-   `backend/services/api/main.go` when dependency wiring matters.
+   the service entry point, such as
+   `backend/services/api/main.go`, when dependency wiring matters.
 2. Identify the domain owner, caller, auth/permission boundary, data source,
    API contract, generated source of truth, cache/queue/job boundary, and tests
    that prove the behavior.
@@ -30,6 +31,10 @@ Follow this sequence:
    integration boundary.
 
 ## Backend Contracts
+
+The named packages and helpers below illustrate a Gin service under `backend/`
+with sqlc queries. Find the equivalents in the current checkout and keep its
+established shape when it differs.
 
 - The domain triad is the default shape: datasource owns raw SQL, Mongo, cache,
   or external I/O; controller owns business orchestration; REST service owns
@@ -94,11 +99,13 @@ Follow this sequence:
 
 ## Data, SQL, And Generated Code
 
-- Never hand-edit generated files such as `backend/internal/shared/sql/*.go`,
+- Never hand-edit generated files such as sqlc output in
+  `backend/internal/shared/sql/*.go`,
   `backend/internal/**/mock/mock_*.go`, or files marked `DO NOT EDIT`.
 - For SQL queries, domain interfaces with mocks, or Postgres migrations, also
   load `backend-codegen` and `production-data-safety`.
-- SQL queries live in `backend/internal/shared/sql/queries/*.sql` and must keep
+- Keep SQL in the configured query directory, for example
+  `backend/internal/shared/sql/queries/*.sql`, and preserve
   sqlc annotations: `-- name: QueryName :one|:many|:exec`.
 - Use generated sqlc methods and parameterized queries. Do not hand-write
   equivalent ad hoc SQL in Go.

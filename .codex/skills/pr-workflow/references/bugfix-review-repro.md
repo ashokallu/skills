@@ -3,7 +3,7 @@
 
 # PR Bugfix Review Repro Reference
 
-Use this skill when a colleague asks for review of a example-app PR that
+Use this skill when a colleague asks for review of a project PR that
 claims to fix a bug, regression, flaky behavior, or user-visible failure, and
 diff review alone may not prove the fix.
 
@@ -41,7 +41,7 @@ changes, then return here for reproduction proof and reviewer-facing evidence.
 
 ## Read-First Rule
 
-Parse owner, repo, and PR number immediately. For example-app GitHub PRs, use
+Parse owner, repo, and PR number immediately. For project GitHub PRs, use
 authenticated GitHub data first:
 
 1. PR metadata
@@ -123,10 +123,10 @@ After creating the worktree, stop and use `worktree-readiness` before
 reading deeply, editing, linting, testing, committing, or pushing from that
 worktree.
 
-For `e2e/pd` reproduction from a review worktree, hydrate that worktree's own
+For `e2e` reproduction from a review worktree, hydrate that worktree's own
 `.env` and `.env.local` before running auth bootstrap or Playwright commands.
 Read the root checkout only as a reference source, then run from the target
-worktree's `e2e/pd/` directory with `E2E_PROJECT_ROOT` set to that directory so
+worktree's `e2e/` directory with `E2E_PROJECT_ROOT` set to that directory so
 `.auth/`, reports, and test results stay scoped to the reviewed branch.
 
 Keep instruction and agent workflow files out of PR worktrees unless the user

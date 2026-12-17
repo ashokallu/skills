@@ -1,0 +1,5 @@
+{
+  "name": "project-tools",
+  "version": "0.1.0",
+  "description": "Workspace-local Antigravity configuration for reviewer agents, optional MCP servers, command guarding, and repository rules."
+}

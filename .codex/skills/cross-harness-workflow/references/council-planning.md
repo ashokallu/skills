@@ -3,7 +3,7 @@
 
 # Council Planning
 
-Use this skill when a broad example-app planning question needs several
+Use this skill when a broad project planning question needs several
 harnesses to produce independent plans, cross-review each other, steal the best
 ideas, and then review or aggregate the final documents.
 
@@ -62,10 +62,10 @@ When Codex proposes council, state why the candidate is council-worthy and what
 decision the council must make. If the reason is only "more confidence", do not
 call council. Use the normal reviewer, critic, or validation lane instead.
 
-Before proposing council for a planning or PR-review decision, read
-`docs/agents/codex-council-worthiness-case-study.md` and apply its agreement.
-If the file is unavailable, mark the case-study read `Pending Verification` and
-continue only when the council-worthiness reason is still concrete.
+Before proposing council for a planning or PR-review decision, read the
+project's council guidance when its instructions name one and apply it. If that
+guidance is named but unavailable, mark the read `Pending Verification`.
+Continue only when the council-worthiness reason is concrete.
 
 ## Council Packet Contract
 
@@ -92,27 +92,26 @@ The packet must make the current decision inspectable without requiring the
 council to reconstruct the whole conversation. When the prompt cannot name the
 evidence or the decision needed, the parent is not ready for council.
 
-Example council prompt, adapted from the XP recovery apply performance decision:
+Example council prompt for an illustrative import performance decision. Every
+value is synthetic; replace it with current evidence:
 
 ```text
-We are stuck on the XP Mongo-to-Postgres recovery apply path in Staging.
-The job mutates user_experience_totals and has repeatedly failed or projected
-unacceptable runtime. I need a PR plan that can reduce the apply runtime from
-the current projected 13+ hours to a practical bounded run, without weakening
-data safety.
+We are stuck on the example_import apply path in Staging. The job mutates
+example_totals and has repeatedly failed or projected unacceptable runtime. I
+need a PR plan that can reduce the apply runtime from a projected 10+ hours to
+a practical bounded run, without weakening data safety.
 
 Current evidence:
-- The latest cancelled Staging recovery apply reached 651 chunks and
-  2,011,053 merged rows before cancellation.
-- The current statement at cancellation was delete_target_only_totals.
+- The latest cancelled Staging apply reached 100 chunks and 200,000 merged
+  rows before cancellation.
+- The current statement at cancellation was delete_target_only_rows.
 - deleted_row_count was 0.
-- User chunking is not row chunking: 2,000 users produced roughly 1,795 to
-  3,325 staged rows in sampled chunks.
+- Parent chunking is not row chunking: 1,000 parents produced roughly 1,000 to
+  4,000 staged rows in sampled chunks.
 - OFFSET sampling timed out; keyset sampling worked.
 - Empty-target EXPLAIN showed merge has the highest planner cost, but the
   target table had been truncated before that EXPLAIN, so it cannot prove
-  late-run delete behavior once user_experience_totals contains millions of
-  rows.
+  late-run delete behavior once example_totals contains millions of rows.
 
 What failed before:
 - We tried timeout increases and repeated full or partial apply runs without
@@ -124,8 +123,7 @@ What failed before:
 
 Candidate directions:
 1. Rewrite or bound target-only delete.
-2. Skip materialized-only restore/insert statements when no overlay
-   materialization run is pinned.
+2. Skip optional restore/insert statements when their feature is not in use.
 3. Add bounded Staging canary stop and statement timings.
 4. Rewrite merge/upsert now.
 5. Do analysis-only mode instead of direct performance fix.
@@ -139,8 +137,8 @@ Decision needed:
   symptom, say so.
 
 Constraints:
-- Do not weaken timestamp freshness, newer target protections, materialized
-  overlay protections, or failed-run downstream gates.
+- Do not weaken timestamp freshness, newer target protections, derived-row
+  protections, or failed-run downstream gates.
 - Do not recommend another full Staging apply until the expensive statement
   shapes are fixed or bounded.
 - Do not claim Production readiness from Staging planner evidence.
@@ -227,7 +225,7 @@ changed unrelated files.
 
 ## Captured Output Contract
 
-Many example-app harness wrappers capture the final assistant message into
+Many harness wrappers capture the final assistant message into
 the requested output path. Therefore every document-producing prompt must make
 the output contract explicit:
 
@@ -669,7 +667,7 @@ that could change how results are interpreted.
 
 ## Phase 1: Fan Out Independent Plans
 
-1. Start from the current root branch, usually `local-dev-reference`, but cut each
+1. Start from the current root branch, but cut each
    harness worktree from `main` unless the user says otherwise.
 2. Preflight the root checkout and existing worktrees:
 

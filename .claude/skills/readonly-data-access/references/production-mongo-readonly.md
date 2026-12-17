@@ -1,11 +1,12 @@
 <!-- markdownlint-disable MD013 -->
-<!-- Last verified: 2026-06-26 -->
 
 # Production Mongo Readonly
 
 Use this lane for bounded, read-only Production Mongo checks in
-`example-app`, especially XP migration comparisons against
-`mp.app_experience`. Treat this as a Production data-access lane: prove VPN
+the current project, especially migration comparisons against a legacy
+collection. Project, VM, host, secret, database, and collection names below are
+placeholders; replace each one with the value current project configuration
+proves. Treat this as a Production data-access lane: prove VPN
 reachability first, use only configured secrets, verify the target is a
 secondary, keep reads bounded, and never print credentials.
 
@@ -17,7 +18,7 @@ secondary, keep reads bounded, and never print credentials.
   operations, collection scans, repair commands, or schema changes.
 - Never print `MIGRATION_JOB_MONGO_URI`, `MONGO_URI`, passwords, auth strings,
   access tokens, raw secret values, or command output that contains them.
-- Prefer the migration job Mongo URI for XP migration checks because it is
+- Prefer the migration job Mongo URI for migration checks because it is
   already configured for the direct secondary target used by the import job.
 - Confirm the connected node reports secondary before reading data. A remembered
   VM name or IP is only a lead until the live connection reports its role.
@@ -31,9 +32,11 @@ secondary, keep reads bounded, and never print credentials.
 
 ## VPN Gate
 
-Run the repo VPN smoke before touching Production Mongo:
+Set `AGENT_COLLAB_VPN_URL` to an approved VPN-only HTTPS URL (or pass `--url`),
+then run the repo VPN smoke before touching Production Mongo:
 
 ```bash
+: "${AGENT_COLLAB_VPN_URL:?set to an approved VPN-only HTTPS URL}"
 scripts/dev/agent-collab-vpn-smoke.sh --timeout-sec 12
 ```
 
@@ -46,12 +49,14 @@ vpn-smoke-ok https://app.staging.example.com/
 If this fails, do not keep trying database commands. Report that the execution
 surface is not on VPN.
 
-For the current Production migration target, a direct TCP probe to the known
-secondary IP can distinguish VPN/network reachability from credential or driver
+For the current Production migration target, a direct TCP probe to the
+confirmed secondary address can distinguish VPN/network reachability from credential or driver
 problems:
 
 ```bash
-timeout 20s bash -lc '</dev/tcp/192.0.2.10/27017' &&
+: "${MONGO_SECONDARY_HOST:?set to the confirmed secondary address}"
+export MONGO_SECONDARY_HOST
+timeout 20s bash -c '</dev/tcp/"$MONGO_SECONDARY_HOST"/27017' &&
   echo prod-mongo-tcp-ok ||
   echo prod-mongo-tcp-failed
 ```
@@ -61,25 +66,26 @@ network path to the Mongo port is open.
 
 ## Target And Secrets
 
-Known Production migration target:
+Example Production migration target (confirm every value live):
 
 - project for VM inventory: `example-service-prod`
-- target VM: `example-mongodb-002-us-central1`
-- internal IP: `192.0.2.10`
+- target VM: `<mongo-secondary-vm>`
+- internal address: from the VM inventory below, exported as
+  `MONGO_SECONDARY_HOST`
 - expected role for migration reads: secondary
-- Mongo database: `mp`
-- XP collection: `app_experience`
+- Mongo database: `legacy`
+- collection: `app_records`
 
 Verify the VM inventory when role or IP matters:
 
 ```bash
 gcloud compute instances list \
   --project example-service-prod \
-  --filter='name=example-mongodb-002-us-central1' \
+  --filter='name=<mongo-secondary-vm>' \
   --format='value(name,zone,status,networkInterfaces[0].networkIP)'
 ```
 
-For XP migration read checks, read `MIGRATION_JOB_MONGO_URI` into process memory
+For migration read checks, read `MIGRATION_JOB_MONGO_URI` into process memory
 only:
 
 ```bash
@@ -159,30 +165,30 @@ The expected safe role shape is:
 {"secondary":true,"ismaster":false,"setName":"rs0"}
 ```
 
-## Bounded XP Read Shape
+## Bounded Migration Read Shape
 
-For `mp.app_experience`, query by explicit user ObjectIds and project only
+For `legacy.app_records`, query by explicit user ObjectIds and project only
 the fields needed for the comparison:
 
 ```javascript
-const docs = await client.db('mp').collection('app_experience').find(
-  {userId: {$in: users.map((userID) => new ObjectID(userID))}},
+const docs = await client.db('legacy').collection('app_records').find(
+  {userId: {$in: userIds.map((userID) => new ObjectID(userID))}},
   {
     projection: {
       userId: 1,
-      migratePoints: 1,
+      entries: 1,
       deletedTime: 1,
     },
-    limit: users.length,
+    limit: userIds.length,
   },
 ).toArray();
 ```
 
-For XP migration comparisons:
+For migration comparisons:
 
-- Join Postgres rows to Mongo category IDs using the approved mapping in
-  `backend/internal/xpimport/categorymap.go`.
-- Compare current PG ledger totals, current Mongo `migratePoints[].point`, and
+- Join Postgres rows to Mongo category IDs using the approved mapping that the
+  import code owns.
+- Compare current PG ledger totals, current Mongo `entries[].amount`, and
   any existing overlay delta separately. Do not conclude that a gap row is
   missing from Mongo unless Mongo was actually read.
 - Use the residual formula for overlay-read decisions:

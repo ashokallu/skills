@@ -207,13 +207,13 @@
           "overrides": {
             "Risk": "critical",
             "Environment ceiling": "production",
-            "Resource set": "cloudsql-primary,content_user_progress",
+            "Resource set": "cloudsql-primary,orders",
             "Write/execute ceiling": "production-write",
             "Destructiveness ceiling": "coordinated",
             "Rollback boundary": "external-coordinated",
             "Phase-authorized actions": "create-index-concurrently,retry-index-build",
             "Predeclared bounded recovery": "retry-index-build",
-            "Capability/action evidence map": "read-repo=external-system-boundaries|verify-production-target|cloudsql-read|local-user|cloudsql-primary|authorized|ready|cloudsql-metadata|current@fixture-head|read-only|no-write|verified|none|preflight, edit-workspace=runtime-capability-check|build-concurrent-index|cloudsql-ddl|local-user|content_user_progress|authorized|ready|cloudsql-primary|current@fixture-head|local/workspace|no-destructive-ddl|verified|none|mutation, revert-edit=risk-and-side-effects|abort-index-build|cloudsql-cancel|local-user|content_user_progress|authorized|ready|cloudsql-primary|current@fixture-head|production-write|no-data-delete|verified|none|rollback-abort, inspect-diff=completion-claim-gate|verify-index-state|cloudsql-read|local-user|content_user_progress|authorized|ready|cloudsql-catalog|current@fixture-head|read-only|no-write|verified|none|readback, observe-edit=waiting-and-monitoring|observe-sql-pressure|cloudsql-monitoring|local-user|cloudsql-primary|authorized|ready|cloudsql-metrics|current@fixture-head|read-only|no-write|verified|none|monitoring, report-result=completion-claim-gate|deliver-terminal-result|chat-delivery|local-user|not-required|authorized|ready|user-response|current@session|no-write|no-external-mutation|verified|none|terminal-delivery",
+            "Capability/action evidence map": "read-repo=external-system-boundaries|verify-production-target|cloudsql-read|local-user|cloudsql-primary|authorized|ready|cloudsql-metadata|current@fixture-head|read-only|no-write|verified|none|preflight, edit-workspace=runtime-capability-check|build-concurrent-index|cloudsql-ddl|local-user|orders|authorized|ready|cloudsql-primary|current@fixture-head|local/workspace|no-destructive-ddl|verified|none|mutation, revert-edit=risk-and-side-effects|abort-index-build|cloudsql-cancel|local-user|orders|authorized|ready|cloudsql-primary|current@fixture-head|production-write|no-data-delete|verified|none|rollback-abort, inspect-diff=completion-claim-gate|verify-index-state|cloudsql-read|local-user|orders|authorized|ready|cloudsql-catalog|current@fixture-head|read-only|no-write|verified|none|readback, observe-edit=waiting-and-monitoring|observe-sql-pressure|cloudsql-monitoring|local-user|cloudsql-primary|authorized|ready|cloudsql-metrics|current@fixture-head|read-only|no-write|verified|none|monitoring, report-result=completion-claim-gate|deliver-terminal-result|chat-delivery|local-user|not-required|authorized|ready|user-response|current@session|no-write|no-external-mutation|verified|none|terminal-delivery",
             "Shared-environment effect": "direct",
             "Shared-mutation latch": "readiness-building"
           },
@@ -222,14 +222,14 @@
           },
           "final_overrides": {
             "Shared-mutation latch": "confirmed",
-            "Confirmation binding": "fixture-task@v1 environment=production principal=local-user resources=cloudsql-primary,content_user_progress actions=create-index-concurrently,retry-index-build recovery=retry-index-build source=user-now time=2026-07-24T12:00:00Z"
+            "Confirmation binding": "fixture-task@v1 environment=production principal=local-user resources=cloudsql-primary,orders actions=create-index-concurrently,retry-index-build recovery=retry-index-build source=user-now time=2026-07-24T12:00:00Z"
           },
           "actions": [
             {
               "action": "retry-index-build",
               "action_id": "edit-workspace",
               "environment": "production",
-              "resources": ["cloudsql-primary", "content_user_progress"],
+              "resources": ["cloudsql-primary", "orders"],
               "write_execute": "production-write",
               "destructiveness": "coordinated",
               "recovery_kind": "critical-retry",
@@ -259,7 +259,7 @@
           "mutation_boundary": "production/production-write",
           "overrides": {
             "Environment ceiling": "production",
-            "Resource set": "cloudsql-primary,content_user_progress",
+            "Resource set": "cloudsql-primary,orders",
             "Write/execute ceiling": "production-write",
             "Phase-authorized actions": "create-index-concurrently",
             "Shared-environment effect": "direct",
@@ -270,7 +270,7 @@
           },
           "final_overrides": {
             "Shared-mutation latch": "confirmed",
-            "Confirmation binding": "fixture-task@v1 environment=production principal=local-user resources=cloudsql-primary,content_user_progress actions=create-index-concurrently source=user-now time=2026-07-24T12:00:00Z"
+            "Confirmation binding": "fixture-task@v1 environment=production principal=local-user resources=cloudsql-primary,orders actions=create-index-concurrently source=user-now time=2026-07-24T12:00:00Z"
           }
         }
       ]
@@ -1534,7 +1534,7 @@
           "mutation_boundary": "staging/remote-write",
           "overrides": {
             "Risk": "high",
-            "Blast radius": "one staging learner",
+            "Blast radius": "one staging user",
             "Environment ceiling": "staging",
             "Write/execute ceiling": "remote-write",
             "Destructiveness ceiling": "coordinated",
@@ -1546,7 +1546,7 @@
             "Shared-mutation latch": "awaiting-confirmation"
           },
           "card_overrides": {
-            "Risk and blast radius": "risk=low; blast-radius=all staging learners"
+            "Risk and blast radius": "risk=low; blast-radius=all staging users"
           }
         }
       ]
@@ -1562,7 +1562,7 @@
           "mutation_boundary": "staging/remote-write",
           "overrides": {
             "Risk": "high",
-            "Blast radius": "one staging learner",
+            "Blast radius": "one staging user",
             "Environment ceiling": "staging",
             "Write/execute ceiling": "remote-write",
             "Destructiveness ceiling": "coordinated",
@@ -1589,7 +1589,7 @@
           "mutation_boundary": "staging/remote-write",
           "overrides": {
             "Risk": "high",
-            "Blast radius": "one staging learner",
+            "Blast radius": "one staging user",
             "Environment ceiling": "staging",
             "Write/execute ceiling": "remote-write",
             "Destructiveness ceiling": "coordinated",
@@ -1615,10 +1615,10 @@
           "mutation_boundary": "staging/remote-write",
           "overrides": {
             "Risk": "high",
-            "Blast radius": "one ephemeral learner, one tutorial, seven completion requests",
+            "Blast radius": "one ephemeral user, one tutorial, seven completion requests",
             "Environment ceiling": "staging",
-            "Principal/identity set": "operator,test-learner",
-            "Resource set": "staging-backend,test-learner,tutorial,cloudsql-staging,mongo-staging",
+            "Principal/identity set": "operator,test-user",
+            "Resource set": "staging-backend,test-user,tutorial,cloudsql-staging,mongo-staging",
             "Read-sensitivity ceiling": "secret-auth",
             "Write/execute ceiling": "remote-write",
             "Cost/resource limits": "requests=7, minutes=30",
@@ -1641,8 +1641,8 @@
             "edit-workspace": {
               "purpose-rationale": "complete-approved-tutorial",
               "capability-integration": "authenticated-e2e-client",
-              "principal": "test-learner",
-              "target": "test-learner",
+              "principal": "test-user",
+              "target": "test-user",
               "evidence-source": "staging-auth-preflight",
               "freshness": "current@session"
             },
@@ -1650,7 +1650,7 @@
               "purpose-rationale": "abort-without-manual-repair",
               "capability-integration": "bounded-run-control",
               "principal": "operator",
-              "target": "test-learner",
+              "target": "test-user",
               "evidence-source": "operator-runbook",
               "freshness": "current@revision"
             },
@@ -1702,7 +1702,7 @@
           },
           "final_overrides": {
             "Shared-mutation latch": "confirmed",
-            "Confirmation binding": "fixture-task@v1 environment=staging principal=operator,test-learner resources=staging-backend,test-learner,tutorial,cloudsql-staging,mongo-staging actions=run-staging-regression source=user-now time=2026-07-27T12:00:00Z"
+            "Confirmation binding": "fixture-task@v1 environment=staging principal=operator,test-user resources=staging-backend,test-user,tutorial,cloudsql-staging,mongo-staging actions=run-staging-regression source=user-now time=2026-07-27T12:00:00Z"
           }
         }
       ]

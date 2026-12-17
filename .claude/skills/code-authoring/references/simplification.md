@@ -9,7 +9,7 @@ large-file pressure, and clarity or maintainability cleanup.
 This lane is adapted from the Agentics `code-simplifier` and
 `large-file-simplifier` workflows. Keep the durable authoring behavior, but do
 not copy scheduled scan windows, PR creation mechanics, safe-output footers,
-cache paths, or issue templates into example-app code authoring.
+cache paths, or issue templates into code authoring.
 
 ## Mission
 

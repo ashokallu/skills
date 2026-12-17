@@ -1,29 +1,28 @@
 ---
 name: jira-agent-workflow
 description: >-
-  Use when Jira issues, boards, sprints, or Jira-keyed Learn engineering work is requested,
+  Use when Jira issues, boards, sprints, or Jira-keyed engineering work is requested,
   including drafting or filing DEMO stories, tasks, bugs, epics, initiatives, risks, or
   collaborations, assigned-work selection, transitions, comments, worktrees, and PR linkage.
 ---
 
 <!-- markdownlint-disable MD013 -->
-<!-- Last verified: 2026-08-14 (team ticket templates and Codex execution alignment) -->
 
 # Jira Workflow
 
 ## Use This For
 
 - Jira issue, project, board, sprint, queue, field, watcher, transition, worklog, attachment, or
-  development-info work through the organization-hosted Jira MCP.
+  development-info work through the configured Jira MCP.
 - Reading, creating, updating, commenting on, transitioning, attaching to, searching, or managing
   Jira issues when the active MCP exposes the needed Jira tool.
-- Turning rough Learn work, defects, plans, or backlog requests into a team-standard Story, Task,
+- Turning rough work, defects, plans, or backlog requests into a team-standard Story, Task,
   Bug, Epic, Initiative, Risk, or Collaboration ticket, even when the user does not say "Jira".
 - Picking the next Jira issue assigned to the engineer and starting work from it.
 - Creating or preparing to create a Jira issue for untracked engineering work before opening a PR.
-- Establishing Jira issue, git branch, worktree, PR, board, and sprint linkage for Learn engineering
+- Establishing Jira issue, git branch, worktree, PR, board, and sprint linkage for engineering
   workflows.
-- Deciding how to combine the organization MCP reads with Jira REST calls when the MCP lacks board, sprint,
+- Deciding how to combine the configured MCP reads with Jira REST calls when the MCP lacks board, sprint,
   creation metadata, or workflow support.
 
 ## Do Not Use For
@@ -62,7 +61,7 @@ actually needs those systems.
 
 - Repository: `example-org/example-app`.
 - Base branch: `main`.
-- Project key: `DEMO`.
+- Project key: `DEMO` in examples only. The helper has no default project.
 - The helper's default branch prefix is runtime-specific and documented in
   [Mirror Contract](#mirror-contract). Pass `--prefix <prefix>` when the active
   runtime or team convention uses a different branch prefix.
@@ -72,81 +71,79 @@ current verified value. Always rediscover live issue, sprint, transition, and bo
 acting. Browser-visible board IDs may not resolve through Jira Agile REST; treat URLs as UI
 evidence and rediscover REST board or sprint IDs from live issues or Agile APIs before writing board
 or sprint membership. Board filters, sprint IDs, statuses, and priorities change over time.
-These values are example-app local defaults. For other Jira Server/Data Center estates, replace
+These values are placeholders. Replace
 them with the target project's equivalents and rediscover board, sprint, branch, and PR conventions
 live.
 
 ## Product And Tool Boundary
 
-- The example-app Jira path is Server/Data Center Jira with PAT-backed auth through the
-  organization-hosted `mcp-jira-prd` server. Do not apply hosted-service REST v3, ADF, account-id,
+- The default Jira path is Server/Data Center Jira with PAT-backed auth through the
+  configured Jira MCP server. Resolve the server name from the active runtime; do not
+  assume a fixed name. Do not apply hosted-service REST v3, ADF, account-id,
   or token-flow assumptions to Server/Data Center work.
-- Refer to the the organization MCP server by server name (`mcp-jira-prd`) and operation capability. Do not
-  hardcode one harness's exact callable-name syntax in shared workflow guidance unless the note is
-  explicitly runtime-specific.
+- Refer to the configured MCP server by the name the active runtime exposes and by
+  operation capability. Do not hardcode one harness's exact callable-name syntax in
+  shared workflow guidance unless the note is explicitly runtime-specific.
 - Hosted-service migration is a setup concern, not this workflow skill's execution path.
 - Prefer least-privilege MCP exposure for the requested task. For read-only audits, use a read-only
   or tool-allowlisted MCP configuration when the harness supports it. For write tasks, expose only
   the needed Jira toolset and keep setup changes in the harness-specific setup skill.
 
-## the organization MCP Usage
+## MCP Usage
 
 - Harness setup is out of scope for this workflow skill. Use the active runtime configuration skill
   when MCP setup changes are needed.
-- Use the organization-hosted `mcp-jira-prd` server for Jira tools. Use `mcp-confluence-prd` only for
-  Confluence work through `confluence-workflow`.
+- Use the configured Jira MCP server for Jira tools. Use the configured Confluence
+  MCP server only for Confluence work through `confluence-workflow`.
 - Tool-call names are runtime-specific. Use the active runtime's visible tool descriptor or schema
-  to choose the callable Jira operation exposed by `mcp-jira-prd`; do not assume a bare logical
+  to choose the callable Jira operation exposed by the configured Jira MCP server; do not assume a bare logical
   naming form is callable until the active runtime shows it.
 - The logical operation names used throughout this skill, such as `jira_get_issue`, `jira_search`,
-  and `jira_search_fields`, describe the organization Jira MCP capabilities, not a required cross-harness
-  callable syntax. At call time, resolve them to the visible equivalent for the active the organization MCP
+  and `jira_search_fields`, describe the configured Jira MCP capabilities, not a required cross-harness
+  callable syntax. At call time, resolve them to the visible equivalent for the active configured MCP
   server.
 - If the needed product tool is missing, report the missing server/tool and stop. Do not fall back
   to REST without explicit user approval.
-- This skill's execution path is organization-hosted `mcp-jira-prd` and `mcp-confluence-prd` only. Harness
+- This skill's execution path is the configured Jira and Confluence MCP servers only. Harness
   setup docs may mention other servers for operations; do not treat them as workflow fallbacks unless
   the user explicitly switches setup outside this skill.
 - Keep MCP allowlists read-only unless the user requested a write; permission denials are a
   configuration gate, not a reason to bypass repo safety rules.
 
-## Official the organization Setup Docs
+## Setup Documentation
 
-Use the organization-owned Confluence docs as the source of truth for token creation,
-Claude MCP registration, service URLs, and troubleshooting:
+Use the project-approved setup guide as the source of truth for token creation,
+MCP registration, service URLs, and troubleshooting. Find it through project
+instructions, or ask the user when none is recorded.
 
-- [Atlassian: Personal Access Tokens for MCP Use](https://confluence.example.com/spaces/DOCS/pages/1420/Atlassian+Personal+Access+Tokens+for+MCP+Use)
-- [MCP Atlassian Server - Claude Setup Guide (Staging & Production)](https://confluence.example.com/spaces/DOCS/pages/1036/MCP+Atlassian+Server+-+Claude+Setup+Guide+Staging+Production)
-- [MCP Jira/Confluence - Technical Documentation](https://confluence.example.com/spaces/DOCS/pages/1753/MCP+Jira+Confluence+-+Technical+Documentation)
+Durable rules:
 
-Relevant durable facts from those docs:
-
-- Use the IT Knowledge Base PAT guide as the primary source for creating and
-  handling Jira Personal Access Tokens.
-- Full VPN is required for the organization MCP access.
+- Follow the organization's token guide for creating and handling Jira
+  Personal Access Tokens.
+- Connect to the required network or VPN when the service is private.
 - Jira and Confluence use separate PATs; do not reuse a Jira token for
   Confluence or a Confluence token for Jira.
 - Prefer read-only token scope unless the user explicitly needs writes. Use a
   separate read/write PAT only for workflows that create or update Jira.
 - Do not share PATs across people or unrelated tools. Rotate tokens regularly
   and revoke any token that may have been exposed.
-- For Claude Code setup, follow the official Claude setup guide's
-  `claude mcp add --transport http mcp-jira-prd ... --header ...` command and
+- For Claude Code setup, follow the approved setup guide's
+  `claude mcp add --transport http <configured-jira-mcp-server> ... --header ...` command and
   verify with `/mcp`.
 - Treat raw endpoint `curl` examples in the technical documentation as
   diagnostics, not as replacement Claude Code registration commands.
 
 ## Cloud Migration Guard
 
-As of this skill's Last verified date, the default the organization path is Server/Data Center through the
-organization-hosted `mcp-jira-prd` server. Treat Cloud migration timing as `Pending Verification` until a
+The default path is Server/Data Center through the
+configured Jira MCP server. Treat Cloud migration timing as `Pending Verification` until a
 current setup skill changes the default and a live MCP smoke confirms tool names, auth,
 identity fields, body formats, and write behavior. Do not switch to Cloud REST v3, ADF, OAuth, or
 account-id assumptions from roadmap timing alone.
 
 ## Tooling
 
-Use the active the organization MCP first for Jira issue reads and writes when the needed tool exists. Only if
+Use the active configured MCP first for Jira issue reads and writes when the needed tool exists. Only if
 the MCP lacks a required Jira operation and the user has explicitly approved a REST fallback, use the
 helper for safe discovery, dry-run, ledger, and assertion support:
 
@@ -161,7 +158,7 @@ state after writes.
 <skill-dir>/scripts/jira-agent-workflow.sh me
 <skill-dir>/scripts/jira-agent-workflow.sh assigned-candidates \
   --project DEMO --assignee currentUser --limit 10
-<skill-dir>/scripts/jira-agent-workflow.sh issue DEMO-2911
+<skill-dir>/scripts/jira-agent-workflow.sh issue DEMO-1234
 <skill-dir>/scripts/jira-agent-workflow.sh boards --project DEMO --limit 50
 <skill-dir>/scripts/jira-agent-workflow.sh board <rest-board-id>
 <skill-dir>/scripts/jira-agent-workflow.sh sprints --board <rest-board-id>
@@ -169,25 +166,40 @@ state after writes.
   --project DEMO --assignee currentUser --board <rest-board-id> --limit 10
 <skill-dir>/scripts/jira-agent-workflow.sh start-assigned-work \
   --project DEMO --assignee currentUser --base origin/main --dry-run
-<skill-dir>/scripts/jira-agent-workflow.sh dev-info DEMO-2911 --summary
-<skill-dir>/scripts/jira-agent-workflow.sh dev-info DEMO-2911 --sweep-application-types
-<skill-dir>/scripts/jira-agent-workflow.sh branch-assert --issue DEMO-2911 --branch <runtime-prefix>/DEMO-2911-slug
+<skill-dir>/scripts/jira-agent-workflow.sh dev-info DEMO-1234 --summary
+<skill-dir>/scripts/jira-agent-workflow.sh dev-info DEMO-1234 --sweep-application-types
+<skill-dir>/scripts/jira-agent-workflow.sh branch-assert --issue DEMO-1234 --branch <runtime-prefix>/DEMO-1234-slug
 <skill-dir>/scripts/jira-agent-workflow.sh run-ledger init \
-  --issue DEMO-2911 \
-  --worktree tmp/worktrees/DEMO-2911-slug \
-  --branch <runtime-prefix>/DEMO-2911-slug
+  --issue DEMO-1234 \
+  --worktree tmp/worktrees/DEMO-1234-slug \
+  --branch <runtime-prefix>/DEMO-1234-slug
 <skill-dir>/scripts/jira-agent-workflow.sh create-payload-dry-run \
-  --project DEMO --issue-type Task --summary "Fix scoped Learn bug"
-<skill-dir>/scripts/jira-agent-workflow.sh prepare-pr --issue DEMO-2911 --base origin/main
-<skill-dir>/scripts/jira-agent-workflow.sh publish-pr --issue DEMO-2911 --base origin/main --dry-run
-<skill-dir>/scripts/jira-agent-workflow.sh publish-pr --issue DEMO-2911 --base origin/main --link-jira-pr
+  --project DEMO --issue-type Task --summary "Fix scoped example bug"
+<skill-dir>/scripts/jira-agent-workflow.sh prepare-pr --issue DEMO-1234 --base origin/main
+<skill-dir>/scripts/jira-agent-workflow.sh publish-pr --issue DEMO-1234 --base origin/main --dry-run
+<skill-dir>/scripts/jira-agent-workflow.sh publish-pr --issue DEMO-1234 --base origin/main --link-jira-pr
 <skill-dir>/scripts/jira-agent-workflow.sh link-pr \
-  --issue DEMO-2911 \
+  --issue DEMO-1234 \
   --pr-url https://github.com/example-org/example-app/pull/<pr-number> \
   --title "GitHub PR: <title>"
 ```
 
-Set `JIRA_URL` to your HTTPS Jira base URL and `JIRA_PROJECT_KEY` to your project key before using the helper.
+Set `JIRA_URL` to your HTTPS Jira base URL before using the helper. `assigned-candidates`, `boards`,
+`workflow-snapshot`, `start-assigned-work`, and `create-payload-dry-run` also need a project: pass
+`--project <KEY>` or set `JIRA_PROJECT_KEY`. Without either, they stop before any Jira request.
+
+Custom field IDs differ between Jira instances, so the `issue` command reads these only when configured:
+
+| Optional variable | Output key | Output when unset |
+| --- | --- | --- |
+| `JIRA_SPRINT_FIELD_ID` | `sprints` | `[]` |
+| `JIRA_EPIC_LINK_FIELD_ID` | `epicLink` | `null` |
+| `JIRA_RANK_FIELD_ID` | `rank` | `null` |
+
+Find each ID with `jira_search_fields` and set it as `customfield_<digits>`; any other value is rejected
+before a request. The output keys are always present, so an unset variable means "not read", not "no
+sprint" or "no epic". `prepare-pr` and `publish-pr` run the same issue read and validation.
+
 The helper reads only named keys from the environment or `.envrc` and requires `JIRA_PERSONAL_TOKEN` only for Jira-backed
 commands. Agents should not source those files directly. The helper and final response must never
 print auth material, raw env dumps, cookies, session state, or private stack traces.
@@ -234,7 +246,7 @@ Read exactly one matching reference before drafting:
 
 The reference skeletons preserve the team template shape. They are written in
 Jira wiki markup as source evidence. Write Markdown to normal Jira issue
-description and comment tools so the the organization MCP performs the conversion; do not
+description and comment tools so the configured MCP performs the conversion; do not
 copy the skeleton markup verbatim into a Markdown payload. ServiceDesk
 public/internal comments remain the plain-text exception.
 
@@ -265,7 +277,7 @@ public/internal comments remain the plain-text exception.
    Do not assume a priority vocabulary, custom field ID, board ID, sprint ID,
    transition ID, or user identifier from an older issue or run.
 2. Present the complete draft and exact payload before any Jira write. Show
-   `Project: DEMO` even when using that default, mark inferred values and reasons,
+   `Project: <KEY>` even when it comes from `JIRA_PROJECT_KEY`, mark inferred values and reasons,
    list open `[TBC]` questions, and ask for explicit approval to file it.
 3. Create only the approved issue and fields. If Jira rejects, substitutes, or
    drops a constrained value, stop and present the mismatch; approval of the
@@ -334,14 +346,14 @@ For writes:
   incident drama unless the ticket's explicit purpose is an incident/postmortem record.
 - For checklist fields, discover the editable field through `jira_search_fields`, issue
   metadata, or edit metadata before writing. Field IDs can vary by project and Jira app; in DEMO,
-  the checklist field has been observed as an Okapya checklist custom field that accepts an array of
+  the checklist field has been observed as a checklist-app custom field that accepts an array of
   checklist-item objects. Do not hardcode a custom field ID unless the current issue metadata
   confirms it.
 - Read the current checklist before modifying it. Preserve existing checklist items unless the user
   explicitly asked to replace the whole checklist. Prefer targeted add or update operations when the
   active tool supports them; if the only available path is a full field replacement, build the
   replacement from the live field value plus the intended changes.
-- A Server/Data Center Okapya checklist write can use item objects with `name`, `checked`, and
+- A Server/Data Center checklist-app write can use item objects with `name`, `checked`, and
   assignee data. In DEMO, checklist ownership has been verified with `assigneeIds`, such as
   `["example.reviewer"]`, on each checklist item. Resolve the intended owner from the live Jira user or
   issue assignee, preserve existing item fields, set only the targeted owner metadata, and read back
@@ -447,8 +459,8 @@ requested mutation rather than using a generic update path.
     If the current branch does not contain that key, stop with a worktree-drift error.
 12. Use `prepare-pr` to generate the Jira-keyed PR title/body and verify the worktree is clean and
     non-empty. PR titles must still pass the repo's Conventional Commits lint. Prefer
-    `<type>(<scope>)?: <summary with jira-key>`, such as `docs: add DEMO-2911 workflow smoke test`,
-    instead of a Jira-key-first title such as `DEMO-2911: workflow smoke test`.
+    `<type>(<scope>)?: <summary with jira-key>`, such as `docs: add DEMO-1234 workflow smoke test`,
+    instead of a Jira-key-first title such as `DEMO-1234: workflow smoke test`.
     If a helper-generated title is Jira-key-first, rewrite it to Conventional Commit form before
     publishing.
 13. Open the PR against the correct base. The branch name is the primary Jira development-info
@@ -588,7 +600,7 @@ When the user asks to create a ticket:
   formatted result is acceptable.
 - Common footgun: do not perform a blind Jira rich-text GET -> Markdown edit -> PUT cycle. Use live
   edit metadata, the smallest targeted change, and read-back verification instead.
-- In the current Server/Data Center PAT-backed the organization MCP path, normal Jira issue comments and
+- In the current Server/Data Center PAT-backed MCP path, normal Jira issue comments and
   issue descriptions accept Markdown and run the Markdown-to-Jira conversion before writing.
   ServiceDesk public/internal comments are the exception: they use a plain-text API path.
 - For Server/Data Center Jira descriptions or comments, use Jira wiki markup for constructs that
@@ -616,6 +628,6 @@ When the user asks to create a ticket:
 - Issue deletion (`jira_delete_issue`) and link or watcher removal are irreversible through these
   tools. Require an explicit destructive instruction with the exact key or target, read the issue
   back before deleting or removing, and never delete as a cleanup side effect.
-- Attachment and download tools depend on a patched server build. If the active the organization MCP version is
+- Attachment and download tools depend on a patched server build. If the active configured MCP version is
   unknown or older than the last live MCP smoke, confirm the server version before
   downloading attachments rather than fetching bytes from an unverified server.

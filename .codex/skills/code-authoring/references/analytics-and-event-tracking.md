@@ -24,7 +24,7 @@ Also load:
 - `observability-and-operations` for operator-facing logs/metrics/alerts;
   product analytics answers "what did users do", not "is the system healthy" —
   do not merge the two pipelines' semantics;
-- `security-and-trust-boundary` when events can carry PII, learner records,
+- `security-and-trust-boundary` when events can carry PII, user records,
   tokens, free-text user input, or identifiers joinable to sensitive data;
 - `frontend-ui` or `backend-go` for the firing code path itself;
 - `resilience-and-fallbacks` so tracking failures never block or break the
@@ -51,7 +51,7 @@ the repo already has an owning integration.
    dispatch, no user-visible error, no thrown exception that can break the
    feature path, and no await that adds user-facing latency on hot paths.
 5. Respect consent and privacy: honor the consent state before dispatch, keep
-   PII, secrets, free-text user content, and sensitive learner data out of
+   PII, secrets, free-text user content, and sensitive user data out of
    event properties, and prefer stable pseudonymous IDs over raw identifiers.
 6. Treat renames and removals as breaking changes: search dashboards/tracking
    docs for consumers, keep the old event firing through a stated deprecation

@@ -6,7 +6,7 @@ tags:
   - trigger
   - positive
 inputs:
-  prompt: "Set up Claude Code for me in example-app. Install it if needed, create my .claude/settings.local.json placeholder, and run the doctor once my sk- token is in place."
+  prompt: "Set up Claude Code for me in example-app. Install it if needed, check my .claude/settings.local.json without printing it, and run the doctor once I have signed in."
 expected:
   should_trigger: true
 graders:

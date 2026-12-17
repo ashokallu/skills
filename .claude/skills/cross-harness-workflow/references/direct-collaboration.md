@@ -274,8 +274,8 @@ credentials, tokens, cookies, and private keys unless
 
 ## Direct Pi Candidate Call
 
-When the user explicitly selects Pi, run `scripts/dev/agent-call-pi.sh` through
-[the headless Pi candidate contract](../../../../docs/pi-harness-candidate.md).
+When the user explicitly selects Pi, run `scripts/dev/agent-call-pi.sh` and
+read its `--help` output for the current contract.
 Select an exact model from `scripts/dev/pi-harness-policy.json`; there is no
 provider or model fallback. Reviewer and critic use read-only snapshots.
 Contributor requires explicit write authority, one existing registered linked
@@ -335,8 +335,7 @@ private snapshot is writable, and only a bounded post-success patch is
 transferred to the selected clean registered linked worktree. Normal Bash,
 built-in web, subagents, and selected MCPs remain available.
 
-Use `docs/agents/workhorse-harness-capability-ledger.md` for the exact evidence
-and claim boundary. Git publication, validation verdicts, shared external
+Limit claims to the evidence recorded in the run manifest. Git publication, validation verdicts, shared external
 mutations, and work outside the assigned linked worktree remain parent-owned.
 Do not silently substitute another harness.
 
@@ -390,5 +389,4 @@ Codex subprocess. Inspect `artifacts.md`, `plan.json`,
 - Verify cheap `Pending Verification` items locally before finalizing.
 - Keep commits, pushes, PR comments, production writes, and destructive git
   actions parent-owned unless the user explicitly delegates them.
-- For current completed and pending bridge work, see
-  `docs/adrs/0031-claude-codex-peer-collaboration-bridge.md`.
+- For lane selection, return to [the skill entry point](../SKILL.md).

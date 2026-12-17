@@ -108,7 +108,7 @@ and invariants; this companion retains the repository-specific mechanics.
   formatters. Use explicit target directories and no-watch/CI/yes flags where
   supported.
 - When an authorized agent-workflow or instruction edit is being made, follow
-  the repository policy that normally keeps it on `local-dev-reference`, unless
+  the repository policy that normally keeps it on a designated branch, unless
   the user explicitly requests an instruction-only PR. This companion does not
   switch branches, merge, commit, or push as a side effect; route all branch and
   worktree mechanics through the current runtime's
@@ -131,7 +131,7 @@ and invariants; this companion retains the repository-specific mechanics.
   upgrades. Edit package files directly only for config or metadata the package
   manager cannot express.
 - Never hand-edit lockfiles. Let the correct package manager regenerate
-  `app/yarn.lock`, `backend/go.sum`, and `e2e/pd/package-lock.json`, then
+  files such as `yarn.lock`, `go.sum`, and `package-lock.json`, then
   review the resulting diff for unexpected transitive churn.
 - Before adding a task, script, tool, or dependency, inspect existing task
   runners, package manifests, scripts, and CI workflows. Reuse or extend an

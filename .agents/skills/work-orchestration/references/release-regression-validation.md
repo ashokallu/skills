@@ -38,7 +38,7 @@ Use this lane for:
 
 - post-deploy Staging or Production smoke and regression validation
 - feature-flag or runtime-env validation on Cloud Run services or jobs
-- authenticated API or browser checks against deployed Learn
+- authenticated API or browser checks against the deployed app
 - read-only DB proof that live data changed, did not change, or stayed scoped
 - log checks during the exact validation window
 - normal-user negative regression checks where the feature should stay inert
@@ -64,8 +64,7 @@ Before testing behavior, prove what is deployed:
    ```
 
    Select by GitHub publication metadata, not lexical or local tag ordering.
-   In example-app, a published release is normally associated with the
-   Manual Release path to Staging, but this is only release provenance. Keep
+   A published release is release provenance, not proof of deployment. Keep
    `merged`, `included in release`, and `verified live` as separate states.
 
 2. Check the release tag, target commit, and `origin/main` relationship:
@@ -187,10 +186,10 @@ revision is the source of truth for what users are hitting.
 When browser or E2E validation requires an isolated checkout, route creation
 through `worktree-readiness` and use a dedicated, explicitly authorized
 `origin/main`-based worktree under `tmp/worktrees/<slug>`. Do not run live
-release validation from `local-dev-reference`. A read-only release-status request
+release validation from a local integration branch. A read-only release-status request
 does not by itself authorize worktree creation or dependency installation.
 
-Never use `local-dev-reference` to infer Staging or Production package versions,
+Never use a local integration branch to infer Staging or Production package versions,
 tool versions, workflow pins, runtime config, feature flags, or dependency
 behavior. It may be ahead of `main` and ahead of the deployed release. For
 environment validation, derive versions and behavior from the deployed release
@@ -204,7 +203,7 @@ Do not execute the git commands merely because this lane was loaded:
 ```bash
 git fetch origin main --prune
 git worktree add -B <validation-branch> tmp/worktrees/<validation-slug> origin/main
-cd tmp/worktrees/<validation-slug>/e2e/pd
+cd tmp/worktrees/<validation-slug>/<e2e-dir>
 npm ci
 ```
 
@@ -221,8 +220,9 @@ Before using E2E auth or Playwright:
 - load `browser-e2e` for auth, browser, or Playwright mechanics
 - install dependencies in the worktree when needed
 - choose the target env file explicitly:
-  - Staging uses `e2e/pd/.env.local`
-  - Production uses `e2e/pd/.env`
+  - read the Playwright config and package scripts to find which file or
+    variables each environment uses
+  - confirm the resolved base URL before sending credentials
 - use the repo-approved secret-loading mechanism for the chosen environment;
   copy/recreate an env file only when the privacy boundary authorizes the exact
   source, destination, permissions, retention, and cleanup, and never print or
@@ -279,7 +279,7 @@ Normal-user negative checks:
 - use read-only DB evidence to prove the user has no matching feature rows when
   the behavior depends on database membership
 
-For Learn authenticated API checks, prefer a small script or Playwright request
+For authenticated API checks, prefer a small script or Playwright request
 context using the saved storage state instead of manual browser clicking when
 UI rendering is not the risk. Use the deployed API prefix from the env file or
 observed app routes; do not invent `/api` paths.
@@ -303,8 +303,8 @@ and readback. When no approved write path exists, keep the positive path
 
 Cross-surface checks:
 
-- test every public surface touched by the deployed path, such as experience,
-  aggregated stats, profile, dashboard, or completion endpoints
+- test every public surface touched by the deployed path, such as detail,
+  aggregate, profile, dashboard, or status endpoints
 - when a feature flag is disabled in an environment, prove the disabled path is
   inert even if supporting config such as a run ID is present
 - when a feature flag is enabled, prove normal users are not incorrectly
@@ -316,16 +316,16 @@ indexed lookup so the service can know no rows exist. The regression claim
 should be that no deltas, writes, logs, or user-visible effects occurred unless
 the design explicitly promises no lookup at all.
 
-For XP overlay read regressions specifically:
+For overlay or adjustment rows that modify a normal read:
 
-- normal users are expected to perform an indexed overlay lookup when overlay
-  reads are enabled
-- normal users must not receive overlay deltas, overlay writes, or `xp overlay
-  applied to user read` logs when they have no overlay rows
-- check both `/users/me/experience` and `/users/me/aggregated-stats`
-- prove the user has zero rows for the active overlay population run before
-  claiming the no-op behavior is correct
-- for positive overlay validation, use a historical overlay user only when a
+- normal users may perform an indexed overlay lookup when overlay reads are
+  enabled
+- normal users must not receive overlay deltas, overlay writes, or
+  overlay-applied logs when they have no overlay rows
+- check every endpoint that reads the overlay, including aggregate views
+- prove the user has zero rows for the active overlay run before claiming the
+  no-op behavior is correct
+- for positive overlay validation, use an existing overlay user only when a
   safe authenticated session exists; otherwise mark positive-path validation
   `Pending Verification` instead of fabricating a fixture in live data
 

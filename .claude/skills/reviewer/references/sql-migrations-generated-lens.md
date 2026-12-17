@@ -116,7 +116,7 @@ change can corrupt, delete, hide, or make production data unreadable.
 
 ## Shared Environment Migration Version Drift
 
-When a PR adds or renames files under
+When a PR adds or renames migration files, such as those under
 `backend/internal/shared/sql/migrations/`, check whether any shared environment
 has already applied the new migration version from an unmerged branch. Shared
 environments include Staging and any long-lived test database used by manual
@@ -154,7 +154,7 @@ automatically block merge.
 
 - Prefer set-based SQL and bounded batch operations. Flag row-by-row application
   loops or unbounded in-memory accumulation when data volume can grow with
-  tenants, learners, courses, events, or imports.
+  tenants, users, records, events, or imports.
 - Backfills must be idempotent, resumable, scoped, observable, and safe to rerun
   after partial failure.
 - Idempotency must account for future replacement or rerun shapes, not only
@@ -214,7 +214,7 @@ automatically block merge.
   in frontend filters or caller comments.
 - Permission-sensitive data must not be cached, generated, exported, logged, or
   surfaced under a key that omits the permission or tenant dimension.
-- PII, learner progress, sensitive account data, and internal identifiers in
+- PII, user activity, sensitive account data, and internal identifiers in
   fixtures, logs, snapshots, analytics, or generated docs need minimization and
   redaction.
 - Soft-delete, archive, restoration, and audit semantics must remain consistent
@@ -283,7 +283,7 @@ automatically block merge.
   versus primary routing changes both safety and detection semantics.
 - For large table writes, inspect lock mode, transaction duration, batch size,
   autovacuum/index impact, timeout, and operational rollback.
-- Performance evidence from a tiny fixture is not proof at example-app scale;
+- Performance evidence from a tiny fixture is not proof at production scale;
   use residual risk or request targeted evidence when central.
 
 ## Fixtures, Tests, And Snapshots

@@ -12,7 +12,7 @@ Skip when: a known lane/specialist already owns the request or live execution is
 Owns: a read-only, repo-native workflow plan when no single existing lane owns the full
       operational question
 Does not own: live execution, mutation, final specialist verdicts, or a generic reusable
-              checklist outside example-app
+              checklist outside the current repository
 Allowed side effects: bounded read-only evidence gathering
 Inputs: signal/question, environment, desired outcome, known systems, and constraints
 Exit states: plan complete, routed, blocked, needs owner decision

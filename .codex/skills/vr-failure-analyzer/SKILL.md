@@ -1,6 +1,6 @@
 ---
 name: vr-failure-analyzer
-description: Use when a visual-regression GitHub Actions run fails and you need to download VR artifacts, inspect Playwright expected/actual/diff images, and prepare release-management/Jira-ready evidence. If you have image-analysis tools or are a vision-language model, use them to summarize UI differences and classify the likely cause, such as Sanity content drift, frontend layout regression, baseline drift, or test instability.
+description: Use when a visual-regression GitHub Actions run fails and you need to download VR artifacts, inspect Playwright expected/actual/diff images, and prepare release-management/Jira-ready evidence. If you have image-analysis tools or are a vision-language model, use them to summarize UI differences and classify the likely cause, such as CMS content drift, frontend layout regression, baseline drift, or test instability.
 ---
 
 <!-- markdownlint-disable MD013 -->
@@ -17,10 +17,10 @@ for local analysis now and for CI/managed-agent automation later.
   command selection, artifact classification, browser screenshots, local repro,
   auth handling, or baseline updates. Load only the narrow lane needed for the
   current VR task.
-- Read `.github/instructions/e2e-playwright-tests.instructions.md` before
+- Read the repository's E2E instructions, when present, before
   judging VR specs, Playwright fixtures, CSV data, auth setup, visual baselines,
   local repro commands, or any E2E code changes.
-- Read `.github/instructions/github-workflows.instructions.md` before changing
+- Read the repository's workflow instructions, when present, before changing
   workflow behavior or relying on workflow artifact names, runner parity,
   permissions, or CI step ordering.
 - When classifying a failing run, use the `browser-e2e`
@@ -33,16 +33,18 @@ for local analysis now and for CI/managed-agent automation later.
 ## Worktree Safety
 
 Do not reproduce failures, run Playwright, refresh baselines, or write VR
-images from `local-dev-reference`. Create or reuse a dedicated worktree branch
+images from the root checkout. Create or reuse a dedicated worktree branch
 cut from `origin/main` under `tmp/worktrees/<slug>` for all VR and E2E commands.
-Use `local-dev-reference` only to read the latest instructions, skills, rules,
-and `.env` / `.env.local` values; copy or recreate needed env values inside the
-E2E worktree before running commands.
+Use the root checkout only to read current instructions and find which variables
+the run needs. Set only those variables inside the E2E worktree, and never copy
+a whole env file.
 
 ## Default Workflow
 
-1. If the CI run produced a `staging-vr-failure-scout` artifact, download and
-   read these files first:
+1. If the CI run produced a failure-summary artifact (`<scout-artifact>` below),
+   download and
+   read files such as these first. Read the exact artifact name from the run;
+   a common name is `vr-failure-scout`.
 
    - `agent-brief.md`
    - `agent-context.json`
@@ -63,11 +65,11 @@ E2E worktree before running commands.
    fields like target failed run URL, recommended owner, expected changed-file
    scope, and ready-to-share release notes.
 
-2. Start with the smallest raw artifacts:
+2. List the run's artifacts, then start with the smallest raw ones:
 
-   - `vr-test-results-json-standard`
-   - `vr-diagnostics-standard`
-   - `auth-events-standard`
+   - Playwright JSON results
+   - visual-regression diagnostics
+   - auth event logs
    - jobs and artifact metadata from the GitHub Actions run
 
 3. Parse Playwright JSON before downloading large artifacts. Extract:
@@ -79,7 +81,7 @@ E2E worktree before running commands.
    - retry number used for the final failure
 
 4. Download the HTML report only when image files are not already available or
-   the report UI is needed to inspect context. The standard report can be
+   the report UI is needed to inspect context. The full report can be
    hundreds of megabytes, so do not make it the default path.
 5. If the HTML report download is too slow or unavailable, reproduce one or two
    representative public failures locally with the same Playwright command and
@@ -94,9 +96,8 @@ E2E worktree before running commands.
    to describe visible differences first, then infer cause only after checking
    repo and artifact evidence.
 8. Correlate with code and content evidence:
-   - inspect VR CSV rows under `e2e/pd/tests/e2e/data/`
-   - verify checked-in baselines under
-     `e2e/pd/tests/e2e/__screenshots__/`
+   - inspect the VR data rows that define the page list
+   - verify checked-in baselines in the configured snapshot directory
    - compare the failed run `head_sha` with current `origin/main`
    - search app/frontend changes only for commits between the failed SHA and
      target branch
@@ -104,8 +105,8 @@ E2E worktree before running commands.
      changed-file scope before claiming the fix is complete; a baseline-only
      drift fix should usually stay within committed screenshot PNGs and avoid
      opportunistic test or workflow edits
-   - treat Sanity/content changes as likely when actual screenshots show
-     different tutorial, quiz, pathway, or course body content but no matching
+   - treat CMS/content changes as likely when actual screenshots show
+     different page body content but no matching
      frontend code or staging baseline change exists
 9. Produce a release-facing verdict:
    - blocker level based on workflow/test labels when available
@@ -116,27 +117,28 @@ E2E worktree before running commands.
 
 ## GitHub Artifact Commands
 
-Use authenticated GitHub access. In local example-app checkouts, prefer the
-repo helper when available:
+Use authenticated GitHub access. Prefer the repo helper when
+available. Replace `<owner>/<repo>`, `<visual-regression-workflow>`, and
+`<scout-artifact>` with the values from the failed run.
 
 ```bash
 scripts/dev/gh-auth-session.sh gh run list \
-  --repo example-org/example-app \
-  --workflow e2e-visual-regression-test-stg.yml \
+  --repo <owner>/<repo> \
+  --workflow <visual-regression-workflow> \
   --status completed \
   --limit 30
 
 scripts/dev/gh-auth-session.sh gh api \
-  repos/example-org/example-app/actions/runs/<run-id>/artifacts \
+  repos/<owner>/<repo>/actions/runs/<run-id>/artifacts \
   > tmp/gha-vr-<run-id>/artifacts.json
 
 scripts/dev/gh-auth-session.sh gh run download <run-id> \
-  --repo example-org/example-app \
-  --name staging-vr-failure-scout \
-  --dir tmp/gha-vr-<run-id>/staging-vr-failure-scout
+  --repo <owner>/<repo> \
+  --name <scout-artifact> \
+  --dir tmp/gha-vr-<run-id>/scout
 ```
 
-After reading the scout artifact, download `vr-html-report-standard` only when
+After reading the scout artifact, download the HTML report artifact only when
 JSON triage and local repro cannot provide image evidence. If the artifact is
 too slow to download, run a targeted local public repro instead.
 
@@ -147,12 +149,16 @@ final report.
 
 ## Local Public Repro
 
-For public staging pages, reproduce a single failing snapshot without auth:
+For public staging pages, reproduce a single failing snapshot without auth.
+Find the spec and config names from the workflow file and the Playwright
+config; a common shape is `tests/e2e/visual-regression.spec.ts` with
+`visual-regression.config.ts`:
 
 ```bash
-BASE_URL=https://app.staging.example.com ENV=stg \
-npx playwright test tests/e2e/visual-regression.spec.ts \
-  --config=visual-regression.config.ts \
+: "${STAGING_URL:?set to the approved staging origin}"
+BASE_URL="$STAGING_URL" ENV=<environment> \
+npx playwright test <visual-regression-spec> \
+  --config=<visual-regression-config> \
   --project=chromium \
   --grep "<test title>" \
   --workers=1 \
@@ -187,8 +193,8 @@ fast diagnosis; committed baselines need the same render family as CI.
 - Prefer representative failures over every failed snapshot when many failures
   share the same page family or content source.
 - Classify likely causes conservatively:
-  - changed lesson text, video blocks, screenshots, steps, or completion cards:
-    likely Sanity/content drift or baseline refresh need
+  - changed body text, media blocks, screenshots, or content cards:
+    likely CMS/content drift or baseline refresh need
   - shifted header, navigation, footer, global spacing, or reusable component
     styling across unrelated pages: likely frontend regression
   - one or two pixel height-only deltas with otherwise identical content:
@@ -201,7 +207,7 @@ fast diagnosis; committed baselines need the same render family as CI.
 Give the model the artifact summary plus image crops. Use a prompt like:
 
 ```text
-You are triaging a example-app visual-regression failure.
+You are triaging a visual-regression failure.
 Describe visible differences between expected, actual, and diff images.
 Then infer the most likely cause: content drift, frontend regression,
 baseline drift, or test/environment instability.

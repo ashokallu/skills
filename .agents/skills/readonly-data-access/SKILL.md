@@ -4,7 +4,6 @@ description: Use for read-only data access including Cloud SQL metadata or repli
 ---
 
 <!-- markdownlint-disable MD013 -->
-<!-- Last verified: 2026-07-04 (canonical .codex path for XP migration cross-reference) -->
 
 # Readonly Data Access
 
@@ -40,10 +39,10 @@ Load only the lane that matches the current data source:
 | --- | --- |
 | Cloud SQL metadata, Staging or Production Postgres read-only query, Cloud SQL executeSql, Cloud SQL Auth Proxy, SQL_REPLICA_URI, table-size/count probes, production read-replica safety | [references/cloudsql-readonly.md](references/cloudsql-readonly.md) |
 | Staging MongoDB MCP, SSH tunnel on `127.0.0.1:37017`, secondary-only reads, MongoDB 3.2 compatibility, legacy Mongo collection/index/schema probes | [references/staging-mongo-readonly.md](references/staging-mongo-readonly.md) |
-| Production MongoDB secondary reads, VPN-gated direct Mongo checks, `MIGRATION_JOB_MONGO_URI`, legacy `mp.app_experience` comparison, Mongo/PG XP evidence | [references/production-mongo-readonly.md](references/production-mongo-readonly.md) |
+| Production MongoDB secondary reads, VPN-gated direct Mongo checks, `MIGRATION_JOB_MONGO_URI`, legacy collection comparison, Mongo/Postgres migration evidence | [references/production-mongo-readonly.md](references/production-mongo-readonly.md) |
 
 Do not load multiple lanes unless the task explicitly compares data sources or
-an XP migration workflow needs read-only evidence from more than one system.
+a migration workflow needs read-only evidence from more than one system.
 
 ## Safety Rules
 

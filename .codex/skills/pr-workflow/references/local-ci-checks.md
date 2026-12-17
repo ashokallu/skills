@@ -46,21 +46,31 @@ PR-gate flow. Pull the live job metadata/logs with `github-workflow` auth lane, 
 the failure with `browser-e2e`, then reproduce the exact
 `npm run tests:*` sequence from the workflow file in the target worktree.
 
-For staging dispatch workflows, run a reachability probe before any local
-reproduction from the execution surface that will run validation:
+For staging dispatch workflows, read the workflow and Playwright config, then
+set the values this section uses:
 
 ```bash
-curl -I --max-time 20 https://app.staging.example.com/
+: "${E2E_DIR:?set to the directory containing the Playwright config}"
+: "${STAGING_URL:?set to the approved staging origin}"
+: "${SNAPSHOT_COMPOSE_FILE:?set to the snapshot compose file}"
+: "${SNAPSHOT_SERVICE:?set to the snapshot service}"
+```
+
+Run a reachability probe before any local reproduction from the execution
+surface that will run validation:
+
+```bash
+curl -I --max-time 20 "$STAGING_URL"
 ```
 
 In a sandboxed agent runtime, a sandboxed DNS or network failure is
 inconclusive. Retry the probe from a non-sandbox shell, use browser
-tools to open `https://app.staging.example.com/`, or ask the user for the
-terminal result if escalation is unavailable. For Docker snapshot or Docker
-Playwright runs, also prove the container route before refreshing baselines:
+tools to open the same origin, or ask the user for the terminal result if
+escalation is unavailable. For Docker snapshot or Docker Playwright runs, also
+prove the container route before refreshing baselines:
 
 ```bash
-docker compose -f docker-compose.snapshots.yml run --rm --entrypoint node playwright-snapshots -e "fetch('https://app.staging.example.com/').then(r=>console.log(r.status, r.url)).catch(e=>{console.error(e); process.exit(1)})"
+docker compose -f "$SNAPSHOT_COMPOSE_FILE" run --rm -e STAGING_URL="$STAGING_URL" --entrypoint node "$SNAPSHOT_SERVICE" -e "fetch(process.env.STAGING_URL).then(r=>console.log(r.status, r.url)).catch(e=>{console.error(e); process.exit(1)})"
 ```
 
 Hard-stop only when the execution surface that will run validation cannot reach
@@ -68,66 +78,72 @@ staging: the non-sandbox host probe for host-side runs, or the Docker probe for
 Docker-based runs. If Chrome/browser or the user's terminal reaches staging but
 the agent sandbox cannot, report a sandbox limitation and continue through the
 reachable surface. If browser reaches staging but host shell or Docker does not,
-report a local routing split for that surface, not Learn Staging downtime.
+report a local routing split for that surface, not application downtime.
 
-Concrete example: `.github/workflows/e2e-smoke-stg.yml` runs
-this staging sequence from `e2e/pd/`:
+Read the step sequence from the workflow file and run it in order from
+`$E2E_DIR`. A smoke workflow often looks like this, with names that differ per
+project:
 
 ```bash
-npm run tests:example-app
-npm run tests:auth-bootstrap
-npm run tests:example-app-e2e-chromium-auth-smoke
-npm run tests:coveo-search-smoke-auth
+npm run <public-smoke-script>
+npm run <auth-bootstrap-script>
+npm run <authenticated-smoke-script>
 ```
+
+A common shape is `tests:smoke`, `tests:auth-bootstrap`, and
+`tests:smoke-auth`; read the exact script names from the workflow file and the
+E2E `package.json`.
 
 If the public smoke command fails first, later auth-result artifacts may still
 exist as placeholders. Do not treat a tiny JSON artifact with empty `suites` as
 proof that the later Playwright step actually ran.
 
-Concrete example: `.github/workflows/e2e-visual-regression-test-stg.yml` runs
-this standard staging sequence from `e2e/pd/`:
+A visual-regression workflow commonly bootstraps auth, then runs the full
+comparison:
 
 ```bash
-npm run tests:auth-bootstrap
-npm run tests:visual-regression-chromium:all
+npm run <auth-bootstrap-script>
+npm run <visual-regression-script>
 ```
 
-The documented staging and production visual-regression workflows are
-Chromium-only. Firefox visual-regression package scripts are inactive/manual
-surfaces; do not spend time generating Firefox baselines or blocking a PR on
-missing Firefox snapshots unless a workflow change activates Firefox or the
-user explicitly asks for that lane.
+A common shape is `tests:auth-bootstrap` then
+`tests:visual-regression-chromium:all`.
 
-The workflow also has an `optional` matrix leg that overrides the CSV inputs:
+Check which browsers the workflow runs. Do not spend time generating baselines
+or blocking a PR on missing snapshots for a browser that CI does not activate,
+unless the user explicitly asks for that lane.
 
-```bash
-VR_AUTH_DATA_CSV_PATH=tests/e2e/data/visual-regression-auth-optional.csv
-VR_DATA_CSV_PATH=tests/e2e/data/visual-regression-optional.csv
-```
+Check the matrix for legs that override CSV inputs or other data files, and
+reproduce the failing leg with the same overrides.
 
-For that workflow, use host-side `npm run` or `npx playwright test ... --grep`
-runs only for diagnosis. If the fix is a baseline refresh, regenerate the
-committed PNGs via `docker compose -f docker-compose.snapshots.yml run --rm ...`
-from `e2e/pd/` and finish with a full Docker validation using
-`UPDATE_SNAPSHOTS=false`. Do not commit staging VR baselines captured from the
-host render surface.
+For visual-regression workflows, use host-side `npm run` or
+`npx playwright test ... --grep` runs only for diagnosis. If the fix is a
+baseline refresh, regenerate the committed PNGs on the render surface CI uses,
+usually `docker compose -f "$SNAPSHOT_COMPOSE_FILE" run --rm ...` from
+`$E2E_DIR`, and finish with a full Docker validation using
+`UPDATE_SNAPSHOTS=false` or the project's equivalent. Do not commit staging VR
+baselines captured from the host render surface.
 
-For staging VR compare/update runs, pin the shared static account explicitly:
-`AUTH_STATIC_USER_MODE=1`, `E2E_SINGLE_AUTH_USER=1`, and
-`TEST_USER_EMAIL=e2e-user@example.com`. If the worktree `.env.local`,
-shell, or reusable run metadata points at a different static email, correct that
-before trusting the compare/update result.
+For staging VR compare/update runs that depend on a shared static account, pin
+that account through the project's documented variables. If the worktree
+`.env.local`, shell, or reusable run metadata points at a different account,
+correct that before trusting the compare/update result. Keep account names and
+credentials out of logs and PR text.
+
+The E2E variables named below, such as `E2E_PROJECT_ROOT`, `VR_WORKERS`, and
+`E2E_REUSE_LAST_RUN`, are examples. Use them only when the current config or
+scripts read them.
 
 Before you assume a staging VR branch is missing merged images, diff
-`e2e/pd/tests/e2e/__screenshots__` between the branch under test and the branch
+the committed screenshot directory between the branch under test and the branch
 receiving the merge. If the committed PNG trees match, keep debugging execution
 mode rather than baseline history.
 
-When reproducing from a worktree, inspect `e2e/pd/.env` and `.env.local`
+When reproducing from a worktree, inspect the E2E root's `.env` and `.env.local`
 before trusting host-side auth/bootstrap results. If `E2E_PROJECT_ROOT` still
 references the root checkout, host runs can mutate or reuse `.auth/` and
 `test-results/` from the wrong tree. Point host-side worktree runs at the
-worktree's own `e2e/pd` path; keep `E2E_PROJECT_ROOT=/app` for Docker reuse of
+worktree's own E2E root; keep `E2E_PROJECT_ROOT=/app` for Docker reuse of
 bind-mounted worktree auth artifacts.
 
 Before switching the same worktree from staging to production, or production to
@@ -146,12 +162,12 @@ If Docker compare reproduces a real snapshot mismatch but
 `UPDATE_SNAPSHOTS=true` fails inside `auth.setup.spec.ts`, do not assume the
 account is bad. Refresh can hit a fresh bootstrap path that compare never used.
 Inspect the exported auth screenshot/trace or validate the login path in the VS
-Code integrated browser before changing selectors. On staging Learn pages there
+Code integrated browser before changing selectors. On staging pages there
 can be more than one visible `Sign In` control (hero CTA plus user-menu item),
 so a generic `button[name=/sign in/i]` click can target the wrong control.
 
 After a targeted refresh, still rerun the full Docker
-`npm run tests:visual-regression-chromium:all` command. The first failure
+visual-regression command. The first failure
 summary can miss additional auth drift that only appears after the initial
 mismatches are refreshed.
 
@@ -177,13 +193,11 @@ rg -n "name:|pull_request|paths:|node-version|go-version|go-version-file|working
   .github/workflows/*.yml .github/workflows/*.yaml
 ```
 
-As of 2026-04-25, PR-triggered workflows are:
-
-- `.github/workflows/conventional-commits-lint.yml`
-- `.github/workflows/frontend-validate.yml` for `app/**`
-- `.github/workflows/backend-validate.yml` for `backend/**`
-- `.github/workflows/backend-cover-diff.yml` for `backend/**`
-- `.github/workflows/validate_catalog.yaml` for `catalog-info.yaml`
+Build the inventory from that output. Common PR-triggered gates include commit
+or title linting, frontend validation, backend validation, backend coverage
+diff, and catalog validation, each with its own path filter. The sections below
+show how to reproduce each kind. Skip a section when no current workflow
+matches it.
 
 Some Terraform Cloud and SAST/security provider checks only run for PRs whose
 base is `main`. They may be absent while a PR is stacked on a parent branch and
@@ -197,12 +211,8 @@ working authenticated path for this session. `terraform fmt -check` and
 source-only inspection are allowed. If validation requires state comparison and
 no local state path was supplied, stop the state-dependent work, ask the user to
 manually download the relevant Terraform Cloud state file, and resume only
-after the user provides the local file path. Test states are at
-`https://app.terraform.io/app/example-org/workspaces/example-terraform-services-test/states`;
-Staging states are at
-`https://app.terraform.io/app/example-org/workspaces/example-terraform-services-stg/states`;
-Production states are at
-`https://app.terraform.io/app/example-org/workspaces/example-terraform-services-prd/states`.
+after the user provides the local file path. Name the workspace from the
+environment's backend configuration in that request.
 
 Use the PR base branch when deciding path filters:
 
@@ -243,8 +253,11 @@ smoke verification:
 E2E_PROJECT_ROOT="$PWD" \
 E2E_REUSE_LAST_RUN=0 \
 E2E_FORCE_NEW_RUN=1 \
-npm run tests:auth-bootstrap
+npm run <auth-bootstrap-script>
 ```
+
+`tests:auth-bootstrap` is a common name for the bootstrap script; use the
+script the workflow file actually calls.
 
 If this still logs a different checkout's `E2E_PROJECT_ROOT` or hydrates an
 older `RUN_ID`, the result is contaminated and should not be treated as
@@ -261,14 +274,18 @@ files:
 
 ```bash
 git diff --name-status <base-ref>..HEAD -- \
-  e2e/pd/config.ts \
-  e2e/pd/page-objects/connect-backend/LoginView.component.ts \
-  e2e/pd/page-objects/example-app/LoginView.component.ts \
-  e2e/pd/fixtures/authManager.ts \
-  e2e/pd/tests/auth.setup.spec.ts \
-  e2e/pd/utils/learnLogin.ts \
-  e2e/pd/utils/legacyIframeLogin.ts
+  <e2e-config> \
+  <login-page-objects> \
+  <auth-fixtures> \
+  <auth-setup-spec> \
+  <login-helpers>
 ```
+
+Resolve those placeholders from the E2E project: the Playwright config, the
+login page objects, the auth fixtures, the global auth setup spec, and the
+login helper modules. A common layout is `e2e/playwright.config.ts`,
+`e2e/page-objects/**`, `e2e/fixtures/auth*.ts`, `e2e/tests/auth.setup.spec.ts`,
+and `e2e/utils/*Login*.ts`.
 
 That diff should be empty when the child branch is only carrying staging smoke,
 visual-regression helpers, and PNG refreshes.
@@ -296,7 +313,9 @@ exist yet, check the intended title before opening it.
 
 ## Frontend Validate
 
-Run this when `git diff --name-only <base>...HEAD` includes `app/**`.
+Run this when the changed files match the frontend workflow's path filter.
+Read the working directory, Node version, setup, and commands from that
+workflow. The values below show a Yarn 1 project in `app/`.
 
 Workflow parity:
 
@@ -341,14 +360,15 @@ yarn --cwd app prettier:fix:files path/to/file.tsx
 - Do not count a Prettier exit code as proof when it warns that configured
   options or plugins were ignored. Repair the dependency/config path first.
 - `yarn build` may need network access for `next/font` Google Fonts. If it
-  fails only with `Failed to fetch Inter from Google Fonts`, rerun with network
+  fails only with a font fetch error, rerun with network
   access before calling it a code failure.
-- Existing warnings, such as the `@next/next/no-img-element` warning in
-  `TutorialHeader.tsx`, are not failures unless the command exits non-zero.
+- Existing warnings, such as the `@next/next/no-img-element` warning, are not failures unless the command exits non-zero.
 
 ## Backend Validate
 
-Run this when changed files include `backend/**`.
+Run this when changed files match the backend workflow's path filter. The
+helper below expects a Go module under `backend/`. In another layout, run the
+current workflow's own commands.
 
 This is a pre-PR-create, pre-PR-update, pre-push, and pre-review-fix gate for
 backend diffs. Remote backend CI failures cost too much review time to treat
@@ -429,8 +449,8 @@ gate.
 
 Run this when changed files include `catalog-info.yaml`.
 
-The PR workflow uses `RoadieHQ/backstage-entity-validator@v0.3.2`. There is no
-repo-pinned local wrapper today. Prefer a real local action runner if available,
+Read the validator action and version from the PR workflow, for example
+`RoadieHQ/backstage-entity-validator`. Prefer a real local action runner if available,
 or run the same validator version directly only after confirming the CLI
 invocation in the current environment. If neither is available, mark catalog
 validation `Pending Verification` and call out that this gate was not locally

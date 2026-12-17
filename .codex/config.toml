@@ -1,0 +1,165 @@
+# This project config extends ~/.codex/config.toml.
+# Every MCP server below is disabled by default. To use one, confirm that its
+# command or script exists in this checkout, export the environment variables
+# it names, replace any example.com URL or example project ID, set
+# `enabled = true`, and restart the session. Keep credentials in the
+# environment, never in this file.
+#
+# Project shell hooks live in .codex/hooks.json. The secret-guard and
+# format-on-edit automation remain Claude-only by design.
+
+# Keep the TUI Model Permissions selector on option 2, "Approve for me".
+# The full preset is all three keys; changing only approval_policy or
+# sandbox_mode can make the selector fall back to option 1 or no selected preset.
+approval_policy = "on-request"
+sandbox_mode = "workspace-write"
+approvals_reviewer = "auto_review"
+
+[features]
+unified_exec = true
+shell_snapshot = true
+steer = true
+multi_agent = true
+fast_mode = true
+js_repl = true
+prevent_idle_sleep = true
+guardian_approval = true
+default_mode_request_user_input = true
+
+# MultiAgent V2 otherwise hides agent/model/effort routing fields and makes
+# registered children inherit the parent configuration. Keep this compatibility
+# layer until the upstream default exposes those inputs.
+[features.multi_agent_v2]
+hide_spawn_agent_metadata = false
+tool_namespace = "agents"
+
+[agents.terra_reader]
+description = "Experimental semantic reader for bounded analysis requiring residual reasoning without an independent verdict."
+config_file = "agents/terra-reader.toml"
+
+[agents.terra_writer]
+description = "Experimental bounded implementation worker for a parent-approved approach in a clean non-root worktree."
+config_file = "agents/terra-writer.toml"
+
+[agents.luna_reader]
+description = "Experimental semantic reader for decision-complete mechanical classification or a named Luna evaluation; the Luna scout lane owns inventory and mapping."
+config_file = "agents/luna-reader.toml"
+
+[agents.luna_writer]
+description = "Experimental mechanical worker for an exact transformation in a clean non-root worktree."
+config_file = "agents/luna-writer.toml"
+
+[mcp_servers.github]
+url = "https://api.githubcopilot.com/mcp/"
+bearer_token_env_var = "GITHUB_PAT_TOKEN"
+startup_timeout_sec = 20.0
+enabled = false
+
+[mcp_servers.oracle]
+enabled = false
+command = "env"
+args = [
+    "ORACLE_BROWSER_PORT=9222",
+    "ORACLE_BROWSER_DEBUG_PORT=9222",
+    "npx",
+    "-y",
+    "@steipete/oracle",
+    "oracle-mcp",
+]
+startup_timeout_sec = 30.0
+
+# Requires a gopls release with the `mcp` subcommand on PATH.
+[mcp_servers.gopls]
+command = "gopls"
+args = ["mcp"]
+startup_timeout_sec = 60.0
+enabled = false
+
+[mcp_servers."chrome-devtools"]
+command = "npx"
+args = ["chrome-devtools-mcp@latest"]
+startup_timeout_sec = 20.0
+enabled = false
+
+[mcp_servers.sanity]
+url = "https://mcp.sanity.io"
+bearer_token_env_var = "SANITY_AUTH_TOKEN"
+enabled = false
+
+# Export the named variables for the target instance first.
+[mcp_servers."google-cloud-sql-stg-readonly"]
+command = "python3"
+args = ["./scripts/dev/google_cloud_sql_stg_readonly_mcp.py"]
+env_vars = [
+    "GOOGLE_CLOUD_PROJECT",
+    "CLOUD_SQL_INSTANCE",
+    "CLOUD_SQL_DATABASE",
+    "GOOGLE_MCP_IMPERSONATE_SERVICE_ACCOUNT",
+    "GOOGLE_MCP_ACCESS_TOKEN",
+]
+enabled = false
+
+[mcp_servers."app-dev-sql-readonly-local"]
+command = "sh"
+args = [
+    "-c",
+    'exec npx -y @modelcontextprotocol/server-postgres "${APP_DEV_PG_URL:?set APP_DEV_PG_URL}"',
+]
+env_vars = ["APP_DEV_PG_URL"]
+enabled = false
+
+[mcp_servers."app-dev-redis-local"]
+command = "sh"
+args = [
+    "-c",
+    'exec npx -y @modelcontextprotocol/server-redis "${APP_DEV_REDIS_URL:?set APP_DEV_REDIS_URL}"',
+]
+env_vars = ["APP_DEV_REDIS_URL"]
+enabled = false
+
+[mcp_servers."app-stg-mongo-readonly-local"]
+command = "bash"
+args = ["./scripts/dev/app_stg_mongo_readonly_mcp.sh"]
+env_vars = ["APP_STG_MONGO_URL"]
+enabled = false
+
+[mcp_servers."mcp-jira-prd"]
+url = "https://jira-mcp.example.com/mcp"
+bearer_token_env_var = "JIRA_PERSONAL_TOKEN"
+startup_timeout_sec = 30.0
+enabled = false
+
+[mcp_servers."mcp-confluence-prd"]
+url = "https://confluence-mcp.example.com/mcp"
+bearer_token_env_var = "CONFLUENCE_PERSONAL_TOKEN"
+startup_timeout_sec = 30.0
+enabled = false
+
+[mcp_servers."google-developer-knowledge"]
+url = "https://developerknowledge.googleapis.com/mcp"
+env_http_headers = { "X-Goog-Api-Key" = "DEVELOPERKNOWLEDGE_API_KEY" }
+enabled = false
+
+[mcp_servers."google-cloud-logging-stg"]
+url = "https://logging.googleapis.com/mcp"
+bearer_token_env_var = "GOOGLE_MCP_ACCESS_TOKEN"
+http_headers = { "x-goog-user-project" = "example-app-staging" }
+enabled = false
+
+[mcp_servers."google-cloud-sql-stg"]
+url = "https://sqladmin.googleapis.com/mcp"
+bearer_token_env_var = "GOOGLE_MCP_ACCESS_TOKEN"
+http_headers = { "x-goog-user-project" = "example-app-staging" }
+enabled = false
+
+[mcp_servers."google-cloud-error-reporting-stg"]
+url = "https://clouderrorreporting.googleapis.com/mcp"
+bearer_token_env_var = "GOOGLE_MCP_ACCESS_TOKEN"
+http_headers = { "x-goog-user-project" = "example-app-staging" }
+enabled = false
+
+[mcp_servers."google-cloud-monitoring-stg"]
+url = "https://monitoring.googleapis.com/mcp"
+bearer_token_env_var = "GOOGLE_MCP_ACCESS_TOKEN"
+http_headers = { "x-goog-user-project" = "example-app-staging" }
+enabled = false

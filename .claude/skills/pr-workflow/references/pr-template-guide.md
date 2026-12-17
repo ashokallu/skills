@@ -3,7 +3,7 @@
 
 # PR Template Guide
 
-Use this reviewer-facing shape when opening or updating a example-app PR:
+Use this reviewer-facing shape when opening or updating a repository PR:
 
 ```markdown
 ## Description
@@ -105,7 +105,7 @@ Reviewer notes:
 ---
 
 **Link to Jira issue:**
-<Markdown link, for example [DEMO-1234](https://jira.example.com/browse/DEMO-1234)>
+<Markdown link, for example [PROJ-123](https://jira.example.com/browse/PROJ-123)>
 ```
 
 Guidance:
@@ -114,10 +114,10 @@ Guidance:
   and this guide. This applies to updates on an already-open PR, not only the
   first publish. Do not draft PR text from memory, a chat summary, or a
   `.github` template alone.
-- Do not use the root `pull_request_template.md` for our PRs. It is obsolete,
-  lower quality than this guide, and must not be treated as an equivalent
-  template source. If a GitHub workflow pre-populates it, replace it with this
-  guide's structure before opening or updating the PR.
+- Check the repository instructions for a required PR template. When one is
+  required, keep its fields and apply this guide's content rules inside them.
+  Otherwise use this guide's structure, including when GitHub pre-populates a
+  generic template.
 - Inspect the parent PR for stacked work and 1-2 recent similar PRs to match
   actual repo title style and tone.
 - Keep PR titles short and conventional, such as `fix(workflows): ...` or
@@ -126,7 +126,7 @@ Guidance:
   implies full ownership, rollout, migration, cleanup, or cutover when the PR
   only prepares the contract, adds a gate, enables one environment, or leaves a
   later cutover under `Pending Verification`.
-- Do not include dependency noise in the title, such as `(depends on #4518)`;
+- Do not include dependency noise in the title, such as `(depends on #<number>)`;
   put stacking and dependency details in `## Dependencies`.
 - Keep `What?` descriptive, but put the motivation in `Why?`; reviewers should
   not need to infer the reason from changed files.
@@ -228,7 +228,7 @@ Guidance:
   migrations, jobs, rollout gates, Terraform, apply/destroy behavior, data
   backfills, auth/permissions, or another workflow where a human operator needs
   post-merge, pre-apply, retry, fallback, or "do not run this yet" guidance.
-  Use the pattern from PRs such as #4490 and #4684: exact safe actions,
+  Include exact safe actions,
   intentional non-actions, fallback/rollback path, provider or UI-only evidence
   boundaries, state or run evidence required, and gates that must pass before
   the next operation. Omit the section for ordinary changes where Risks,
@@ -304,8 +304,8 @@ Guidance:
   IDs unless the user explicitly asked the PR body to discuss a commit.
 - Render Jira references as Markdown links every time they appear in the PR
   body, including inline motivation text and the footer. Use
-  `[DEMO-1234](https://jira.example.com/browse/DEMO-1234)`, not plain
-  `DEMO-1234` and not a bare Jira URL.
+  `[PROJ-123](https://jira.example.com/browse/PROJ-123)`, not plain
+  `PROJ-123` and not a bare Jira URL.
 - Keep the footer label exactly `**Link to Jira issue:**` when the linked
   tracker is Jira. Do not rename it to `Github issue`, `GitHub issue`, or a
   generic issue label for Jira-backed work.

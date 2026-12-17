@@ -6,7 +6,7 @@ tags:
   - trigger
   - positive
 inputs:
-  prompt: "Claude Code setup hard-stopped because Enterprise login or the headless smoke failed. Give me the macOS or Linux manual recovery workflow without printing my token."
+  prompt: "Claude Code setup hard-stopped because account login or the headless smoke failed. Give me the macOS or Linux manual recovery workflow without printing my token."
 expected:
   should_trigger: true
 graders:

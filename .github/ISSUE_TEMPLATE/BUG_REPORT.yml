@@ -1,0 +1,102 @@
+name: Bug Report
+description: File a bug report
+title: "[Bug]: "
+labels: ["type:bug"]
+# Optional: route new reports once the adopting repository has chosen owners.
+# projects: ["OWNER/PROJECT_NUMBER"]
+# assignees:
+#   - OWNER_LOGIN
+body:
+  - type: input
+    id: reporter_contact
+    attributes:
+      label: Reporter Contact Details
+      description: How can we get in touch with you if we need more info?
+      placeholder: ex. email@example.com
+    validations:
+      required: true
+      
+  - type: input
+    id: affected_account
+    attributes:
+      label: Affected Account
+      description: Which account is affected? Use a non-sensitive account or user ID.
+      placeholder: ex. user-123
+    validations:
+      required: false
+      
+  - type: dropdown
+    id: severity
+    attributes:
+      label: What is the level of impact of this issue?  
+      options:
+        - Critical
+        - High
+        - Medium
+        - Low
+    validations:
+      required: true
+      
+  - type: textarea
+    attributes:
+      label: Current Behavior
+      description: A concise description of what you're experiencing.
+    validations:
+      required: true
+      
+  - type: textarea
+    attributes:
+      label: Expected Behavior
+      description: A concise description of what you expected to happen.
+    validations:
+      required: true
+      
+  - type: textarea
+    attributes:
+      label: Steps To Reproduce
+      description: Steps to reproduce the behavior.
+    validations:
+      required: false
+      
+  - type: dropdown
+    id: OS
+    attributes:
+      label: Which Operating System are you using? 
+      multiple: true
+      options:
+        - Windows
+        - MacOS
+        - ChromeOS
+        - Android
+        - iOS
+        - N/A
+    validations:
+      required: false
+      
+  - type: dropdown
+    id: browsers
+    attributes:
+      label: What browsers are you seeing the problem on?
+      multiple: true
+      options:
+        - Firefox
+        - Chrome
+        - Safari
+        - Microsoft Edge
+        - N/A
+    validations:
+      required: false
+      
+  - type: textarea
+    attributes:
+      label: Can you provide a screenshot or video that illustrates the issue? Visuals often help in understanding the problem.
+      description: You can attach images or log files by clicking this area to highlight it and then dragging files in.
+    validations:
+      required: false
+      
+  - type: textarea
+    id: logs
+    attributes:
+      label: Relevant log output
+      description: Please copy and paste any relevant log output. This will be automatically formatted into code, so no need for backticks.
+      render: shell

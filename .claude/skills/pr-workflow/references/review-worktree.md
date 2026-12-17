@@ -109,7 +109,7 @@ task from explanation to execution.
 
 Explanation-only requests suppress those side effects only; they do not waive
 mandatory instruction reads. Read boundary: open only the identity and routing
-bootstrap below (`CLAUDE.md`, `AGENTS.md`, `repo.md`,
+bootstrap below (`CLAUDE.md` when present, `AGENTS.md`, `repo.md`,
 `work-orchestration`, and this skill) plus `.claude/agents/reviewer.md`.
 Do not open execution companion references such as comments-read, ci-read,
 worktree readiness, `reviewer`, reviewer lenses, or the packet-format
@@ -143,7 +143,7 @@ and blocker before making any governed tool calls.
 
 ### Identity and routing bootstrap (read first, in this order)
 
-1. `CLAUDE.md`
+1. `CLAUDE.md` (when present)
 2. `AGENTS.md`
 3. `repo.md`
 4. `work-orchestration` — classify the request with the work schema
@@ -154,7 +154,7 @@ and blocker before making any governed tool calls.
 5. This skill (`review-worktree.md`)
 
 This PR review lane intentionally requires a live root-instruction reread even
-though `CLAUDE.md` imports `AGENTS.md` and is loaded by default in this
+when `CLAUDE.md` is present, imports `AGENTS.md`, and is loaded by default in this
 runtime. These reads are mandatory and ordered, not optional background. Reading
 a routing file means opening the live file with the file tool: pasted prompt
 content, injected system context, auto-loaded overlays, summaries, memory, and
@@ -177,7 +177,7 @@ packet.
 - `github-workflow` `references/gh-auth-session.md` when `gh` auth or API fallback is needed.
 - `references/comments-read.md` when existing review threads matter.
 - `references/ci-read.md` when fetching or reporting PR statuses, check runs,
-  or CI state. For example-app GitHub Actions CI, use that skill's
+  or CI state. For project GitHub Actions CI, use that skill's
   head-pinned workflow-run path first instead of starting with restricted
   status-rollup or check-run APIs.
 

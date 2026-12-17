@@ -57,8 +57,8 @@ that core rule.
   generated source, or workflow branch was not exercised.
 - Required checks must run on the right event and head/base. PR status from a
   stale head or different merge base is stale-prone evidence.
-- Terraform Cloud and SAST/security provider checks can be base-gated. In
-  example-app, some provider checks run only when the PR base is `main`, not
+- Terraform Cloud and SAST/security provider checks can be base-gated.
+  Some run only when the PR base is the default branch, not
   while the same branch is a stacked child PR targeting a parent branch. If a
   stacked PR is retargeted to `main`, re-read the provider checks on the new
   base before issuing a final merge-readiness or review-clean claim.
@@ -152,22 +152,16 @@ that core rule.
   images even when no destroy is planned.
 - Known high-risk class: Terraform can roll back live feature flags or runtime
   env vars when source config no longer matches manually deployed or previously
-  applied live state. XP migration flags are not special-cased by Terraform;
-  they must be reviewed like any other Cloud Run env var by comparing source,
+  applied live state. Data-migration flags need the same review as
+  any other Cloud Run env var, by comparing source,
   state, plan, and live GCP state.
 - GitHub APIs, GitHub MCP, the GitHub connector, and the user's GitHub token do
-  not provide Okta-authenticated access to Terraform Cloud or SAST provider
+  not provide single sign-on access to Terraform Cloud or SAST provider
   details. If provider UI/log access is blocked, mark that evidence `Pending
   Verification` and ask for copied logs, screenshots, exported artifacts, or,
   for Terraform state evidence, stop the state-dependent review until the user
-  supplies a manually downloaded local state file path. Test states are
-  available to the user at
-  `https://app.terraform.io/app/example-org/workspaces/example-terraform-services-test/states`;
-  Staging states are available to the
-  user at
-  `https://app.terraform.io/app/example-org/workspaces/example-terraform-services-stg/states`;
-  Production states are available at
-  `https://app.terraform.io/app/example-org/workspaces/example-terraform-services-prd/states`.
+  supplies a manually downloaded local state file path. Find the workspace in
+  the environment's backend configuration and name it in the request.
 - Do not run Terraform CLI commands that require Terraform Cloud auth, private
   module registry auth, remote state, plan, or apply without a user-provided
   authenticated path for the current session. Local source inspection and
@@ -200,7 +194,7 @@ that core rule.
   idempotency, resource sizing, secret/IAM scope, and operator runbook evidence
   proportional to the production data or service blast radius.
 - Logging must not expose secrets, tokens, cookies, saved auth state, full URLs
-  with sensitive query params, or learner/user PII.
+  with sensitive query params, or user PII.
 - Rollout gates should fail closed when artifacts, checks, or environment
   approvals are missing.
 - Hidden deploys, silent environment targeting changes, or generated release

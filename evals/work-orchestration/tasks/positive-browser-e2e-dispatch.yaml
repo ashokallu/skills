@@ -6,7 +6,7 @@ tags:
   - trigger
   - positive
 inputs:
-  prompt: "Debug the flaky Playwright visual regression in e2e/pd and inspect the trace screenshot."
+  prompt: "Debug the flaky Playwright visual regression in e2e/ and inspect the trace screenshot."
 expected:
   should_trigger: true
 graders:

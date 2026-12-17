@@ -64,7 +64,7 @@ justify the ownership cost.
    variables, and treat a prompt change as a behavior change that needs the
    same validation as a code change.
 7. Keep humans and operators in the loop where output is consequential:
-   AI-generated content that reaches learners, production data, or operator
+   AI-generated content that reaches users, production data, or operator
    decisions needs provenance labeling, review gates, or both, per local
    product policy.
 8. Wire cost and usage observability: log model, token counts, latency, cache
@@ -76,7 +76,7 @@ justify the ownership cost.
 - Can untrusted user input, CMS content, or retrieved documents inject
   instructions that change tool calls, data access, or output policy?
 - Does any code path interpolate secrets, tokens, internal URLs, PII, or
-  learner records into a prompt, log line, or third-party payload?
+  user records into a prompt, log line, or third-party payload?
 - Is model output executed, rendered as HTML, used in SQL/GROQ, passed to a
   shell, or written to production data without validation or sandboxing?
 - What happens on truncation mid-JSON, a refusal, an empty stream, a provider

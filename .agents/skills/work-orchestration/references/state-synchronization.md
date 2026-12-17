@@ -61,7 +61,7 @@ State synchronization does not silently repair state.
 - A fetch may be used only as an explicit bounded refresh when current
   instructions permit both the remote read and local ref write and it cannot
   overwrite local work. Do not describe fetch as a purely read-only operation.
-- Merging into `local-dev-reference`, rebasing, resetting, committing a sync,
+- Merging into an integration branch, rebasing, resetting, committing a sync,
   pushing, editing PR metadata, or changing an external resource is a separate
   `worktree-readiness`, publication, or specialist phase with explicit
   authorization.

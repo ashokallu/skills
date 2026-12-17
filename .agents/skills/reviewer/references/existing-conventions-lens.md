@@ -6,7 +6,7 @@ Last verified: 2026-07-14 (bounded same-class convention review)
 # Existing Conventions Lens
 
 Use this lens to decide whether changed implementation fits the best current
-example-app standard for the same problem class or creates a material second
+repository standard for the same problem class or creates a material second
 way to do the same job.
 
 ## Selection Law

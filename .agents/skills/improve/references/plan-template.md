@@ -14,7 +14,7 @@ Three properties make a plan executable by a weaker model:
 3. **Hard boundaries and escape hatches** — explicit out-of-scope list, and "STOP and report" conditions instead of letting the model improvise when reality doesn't match the plan.
 
 File naming: `<plan_root>/NNN-short-slug.md`, numbered in recommended
-execution order. For example-app, the durable root is `advisor-plans/`.
+execution order. The default durable root is `advisor-plans/`.
 
 ---
 

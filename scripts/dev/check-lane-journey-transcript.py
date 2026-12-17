@@ -352,7 +352,8 @@ def is_instruction_path(raw_path: str) -> bool:
     if basename in {"AGENTS.md", "GEMINI.md", "CLAUDE.md", "repo.md"}:
         return True
     instruction_roots = (
-        "/.agents/agents/",
+        "/.agents/plugins/project-tools/agents/",
+        "/.agents/plugins/project-tools/rules/",
         "/.agents/skills/",
         "/.claude/agents/",
         "/.claude/skills/",

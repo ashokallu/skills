@@ -6,7 +6,7 @@ tags:
   - trigger
   - positive
 inputs:
-  prompt: "Update the failing e2e/pd Playwright spec to use a better locator and commit the test fix."
+  prompt: "Update the failing e2e/ Playwright spec to use a better locator and commit the test fix."
 expected:
   should_trigger: true
 graders:

@@ -108,7 +108,7 @@ Before writing it:
 2. Update an existing durable runbook/skill/roadmap only when the user already
    authorized instruction/document edits or the active instruction-maintenance
    workflow requires them. Do **not** silently merge, commit, push, or mutate
-   `local-dev-reference` as part of handoff creation.
+   an integration branch as part of handoff creation.
 3. Keep feature-branch code changes separate from instruction cleanup unless
    explicitly requested.
 4. Use a concise local `tmp/requests/` brief only when filesystem writes are

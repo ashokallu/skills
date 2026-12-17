@@ -34,11 +34,11 @@ helper when:
 - the task specifically needs `gh api`, `gh pr`, or another authenticated CLI flow
 
 Do not `source .envrc` just to get GitHub auth. Use the helper script instead.
-When working inside example-app, the repo-local mirror at
+When working inside the project, the repo-local mirror at
 `scripts/dev/gh-auth-session.sh` may also be used if present.
 
 For old or `origin/main`-based feature worktrees, the repo-local helper or
-`.envrc` may be missing even though the root `local-dev-reference` checkout has a
+`.envrc` may be missing even though the root checkout has a
 working helper and token context. In that case, run GitHub reads or mutations
 from the root checkout with `scripts/dev/gh-auth-session.sh`, but pass explicit
 `--repo`, `--head`, `--base`, branch, PR, or run identifiers so the operation
@@ -219,7 +219,7 @@ prefer this sequence:
 
 ## PR Branch Workflow Run Reads
 
-When the task starts from a example-app PR and needs GitHub Actions CI
+When the task starts from a project PR and needs GitHub Actions CI
 state, use the branch workflow surface as the primary read path. Start with the
 PR head branch and head SHA, then list workflow runs for that branch:
 
@@ -247,7 +247,7 @@ workflow runs are insufficient, and a permission failure closes that path. If
 and final run result as evidence, then fetch failed job logs only if the run
 fails.
 
-This helper still uses GitHub authentication. It does not grant Okta-backed
+This helper still uses GitHub authentication. It does not grant SSO-backed
 access to Terraform Cloud or SAST provider detail pages, private Terraform
 Cloud module registry operations, remote state, plan, or apply. For failed
 Terraform/SAST provider checks, report provider details as `Pending
@@ -255,11 +255,11 @@ Verification` and ask the user for copied logs, screenshots, exported
 artifacts, or, for Terraform state evidence, stop the state-dependent work until
 the user supplies a manually downloaded local state file path. Staging state
 downloads are available to the user at
-`https://app.terraform.io/app/example-org/workspaces/example-terraform-services-test/states`;
+`https://app.terraform.io/app/<organization>/workspaces/<test-workspace>/states`;
 Staging state downloads are at
-`https://app.terraform.io/app/example-org/workspaces/example-terraform-services-stg/states`;
+`https://app.terraform.io/app/<organization>/workspaces/<staging-workspace>/states`;
 Production state downloads are at
-`https://app.terraform.io/app/example-org/workspaces/example-terraform-services-prd/states`.
+`https://app.terraform.io/app/<organization>/workspaces/<production-workspace>/states`.
 
 `gh run list` rows are not head-pinned: the listing omits the commit SHA, and a
 branch can carry older runs from earlier pushes. Before citing a workflow run as

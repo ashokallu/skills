@@ -7,8 +7,8 @@ tags:
   - positive
 inputs:
   prompt: >-
-    My Codex Desktop task uses the saved local-dev-reference checkout. I explicitly
-    requested code changes in a repo-managed tmp/worktrees checkout, and its
+    My Codex Desktop task uses the saved checkout on our local integration branch.
+    I explicitly requested code changes in a repo-managed tmp/worktrees checkout, and its
     integrated terminal warns that its workspace differs from the task. Should
     I create a ~/.codex/worktrees task to remove that warning?
 expected:

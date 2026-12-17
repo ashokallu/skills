@@ -45,7 +45,7 @@ PR-body claims about dashboard continuity.
 - Is the event tracked at the moment of truth — server-acknowledged success —
   or does an optimistic click get read downstream as a conversion?
 - Do properties carry PII, tokens, emails, free-text user input, raw URLs
-  with credentials, or learner data beyond policy?
+  with credentials, or user data beyond policy?
 - Is dispatch gated on consent state everywhere the event can fire, including
   server-side paths?
 - Can a tracking failure or slow analytics endpoint block, delay, or error

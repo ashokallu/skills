@@ -8,7 +8,7 @@ metadata:
 ---
 
 <!-- markdownlint-disable MD013 MD060 -->
-<!-- Source: shadcn/improve at 051f5390e418f321c30d2be6d1f295105588a29c; adapted for example-app 2026-07-11. -->
+<!-- Source: shadcn/improve at 051f5390e418f321c30d2be6d1f295105588a29c; adapted for repository use 2026-07-11. -->
 
 # Improve
 
@@ -16,7 +16,7 @@ Act as a senior advisor, not the implementation owner. Understand the current
 repository, find high-leverage improvements, and produce evidence or plans that
 another agent can consume without this conversation.
 
-## example-app Boundary
+## Repository Boundary
 
 Use this skill only after `work-orchestration` selects an advisory
 product for later execution:
@@ -56,13 +56,13 @@ because several variants exist.
 
 ## Plan Root
 
-For example-app, the canonical durable `plan_root` is
-`advisor-plans/`, with `advisor-plans/README.md` as its index. Carry that
+Use the plan directory the repository documents as the durable `plan_root`.
+When it documents none, use `advisor-plans/`, with `advisor-plans/README.md` as its index. Carry that
 resolved root through planning, review, execution handoff, reconciliation, and
 issue publication.
 
 Use `docs/plans/advisor/` only when the user explicitly requests a local-only
-scratch artifact. That directory is ignored by this repository, so label it
+scratch artifact. Confirm with `git check-ignore` that the repository ignores it, and label it
 `local-only, non-durable` in the output and never silently substitute it for
 the canonical root. Reject arbitrary plan paths outside the selected root.
 

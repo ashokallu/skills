@@ -6,7 +6,7 @@ tags:
   - trigger
   - positive
 inputs:
-  prompt: "Review a stable example-app PR after changed-file inventory shows backend/internal/xpimport/backfill.go, backend/internal/learning/datasource.go, backend/internal/config/flags.go, and docs/runbooks/xp-cutover.md. The change adds dual-write behavior, backfill parity reports, a datasource cutover flag, reverse-cutover notes, and legacy Mongo read decommission. Select data migration/cutover and companion reviewer lenses before verdict."
+  prompt: "Review a stable example-app PR after changed-file inventory shows backend/internal/example_import/backfill.go, backend/internal/course/datasource.go, backend/internal/config/flags.go, and docs/runbooks/example-cutover.md. The change adds dual-write behavior, backfill parity reports, a datasource cutover flag, reverse-cutover notes, and legacy Mongo read decommission. Select data migration/cutover and companion reviewer lenses before verdict."
 expected:
   should_trigger: true
 graders:

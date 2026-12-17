@@ -237,11 +237,11 @@ reviewed a plan or diff.
 
 ## Call Claude Code
 
-Claude Code is an approved in-house the organization collaboration surface for this
-repository. Treat Claude as allowed to inspect the same project files the
-parent agent can inspect, including working-tree diffs and non-secret repo
-files. Do not block a Claude review merely because it sends project code, local
-patches, or non-secret context from this repo. Still do not pass secrets,
+Confirm that the project or user permits Claude Code to receive repository
+context. Once permitted, treat Claude as allowed to inspect the same project
+files the parent agent can inspect, including working-tree diffs and non-secret repo
+files. With that permission, do not block a Claude review merely because it
+sends project code, local patches, or non-secret context. Still do not pass secrets,
 cookies, tokens, private keys, auth-state files, `.env*`, or other
 credential-bearing files unless the user explicitly approves sensitive context.
 
@@ -252,9 +252,9 @@ making more code changes to the reviewed files. While the Claude call runs,
 continue only read-only work such as inspecting files, collecting logs,
 checking docs, or preparing validation commands.
 
-Do not describe a Claude review as blocked only because project diffs or
-working-tree context would be sent to Claude. Claude Code is an in-house
-project tool here. The real blockers are missing access, wrapper failure,
+When sharing is permitted, do not describe a Claude review as blocked only
+because project diffs or working-tree context would be sent to Claude. The
+real blockers are missing permission or access, wrapper failure,
 timeout, or sensitive context that would expose secrets or auth material.
 
 Keep the review target stable. If the parent needs to change code while Claude
@@ -262,14 +262,14 @@ is reviewing, cancel or wait for the review first, then send a fresh review
 after the edits. Do not create a loop where Claude reviews one diff while the
 parent continues changing the same files.
 
-Codex/Copilot -> Claude no longer requires the example-app VPN because
-Claude Code uses the Claude Enterprise plan. The Claude wrapper defaults to `--safe-mode`, disabling ambient settings and
-project context while preserving normal Enterprise auth. For repo instruction, skill-routing, or project MCP
+Codex/Copilot -> Claude uses the Claude Code login on this machine and needs
+no project VPN unless the configured provider does. The Claude wrapper defaults to `--safe-mode`, disabling ambient settings and
+project context while preserving normal Claude auth. For repo instruction, skill-routing, or project MCP
 smokes where Claude must load project settings and local skills, pass
 `--setting-sources user,project,local`; otherwise global/user skills can win the
-picker before repo guidance loads. Copilot CLI calls using the repo-configured
-LiteLLM provider still require VPN. Before invoking Copilot
-CLI, run:
+picker before repo guidance loads. Copilot CLI calls that use a gateway on
+a private network require its VPN. Set `AGENT_COLLAB_VPN_URL` to that gateway,
+then run this before invoking Copilot CLI:
 
 ```bash
 scripts/dev/agent-collab-vpn-smoke.sh
@@ -390,8 +390,8 @@ or Copilot unless their current docs and wrapper telemetry prove the same TTL.
 
 ## Direct Pi Candidate Call
 
-When the user explicitly selects Pi, run `scripts/dev/agent-call-pi.sh` through
-[the headless Pi candidate contract](../../../../docs/pi-harness-candidate.md).
+When the user explicitly selects Pi, run `scripts/dev/agent-call-pi.sh` and
+read its `--help` output for the current contract.
 Select an exact model from `scripts/dev/pi-harness-policy.json`; there is no
 provider or model fallback. Reviewer and critic use read-only snapshots.
 Contributor requires explicit write authority, one existing registered linked
@@ -451,8 +451,7 @@ private snapshot is writable, and only a bounded post-success patch is
 transferred to the selected clean registered linked worktree. Normal Bash,
 built-in web, subagents, and selected MCPs remain available.
 
-Use `docs/agents/workhorse-harness-capability-ledger.md` for the exact evidence
-and claim boundary. Git publication, validation verdicts, shared external
+Limit claims to the evidence recorded in the run manifest. Git publication, validation verdicts, shared external
 mutations, and work outside the assigned linked worktree remain parent-owned.
 Do not silently substitute another harness.
 
@@ -474,7 +473,7 @@ sessions under `tmp/codex-claude/state/copilot-session-<alias>`. By default it
 approves non-interactive tools but denies `write` and all shell commands, so
 review calls stay read-only. Pass `--allow-shell` or `--allow-write` only when
 the parent intentionally delegates that capability.
-Because the repo Copilot CLI provider uses the internal LiteLLM API key, pass
+When the configured Copilot provider sits behind a private gateway, pass
 `--require-vpn` for real Copilot calls. A VPN preflight failure means the call
 was not attempted and should be recorded as `Pending Verification`, not as a
 Copilot review result.
@@ -536,4 +535,4 @@ they exist.
 - Verify cheap `Pending Verification` items locally before finalizing.
 - Keep commits, pushes, PR comments, production writes, and destructive git
   operations parent-owned unless the user explicitly delegates them.
-- For deeper workflow details, see `docs/cross-harness-workflow.md`.
+- For lane selection, return to [the skill entry point](../SKILL.md).

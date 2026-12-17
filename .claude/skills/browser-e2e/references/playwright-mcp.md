@@ -13,7 +13,7 @@ verify which build serves the browser.
 
 Use this skill when Claude Code has access to browser automation through
 Playwright MCP, Chrome DevTools MCP, or an equivalent native browser tool and
-you need a deterministic authenticated session for local example-app work.
+you need a deterministic authenticated session for local application work.
 
 The deterministic rule is:
 
@@ -23,7 +23,7 @@ The deterministic rule is:
    session
 
 Use `:8443` only as a legacy fallback when explicitly debugging the old
-connect-backed surface.
+auth-backend surface.
 
 ## Tool Portability
 
@@ -46,8 +46,8 @@ acceptable when they can prove the same auth checks.
 - **Start local auth on `:4443` first.**
 - **Always prove the session with `:4444/api/users/me` before trusting the UI.**
 - **Use `:8443` only when intentionally reproducing legacy local-auth behavior.**
-- **Prefer credentials from staging-backed `e2e/pd/.auth` runs.**
-- **Only create a fresh Genesis user through the staging bootstrap path in `e2e/pd`.**
+- **Prefer credentials from staging-backed `e2e/.auth` runs.**
+- **Only create a fresh auth user through the staging bootstrap path in `e2e`.**
 - Prefer the **same Playwright MCP page/context** for login, auth probe, and navigation.
 - Do not treat a visible avatar by itself as proof of auth.
 - Do not paste passwords, cookies, or tokens into chat.
@@ -56,7 +56,7 @@ acceptable when they can prove the same auth checks.
 
 Best source — use `Read` or `Bash` (not browser tools) to access these files:
 
-- inspect `e2e/pd/.auth/run-*/meta/run-meta.json`
+- inspect `e2e/.auth/run-*/meta/run-meta.json`
 - prefer a run where `baseURL` is `https://app.staging.example.com`
 - prefer a run where `env` is `stg`
 - then read that run's `users/worker-0.json`
@@ -64,13 +64,13 @@ Best source — use `Read` or `Bash` (not browser tools) to access these files:
 If no valid staging-backed run exists:
 
 ```bash
-cd e2e/pd && npm run tests:stg-auth-bootstrap
+cd e2e && npm run tests:stg-auth-bootstrap
 ```
 
 If you also need refreshed local auth artifacts:
 
 ```bash
-cd e2e/pd && npm run tests:local-auth-bootstrap
+cd e2e && npm run tests:local-auth-bootstrap
 ```
 
 ## Claude-specific secret handling
@@ -103,8 +103,8 @@ Safe pattern:
 Use the `Read` tool (or `Bash` for glob patterns) — not browser tools:
 
 ```
-Read: e2e/pd/.auth/run-<id>/meta/run-meta.json   → confirm baseURL + env = stg
-Read: e2e/pd/.auth/run-<id>/users/worker-0.json   → email + password
+Read: e2e/.auth/run-<id>/meta/run-meta.json   → confirm baseURL + env = stg
+Read: e2e/.auth/run-<id>/users/worker-0.json   → email + password
 ```
 
 ### 2. Open the local app origin
@@ -115,7 +115,7 @@ Navigate:
 browser navigate → https://app.local.example.com:4443/
 ```
 
-Use `:8443` only when the task is explicitly about legacy connect-backed auth
+Use `:8443` only when the task is explicitly about legacy auth
 behavior.
 
 ### 3. Dismiss blockers
@@ -123,9 +123,9 @@ behavior.
 The page may present concurrent blockers:
 
 1. A welcome modal/backdrop — contains a visible `Dismiss` button
-2. A OneTrust cookie banner — contains `Reject All` / `Accept All Cookies`
+2. A consent-manager cookie banner — contains `Reject All` / `Accept All Cookies`
 
-Both appeared at the same time in the live run. Dismiss them in sequence before
+Both can appear at the same time. Dismiss them in sequence before
 clicking `Sign in` — either one can intercept the click.
 
 ```
@@ -136,7 +136,7 @@ browser click     → Reject All button (cookie banner), if present
 browser snapshot  → confirm page ready, Sign in button interactive
 ```
 
-### 4. Open the Genesis login dialog
+### 4. Open the login dialog
 
 ```
 browser click → Sign in button on :4443
@@ -144,7 +144,7 @@ browser snapshot → fresh snapshot after iframe loads
 ```
 
 If the snapshot exposes iframe controls directly, use them. Otherwise use
-page-context JavaScript to locate the Genesis iframe.
+page-context JavaScript to locate the identity-provider iframe.
 
 ### 5. Submit login without surfacing credentials in logs
 
@@ -163,9 +163,9 @@ const creds = await page.evaluate(async () => {
 
 const loginFrame = page
     .frames()
-    .find((f) => f.url().includes("id.staging.example.com/en/conversations/"));
+    .find((f) => f.url().includes("id.staging.example.com/"));
 
-if (!loginFrame) throw new Error("Genesis login frame not found on :4443");
+if (!loginFrame) throw new Error("Login frame not found on :4443");
 
 await loginFrame.getByRole("textbox", { name: /email/i }).fill(creds.email);
 await loginFrame
@@ -183,8 +183,8 @@ await loginFrame.getByRole("button", { name: /^sign in$/i }).click();
 Observed branches:
 
 - direct return to `:4443` or `:4443/?signup=true`
-- verified on 2026-03-19: redirect to the organization ID updated-terms interstitial at
-  `https://id.staging.example.com/en/conversations/...`
+- redirect to an identity-provider updated-terms interstitial at
+  `https://id.staging.example.com/...`
 
 If the updated-terms page appears:
 
@@ -222,7 +222,7 @@ browser snapshot → confirm authenticated UI
 
 Strong authenticated signals:
 
-- `My Learning` links to `/u/<user-id>`
+- `My Workspace` links to `/u/<user-id>`
 - user menu shows `Settings`
 - user menu shows `Sign out`
 
@@ -231,8 +231,9 @@ Strong authenticated signals:
 Before starting browser work, confirm the stack is up:
 
 ```bash
-docker compose -f docker-compose.dev.connect.yml ps
-docker compose -f <connect-backend-root>/docker/docker-compose-development.yml ps
+docker compose -f docker-compose.dev.yml ps
+: "${AUTH_BACKEND_ROOT:?set to the auth backend checkout}"
+docker compose -f "$AUTH_BACKEND_ROOT/docker-compose.dev.yml" ps
 curl -fsS https://app.local.example.com:4443/ >/dev/null
 curl -fsS https://app.local.example.com:4444/api/health-check >/dev/null
 ```
@@ -245,7 +246,7 @@ curl -fsS https://app.local.example.com:4444/api/health-check >/dev/null
 - passing raw passwords to `browser_fill_form`, `browser_type`, or inline snippets
 - treating `browser_run_code` as a full Node runtime (`require` and `process` are absent)
 - trusting auth because the page looks logged in without the `:4444` probe
-- accepting the organization legal terms without explicit user approval
+- accepting legal terms without explicit user approval
 
 ## Troubleshooting
 
@@ -261,7 +262,7 @@ curl -fsS https://app.local.example.com:4444/api/health-check >/dev/null
 - Repeat the `:4443` login flow in the same page/context
 - Re-run the auth probe from the same page/context
 
-### Cookie banner intercepts `Accept` on the organization ID terms page
+### Cookie banner intercepts `Accept` on the identity-provider terms page
 
 - Take a fresh `browser_snapshot` to find the cookie banner dismiss control
 - Click it first, then retry `Accept`
@@ -277,10 +278,10 @@ curl -fsS https://app.local.example.com:4444/api/health-check >/dev/null
 
 Done only when all of these are true:
 
-- credential source checked in `e2e/pd/.auth/run-*/meta/run-meta.json`
+- credential source checked in `e2e/.auth/run-*/meta/run-meta.json`
 - reused credentials came from a staging-backed run (`baseURL=https://app.staging.example.com`, `env=stg`)
 - login initiated on `:4443`
-- Genesis form submitted
+- login form submitted
 - any legal-consent interstitial was explicitly approved or reported as a blocker
 - `:4444/api/users/me` returned `200`
 - `:4443` showed authenticated UI in the same page/context
@@ -288,8 +289,8 @@ Done only when all of these are true:
 
 ## References
 
-- `docs/claude-playwright-mcp-auth.md` — companion doc with tool mapping rationale
-- `docs/vscode-integrated-browser-auth.md` — current local-auth workflow reference
-- `docs/playwright-mcp-auth.md` — historical Playwright MCP auth workflow doc
-- `e2e/pd/utils/legacyIframeLogin.ts` — iframe login utility (reference implementation)
-- `e2e/pd/docs/PLAYWRIGHT-AUTH-WORKFLOW.md` — e2e auth workflow docs
+- project docs for local auth and browser tooling, when the checkout provides them
+- the E2E project's login helper and auth bootstrap script, as the reference
+  implementation
+- [Playwright CLI overlay](playwright-cli-overlay.md) for shared routing, TLS,
+  and storage-state guidance

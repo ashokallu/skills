@@ -122,7 +122,7 @@ Read-only constraints:
 
 The registered MCP `explain` tool is suitable for simple find or aggregation
 plans, but it may not expose every query option needed to reproduce application
-queries exactly. For example, the XP import smoke preflight uses projection,
+queries exactly. For example, an import smoke preflight may use projection,
 `sort({userId: 1})`, and `hint({userId: 1})` together. Do not conclude that
 the real smoke query will `COLLSCAN` from an MCP explain call that omitted the
 sort or hint.
@@ -135,7 +135,7 @@ switch to the repo MCP/wrapper or compatible driver instead of retrying it.
 
 ## Large Query Safety
 
-For staging audits against dense collections such as `app_experience`, keep
+For staging audits against dense collections such as `app_records`, keep
 queries bounded and index-aware:
 
 - Add a small `limit` or `batchSize` for exploratory reads before widening.
@@ -161,7 +161,7 @@ documents.
 printf '%s\n' \
   '{"jsonrpc":"2.0","id":1,"method":"initialize","params":{}}' \
   '{"jsonrpc":"2.0","method":"notifications/initialized","params":{}}' \
-  '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"count","arguments":{"database":"mp","collection":"app_experience","filter":{}}}}' |
+  '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"count","arguments":{"database":"legacy","collection":"app_records","filter":{}}}}' |
   timeout 25s zsh -lc 'set -a; source .envrc >/dev/null 2>&1; set +a; bash ./scripts/dev/app_stg_mongo_readonly_mcp.sh'
 ```
 

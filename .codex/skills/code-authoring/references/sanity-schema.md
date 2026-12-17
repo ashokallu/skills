@@ -1,51 +1,55 @@
 <!-- markdownlint-disable MD013 -->
-<!-- Last verified: 2026-06-29 -->
+<!-- Last verified: 2026-12-17 -->
 
 # Sanity Schema Lane
 
 ## Scope
 
-example-app is a consumer of Sanity CMS. The schema definitions and Sanity Studio live elsewhere. This skill covers the patterns this repo uses to query, cache, and react to Sanity content. It does not cover authoring Sanity schemas.
+Use this lane when the checkout queries, caches, or reacts to content from Sanity CMS. Schema definitions and Sanity Studio may live in another repository, so first find which side of that boundary the task touches. This lane covers the consumer side. Schema authoring follows the Studio repository's own instructions.
 
-Three surfaces touch Sanity:
+Three surfaces usually touch Sanity:
 
-1. Go backend - `backend/internal/shared/sanity/` and `backend/internal/content/cms_sanity*.go`
-2. Next.js frontend - `app/data/sanity/`, `app/api/cmsRequester.ts`, and `app/utils/sanity/`
-3. Webhook flow - Sanity notifies backend on content change and the backend flushes CMS plus ETag caches
+1. Backend - a shared client package plus the content datasource and query definitions
+2. Frontend - query fragments, a CMS requester, and image or rendering helpers
+3. Webhook flow - Sanity notifies the backend on a content change and the backend flushes CMS and HTTP caches
+
+Map each surface before editing:
+
+```bash
+rg -n -i "sanity|groq" --glob '!node_modules' -l
+```
 
 ## The client
 
-`backend/internal/shared/sanity/sanity.go` exposes `Query`, `Create`, `CreateOrReplace`, `Update`, `Unset`, `DeleteByID`, `DeleteByQuery`, `RestoreToDate`, `UseCDN(ctx)`, `FlushCache(ctx)`, and `Close(ctx)`.
+Find the shared client and read its interface. Check for query, create, replace, patch, delete, cache flush, and CDN selection methods.
 
-Gotchas:
+Questions to answer from source:
 
-- `Query` returns `types.ErrNotFound` when Sanity returns `""` or `"null"`
-- There are dedicated rate-limited HTTP clients for mutations, queries, and CDN reads
-- A GROQ query over 1 second logs at warn level
+- What does a query return when Sanity answers with an empty string or `null`? Many wrappers map that to a not-found error.
+- Do mutations, queries, and CDN reads use separate rate-limited HTTP clients?
+- Is there a slow-query threshold that logs a warning?
 
 ## Cache-through behavior
 
-Wire order in `backend/services/api/main.go` is:
+Read the wiring at the service entry point. A common order is:
 
 ```text
-L1 in-memory (otter)
+L1 in-memory
   -> L2 Redis + HTTP
 ```
 
-Rules that matter:
+Rules to check:
 
-- Cache keys hash `query + sorted param keys + param values`
-- CDN use is blocked for 5 minutes after a cache flush, so `UseCDN(ctx)` silently falls back to the non-CDN client during that window
-- Cache errors are logged and swallowed
+- Cache keys cover the query, the sorted parameter keys, and the parameter values
+- CDN reads can return stale content after a flush. Find out whether the client bypasses the CDN for a window after each flush, and how long that window lasts
+- Find out whether cache errors are logged and swallowed, or returned to the caller
 
-## Sanity <-> Mongo ID translation
+## Legacy ID translation
 
-Some content was migrated from the legacy Mongo store to Sanity. Requests still arrive with Mongo IDs in URLs, but Sanity needs Sanity IDs.
+When content moved from another store into Sanity, requests may still arrive with legacy IDs while Sanity needs its own document IDs.
 
-- Translator: `backend/internal/content/datasource.go :: (DataSource).SanityIDByMongoID`
-- Consumer: `backend/internal/content/controller.go :: (Controller).ContentQuery`
-
-When adding a new CMS-backed endpoint that identifies content by Mongo ID, route through `SanityIDByMongoID`. Do not rebuild the translation inline.
+- Find the existing translator and its callers before adding an endpoint that identifies content by legacy ID
+- Route through that translator. Do not rebuild the translation inline
 
 ## GROQ query conventions
 
@@ -76,7 +80,7 @@ Query shape rules:
 
 ### Backend
 
-GROQ query strings live in `backend/internal/content/cms_sanity_queries.go`.
+Keep query strings in the module that already owns them.
 
 - Project only the fields you need
 - Use Sanity parameters like `$paramName`
@@ -85,51 +89,50 @@ GROQ query strings live in `backend/internal/content/cms_sanity_queries.go`.
 
 ### Frontend
 
-Frontend GROQ helpers live in `app/data/sanity/`.
-
-- Put new fragments in the right `data/sanity/*.ts` file
-- Type response shapes with Zod where the data flows into rendering
-- Use `app/utils/sanity/image-builder.ts` for image URLs
+- Put new fragments beside the existing fragments for that content type
+- Type response shapes with Zod, or the validator the project uses, where the data flows into rendering
+- Use the existing image URL builder for image assets
 
 ## Live Dataset Queries
 
 Use live GROQ queries when a review or migration decision depends on whether a
 document exists in a specific Sanity dataset. Do not infer target document IDs
-from Mongo alone.
+from a legacy store alone.
 
-Find the project and dataset from Terraform before querying:
+Find the project and dataset for the target environment from its current
+configuration or infrastructure source. Record them for the task as:
 
-- staging: `infrastructure/stg/main.tf` currently uses project `fuvbjjlp` and
-  dataset `app-staging`
-- production: `infrastructure/prd/main.tf` currently uses project `fuvbjjlp`
-  and dataset `app-production`
+```bash
+SANITY_PROJECT_ID=<project-id>
+SANITY_DATASET=<dataset>
+```
 
 Prefer the repository's configured Sanity client when writing application code.
 For one-off read-only verification from an agent shell, call the Sanity query
-API with a bearer token from the environment or Secret Manager without printing
+API with a bearer token from the environment or a secret manager without printing
 the token. Keep tokens out of command arguments, logs, PR comments, and docs;
 use stdin, environment variables scoped to the process, or a short script that
 sets the Authorization header internally.
 
-When checking Mongo-to-Sanity mappings, query the target document type by
-`mongoID` and project only the fields needed for evidence:
+When checking legacy-to-Sanity mappings, query the target document type by its
+legacy ID field and project only the fields needed for evidence:
 
 ```groq
-*[_type == "xp-category" && mongoID in $mongoIDs]{
+*[_type == "category" && legacyID in $legacyIDs]{
   _id,
   _type,
   title,
-  mongoID
+  legacyID
 }
 ```
 
-Treat unmatched source Mongo IDs as data findings, not automatic schema or
+Treat unmatched source IDs as data findings, not automatic schema or
 mapping bugs. They need a real target document in the queried dataset before
 code should map them to a Sanity ID.
 
 ## Mutations and Dataset Safety
 
-Repo work should prefer read-only Sanity checks. Any mutation, bulk patch,
+Prefer read-only Sanity checks. Any mutation, bulk patch,
 delete, restore, or schema/data migration needs explicit scope, environment,
 and rollback evidence before apply:
 
@@ -146,22 +149,22 @@ and rollback evidence before apply:
 
 ## Webhook flow
 
-Source of truth: `backend/internal/content/controller.go :: (Controller).SanityCMSWebhook`.
+Read the webhook handler before changing a cached endpoint. Check that it:
 
-1. Sanity signs the webhook payload with HMAC-SHA256
-2. The handler calls `c.cms.FlushCache(...)`
-3. The handler calls `c.cache.DeleteMatching(..., "etag.*")`
-4. Both must succeed or the cache goes stale
+1. Verifies the signature over the raw payload before acting on it
+2. Flushes the CMS cache
+3. Deletes the HTTP or ETag cache entries derived from CMS content
+4. Reports a failure when either flush fails, because a partial flush leaves stale content
 
-Do not add a new CMS-cached endpoint whose ETag key prefix is outside `etag.*`.
+Do not add a CMS-cached endpoint whose cache key prefix falls outside the pattern the webhook invalidates.
 
 ## Adding a CMS-backed endpoint
 
-1. Add the GROQ fragment to `backend/internal/content/cms_sanity_queries.go`
-2. Add orchestration in the controller and translate Mongo IDs if needed
-3. Register the route in `(*RESTService).RegisterRoutes`
+1. Add the GROQ fragment where the existing backend queries live
+2. Add orchestration in the controller and translate legacy IDs if needed
+3. Register the route through the existing route registration
 4. Add an endpoint test
-5. Confirm webhook invalidation still covers the ETag key
+5. Confirm webhook invalidation still covers the new cache key
 
 ## Anti-patterns
 
@@ -169,7 +172,7 @@ Do not add a new CMS-cached endpoint whose ETag key prefix is outside `etag.*`.
 - Interpolating user input into a GROQ string
 - Using `{...}` or unbounded list queries in production-facing GROQ
 - Exposing drafts through public-facing queries
-- Adding a cache key prefix that `SanityCMSWebhook` does not invalidate
+- Adding a cache key prefix that the webhook does not invalidate
 - Fetching CMS content inside a DB transaction
 - Using the CDN client immediately after a mutation or flush
 - Running Sanity mutations without dataset confirmation, dry-run or preview,
@@ -177,13 +180,11 @@ Do not add a new CMS-cached endpoint whose ETag key prefix is outside `etag.*`.
 
 ## References
 
-- `backend/internal/shared/sanity/sanity.go`
-- `backend/internal/shared/sanity/sanity_cache.go`
-- `backend/internal/shared/sanity/validator.go`
-- `backend/internal/content/cms_sanity.go`
-- `backend/internal/content/cms_sanity_queries.go`
-- `backend/internal/content/controller.go`
-- `backend/internal/content/rest_service.go`
-- `app/api/cmsRequester.ts`
-- `app/data/sanity/*.ts`
-- `app/utils/sanity/image-builder.ts`
+The roles below show a common layout. Locate the matching files in the current
+checkout before editing; do not reconstruct paths from memory.
+
+- shared Sanity client, cache, and validator package
+- content datasource, query definitions, and controller
+- route registration and REST service
+- frontend CMS requester, query fragments, and image URL builder
+- webhook handler that flushes CMS and HTTP caches

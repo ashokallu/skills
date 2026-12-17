@@ -39,13 +39,15 @@ Follow this sequence:
 
 ## Repo Conventions
 
+Read these from the checkout before editing. Typical signals:
+
 - Task runner: `.mise.toml`, names usually follow `<scope>:<action>` or
   `<scope>:<category>:<action>`.
-- Primary local compose file: `docker-compose.dev.connect.yml`.
-- Frontend package manager: Yarn v1 under `app/`.
-- Backend tooling: Go under `backend/`; generated code comes from source plus
+- Local compose file: find the one named by the task runner or setup docs, and
+  export it as `APP_COMPOSE_FILE` for the commands below.
+- Package managers: use the lockfile in each frontend, backend, and E2E root.
+- Generated code comes from source plus
   repo generators.
-- E2E package manager: npm under `e2e/pd/`.
 - Scripts should use `#!/usr/bin/env bash`, clear exit codes, timeouts where
   appropriate, and no hardcoded secrets.
 
@@ -55,7 +57,7 @@ Follow this sequence:
   when available.
 - New or modified task: run the task, or mark exact blocker and command
   `Pending Verification`.
-- Docker compose change: run `docker compose -f docker-compose.dev.connect.yml config`; start only the affected service when runtime proof is required, then clean up.
+- Docker compose change: run `docker compose -f "$APP_COMPOSE_FILE" config`; start only the affected service when runtime proof is required, then clean up.
 - Cross-stack workflow: run affected stack checks and compare with CI command
   references.
 - New dev tool integration: verify install/discovery path, usage command,
@@ -80,8 +82,8 @@ Follow this sequence:
 - Do not leave background processes running after validation.
 - Do not expose new ports, credentials, or local services without documenting
   purpose and scope.
-- Do not use bare `docker compose` when the intended target is the learn
-  local-dev compose file.
+- Do not use bare `docker compose` when the intended target is a
+  specific local-dev compose file.
 
 ## Output
 

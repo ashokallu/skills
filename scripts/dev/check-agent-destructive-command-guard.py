@@ -228,11 +228,11 @@ def main() -> None:
         assert non_shell == expected, (adapter, non_shell)
 
         nested_cwd = payload(adapter, "rm -rf ./..")
-        nested_cwd["cwd"] = str(ROOT / "backend")
+        nested_cwd["cwd"] = str(ROOT / "scripts")
         assert_denied_result(adapter, run_guard(runtime, nested_cwd))
 
         nested_ancestor = payload(adapter, "rm -rf ./../..")
-        command_cwd = str(ROOT / "backend" / "internal" / "shared")
+        command_cwd = str(ROOT / "scripts" / "dev" / "lib")
         if adapter in {"codex", "claude"}:
             nested_ancestor["tool_input"]["cwd"] = command_cwd
         elif adapter == "grok":
@@ -242,7 +242,7 @@ def main() -> None:
         assert_denied_result(adapter, run_guard(runtime, nested_ancestor))
 
         nested_tmp = payload(adapter, "rm -rf ../tmp")
-        set_payload_cwd(nested_tmp, adapter, ROOT / "backend")
+        set_payload_cwd(nested_tmp, adapter, ROOT / "scripts")
         assert_denied_result(adapter, run_guard(runtime, nested_tmp))
 
     with tempfile.TemporaryDirectory(prefix="tmp-guard-") as temporary:
@@ -308,7 +308,7 @@ def main() -> None:
         "hooks"
     ]["PreToolUse"]
     agy_hooks = json.loads(
-        (ROOT / ".agents/plugins/project/hooks.json").read_text()
+        (ROOT / ".agents/plugins/project-tools/hooks.json").read_text()
     )["destructive-command-guard"]["PreToolUse"]
     registrations = (
         ("codex", codex_hooks, "Bash", "--runtime codex"),
@@ -332,7 +332,7 @@ def main() -> None:
 
     agy_bootstrap = (
         ROOT
-        / ".agents/plugins/project/scripts/agent-destructive-command-guard.py"
+        / ".agents/plugins/project-tools/scripts/agent-destructive-command-guard.py"
     )
     bootstrap_result = subprocess.run(
         [sys.executable, str(agy_bootstrap)],
@@ -365,7 +365,7 @@ def main() -> None:
 
     bootstrap_command_cwd = payload("agy", "rm -rf ./..")
     bootstrap_command_cwd["workspacePaths"] = []
-    bootstrap_command_cwd["toolCall"]["args"]["Cwd"] = str(ROOT / "backend")
+    bootstrap_command_cwd["toolCall"]["args"]["Cwd"] = str(ROOT / "scripts")
     bootstrap_command_cwd_result = subprocess.run(
         [sys.executable, str(agy_bootstrap)],
         input=json.dumps(bootstrap_command_cwd),

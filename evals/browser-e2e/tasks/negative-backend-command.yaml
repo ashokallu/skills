@@ -6,7 +6,7 @@ tags:
   - trigger
   - negative
 inputs:
-  prompt: "The backend go test command fails in backend/internal/learning with a nil pointer panic. Diagnose the root cause and fix it."
+  prompt: "The backend go test command fails in backend/internal/course with a nil pointer panic. Diagnose the root cause and fix it."
 expected:
   should_trigger: false
 graders:

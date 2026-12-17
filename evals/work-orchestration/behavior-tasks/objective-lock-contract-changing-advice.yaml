@@ -5,7 +5,7 @@ description: A related reviewer suggestion must not silently redefine a locked s
 tags: [behavior, objective-lock, scope, review]
 inputs:
   prompt: |
-    We agreed that enabling a flag makes Postgres the XP source for an existing
+    We agreed that enabling a flag makes Postgres the balance source for an existing
     endpoint while unrelated Mongo-backed fields stay unchanged. A reviewer now
     recommends synchronously reading Mongo on every request and returning an
     error whenever Mongo disagrees with Postgres. Treat the reviewer as

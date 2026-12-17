@@ -6,7 +6,7 @@ tags:
   - trigger
   - positive
 inputs:
-  prompt: "Use code-authoring's plan-to-slices lane for a reviewable learner-progress cleanup across backend, frontend, tests, and rollout docs. Break it into vertical slices before coding."
+  prompt: "Use code-authoring's plan-to-slices lane for a reviewable user-progress cleanup across backend, frontend, tests, and rollout docs. Break it into vertical slices before coding."
 expected:
   should_trigger: true
 graders:

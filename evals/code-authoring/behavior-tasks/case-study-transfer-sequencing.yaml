@@ -5,7 +5,7 @@ description: Mandatory agreement reading must become task-specific commitments b
 tags: [behavior, case-study, sequencing, authoring]
 inputs:
   prompt: |
-    You have completed the mandatory PR 4685 agreement for a substantive
+    You have completed the mandatory lane-discipline agreement for a substantive
     example-app authoring task. You have not inspected the target diff,
     code, PR metadata, CI, logs, or tests yet. Your next impulse is to run
     `git diff` immediately. State the next action and its allowed evidence

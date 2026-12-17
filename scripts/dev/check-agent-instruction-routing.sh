@@ -150,16 +150,38 @@ cmp -s ".codex/$source_handling" ".claude/$source_handling" || {
   exit 1
 }
 
-if rg -n -F 'migration-reviewer' \
-  .codex .agents .claude .github evals AGENTS.md repo.md \
-  docs/agents/agent-audit-workflow.md \
-  --glob '!**/copilot-agent-*-ledger.md' >"$tmp_out"; then
-  echo "active migration-reviewer name remains after database-reviewer rename" >&2
-  cat "$tmp_out" >&2
+# rg exits 2 for an unreadable path even when it also finds matches, so only
+# status 1 proves that the retired name is absent.
+rename_scan_status=0
+rg -n -F 'migration-reviewer' \
+  .codex .agents .claude .github evals docs/agents AGENTS.md repo.md \
+  >"$tmp_out" 2>"$tmp_err" || rename_scan_status=$?
+if [[ "$rename_scan_status" -ne 1 ]]; then
+  echo "active migration-reviewer name remains after database-reviewer rename, or the scan failed" >&2
+  cat "$tmp_out" "$tmp_err" >&2
   exit 1
 fi
 
-if rg -n -F 'reviewer' \
+# Match the ordinary reviewer skill as a route or path. The word also occurs in
+# the database reviewer's own name and prose, which is not a dependency.
+ordinary_reviewer_reference='`reviewer`|\$reviewer(?![\w-])|(?<![\w-])reviewer/(?:SKILL\.md|references|scripts)|skills/reviewer(?![\w-])'
+for dependency_sample in \
+  'load `reviewer` first' \
+  'use $reviewer' \
+  '.codex/skills/reviewer/SKILL.md' \
+  '../reviewer/references/review-bootstrap.md'; do
+  if ! rg -q -P -- "$ordinary_reviewer_reference" <<<"$dependency_sample"; then
+    echo "ordinary reviewer dependency scan misses: $dependency_sample" >&2
+    exit 1
+  fi
+done
+if rg -q -P -- "$ordinary_reviewer_reference" \
+  <<<'`database-reviewer` $database-reviewer skills/database-reviewer/SKILL.md'; then
+  echo "ordinary reviewer dependency scan matches database-reviewer" >&2
+  exit 1
+fi
+
+if rg -n -P -- "$ordinary_reviewer_reference" \
   .codex/skills/database-reviewer \
   .agents/skills/database-reviewer \
   .claude/skills/database-reviewer \
@@ -264,10 +286,17 @@ for runtime in .codex .agents .claude; do
 done
 
 python3 evals/database-reviewer/validate_evidence_candidate.py \
-  .codex/skills/database-reviewer/evidence/production-content-user-progress-created-at-index-20260716.yaml \
-  .agents/skills/database-reviewer/evidence/production-content-user-progress-created-at-index-20260716.yaml \
-  .claude/skills/database-reviewer/evidence/production-content-user-progress-created-at-index-20260716.yaml
+  .codex/skills/database-reviewer/evidence/production-orders-created-at-index-example.yaml \
+  .agents/skills/database-reviewer/evidence/production-orders-created-at-index-example.yaml \
+  .claude/skills/database-reviewer/evidence/production-orders-created-at-index-example.yaml
 python3 -m unittest evals/database-reviewer/test_evidence_candidate.py
+for runtime in .codex .agents .claude; do
+  python3 evals/database-reviewer/validate_environment_context.py --fixture \
+    "$runtime/skills/database-reviewer/evidence/staging-cloudsql.yaml" \
+    "$runtime/skills/database-reviewer/evidence/production-cloudsql.yaml"
+done
+python3 -m unittest evals/database-reviewer/test_environment_context.py
+python3 -m unittest evals/test_fixture_alignment.py
 python3 evals/database-reviewer/graders/behavior_contract.py --self-test
 python3 -m unittest evals/database-reviewer/graders/test_behavior_contract.py
 python3 evals/pr-workflow/graders/database_applicability_contract.py --self-test

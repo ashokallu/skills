@@ -88,7 +88,7 @@ new observability platforms or alert policies without owner direction.
   A progress row can prove liveness or failure location, but it must not become
   reconcile, validate, or cutover truth unless the data contract explicitly says
   so.
-- Are logs/metrics/traces safe from secrets, tokens, cookies, raw PII, learner
+- Are logs/metrics/traces safe from secrets, tokens, cookies, raw PII, user
   records, large payloads, and unbounded labels?
 - Do alerts or dashboards use signals that the changed code actually emits at
   the right severity and environment?

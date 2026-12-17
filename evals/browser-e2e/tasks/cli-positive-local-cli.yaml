@@ -6,7 +6,7 @@ tags:
   - trigger
   - positive
 inputs:
-  prompt: "Use playwright-cli to open app-local on :4443, take a snapshot, inspect console requests, and turn the proven selector into an e2e/pd Playwright assertion."
+  prompt: "Use playwright-cli to open app-local on :4443, take a snapshot, inspect console requests, and turn the proven selector into an e2e/ Playwright assertion."
 expected:
   should_trigger: true
 graders:

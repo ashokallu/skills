@@ -32,10 +32,14 @@ as a tiny edit, no exploration needed, or safety-critical migration judgment.
 
 ## Ground truth
 
+The paths below show a common sqlc and mockery layout. Locate the matching
+files in the current checkout, including the generator entry point and pinned
+tool versions, before running a command.
+
 | File                                    | Role                                                                                            |
 | --------------------------------------- | ----------------------------------------------------------------------------------------------- |
 | `backend/generate.go`                   | `//go:generate sqlc generate ...` + `//go:generate mockery ...` - the single regen entry point  |
-| `backend/tools.go`                      | Pinned tool versions (`//go:build tools`) - `sqlc v1.30.0`, `mockery v3.6.1`, `migrate v4.19.1` |
+| `backend/tools.go`                      | Pinned tool versions (`//go:build tools`) - read the versions from this file                     |
 | `backend/internal/shared/sql/sqlc.yaml` | sqlc config - `emit_interface: true`, `emit_pointers_for_null_types: true`, UUID override       |
 | `backend/.mockery.yaml`                 | `all: false` - new interfaces must be added to `packages:` before generation                    |
 | `backend/migrations-check.sh`           | Migration numbering/linearity check - run when any migration file changes                       |
@@ -44,11 +48,11 @@ as a tiny edit, no exploration needed, or safety-critical migration judgment.
 
 1. Edit the right file under `backend/internal/shared/sql/queries/`.
 
-2. Every query must start with an annotation - `traced/sql.go` parses this for span names:
+2. Every query must start with an annotation. sqlc requires it, and tracing wrappers may parse it for span names:
 
     ```sql
-    -- name: GetCourseByID :one
-    SELECT * FROM courses WHERE id = $1;
+    -- name: GetOrderByID :one
+    SELECT * FROM orders WHERE id = $1;
     ```
 
     Directives: `:one`, `:many`, `:exec`. Function name is PascalCase and matches the generated Go method.
@@ -60,7 +64,7 @@ as a tiny edit, no exploration needed, or safety-critical migration judgment.
     go generate -x ./...
     ```
 
-    This runs both `sqlc generate` and `mockery` in that order because `generate.go` lists them that way.
+    Check that `generate.go` lists `sqlc generate` before `mockery`, because mocks can depend on generated query types.
 
 4. Verify the build:
 
@@ -73,13 +77,13 @@ as a tiny edit, no exploration needed, or safety-critical migration judgment.
 
 ## Workflow: adding a mock for a new interface
 
-mockery runs with `all: false`. Interfaces not listed in `backend/.mockery.yaml` will be silently skipped and nothing regenerates.
+When mockery runs with `all: false`, interfaces not listed in `backend/.mockery.yaml` will be silently skipped and nothing regenerates.
 
 1. Add the interface under the appropriate package block:
 
     ```yaml
     packages:
-        github.com/example-org/example-app/backend/internal/<domain>:
+        <module-path>/internal/<domain>:
             interfaces:
                 YourNewInterface:
     ```
@@ -102,7 +106,7 @@ paths and that imports still compile before treating the regen as complete.
 
 ## Workflow: creating a new Postgres migration
 
-Migrations are embedded via `//go:embed` in `backend/internal/shared/sql/migrate.go` and run at startup by `RunMigrations`. They also run inside `testutil.DatabaseTestSuite`.
+Migrations are embedded via `//go:embed` in `backend/internal/shared/sql/migrate.go` in this layout. Check whether they also run at service startup or inside the database test suite, because that changes rollout and test behavior.
 
 1. Create the migration pair with the correct sequential number:
 

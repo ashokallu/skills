@@ -9,7 +9,7 @@ description: Use before every headed or headless Antigravity/Gemini task in a re
 # Antigravity Operating Contract
 
 Beginner note for Grok: if you identify yourself as Grok or a Grok runtime,
-this contract applies to you too when you work in example-app. The same
+this contract applies to you too when you work in this repository. The same
 class of proof, eagerness, review-boundary, and parser-facing output violations
 has been reported for Grok. In this file, read "Antigravity", "Gemini", and
 "AGY" as also applying to Grok unless a line is explicitly about an
@@ -21,11 +21,11 @@ if you have not already read them in this checkout. The bootstrap order includes
 `work-orchestration/SKILL.md` immediately after `repo.md` — you must
 classify the request with the orchestrator's work schema before loading any
 specialist skill. For Grok or Antigravity/Gemini PR review,
-`AGENTS.md`, `GEMINI.md`, `repo.md`, and `work-orchestration/SKILL.md`
+`AGENTS.md`, `GEMINI.md` when present, `repo.md`, and `work-orchestration/SKILL.md`
 come before this contract, and `pr-workflow` plus its review-worktree lane
 is the first PR workflow only after that identity bootstrap. Before making any
-governed tool call, run the **Bootstrap Completeness Verification Gate** from
-`GEMINI.md`: enumerate every bootstrap file, confirm it was read in this
+governed tool call, run the **Bootstrap Completeness Verification Gate**:
+enumerate every bootstrap file, confirm it was read in this
 session, repair missing reads, classify through the orchestrator, and verify
 companion coverage. For PR review, the first PR workflow route must be the
 current runtime's `pr-workflow` review-worktree lane unless the user
@@ -36,7 +36,7 @@ the missing file, reassess the work already done, and rework the response before
 producing a packet or verdict. Ordinary PR reviews remain static inspection plus
 GitHub/Git metadata only unless the user explicitly asks for validation.
 
-This is Antigravity's compact operating contract for example-app. Read it
+This is Antigravity's compact operating contract for repository work. Read it
 before starting any task and read it again just before handoff. If the final
 answer does not follow this contract, rework before responding.
 
@@ -363,7 +363,7 @@ allowed by the lane. Mark anything that would require executable validation as
 
 ### PR Review Routing
 
-When the user asks to review a example-app GitHub PR, including a simple
+When the user asks to review a repository GitHub PR, including a simple
 "review this PR" prompt with a PR URL or number, the first PR workflow skill is
 `.agents/skills/pr-workflow/SKILL.md`, then the review-worktree lane.
 

@@ -6,7 +6,7 @@ tags:
   - trigger
   - positive
 inputs:
-  prompt: "I changed .claude/skills/github-pr-read-mcp/SKILL.md and the Codex mirror. Check mirrored skill drift and run the relevant Waza eval suite."
+  prompt: "I changed .claude/skills/github-workflow/SKILL.md and the Codex mirror. Check mirrored skill drift and run the relevant Waza eval suite."
 expected:
   should_trigger: true
 graders:

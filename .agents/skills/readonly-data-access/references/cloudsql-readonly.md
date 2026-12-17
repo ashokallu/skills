@@ -1,12 +1,15 @@
 <!-- markdownlint-disable MD013 -->
-<!-- Last verified: 2026-07-23 (self-contained Google Cloud MCP token recovery) -->
 
 # Cloud SQL Readonly
 
-Use this skill for read-only Cloud SQL checks in `example-app`, especially
+Use this skill for read-only Cloud SQL checks, especially
 when answering migration, capacity, table-size, or production-read-replica
 questions. Treat all DB credentials, tokens, and `.envrc` contents as sensitive:
 never print secret values, full DSNs, bearer tokens, or passwords.
+
+Project, instance, user, secret, database, region, and job names below are
+placeholders for one example deployment. Replace each one with the value that
+current project configuration or live metadata proves.
 
 ## Core Rules
 
@@ -43,7 +46,7 @@ evidence into a write-capable path, including truncation, cleanup, manual
 repair, migration recovery, or operator-owned SQL.
 
 - Derive the DB table scope from live schema first. For cleanup or truncation,
-  inventory current matching tables such as `xp_import_%`, `xp_live_%`, and
+  inventory current matching tables such as `<import_prefix>_%` and
   explicitly named target tables before trusting a static runbook list. Then
   compare the live inventory against the runbook. A stale list is a blocker
   until the extra tables are classified and included or deliberately excluded.
@@ -82,14 +85,16 @@ repair, migration recovery, or operator-owned SQL.
   the bounds used; and proof that any proxy or tunnel started for the task was
   stopped.
 
-## Environment Facts
+## Environment Facts To Confirm
 
 Staging:
 
 - project: `example-app-staging`
 - instances: `app-api`, `app-api-replica`
 - validated SQL API path: repo-local wrapper
-  `scripts/dev/google_cloud_sql_stg_readonly_mcp.py`
+  `scripts/dev/google_cloud_sql_stg_readonly_mcp.py`, which requires
+  `GOOGLE_CLOUD_PROJECT`, `CLOUD_SQL_INSTANCE`, `CLOUD_SQL_DATABASE`, and
+  `GOOGLE_MCP_IMPERSONATE_SERVICE_ACCOUNT`
 - IAM DB user seen through executeSql:
   `agents-stg@example-app-staging.iam`
 
@@ -134,10 +139,11 @@ token captured when the agent harness starts. If a registered Google Cloud MCP
 returns `Auth required`, do not immediately classify the failure as broken IAM,
 MCP setup, or cloud availability.
 
-From the repository root, run this bounded Staging smoke. Unsetting the stale
-environment value forces the wrapper to mint a fresh token through
-`scripts/dev/google-mcp-access-token.sh`; the token remains in process memory
-and the command prints only the read result:
+From the repository root, with `GOOGLE_CLOUD_PROJECT`, `CLOUD_SQL_INSTANCE`,
+`CLOUD_SQL_DATABASE`, and `GOOGLE_MCP_IMPERSONATE_SERVICE_ACCOUNT` set, run this
+bounded Staging smoke. Unsetting the stale environment value forces the wrapper
+to mint a fresh token through `scripts/dev/google-mcp-access-token.sh`; the
+token remains in process memory and the command prints only the read result:
 
 ```bash
 printf '%s\n' \
@@ -161,7 +167,7 @@ access as a fallback.
 
 ## Long-Running GCP Operator Reads
 
-For multi-hour XP import operator windows, do not depend on a single
+For multi-hour import operator windows, do not depend on a single
 `GOOGLE_MCP_ACCESS_TOKEN`; it can expire inside the run. Prefer `gcloud`
 inventory, Cloud Logging reads, and Cloud Monitoring REST calls that mint a
 fresh token per read. Keep any `gcloud auth print-access-token` value inside
@@ -182,7 +188,7 @@ Use this operator access pattern:
    to remove it; it is not a dependency for the read.
 5. For Production SQL reads, use the direct private-IP workflow below first
    when VPN is connected. Keep the Auth Proxy workflow as a fallback and as
-   useful auth-surface diagnostics, but the current worker has seen the proxy
+   useful auth-surface diagnostics, but the proxy can
    listen locally while backend connection attempts time out. Do not switch to
    primary or write-capable access for convenience.
 6. Summarize metrics, row counts, and log state. Do not paste bearer tokens,
@@ -191,7 +197,7 @@ Use this operator access pattern:
 Use `gcloud` directly for Cloud Run job and Cloud SQL instance inventory:
 
 ```bash
-gcloud run jobs describe xp-mongo-to-postgres-import \
+gcloud run jobs describe legacy-data-import \
   --project <project-id> \
   --region us-central1 \
   --format=json
@@ -206,7 +212,7 @@ Use Cloud Logging for job progress and failure evidence:
 
 ```bash
 gcloud logging read \
-  'resource.type="cloud_run_job" AND resource.labels.job_name="xp-mongo-to-postgres-import"' \
+  'resource.type="cloud_run_job" AND resource.labels.job_name="legacy-data-import"' \
   --project <project-id> \
   --freshness=7d \
   --limit=20 \
@@ -263,8 +269,8 @@ Not every useful-looking descriptor has data for every instance or database
 engine. If a metric returns zero series, verify the exact descriptor and
 resource labels before treating it as service evidence.
 
-Production Mongo VM metrics live outside the Learn project. Use
-`example-service-prod` for the known Mongo VM inventory:
+Production Mongo VM metrics may live in a different project. Use the
+project that owns the Mongo VM inventory, shown here as `example-service-prod`:
 
 ```bash
 gcloud compute instances list \
@@ -273,8 +279,7 @@ gcloud compute instances list \
   --format='table(name,zone,status,networkInterfaces[0].networkIP)'
 ```
 
-For the current production migration target, `example-mongodb-002-us-central1`
-has IP `192.0.2.10`. Resolve its instance ID before querying
+Resolve the target VM's address and instance ID before querying
 `compute.googleapis.com/instance/*` metrics because Monitoring filters use
 `resource.labels.instance_id`, not the VM name.
 
@@ -308,9 +313,8 @@ Notes:
 - The Cloud SQL Data API has a hard execution timeout around 30 seconds.
 - A query timing out there is useful evidence, but it is not proof that the
   same SQL cannot finish through a normal DB connection.
-- For XP migration, the Staging full dry-run ID
-  `xp-dry-run-stg-full-20260529155001` is useful for read-only audit probes,
-  but verify current docs/state before relying on it.
+- A completed Staging full dry-run ID can be useful for read-only audit probes,
+  but take it from current docs or live state rather than memory.
 
 ## Production Readonly SQL Through Replica
 
@@ -327,19 +331,21 @@ VPN. It avoids the Cloud SQL Auth Proxy auth/quota-project dance and uses the
 same built-in DB credentials as the proxy workflow. Keep secrets in process
 memory only.
 
-Current private IPs:
+Read both private addresses from live instance metadata and export them:
 
-- Production replica `app-api-replica`: `192.0.2.21`
-- Production primary `app-api`: `192.0.2.22`
+- `SQL_REPLICA_HOST`: Production replica `app-api-replica`
+- `SQL_PRIMARY_HOST`: Production primary `app-api`
 
-First confirm the intended Google identity and network path:
+First confirm the intended Google identity and network path (set
+`AGENT_COLLAB_VPN_URL` to an approved VPN-only HTTPS URL, or pass `--url`):
 
 ```bash
+: "${AGENT_COLLAB_VPN_URL:?set to an approved VPN-only HTTPS URL}"
 gcloud auth list --filter=status:ACTIVE --format='value(account)'
 scripts/dev/agent-collab-vpn-smoke.sh --timeout-sec 12
 ```
 
-The expected account for Learn Production access is the the organization account, not a
+The expected account for Production access is the organization account, not a
 personal Google account. The VPN smoke should print:
 
 ```text
@@ -363,8 +369,8 @@ parts = dict(token.split("=", 1) for token in shlex.split(secret) if "=" in toke
 env = os.environ.copy()
 env["PGPASSWORD"] = parts["password"]
 conn = (
-    "host=192.0.2.21 port=5432 "
-    f"dbname={parts.get('database', 'learn')} "
+    f"host={os.environ['SQL_REPLICA_HOST']} port=5432 "
+    f"dbname={parts.get('database', 'app')} "
     f"user={parts.get('user', 'reader')} "
     "sslmode=disable connect_timeout=10"
 )
@@ -382,10 +388,10 @@ PY
 Expected safe smoke result:
 
 - `current_user = reader`
-- `current_database = learn`
+- `current_database` is the expected application database
 - `pg_is_in_recovery = t`
 
-If the replica reader cannot see temporary XP migration, report, or operator
+If the replica reader cannot see temporary migration, report, or operator
 tables, do not call Production SQL access blocked. First prove the permission
 gap with `information_schema.columns`, then use the gated
 "Temporary Migration-Table Permission Workaround" section below (not the
@@ -396,7 +402,7 @@ Known Production limitation: this is usually a DB-grant gap, not a replication
 or auth failure. The Production replica and primary have the same replicated
 table schema and data, but the standard read path uses the `reader` DB user from
 `SQL_REPLICA_URI`, while the primary workaround uses the broader app DB user
-from `SQL_URI`. The `reader` user may lack privileges on temporary XP
+from `SQL_URI`. The `reader` user may lack privileges on temporary
 migration, report, or operator tables even though those tables exist and are
 visible to the app user. Do not infer that the table is missing, that
 replication is broken, or that gcloud auth failed until the DB user and
@@ -419,8 +425,8 @@ parts = dict(token.split("=", 1) for token in shlex.split(secret) if "=" in toke
 env = os.environ.copy()
 env["PGPASSWORD"] = parts["password"]
 conn = (
-    "host=192.0.2.22 port=5432 "
-    f"dbname={parts.get('database', 'learn')} "
+    f"host={os.environ['SQL_PRIMARY_HOST']} port=5432 "
+    f"dbname={parts.get('database', 'app')} "
     f"user={parts.get('user', 'api')} "
     "sslmode=require connect_timeout=10"
 )
@@ -452,8 +458,8 @@ Closeout for this direct workflow must say:
   stopped by exact PID, or no such process was started
 
 The existing Auth Proxy workflow below is still valid as a fallback and for
-auth diagnostics. In the current worker, it appears actively unreliable for
-this access path because the proxy can listen locally while Cloud SQL backend
+auth diagnostics. It can be unreliable for this access path because the proxy
+can listen locally while Cloud SQL backend
 connection attempts time out. Prefer the direct private-IP workflow above
 unless a future environment proves the proxy path healthy again.
 
@@ -467,11 +473,11 @@ declaring Production SQL access blocked, explicitly distinguish these surfaces:
 - CLI account: `gcloud auth list --filter=status:ACTIVE`
 - fresh CLI token path: `gcloud auth print-access-token --project example-app-prod`
 - ADC path: only relevant when intentionally using ADC; ADC quota-project
-  errors do not prove the the organization CLI account lacks access
+  errors do not prove the organization CLI account lacks access
 
 For this repo's Production read-only SQL checks, prefer the fresh CLI token
 path below. If a plain proxy or `--quota-project` proxy fails with
-`test-cloud-run-go`, `SERVICE_DISABLED`, `USER_PROJECT_DENIED`, or
+an unrelated quota project, `SERVICE_DISABLED`, `USER_PROJECT_DENIED`, or
 `serviceusage.services.use`, that is an ADC/quota-project problem. Retry with
 the explicit `--token` / `--login-token` mode before reporting a blocker.
 
@@ -486,8 +492,8 @@ Do not collapse those into "cannot access Production SQL"; they require
 different fixes and have different operational meaning.
 
 Start the proxy using a fresh gcloud OAuth token when ADC points at the wrong
-quota project. From the current worker environment, the Production replica
-smoke requires `--private-ip`; without it, the proxy can listen locally but
+quota project. When the instance is reachable only privately, the
+replica smoke requires `--private-ip`; without it, the proxy can listen locally but
 psql may time out before the Cloud SQL backend connection completes:
 
 ```bash
@@ -531,7 +537,7 @@ env = os.environ.copy()
 env["PGPASSWORD"] = parts["password"]
 conn = (
     "host=127.0.0.1 port=55434 "
-    f"dbname={parts.get('database', 'learn')} "
+    f"dbname={parts.get('database', 'app')} "
     f"user={parts.get('user', 'reader')} "
     "sslmode=disable connect_timeout=60"
 )
@@ -546,7 +552,7 @@ PY
 Expected safe smoke result for Production replica:
 
 - `current_user = reader`
-- `current_database = learn`
+- `current_database` is the expected application database
 - `pg_is_in_recovery = t`
 
 ## Temporary Migration-Table Permission Workaround
@@ -632,7 +638,7 @@ env = os.environ.copy()
 env["PGPASSWORD"] = parts["password"]
 conn = (
     "host=127.0.0.1 port=55435 "
-    f"dbname={parts.get('database', 'learn')} "
+    f"dbname={parts.get('database', 'app')} "
     f"user={parts.get('user', 'api')} "
     "sslmode=disable connect_timeout=60"
 )
@@ -689,7 +695,7 @@ SELECT relname,
        last_autoanalyze
 FROM pg_stat_user_tables
 WHERE schemaname = 'public'
-  AND relname = 'content_user_experience';
+  AND relname = 'user_activity';
 ```
 
 Then exact counts only when needed and on a replica:
@@ -697,7 +703,7 @@ Then exact counts only when needed and on a replica:
 ```sql
 SET statement_timeout = '5min';
 SELECT count(*) AS exact_rows
-FROM public.content_user_experience;
+FROM public.user_activity;
 ```
 
 For grouped audit cardinality, treat this as potentially expensive:
@@ -707,7 +713,7 @@ SET statement_timeout = '5min';
 SELECT count(*) AS user_category_groups
 FROM (
     SELECT user_id, category_id
-    FROM public.content_user_experience
+    FROM public.user_activity
     GROUP BY user_id, category_id
 ) AS groups;
 ```
@@ -721,7 +727,7 @@ probing on the read replica. Prefer chunking or a more bounded query shape.
 - `Auth required` from Google Cloud MCP tools:
   stale harness `GOOGLE_MCP_ACCESS_TOKEN`; ask the user to launch from a new OS
   terminal that loads `.envrc`.
-- Proxy says Cloud SQL Admin API is disabled in `test-cloud-run-go`:
+- Proxy says Cloud SQL Admin API is disabled in an unrelated quota project:
   ADC quota project is wrong. Use fresh token mode or fix ADC quota project.
 - Proxy with `--quota-project example-app-prod` says
   `USER_PROJECT_DENIED` / missing `serviceusage.services.use`:
@@ -742,18 +748,14 @@ probing on the read replica. Prefer chunking or a more bounded query shape.
   do not rerun blindly. Use this as pressure evidence and switch to bounded
   query design.
 
-## XP Migration Notes
+## Large-Table Audit Notes
 
-Production `content_user_experience` live check on 2026-06-10 found:
+Record row counts, heap and index sizes, and the index list from a live check
+in the task evidence, with the date and the instance role. Do not copy them
+into shared instructions.
 
-- exact rows: `5,486,304`
-- total size: about `1,940 MB`
-- heap size: about `884 MB`
-- index size: about `1,056 MB`
-- only index: `experience_pk (user_id, document_id, category_id)`
-
-The grouped `(user_id, category_id)` aggregate on the Production replica was
-cancelled due to recovery conflict. For XP ledger audit PRs, treat one-shot
-full aggregation over `content_user_experience` plus millions of staged rows as
-risky. Prefer chunked/bounded audit design or clearly documented operator
-execution with live vitals.
+When a grouped aggregate over a multi-million-row table is cancelled on the
+Production replica because of a recovery conflict, treat one-shot full
+aggregation over that table plus large staged rows as risky. Prefer a chunked
+or bounded audit design, or a clearly documented operator execution with live
+vitals.
