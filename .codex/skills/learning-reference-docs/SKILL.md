@@ -46,8 +46,20 @@ repeated values together when the contract changes.
 
 Follow dependencies in order and flag cycles. Ordinary cross-links can run both
 ways. Check routes, counts, boundary notes, and shared terms together.
-Reuse a case across pages when it saves the reader setup. Restate enough
-for direct entry and change cases when the old one would give away a drill.
+Test direct entry before reusing a case. Hide both the optional cases and the
+shared application's name, routes, team, release history and environment. Can a
+reader still perform every outcome advertised by the primary lesson — explain
+the problem, work through one small deciding configuration and predict a
+failure and recovery check using only the stated prerequisites? If any step
+depends on the story or an optional case, teach the mechanism with a
+self-contained example first. A name change alone does not remove a dependency.
+
+When combining tools, give each independently useful tool a starting
+point and a check the reader can complete without the other. Link those
+lessons from the integration page and the track map. Keep realistic
+cross-topic scenarios as optional labs or capstones. Preserve their
+working artifacts, troubleshooting evidence and incoming links. Include
+a fresh scenario in practice questions to test transfer.
 Update a governing map only when one exists and edits are in scope.
 
 ## Fix the job
@@ -300,8 +312,12 @@ repair every sentence the rules reject. For a lesson example, see
   conversational throat-clearing ("Let's dive in", "Simply put", "In this
   section we will explore"), praise, or metaphors whose implied rules
   contradict the real mechanism.
-- **Hold the time envelope.** Never cure missing context by bloating a
-  page past its time budget; prune tangential sub-topics first.
+- **Hold the time envelope without hollowing out the lesson.** Never cure
+  missing context by bloating a page past its time budget; prune tangential
+  sub-topics first. Conversely, when decoupling a lesson from a shared case,
+  keep at least one authentic deciding artifact and one concrete failure,
+  diagnosis and recovery path in the standalone lesson instead of collapsing it
+  into a prose-only sketch or moving required mechanics into optional cases.
 
 ### Shape-specific contracts
 
@@ -393,7 +409,8 @@ reader perform. Include a first-time explanation and a direct lookup.
 Which worked example, diagnostic branch, command, counterexample or hint
 makes each possible? After editing, repeat those tasks from their original
 entry points. A shorter replacement is fine if the reader can still do
-the work. Include a distinctive bookmark or cross-chapter prerequisite
+the work on the main route without opening optional cases. Include a
+distinctive bookmark or cross-chapter prerequisite
 where relevant. Preserve the unit of a timed task, its scoring criteria
 and the evidence the reader must supply. Include timed tasks embedded
 in longer lessons. Before replacing a figure, name the comparison,
