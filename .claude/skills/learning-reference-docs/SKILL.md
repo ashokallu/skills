@@ -49,11 +49,33 @@ assignment stays read-only.
 | Reference | Open it for |
 | --- | --- |
 | [problem-driven-storytelling.md](references/problem-driven-storytelling.md) | Required reading. Planning, craft, reader level, trade-offs, replay and critic rubric, with a table that routes each need to its section and example |
-| [storytelling-examples.md](references/storytelling-examples.md) | Seven worked examples: Bash `pipefail`, Kubernetes to GitOps, Service selectors, contrasting drafts, locking, retry storm and the sixth copy |
+| [storytelling-examples.md](references/storytelling-examples.md) | The payment and cake openings, Bash `pipefail`, Kubernetes to GitOps, Service selectors, contrasting drafts, locking, retry storm and the sixth copy |
 | [binding-note.md](references/binding-note.md) | Source-binding fields, reuse limits and filled notes by source mode |
 | [worked-pass.md](references/worked-pass.md) | Line-by-line audit, lesson repair (`Retry-After`), collection revision and commit-boundary trace |
 | [verification.md](references/verification.md) | Verification checklist, timed practice, answer visibility, format mechanics and proof scope |
 <!-- markdownlint-enable MD013 -->
+
+## Keep terminology stable across entry points
+
+Readers should spend their effort understanding the idea, not guessing
+whether two labels mean the same thing. Check the collection's terminology
+guide, glossary and primary sources before choosing names. Prefer the
+standard term a reader can look up in the relevant field. Explain it
+plainly where it first matters. If local usage differs, map the two once
+and state any difference in meaning. Preserve exact quotations, interface
+labels, units and identifiers.
+
+Keep the same name for the same concept across prose, diagrams, worked
+examples, questions, answers and navigation. Do not vary technical names
+for style. Distinguish an entity from the role it plays, the action it
+takes and the direction of that action. For example, a buyer remains the
+buyer when receiving a refund. The direction of payment changed. If a
+role really changes, name the new context and show why.
+
+For a collection, record recurring distinctions in its existing shared
+reference when in scope. Keep each lesson understandable on direct entry.
+Use the [terminology check](references/verification.md#check-terminology)
+before handing off a lesson or review.
 
 ## Plan multi-page work
 
@@ -164,7 +186,7 @@ A checked-in manifest shows what the project requests. Older study notes
 suggest questions to investigate. Neither establishes a vendor default.
 
 Read the project's own instructions for agents and contributors first
-(`AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING`, or a docs style guide) — they
+(`AGENTS.md`, `CONTRIBUTING`, or a docs style guide) — they
 define the project's local contract. Then read the entry points,
 neighboring pages, and the code, tests, configuration, or internal
 specification behind every claim. Record, as working notes:
@@ -234,6 +256,13 @@ Convey the useful information through the example, headings and links.
 
 ### Let the problem lead the lesson
 
+For a new concept, start with a decision the reader can picture making.
+Use [DeepSeek Flash’s payment and Neon’s cake order](references/storytelling-examples.md#two-openings-that-make-the-reader-care)
+as the gold standard for relatability and expressiveness. Show the moment
+someone hesitates, the clue they have and what a wrong guess would cost.
+Give the reader a chance to choose before explaining the mechanism.
+Then trace that same decision in the real system.
+
 Use the [spine](references/problem-driven-storytelling.md#plan-the-change)
 to trace one task from a
 [working baseline and a true stake](references/problem-driven-storytelling.md#earn-the-world-before-and-choose-a-true-stake)
@@ -266,6 +295,11 @@ rule, repair the link in the chain rather than adding a caveat.
    immediately. Defer vocabulary that only matters on a later branch.
    Use one term per concept; expand acronyms at first use unless listed in
    prerequisites, and note a source alias once at introduction.
+   Give the reason where you state that something happens, is needed or is
+   not needed. When a name hints at its job, explain it in plain words,
+   without word history, and say where the hint misleads. If the page needs a
+   concept to finish its story, teach a short version there and link to the
+   full one.
 2. **Concrete and canonical before abstract and exceptional.** Open a
    lesson with a situation, input or symptom the reader can recognize.
    If the first decision depends on two unfamiliar parts, show just those

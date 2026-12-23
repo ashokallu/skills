@@ -1,6 +1,6 @@
 # Storytelling worked examples
 
-These seven examples show the
+These examples show the
 [storytelling guide](problem-driven-storytelling.md) at work. Read the
 full guide first. Then use its
 [task map](problem-driven-storytelling.md#find-the-guidance-and-the-example)
@@ -11,6 +11,7 @@ the Service lesson just before them.
 <!-- markdownlint-disable MD013 -->
 | Example | What it demonstrates | Reader level | Mode |
 | --- | --- | --- | --- |
+| [Two openings that make the reader care](#two-openings-that-make-the-reader-care) | DeepSeek Flash’s payment and Neon’s cake order, from a familiar choice to a technical decision | Beginner & intermediate | Paper |
 | [From a feature note to a story](#worked-draft--from-a-feature-note-to-a-story) | Working backward from `pipefail`, `but`/`so`/`because` spine, beginner vs. intermediate openings and `SIGPIPE` look-alike | Beginner & intermediate | Offline Bash |
 | [Kubernetes to GitOps](#worked-path--keeping-a-web-service-available) | Eight-step causal path, outside changes vs. repair-introduced risks, honest stopping points and progressive delivery | Beginner to intermediate | Paper |
 | [Why a stable name can still fail](#worked-lesson--why-a-stable-name-can-still-fail) | Standalone Service selector lesson, distinct field names, DNS vs. routing distinction and direct lookup route | Beginner & returning operator | Paper / YAML |
@@ -20,9 +21,90 @@ the Service lesson just before them.
 | [The sixth copy](#worked-example--the-sixth-copy) | Actor-visibility table, live repair carrying old pools, rollout math, timeout look-alike and beginner reduction | Intermediate & beginner | Paper |
 <!-- markdownlint-enable MD013 -->
 
-For continuing a path, the guide's
-[seven trade-offs](problem-driven-storytelling.md#when-yesterdays-solution-becomes-todays-constraint)
-is the matching reference; it is guidance, not one of the seven examples.
+To continue a path, see the guide’s
+[seven trade-offs](problem-driven-storytelling.md#when-yesterdays-solution-becomes-todays-constraint).
+
+## Two openings that make the reader care
+
+These two adaptations teach the same rule. A missing reply leaves the
+result unknown. Choose the opening that gets your reader to the question
+they need to ask.
+
+### Should Ana tap again?
+
+In DeepSeek Flash’s *The screen goes dark*, the shoes are already in
+the bag. Ana taps her card to pay 80. The card reader beeps and goes dark.
+
+> “Did that go through?” Theo asks.
+>
+> “It beeped.”
+>
+> “It beeps when it reads the card. Could you tap again?”
+
+Ana checks her bank app. No charge. Theo has seen charges take two
+minutes to appear.
+
+**You’re holding the bag. Do you tap again?**
+
+If the first charge went through, Ana could pay 160. If it never
+reached the bank and Theo lets her leave, the shop gets nothing.
+The empty screen fits both stories. It also fits a third one. The
+first request could still be on its way.
+
+Now put the same sale online. The shop saves sale `8812` before
+asking for payment. A background program called a **worker** sends
+the charge. Its machine loses power before it can save the reply.
+Its replacement finds the sale but no receipt. What could it send
+that tells the payment service this is still the same purchase?
+
+Both workers use `order-8812:charge`. In this example the payment
+service allows only one charge for that key, even if both requests
+arrive together. A repeat of the same request returns the saved
+result once it is ready. Ana pays 80 for one pair of shoes.
+
+That is **idempotency** here. Repeating the same operation has the
+same effect as doing it once. The protection lasts only as long as
+the service remembers the key. If it has forgotten, the shop must
+check the payment records before risking another charge.
+
+**Why the scene works.** The beep gives Ana a reason to believe she
+paid. Theo knows what the beep actually proves. The bank app lets
+the reader try the obvious check. The replacement worker faces the
+same decision, with one extra constraint. It can use only what the
+first worker saved or what the payment service can tell it.
+
+### Did the baker hear you?
+
+Neon’s *The idea in one minute* gets there in a few sentences.
+
+> You phone a bakery to order a birthday cake. You say “yes, please”
+> and the line goes dead. Did the baker hear you?
+>
+> Order again and you might get two cakes. Leave it and you might
+> have no cake for the party.
+
+**What would you ask when you call back?**
+
+“Do you have my order?” and “Please make me a cake” are different
+requests. The first asks the baker to check. The second may start
+more work. Hanging up never tells you what the baker wrote down.
+
+Now an engineer asks a service to reserve the name `orders-api`.
+The service saves the reservation, but the reply never reaches the
+engineer. The engineer’s program gives up waiting after five seconds.
+That limit is a **timeout**. It ends the wait. It cannot undo the
+saved reservation.
+
+The baker can ask which party you mean. The service needs an explicit
+way to match the request. A lookup that shows `orders-api` belongs to
+the engineer’s team confirms the reservation. A reply saying only
+“name taken” leaves open whether another team got it.
+
+**Why the scene works.** “Yes, please” puts the reader at the exact
+instant the evidence runs out. Two cakes or none gives the decision
+weight without a long setup. Use that economy when one question is
+enough. Use Ana and Theo’s longer exchange when the reader needs to
+see a tempting check fail.
 
 ## Worked draft — from a feature note to a story
 

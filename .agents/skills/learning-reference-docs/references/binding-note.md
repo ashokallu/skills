@@ -19,7 +19,7 @@ Record the facts that affect a decision or check. Skip irrelevant fields.
 | Field | Source mode | What to record | What could go wrong |
 | --- | --- | --- | --- |
 | Snapshot | All modes | Commit plus any local input changes, specification version and date checked, edition, or supplied input digest | Every later claim, quote, and check is pinned to this exact version |
-| Local instructions | Repository | `AGENTS.md`, `CLAUDE.md`, `CONTRIBUTING`, or style-guide rules that override this skill's defaults | Project conventions take precedence over skill defaults |
+| Local instructions | Repository | `AGENTS.md`, `CONTRIBUTING`, or style-guide rules that override this skill's defaults | Project conventions take precedence over skill defaults |
 | Doc tree and incoming links | Repository | Where learner and reference pages live, plus outside directories that link into their files or `#anchor` slugs | Heading renames break incoming links that a local-folder search misses |
 | Numbering layers | Repository (or multi-part course) | Each numbering scheme, what it counts, and where two layers assign the same number to different topics or different folder slugs to one topic | Quoting one layer's number in another layer's page misroutes the reader |
 | Page conventions and toolchain | Repository | Format, study-time marker, answer-hiding syntax, snippet runner, evidence labels, linter/renderer/test commands, and required working directory | Tools that resolve config from one directory fail or report false passes from another |
