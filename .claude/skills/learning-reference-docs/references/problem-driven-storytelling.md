@@ -25,6 +25,7 @@ live in [worked-pass.md](worked-pass.md). Two rules apply to every row:
 
 | Author or reviewer task | Guidance | Worked example |
 | --- | --- | --- |
+| Make the reader care before naming a concept | [Choose a familiar decision](#choose-a-familiar-decision) | [DeepSeek Flash’s payment and Neon’s cake order](storytelling-examples.md#two-openings-that-make-the-reader-care) |
 | Turn a feature into a lesson | [Narrative structure](#the-narrative-structure), [spine and 20 questions](#plan-the-change) | [Bash `pipefail`](storytelling-examples.md#worked-draft--from-a-feature-note-to-a-story) |
 | Choose an opening | [Baseline and stake](#earn-the-world-before-and-choose-a-true-stake), [reader level and page shape](#adapt-the-story-to-the-reader-and-the-page) | Bash for a [beginner](storytelling-examples.md#write-it-for-a-beginner) or an [intermediate reader](storytelling-examples.md#open-later-for-an-intermediate-reader) |
 | Let simple repairs fail | [Turning points](#shape-the-three-turning-points) | [Distributed locking](storytelling-examples.md#worked-example--do-we-need-a-distributed-lock) |
@@ -51,6 +52,7 @@ table in SKILL.md. -->
 
 | Worked example | Sections |
 | --- | --- |
+| [Two openings that make the reader care](storytelling-examples.md#two-openings-that-make-the-reader-care) | [Should Ana tap again?](storytelling-examples.md#should-ana-tap-again) · [Did the baker hear you?](storytelling-examples.md#did-the-baker-hear-you) |
 | <a id="worked-draft--from-a-feature-note-to-a-story"></a>[From a feature note to a story](storytelling-examples.md#worked-draft--from-a-feature-note-to-a-story) | <a id="find-the-story-in-the-note"></a>[Find the story in the note](storytelling-examples.md#find-the-story-in-the-note) · <a id="write-it-for-a-beginner"></a>[Write it for a beginner](storytelling-examples.md#write-it-for-a-beginner) · <a id="open-later-for-an-intermediate-reader"></a>[Open later for an intermediate reader](storytelling-examples.md#open-later-for-an-intermediate-reader) |
 | <a id="worked-path--keeping-a-web-service-available"></a>[Keeping a web service available](storytelling-examples.md#worked-path--keeping-a-web-service-available) | <a id="1-one-server-is-enough"></a>[1. One server](storytelling-examples.md#1-one-server-is-enough) · <a id="2-the-program-crashes-at-night"></a>[2. Night crash](storytelling-examples.md#2-the-program-crashes-at-night) · <a id="3-the-machine-disappears"></a>[3. Machine loss](storytelling-examples.md#3-the-machine-disappears) · <a id="4-the-server-is-back-but-callers-cannot-find-it"></a>[4. Discovery](storytelling-examples.md#4-the-server-is-back-but-callers-cannot-find-it) · <a id="5-orders-arrive-faster-than-one-server-can-handle"></a>[5. Demand](storytelling-examples.md#5-orders-arrive-faster-than-one-server-can-handle) · <a id="6-reliable-machinery-keeps-a-bad-release-running"></a>[6. Bad release](storytelling-examples.md#6-reliable-machinery-keeps-a-bad-release-running) · <a id="7-the-repair-disappears-on-the-next-deployment"></a>[7. Drift](storytelling-examples.md#7-the-repair-disappears-on-the-next-deployment) · <a id="8-agreement-with-git-still-permits-a-bad-outcome"></a>[8. Rollout evidence](storytelling-examples.md#8-agreement-with-git-still-permits-a-bad-outcome) |
 | <a id="worked-lesson--why-a-stable-name-can-still-fail"></a>[Why a stable name can still fail](storytelling-examples.md#worked-lesson--why-a-stable-name-can-still-fail) | — |
@@ -193,6 +195,26 @@ Keep the same stake from the first paragraph to the last. If the repair
 covers less than the stake, say which part stays open. Then delete the
 sentence that names it. If the page still reads as a complete
 explanation, the stake was decoration on a feature list.
+
+### Choose a familiar decision
+
+When two examples teach the same mechanism, prefer the one where the
+reader can already tell what might go wrong for someone. A missed
+payday, a second charge or a birthday without a cake carries its own
+weight. For an operator, it might be deciding whether to wake a
+colleague when the backup job says it succeeded. Choose a situation
+your audience knows well enough to have an instinct about it.
+
+Find the last moment when that person could still act. What did they
+see or hear? What would they try first? Let them try it. A line of
+dialogue earns its place when it exposes a different interpretation of
+the same clue. A pause after a question can do the same work. See
+[the payment and the cake](storytelling-examples.md#two-openings-that-make-the-reader-care).
+
+Keep the general rule. Show exactly which observation, action and
+consequence carry over to the technical example. Say where the
+comparison stops. If the real incident already gives the reader that
+decision, start there. A second story would only delay it.
 
 ### Follow what each actor can see
 
@@ -443,7 +465,10 @@ identical findings and identify the pages actually checked.
 
 - **Starting point and stake.** Does the page run its own check on a
   working task, change one condition and run the same check again? Can a
-  newcomer say why the old method worked and who is hurt now? Look for
+  newcomer say why the old method worked and who is hurt now? For a
+  lesson, pause before the explanation. Can the reader say what they
+  would do next, which clue they trust and what they risk if wrong?
+  Check that the technical trace settles that same decision. Look for
   missing prerequisites and an unfair account of the old method.
 - **Cause and first repair.** Which changed condition explains the
   symptom? Check that the simpler repair works under the old condition

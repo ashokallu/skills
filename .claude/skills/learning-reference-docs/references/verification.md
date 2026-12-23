@@ -21,6 +21,7 @@ to the evidence even when reusing a reading.
 | What to check | Start here |
 | --- | --- |
 | Every page | [Follow both routes](#close-the-pages-setups) after formatting. |
+| Terminology | [Check names and roles](#check-terminology). |
 | Technical claim | [Match the claim to its evidence](#proof-scope). |
 | Calculation or metric | [Check the numbers](#challenge-the-example). |
 | Lesson or drill | [Try to fool the check](#challenge-the-example). |
@@ -58,6 +59,20 @@ right number by coincidence, change an input or make the coincidence
 part of the exercise. For an aggregate decision, trace one case through
 the counts to the verdict. Can a passing score hide a failure?
 Compare the actual decision value with the displayed rounding.
+
+## Check terminology
+
+Pick a central term and a pair a novice could confuse. Start at a diagram,
+exercise or search result. Trace each label back to its first explanation
+and forward to a worked answer. Can the reader find the same concept
+using its standard name without inventing a translation?
+
+Check both directions. Flag multiple names for one idea without a mapping,
+and one name hiding different roles, units or guarantees. Change who acts
+or reverse an action. Which labels should stay fixed? Which should change?
+Verify that the text, visuals and answer agree. Preserve genuine domain
+distinctions and exact source identifiers. Review each use in context
+instead of replacing words globally. Recheck links to renamed headings.
 
 ## Trace a decision
 
