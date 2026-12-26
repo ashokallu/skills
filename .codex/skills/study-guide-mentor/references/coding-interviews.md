@@ -132,8 +132,10 @@ For each idea, use three problems:
 2. one that hides it behind a different story;
 3. one look-alike where it gives a wrong answer, or a right answer too slowly.
 
-The third is what lets a learner *choose*. Check that it really breaks the method,
-with numbers. Do not say which is which.
+The third is what lets a learner *choose*. Check that it really breaks the method:
+work out the method's answer and the true answer, and see that they differ. If the
+method is only too slow, its answer may be right. Then count its steps against the
+limit. Do not say which is which.
 
 **Later ideas.** Add these once the table above holds up in mixed practice, or
 sooner if the learner's role or guide asks for them:
@@ -141,7 +143,8 @@ sooner if the learner's role or guide asks for them:
 - **Topological order:** tasks that must wait for other tasks. It fails when they
   wait for each other in a circle.
 - **Dijkstra's shortest path:** steps with different costs. It is not safe when
-  a cost can be negative.
+  a cost can be negative. See [a funny lesson on it, with a case that really
+  fails](worked-coding.md#a-funny-lesson-on-shortest-paths).
 - **Union-find:** "are these two connected yet?" while links are being added. It
   does not handle links being removed.
 - **Trie:** many words that share beginnings. For whole-word lookup, a set is

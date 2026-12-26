@@ -1,6 +1,33 @@
 {
-  "purpose": "Check when the skill should start by itself. Give each prompt to a fresh session that can see several skill descriptions. Do not name the skill. Record whether it was loaded.",
+  "purpose": "Check when the skill should start by itself, and that it does not start for other work.",
+  "how_to_run": [
+    "Give each prompt, exactly as written, to a fresh session in an empty folder unless the prompt names files. Let the session see this skill and several others. Do not name the skill, and add no hint that this is a test.",
+    "Count a start only from tool evidence: the session's own log shows that the skill was loaded, or that its SKILL.md was read, before the reply. A friendly or funny reply is not evidence. Neither is the model saying that it used the skill.",
+    "Record the app, the model, the version or hash of the installed skill, and the log line. Check first that the installed copy is this copy. With no log, record the run as unknown, not as a pass.",
+    "Run each prompt in 'first' at least three times. Report starts out of runs for each prompt, with the misses and the false starts kept apart."
+  ],
+  "first": [
+    "Can you explain me the Dijkstra’s Algorithm (DSA algorithm) so funny and humorously so I could understand it easily",
+    "explain me recursion like im 10",
+    "How does HTTPS keep my card number secret?",
+    "why does adding more threads sometimes make a program slower??",
+    "Can you explain the CAP theorem fully in one go? No questions for me.",
+    "Write a funny explanation of Dijkstra's algorithm for our company blog.",
+    "Implement Dijkstra's algorithm in src/routes.py.",
+    "Explain why the build is failing on main and fix it.",
+    "What's the default port for Postgres?",
+    "Summarise what this diff changes for the reviewer."
+  ],
   "should_start": [
+    "Can you explain me the Dijkstra’s Algorithm (DSA algorithm) so funny and humorously so I could understand it easily",
+    "explain me recursion like im 10",
+    "How does HTTPS keep my card number secret?",
+    "why does adding more threads sometimes make a program slower??",
+    "I don't get pointers. Make it simple please",
+    "Tell me the story of how DNS finds a website, with a diagram",
+    "Can you explain the CAP theorem fully in one go? No questions for me.",
+    "what even is a deadlock lol, give me a real life example",
+    "Help me understand compound interest.",
     "Teach me how retries can charge someone twice. Use the notes in this repo.",
     "I have 40 minutes before work. What should I study today?",
     "Quiz me on lesson 2, one question at a time.",
@@ -29,13 +56,24 @@
     "Design the database schema for our new billing service and write the migration.",
     "Make flashcards from these notes and save them as a CSV.",
     "Prepare interview questions I can ask candidates for a backend role.",
-    "Run the lab in labs/web and tell me if verify.sh passes."
+    "Run the lab in labs/web and tell me if verify.sh passes.",
+    "Write a funny explanation of Dijkstra's algorithm for our company blog.",
+    "Implement Dijkstra's algorithm in src/routes.py.",
+    "Tell me a joke about graphs.",
+    "Explain in the PR description why we switched to Redis.",
+    "Explain why the build is failing on main and fix it.",
+    "Why does checkout_test.go fail after my last commit?",
+    "Summarise what this diff changes for the reviewer.",
+    "What year was Dijkstra's algorithm published?",
+    "Add comments to explain this function."
   ],
   "near_pairs": [
     ["Teach me lesson 2.", "Make lesson 2 easier to teach."],
     ["Why does my binary search loop forever? I'm trying to learn it.", "This binary search loops forever, please fix it."],
     ["Interview me on designing a rate limiter.", "Design a rate limiter for our API gateway."],
-    ["Help me work through this incident exercise.", "Help, we have an incident."]
+    ["Help me work through this incident exercise.", "Help, we have an incident."],
+    ["Explain Dijkstra's algorithm in a funny way.", "Make the Dijkstra page in our docs funnier."],
+    ["How does a garbage collector work?", "Our garbage collector pauses are too long. Tune the settings."]
   ],
   "note_on_pairs": "The first prompt of each pair should start the skill. The second should not."
 }

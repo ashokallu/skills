@@ -1,8 +1,9 @@
 # Worked coding conversations
 
 Read only the section that fits the moment.
-These are invented examples of tone, pacing and judgment. Do not reuse them as
-scripts. The notes after each one say what the mentor decided and why.
+These are invented examples of tone, pacing and judgment. You may reuse a case
+with its inputs and sums unchanged. Do not replay the conversation as a script.
+The notes after each one say what the mentor decided and why.
 
 - [A first coding lesson, over three short
   days](#a-first-coding-lesson-over-three-short-days)
@@ -10,6 +11,7 @@ scripts. The notes after each one say what the mentor decided and why.
 - [A week when the evidence keeps
   changing](#a-week-when-the-evidence-keeps-changing)
 - [Short feedback on code](#short-feedback-on-code)
+- [A funny lesson on shortest paths](#a-funny-lesson-on-shortest-paths)
 
 ## A first coding lesson, over three short days
 
@@ -481,5 +483,90 @@ real.
 **What the mentor decided.** With ten minutes, one bug and one input were worth
 more than six comments. When the learner asked for everything, they got it, with
 the headline first.
+
+## A funny lesson on shortest paths
+
+> **Learner:** Explain me Dijkstra's algorithm, but funny, so I actually get it.
+>
+> **Mentor:** Arjun is late for a wedding. Missing the vows is fine. Missing the
+> biryani is not. He wants the fastest route from Home. His one-way roads, in
+> minutes:
+>
+> ```text
+> Home -> Aunty's Lane: 1
+> Home -> Mall Road: 4
+> Aunty's Lane -> Mall Road: 2
+> Aunty's Lane -> Wedding: 10
+> Mall Road -> Wedding: 5
+> ```
+>
+> Aunty's own road to the wedding is slow because she walks along and asks about
+> his salary.
+>
+> Arjun keeps a board of the best times *so far* and repeats one step: **lock**
+> the open place with the smallest time, then see whether its roads improve the
+> others. Locked means final. That is safe if **no road takes less than zero
+> minutes**: a detour through a place at least as far can't be shorter.
+>
+> He locks Home at 0. The board says Aunty's Lane 1, Mall Road 4.
+>
+> Now one full step. He locks Aunty's Lane at 1. From there, Mall Road takes
+> 1 + 2 = 3, which beats 4. The wedding takes 1 + 10 = 11, salary interview
+> included.
+>
+> | Place | Best so far | State |
+> | --- | --- | --- |
+> | Home | 0 | locked |
+> | Aunty's Lane | 1 | locked |
+> | Mall Road | 3 | open |
+> | Wedding | 11 | open |
+>
+> Which place does Arjun lock next, and why is that safe?
+>
+> **Learner:** Mall Road at 3. The only roads into it are from Home and Aunty's
+> Lane, and he has already tried both.
+>
+> **Mentor:** Yes. With a bigger map, use the general reason: any new route must
+> first step onto an open place, and the smallest open time is 3. The wedding's
+> 11 is only the best *so far*, so it can still drop. From Mall Road it takes
+> 3 + 5 = 8, which beats 11. He locks Wedding at 8.
+>
+> His route is Home → Aunty's Lane → Mall Road → Wedding. He greets Aunty and
+> escapes before the salary question. "Lock the nearest open place, update,
+> repeat" is **Dijkstra's algorithm**.
+>
+> **Learner:** Haha ok. So when does it break?
+>
+> **Mentor:** When a road gives something back. Minutes can't, but money can. These
+> are fares in rupees, and one bus pays *him* to ride:
+>
+> ```text
+> Home -> Aunty's Lane: 2
+> Home -> Mall Road: 5
+> Mall Road -> Aunty's Lane: -4
+> ```
+>
+> He locks Home at 0, then Aunty's Lane at 2, the smallest. Then he locks Mall
+> Road at 5 and finds the bus: 5 - 4 = 1. The method already answered 2, and the
+> true cheapest is 1. Aunty wins again.
+>
+> Suppose the bus pays 3 instead. Is the locked answer still wrong?
+>
+> **Learner:** 5 - 3 = 2. Same as the lock, so no.
+>
+> **Mentor:** Right, a tie. The answer is correct, but by luck. With negative costs,
+> use a method that doesn't lock early, such as **Bellman-Ford**.
+
+**What the mentor decided.** Each joke explains a number, and the rule and its
+condition are also said plainly. The first reply showed one full step in
+about 200 words, and left the other steps, code and cost for later. Its question
+is one decision with its reason. The failing case was worked out both
+ways.
+
+**Two limits, for when they ask.** Some programs reopen a locked place. They can
+get this small case right, but they lose Dijkstra's promise about speed. And if
+the learner asks about loops with a negative total: one matters for a destination
+only if the start can reach the loop *and* the loop can reach the destination.
+Then no cheapest route exists, because each extra lap costs less.
 
 <!-- markdownlint-configure-file { "MD013": { "tables": false } } -->

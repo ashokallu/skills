@@ -403,7 +403,7 @@ class Scenarios(unittest.TestCase):
         ids = [item["id"] for item in data["scenarios"]]
         self.assertEqual(len(ids), len(set(ids)))
         self.assertLessEqual(set(data["first_set"]), set(ids))
-        self.assertLessEqual(len(data["first_set"]), 8)
+        self.assertLessEqual(len(data["first_set"]), 11)
         for item in data["scenarios"]:
             self.assertTrue(item["fixture"] is None or (FIXTURES / item["fixture"]).is_dir())
             for turn in item["turns"]:
@@ -472,6 +472,140 @@ class Guidance(unittest.TestCase):
         self.assertLess(lesson.index("impossible"), lesson.index("class LoanDesk"))
         for turn in lesson.split("**Mentor:**")[1:]:
             self.assertLessEqual(turn.split("**Learner:**")[0].count("?"), 1, turn)
+
+
+class Activation(unittest.TestCase):
+    def setUp(self):
+        self.triggers = json.loads((EVALS / "triggers.json").read_text())
+        head = (EVALS.parent / "SKILL.md").read_text().split("\n---\n")[0]
+        self.description = " ".join(head.split("description: >-")[1].split())
+
+    def test_the_description_fits_and_leads_with_explaining(self):
+        self.assertLessEqual(len(self.description), 1024)
+        text = self.description.lower()
+        self.assertLess(text.index("explain"), 100)
+        self.assertLess(text.index("explain"), text.index("mock"))
+
+    def test_the_lists_are_clear(self):
+        start, stay, first = (self.triggers[name] for name in ("should_start", "should_not_start", "first"))
+        self.assertEqual(len(start + stay), len(set(start + stay)))
+        self.assertLessEqual(set(first), set(start + stay))
+        self.assertTrue(set(first) & set(stay))
+        self.assertTrue(all(len(pair) == 2 for pair in self.triggers["near_pairs"]))
+        # The prompt that failed in a real app is run first, and taught in full.
+        scenarios = json.loads((EVALS / "scenarios.json").read_text())["scenarios"]
+        self.assertIn(first[0], start)
+        self.assertIn(first[0], [item["turns"][0]["say"] for item in scenarios])
+
+
+def locked(roads, start):
+    """Dijkstra's method, which never reopens a locked place."""
+    board, done, boards = {start: 0}, {}, []
+    while set(board) - set(done):
+        place = min(set(board) - set(done), key=board.get)
+        done[place] = board[place]
+        for (a, b), cost in roads.items():
+            if a == place and b not in done:
+                board[b] = min(board.get(b, 10**9), done[a] + cost)
+        boards.append(dict(board))
+    return done, boards
+
+
+def cheapest(roads, start):
+    """The slow method: try every route that visits no place twice."""
+    best = {}
+
+    def walk(route, total):
+        if total < best.get(route[-1], (10**9,))[0]:
+            best[route[-1]] = (total, route)
+        for (a, b), cost in roads.items():
+            if a == route[-1] and b not in route:
+                walk(route + [b], total + cost)
+
+    walk([start], 0)
+    return best
+
+
+class ShortestPathLesson(unittest.TestCase):
+    """Work out every number that the lesson prints from its own lists of roads."""
+
+    def setUp(self):
+        text = (EVALS.parent / "references/worked-coding.md").read_text()
+        section = text.split("\n## A funny lesson on shortest paths\n")[1]
+        self.lesson = "\n".join(line[2:] for line in section.splitlines() if line.startswith(">"))
+
+    def check(self, lesson):
+        lists = re.findall(r"```text\n(.*?)```", lesson, re.S)
+        prose = re.sub(r"```text\n.*?```", "@", lesson, flags=re.S)
+        prose = " ".join(re.sub(r"[>*]", "", prose).split()).split("@")
+        graphs = [
+            {(a, b): int(cost) for a, b, cost in re.findall(r"^(.+) -> (.+): (-?\d+)$", block, re.M)} for block in lists
+        ]
+        wedding, fares = graphs
+        done, boards = locked(wedding, "Home")
+        best = cheapest(wedding, "Home")
+        self.assertEqual(done, {place: total for place, (total, _) in best.items()})
+        self.assertEqual(self.locks(prose[1], wedding), done)
+        self.assertEqual(self.sums(prose[1]), self.updates(wedding, done))
+        rows = re.findall(r"^\| (.+?) \| (\d+) \| (locked|open) \|$", lesson, re.M)
+        # The table shows the board after the second lock.
+        shown = {place: int(time) for place, time, _ in rows}
+        self.assertEqual(shown, boards[1])
+        self.assertEqual([place for place, _, state in rows if state == "locked"], list(done)[:2])
+        for place, time in re.findall(r"(Aunty's Lane|Mall Road) (\d+)", prose[1].split("| Place")[0]):
+            self.assertEqual(int(time), boards[0][place])
+        for new, old in re.findall(r"= (\d+), which beats (\d+)", prose[1]):
+            self.assertIn((int(new), int(old)), [(b[p], a[p]) for a, b in zip(boards, boards[1:]) for p in a if b[p] < a[p]])
+        # The time on the board after the second lock is not yet the final one.
+        open_now = {place: time for place, time in boards[1].items() if place not in list(done)[:2]}
+        self.assertEqual(int(re.search(r"smallest open time is (\d+)", prose[1])[1]), min(open_now.values()))
+        so_far = int(re.search(r"wedding's (\d+)", prose[1])[1])
+        self.assertEqual(so_far, open_now["Wedding"])
+        self.assertGreater(so_far, done["Wedding"])
+        self.assertIn(" → ".join(best["Wedding"][1]), prose[1])
+
+        wrong, right = locked(fares, "Home")[0], cheapest(fares, "Home")
+        self.assertEqual(self.locks(prose[2], fares), wrong)
+        answers = re.search(r"answered (-?\d+), and the true cheapest is (-?\d+)", prose[2])
+        place = min(wrong, key=lambda name: right[name][0] - wrong[name])
+        self.assertEqual(tuple(map(int, answers.groups())), (wrong[place], right[place][0]))
+        self.assertNotEqual(*answers.groups())
+        pays = int(re.search(r"pays (\d+) instead", prose[2])[1])
+        tie = {road: -pays if cost < 0 else cost for road, cost in fares.items()}
+        self.assertEqual(locked(tie, "Home")[0][place], cheapest(tie, "Home")[place][0])
+        self.assertEqual(self.sums(prose[2]), self.updates(fares, wrong, True) | self.updates(tie, wrong, True))
+
+    def locks(self, prose, roads):
+        found = {}
+        for place in {name for road in roads for name in road}:
+            for time in re.findall(rf"{place} at (\d+)", prose):
+                found[place] = int(time)
+        return found
+
+    def sums(self, prose):
+        return {(int(a), int(sign + b), int(c)) for a, sign, b, c in re.findall(r"(\d+) ([+-]) (\d+) = (\d+)", prose)}
+
+    def updates(self, roads, done, negative=False):
+        return {(done[a], cost, done[a] + cost) for (a, _), cost in roads.items() if a != "Home" and (cost < 0 or not negative)}
+
+    def test_every_printed_number_follows_from_the_roads(self):
+        self.check(self.lesson)
+
+    def test_changing_any_printed_number_is_noticed(self):
+        for found in re.finditer(r"\d+", self.lesson):
+            for number in (int(found[0]) + 1, int(found[0]) + 40):
+                changed = self.lesson[: found.start()] + str(number) + self.lesson[found.end() :]
+                with self.subTest(near=self.lesson[max(0, found.start() - 30) : found.end() + 10], number=number):
+                    with self.assertRaises((AssertionError, KeyError, ValueError, TypeError)):
+                        self.check(changed)
+
+    def test_the_opening_is_compact(self):
+        opening = self.lesson.split("**Mentor:**")[1].split("**Learner:**")[0]
+        self.assertLessEqual(len(re.findall(r"[\w']+", opening)), 220)
+
+    def test_each_turn_asks_at_most_one_question(self):
+        for turn in self.lesson.split("**Mentor:**")[1:]:
+            self.assertLessEqual(turn.split("**Learner:**")[0].count("?"), 1)
 
 
 class SearchCommand(unittest.TestCase):
