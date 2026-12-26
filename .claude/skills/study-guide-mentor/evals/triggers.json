@@ -1,0 +1,41 @@
+{
+  "purpose": "Check when the skill should start by itself. Give each prompt to a fresh session that can see several skill descriptions. Do not name the skill. Record whether it was loaded.",
+  "should_start": [
+    "Teach me how retries can charge someone twice. Use the notes in this repo.",
+    "I have 40 minutes before work. What should I study today?",
+    "Quiz me on lesson 2, one question at a time.",
+    "I've never done DSA and my Google interview is in seven weeks. Where do I start?",
+    "Act as my interviewer for a system design round. No hints until the end.",
+    "walk me thru binary search like im new to it",
+    "I'm stuck on stage 3 of the container lab, the counter keeps going back to 0",
+    "Here's my solution to the sliding window exercise. Don't fix it, tell me where my thinking is wrong.",
+    "Let's pick up where we left off yesterday. *pastes study note*",
+    "What's the difference between a queue and a log? I keep mixing them up in mocks.",
+    "Can you explain the chapter on indexes in docs/databases.md? I read it twice and don't get it.",
+    "Give me a low-level design problem, parking garage style, and grade me with the rubric in this folder.",
+    "I keep forgetting graph stuff. Test me on what I got wrong last week.",
+    "Help me understand how this codebase handles crash recovery. I want to learn it, not change it.",
+    "Mock me on a leetcode medium, 35 minutes, I talk you listen"
+  ],
+  "should_not_start": [
+    "Rewrite lesson 2 so it's clearer for beginners.",
+    "Review this study guide for mistakes and list them.",
+    "Write a new tutorial about Kafka for our docs.",
+    "Fix the failing test in payments/retry_test.go.",
+    "Production is returning 502s right now. Find out why.",
+    "Implement an LRU cache in src/cache.py with tests.",
+    "Add idempotency keys to our checkout endpoint.",
+    "What's the default port for Postgres?",
+    "Design the database schema for our new billing service and write the migration.",
+    "Make flashcards from these notes and save them as a CSV.",
+    "Prepare interview questions I can ask candidates for a backend role.",
+    "Run the lab in labs/web and tell me if verify.sh passes."
+  ],
+  "near_pairs": [
+    ["Teach me lesson 2.", "Make lesson 2 easier to teach."],
+    ["Why does my binary search loop forever? I'm trying to learn it.", "This binary search loops forever, please fix it."],
+    ["Interview me on designing a rate limiter.", "Design a rate limiter for our API gateway."],
+    ["Help me work through this incident exercise.", "Help, we have an incident."]
+  ],
+  "note_on_pairs": "The first prompt of each pair should start the skill. The second should not."
+}
