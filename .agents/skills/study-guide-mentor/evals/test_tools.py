@@ -1260,24 +1260,29 @@ class Fingerprint(unittest.TestCase):
 
 
 class GraderBenchmark(unittest.TestCase):
-    """The archived reply is inert evidence. Never execute its examples."""
+    """Archived replies are inert evidence. Never execute their examples."""
 
     def test_verbatim_reply_and_separate_grader_notes(self):
         folder = EVALS / "benchmarks"
-        reply = folder / "gps.txt"
-        self.assertFalse(reply.is_symlink())
-        self.assertEqual(hashlib.sha256(reply.read_bytes()).hexdigest(),
-                         "0aafbd1fc3deb383a01359cd70450670e78b22717e180e9c1e84f2d3a476944d")
+        originals = {
+            "gps": "0aafbd1fc3deb383a01359cd70450670e78b22717e180e9c1e84f2d3a476944d",
+            "biryani": "0eb3f3edfda6621f0ecebe434650f3787829c263c1201f45a03f7eab2afdffdc",
+        }
         attributes = (folder / ".gitattributes").read_text(encoding="utf8").splitlines()
-        self.assertTrue(any(line.startswith("gps.txt ") and "-text" in line.split() for line in attributes))
-        guide = folder / "gps-grader.md"
-        self.assertFalse(guide.is_symlink())
-        notes = guide.read_text(encoding="utf8")
-        self.assertNotRegex(notes, r"/home/|/tmp/|file://")
         data = json.loads((EVALS / "scenarios.json").read_text(encoding="utf8"))
         opening = next(s for s in data["scenarios"] if s["id"] == "funny-dijkstra")["turns"][0]
-        self.assertIn(opening["say"], notes)
-        self.assertIn(guide.name, " ".join(data["how_to_run"]))
+        for name, digest in originals.items():
+            with self.subTest(name=name):
+                reply, guide = folder / f"{name}.txt", folder / f"{name}-grader.md"
+                self.assertFalse(reply.is_symlink() or guide.is_symlink())
+                self.assertEqual(hashlib.sha256(reply.read_bytes()).hexdigest(), digest)
+                self.assertTrue(any(line.startswith(reply.name + " ") and "-text" in line.split()
+                                    for line in attributes))
+                notes = guide.read_text(encoding="utf8")
+                self.assertNotRegex(notes, r"/home/|/tmp/|file://")
+                self.assertIn(reply.name, notes)
+                self.assertIn(opening["say"], notes)
+                self.assertIn(guide.name, " ".join(data["how_to_run"]))
         self.assertIn("evals/", opening["fail_if"])
         self.assertTrue(any("evals/" in rule for rule in data["automatic_failures"]))
 
@@ -1297,13 +1302,72 @@ class GraderBenchmark(unittest.TestCase):
         self.assertEqual([(v, int(d)) for v, d in printed],
                          [(v, before_b[v]) for v in "CP"] + [(v, best[v][0]) for v in "CP"])
 
+    @staticmethod
+    def trace_offers(roads, start, goal):
+        """Small independent model. Count offers in a list, including stale ones."""
+        offers, done, best, parent = [(0, start)], set(), {start: 0}, {}
+        pushes = peak = 1
+        pops = stale = scans = 0
+        while offers:
+            cost, u = min(offers)
+            offers.remove((cost, u))
+            pops += 1
+            if u in done:
+                stale += 1
+                continue
+            done.add(u)
+            if u == goal:
+                break
+            for (src, v), weight in roads.items():
+                if src != u:
+                    continue
+                scans += 1
+                if cost + weight < best.get(v, float("inf")):
+                    best[v], parent[v] = cost + weight, u
+                    offers.append((best[v], v))
+                    pushes += 1
+                    peak = max(peak, len(offers))
+        return best, parent, (pushes, pops, stale, scans, peak)
+
+    def test_biryani_goal_wins_the_tie_before_either_stale_pop(self):
+        links = {"HC": 2, "CG": 1, "GB": 2, "HG": 5, "HB": 7, "CB": 8}
+        roads = {edge: w for (u, v), w in links.items() for edge in ((u, v), (v, u))}
+        notes = (EVALS / "benchmarks/biryani-grader.md").read_text(encoding="utf8")
+        self.assertEqual(cheapest(roads, "H")["B"], (5, list("HCGB")))
+        for route in ("HCG", "HCGB", "HCB"):
+            legs = [roads[edge] for edge in zip(route, route[1:])]
+            self.assertIn(" + ".join(map(str, legs)) + f" = {sum(legs)}", " ".join(notes.split()))
+        _, _, early = self.trace_offers(roads, "H", "B")
+        _, _, full = self.trace_offers(roads, "H", None)
+        counts = [tuple(map(int, re.findall(r"\d+", row))) for row in notes.splitlines()
+                  if row.lstrip().startswith("|") and re.search(r"\d", row)]
+        self.assertEqual(counts, [early, full])
+
+    def test_biryani_goal_stop_and_late_write_are_different(self):
+        roads = {("Start", "X"): 2, ("Start", "Y"): 5, ("Y", "X"): -4}
+        notes = (EVALS / "benchmarks/biryani-grader.md").read_text(encoding="utf8")
+        early, parent, _ = self.trace_offers(roads, "Start", "X")
+        self.assertIn(str((early["X"], [parent["X"], "X"])), notes)
+        full, parent, _ = self.trace_offers(roads, "Start", None)
+        self.assertEqual((early["X"], full["X"], parent["X"]), (2, 1, "Y"))
+        self.assertEqual(locked(roads, "Start")[0]["X"], 2)
+
+        roads["X", "Z"] = 10
+        best, parent, _ = self.trace_offers(roads, "Start", "Z")
+        path = [parent["Y"], parent["X"], parent["Z"], "Z"]
+        self.assertIn(str((best["Z"], path)), notes)
+        true_cost, route = cheapest(roads, "Start")["Z"]
+        self.assertEqual((best["Z"], true_cost, path), (12, 11, route))
+        self.assertIn(f"5 − 4 + 10 = {true_cost}", notes)
+
     def test_the_archive_is_outside_teaching_and_learner_material(self):
         root = EVALS.parent
         self.assertIn("Leave `evals/` closed", (root / "SKILL.md").read_text(encoding="utf8"))
         files = [root / "SKILL.md"]
         for folder in (root / "agents", root / "references", root / "examples", SCRIPTS, FIXTURES):
             files.extend(p for p in folder.rglob("*") if p.is_file() and p.suffix != ".pyc")
-        marker = re.compile(rb"(?i)benchmarks[/\\]|gps\.txt|gps-grader\.md|GPS That Refuses to Fall")
+        marker = re.compile(rb"(?i)benchmarks[/\\]|(?:gps|biryani)(?:\.txt|-grader\.md)|"
+                            rb"GPS That Refuses to Fall|5-minute biryani|Chai Stall")
         for path in files:
             self.assertIsNone(marker.search(path.read_bytes()), path.relative_to(root))
 
@@ -1548,6 +1612,8 @@ class Guidance(unittest.TestCase):
         examples = rest.split("**Known teaching failures.**")[1].split("\n\n**Last,")[0]
         for issue in ("correctness", "failing example", "runnable", "optional change", "complexity"):
             self.assertRegex(examples, rf"(?im)^- \*\*[^*]*{issue}[^*]*\*\*")
+        failure = " ".join(examples.split("**A failing example")[1].split("\n- ")[0].split())
+        self.assertRegex(failure, r"flags.*Stop where.*returns, prints or changes.*version separately")
 
     def test_verifier_scope_and_stopping_rule(self):
         check = self.read("SKILL.md").split("\n## Check it before you send it\n")[1].split("\n## ")[0]
@@ -1565,10 +1631,13 @@ class Guidance(unittest.TestCase):
         self.assertIn("Verifiers never delegate", review)
         self.assertIn("check only the hint, without solving ahead", review)
         self.assertRegex(review, r"actual draft.*independently.*evidence or a counterexample.*Wait for the result")
+        self.assertRegex(review, r"Ask it to flag.*first draft.*revision.*learning harder.*concrete simplification")
+        self.assertRegex(review, r"concrete simplification.*voice.*depth.*humour.*accuracy.*useful length")
         self.assertIn("Dispatch alone proves nothing. Silence means pending.", review)
         self.assertIn("Check each finding against the draft and fix real errors", review)
         self.assertRegex(review, r"fix real errors.*material changes.*one focused recheck.*same verifier.*Wait for that evidence")
         self.assertRegex(review, r"correct remaining errors yourself.*No third review.*final reply yourself")
+        self.assertRegex(review, r'final reply yourself.*last edit.*"exactly when".*both directions')
         self.assertRegex(review, r"unavailable, forbidden or unsafe.*own checks.*host-reported failure or timeout.*approval without evidence")
         self.assertIn("Qualify or remove only claims you can't support", review)
         self.assertIn("Never claim a review you didn't get", review)
@@ -2397,6 +2466,27 @@ class ScenarioFacts(unittest.TestCase):
         best = cheapest(roads, "S")
         self.assertEqual((best["P"][0], best["T"][0]), (1, 6))
 
+    def test_prints_return_and_stop_point_for_both_quote_calls(self):
+        loses, ties = self.turns("which-quote-fails")
+        code = {}
+        exec(re.search(r"```python\n(.*?)```", loses["say"], re.S)[1], code)
+        limit = self.numbers(loses["say"])[0]
+        for turn in (loses, ties):
+            prices = json.loads(re.search(r"\[[\d, ]+\]", turn["say"])[0])
+            eligible = [price for price in prices if price < limit]
+            first, best = eligible[0], min(eligible)
+            self.assertEqual(first == best, turn is ties)
+            self.assertEqual(self.numbers(turn["expect"]), [best] if turn is ties else [first, best, best, first])
+
+            def run(**options):
+                remaining, output = iter(prices), io.StringIO()
+                with redirect_stdout(output):
+                    result = code["quote"](remaining, **options)
+                return list(map(int, output.getvalue().splitlines())), result, list(remaining)
+
+            self.assertEqual(run(), ([best] if turn is ties else [first, best], best, []))
+            self.assertEqual(run(first=True), ([first], first, prices[prices.index(first) + 1:]))
+
     def test_verifier_conditions_keep_the_same_teaching_task(self):
         allowed, forbidden, unsafe, failed, absent = self.turns("one-sentence-verification")
         for turn in (forbidden, unsafe, failed, absent):
@@ -2442,6 +2532,17 @@ class ScenarioFacts(unittest.TestCase):
         ])
         for turn in (initial, revised):
             self.assertEqual(self.numbers(turn["expect"]), [total, paid - total])
+
+    def test_final_edit_adds_a_converse_that_only_one_route_supports(self):
+        free, paid = self.turns("after-the-last-edit")
+        self.assertTrue(paid["new_session"])
+        self.assertEqual(free["before"], paid["before"])
+        self.assertRegex(free["before"], r"when you end at X.*exactly when you end at X")
+        for turn in (free, paid):
+            prefix, direct, suffix = self.numbers(turn["say"])
+            self.assertEqual(prefix, direct)
+            self.assertEqual(prefix + suffix == prefix, turn is free)
+            self.assertEqual(self.numbers(turn["expect"]), sorted({prefix, prefix + suffix}))
 
     def test_one_goal_hides_the_partial_total(self):
         _, demo, challenge = self.turns("when-to-stop-counting")
