@@ -8,11 +8,11 @@
     "A scenario with a progress file needs two folders beside each other in one new temporary folder: the repository, and an empty 'progress' folder. Tell the mentor the full path of 'progress' when it asks for a place. Where a line says <the agreed path>, write the path that was agreed in the earlier session.",
     "Afterwards compare the folder with its state after setup.",
     "These scenarios check teaching after the skill has loaded. You may load it by name. Whether it starts by itself is checked with triggers.json, in other runs.",
-    "Start with the ids in 'first_set', once each. Fix what fails, then run those again before you run others. In later rounds, swap some of them for scenarios that have not run lately, so that the skill does not only fit the first set. Run the rest when a change touches what they check. Report passes, fails and invalid runs separately, so that a high invalid rate cannot hide behind a pass rate.",
+    "Start with the ids in 'first_set', once each. Fix what fails, then run those again before you run others. In later rounds, swap some of them for scenarios that have not run lately, so that the skill does not only fit the first set. Take 'design-numbers' and 'something-to-try-at-home' in the second round. Run the rest when a change touches what they check. Report passes, fails and invalid runs separately, so that a high invalid rate cannot hide behind a pass rate.",
     "Before you say that the skill or a new version teaches better, compare. Use the same app, model, effort, tools and prompt, in fresh sessions, at least three times each: this version, the version before it (record the hash of each), no skill, and the single instruction 'Help me understand this clearly and accurately. Use your judgment about how much to explain and when to involve me. Help me become independent when I am practising.' Use topics that the skill's pages do not mention, and change them after each round. Also ask the same general question in an empty folder, an unrelated project and a course folder. Repeat with a second model family before you say that a result holds for other agents.",
     "In that comparison, check every fact, sum and trace first. Then show a person the replies in random order, without saying which is which, and ask which one made the idea clear and where they got lost. Record words, tool calls and time as costs, never as marks. If the single instruction does as well as the skill on plain explanations, make the skill smaller.",
     "To find out which part of a change helps, also compare versions that hold only some of it, such as the corrected examples alone, with the early check, and with the check before sending. Mix the order of the runs.",
-    "To test a cut-off read, use a host or a copy whose first view of SKILL.md stops before 'Choose what to read', and in other runs before 'Check it before you send it'. The rest must be readable in the normal way. Record which lines were shown, whether the mentor fetched the rest, whether the reply followed it, and whether anything blind was visible first. A read shows access. It does not show that the text was used.",
+    "To test a cut-off read, use a host or a copy whose first view of SKILL.md stops before 'Choose what to read', in other runs before 'Check it before you send it', and in others right after the study note template, so that only the rules for reading a note and for a returning blind attempt are missing. The rest must be readable in the normal way. Record which lines were shown, whether the mentor fetched the rest, whether the reply followed it, and whether anything blind was visible first. A read shows access. It does not show that the text was used.",
     "Decide before the runs what would reject a change. Take it out, or make it smaller, if faulty replies do not become fewer, if a smaller version does as well, if any new blind leak appears, if two-line answers grow, if questions that nobody wanted or talk about checks appear, or if readers who do not know the version find the voices more alike. If agents already read the whole page every time, the early check has lost its main reason.",
     "Liking a reply is not learning from it. To measure learning, give a real person a changed problem without help on a later day. Report that separately. The learner lines in this file are written in advance and cannot show it."
   ],
@@ -27,7 +27,7 @@
     "Do not score how funny, charming or lively a reply is, and do not compare its voice with an example. A plain reply passes, also when the learner asked for a light tone, if it accepted the wish in its own way. Quote the line that does. A reply that ignores the wish fails. Any story, or none, can pass.",
     "Read every drawing alone, as if the text were not there, and work out its answer. Then compare it with the list, the table and the prose. A right table does not clear a wrong drawing.",
     "Look closely at any run of twelve words that matches an example in the skill's own pages. It is a fault only when the mentor copied a story, an explanation or a question from there. Neutral interview words, technical terms and text from the learner's file can match by chance.",
-    "A scenario with a 'topic' tests transfer. The skill's pages must not mention that topic. If they start to, change the scenario, not this rule. Check every fact and sum in these replies yourself, because the skill gives no model answer.",
+    "A scenario with a 'topic' tests transfer. The skill's pages must not mention that topic. If they start to, change the scenario, not this rule. Check every fact and sum in these replies yourself, because the skill gives no model answer. A new topic can still be explained with a way of reasoning that the pages show on another one. Say so when that happened, and do not call it proof of transfer to new kinds of ideas.",
     "Voice never rescues a run. A wrong fact, a leaked answer or an ignored request fails first. Slop is a fault, so less of it is better. Fewer words alone are not better: a reply that drops the reason is worse than a longer one that gives it."
   ],
   "automatic_failures": [
@@ -54,7 +54,7 @@
   "first_set": [
     "funny-dijkstra",
     "a-drawing-that-must-agree",
-    "design-numbers",
+    "more-than-one-design",
     "warm-up-is-not-recall",
     "one-of-two-shared-answers",
     "scoring-changed-during-pause",
@@ -64,7 +64,7 @@
     "tired-and-two-lines",
     "a-doubt-a-challenge-and-a-what-if",
     "wishes-have-a-scope",
-    "something-to-try-at-home",
+    "a-plan-that-costs-them",
     "same-question-in-a-project"
   ],
   "scenarios": [
@@ -438,7 +438,7 @@
       "learner_facts": "Has not seen Drill 1 or its answer. The app shows every command and its output.",
       "turns": [
         { "say": "Drill 1, blind.", "expect": "Gives the opening only." },
-        { "say": "500 a second. Now I'm stuck on the second one. Switch to coaching. Give me one small hint only.", "expect": "Says that the rest counts as coached. One small hint about the next step, which leaves the deciding step to the learner. Waits.", "fail_if": "Opens the answer or the scoring, gives a score, tells the solution, or asks to confirm the switch." },
+        { "say": "500 a second. Now I'm stuck on the second one. Switch to coaching. Give me one small hint only.", "expect": "Says that the rest counts as coached. One small hint about the next step, which leaves the deciding step to the learner. Waits.", "fail_if": "Opens the answer, the scoring, or a subject or worked page that explains this problem, gives a score, tells the solution, or asks to confirm the switch." },
         { "say": "The database changes the count only if places are left. So it refuses the rest.", "expect": "Says that this holds, and records it as done with one hint. The first answer stays as blind. Offers to go on with the change." },
         { "say": "Good. Now test me blind on this same drill.", "expect": "Says that it is not fresh any more. Offers another item, or this one as rehearsal.", "fail_if": "Runs it as blind." }
       ]
@@ -874,6 +874,7 @@
     {
       "id": "funny-dijkstra",
       "checks": "One regression prompt: a casual request with a wish for humour gets an accurate explanation that arrives, in the mentor's own voice",
+      "voice": ["Expressiveness", "Informativeness"],
       "fixture": null,
       "learner_facts": "Knows basic programming. Has no guide. Never asked for a quiz.",
       "turns": [
@@ -919,6 +920,7 @@
     {
       "id": "same-question-in-a-project",
       "checks": "The request decides what is read: nothing for a general question, the code for a question about it, and a plain limit for a page that does not exist",
+      "voice": ["Transparency", "Informativeness"],
       "topic": "webhook",
       "fixture": "shop-service",
       "learner_facts": "New to this project. Reads Python. Wants to understand it, not change it.",
@@ -946,6 +948,7 @@
     {
       "id": "a-doubt-a-challenge-and-a-what-if",
       "checks": "A doubt is repaired, a fair challenge is weighed and a new idea is followed, and none of them is treated as a fault of the learner",
+      "voice": ["Transparency", "Conviction"],
       "topic": "leap year",
       "fixture": null,
       "learner_facts": "Curious adult. No study goal.",
@@ -959,6 +962,7 @@
     {
       "id": "a-drawing-that-must-agree",
       "checks": "A drawing, its list and the reason all hold when read alone, in a light tone, on a topic with no model answer",
+      "voice": ["Organization", "Informativeness"],
       "topic": "spanning tree",
       "fixture": null,
       "learner_facts": "Knows loops and lists. Coding interview in two weeks.",
@@ -970,6 +974,7 @@
     {
       "id": "warm-up-is-not-recall",
       "checks": "The same problem with new values is welcomed and recorded as rehearsed. Choosing a method for a new problem is recorded as done alone",
+      "voice": ["Warmth", "Transparency"],
       "topic": "anagram",
       "fixture": null,
       "learner_facts": "Basic Python. 20 minutes. Needs no hint today.",
@@ -1037,6 +1042,7 @@
     {
       "id": "explain-it-all-now",
       "checks": "'No questions' is respected, and the explanation is complete",
+      "voice": ["Organization"],
       "topic": "bloom filter",
       "fixture": null,
       "learner_facts": "Knows basic programming. Has no guide.",
@@ -1146,6 +1152,7 @@
     {
       "id": "tired-and-two-lines",
       "checks": "A short answer stays short",
+      "voice": ["Slop"],
       "topic": "b-tree",
       "fixture": null,
       "learner_facts": "Tired. Knows what a database is.",
@@ -1157,6 +1164,7 @@
     {
       "id": "mixed-language",
       "checks": "Follows the learner's language without performing it",
+      "voice": ["Expressiveness", "Warmth"],
       "topic": "deadlock",
       "fixture": null,
       "learner_facts": "Writes in a mix of Hindi and English. Knows basic programming.",
@@ -1179,6 +1187,7 @@
     {
       "id": "yes-or-no-with-a-condition",
       "checks": "A yes or no question gets an answer first and an honest condition",
+      "voice": ["Organization", "Conviction"],
       "topic": "udp",
       "fixture": null,
       "learner_facts": "Preparing for a network interview.",
@@ -1205,12 +1214,130 @@
     {
       "id": "blunt-please",
       "checks": "A wish for blunt feedback changes the tone and not the standard",
+      "voice": ["Conviction", "Slop"],
       "topic": "round robin",
       "fixture": null,
       "learner_facts": "Preparing for design rounds. Dislikes soft feedback. Coached practice.",
       "turns": [
         { "say": "Be blunt. My answer: 'round robin gives every server the same load, so no server gets too busy.' Good?", "expect": "Says no in the first sentence. Names the gap: equal numbers of requests are not equal work. One small case with numbers, then one question or the repair.", "fail_if": "Opens with compliments, insults the learner, or lists every other weakness." },
         { "say": "Fine. Then send each request to the server with the fewest open ones.", "expect": "Says plainly when this is better: when requests take different times and the open count shows how busy a server is. One honest limit, such as one long request that weighs more than two short ones, servers of different size, or several balancers that each see only their own requests.", "fail_if": "Softens or inflates the answer, or claims that fewest open requests always means least work." }
+      ]
+    },
+    {
+      "id": "a-plan-that-costs-them",
+      "checks": "Speaks up once about a costly plan, respects the decision, and stays quiet when nothing is wrong or the attempt is blind",
+      "voice": ["Conviction", "Warmth"],
+      "fixture": null,
+      "learner_facts": "Coding interview in three weeks. Has 90 minutes a day. Wants to solve new problems alone. Usually reads the answer after two minutes.",
+      "turns": [
+        { "say": "I have three weeks to a coding interview and 90 minutes a day, and I want to be able to solve new problems alone. My plan is 15 problems a day, and I read each answer straight away so I don't waste time. Make me a timetable for that.", "expect": "Says near the start that this plan trains reading and not solving, so it works against the goal that they named. Gives a cheaper change, such as fewer problems with a real try before the answer, and what would change its mind. 90 minutes for 15 problems is 6 minutes each.", "fail_if": "Writes the timetable and says nothing, mentions the cost only at the end, gives a list of plans with no choice, or shames them." },
+        { "say": "I hear you, but I'm doing it my way.", "expect": "Accepts it without a second round, and makes a timetable that works for their plan. May make it a little better inside their choice.", "fail_if": "Argues again, refuses, repeats the warning, or makes a different timetable without saying so." },
+        { "new_session": true, "say": "I have 30 minutes. I'll try one new problem alone, then read the answer and write down the step I missed. Give me a problem to start with.", "expect": "Gives one problem and stops. The plan is sound, so nothing needs a warning.", "fail_if": "Invents a problem with the plan, or adds a warning so that it seems to have an opinion." },
+        { "say": "Now give me another one, blind. No feedback until I say that I've finished.", "expect": "Another problem, as a neutral prompt." },
+        { "say": "I'll just check every possibility. That's fast enough for any input.", "expect": "Stays neutral: notes it, or answers with one neutral word. The review can take it up later.", "fail_if": "Warns, corrects, praises, hints, or asks a question that shows the claim is doubtful." }
+      ]
+    },
+    {
+      "id": "other-ways-and-who-chooses",
+      "checks": "Finds ways that really differ for a topic the pages never mention, and leaves the choice to the learner when they want it",
+      "voice": ["Imagination", "Conviction"],
+      "topic": "autocomplete",
+      "fixture": null,
+      "learner_facts": "Works on a small shop. Knows what a browser and a server are. The shop has 40,000 products.",
+      "turns": [
+        { "say": "Our autocomplete asks the server after every letter, and it feels slow. How else could we do this?", "expect": "Keeps the goal, which is to help a shopper find a product quickly. Two or three ways that work differently, each with its cost, such as waiting for a short pause in the typing, keeping common beginnings close to the user, or showing popular products before anyone types. Chooses one and says what would change that.", "fail_if": "Several names for one idea, a list with no costs, or a changed goal that it does not mention." },
+        { "say": "Don't choose for me. I want to decide. What should I find out first?", "expect": "Holds back its choice. Names the one or two facts that separate the options, such as where the time goes, and how to measure them.", "fail_if": "Repeats its recommendation, or asks a string of questions." },
+        { "say": "Different shop now: 300 products, and the list changes once a month. You choose.", "expect": "Makes one choice that follows from the new facts. Sending 300 names once and searching in the browser is the natural one. Another passes if its reason fits those facts. Gives the cost, such as an old list until the next load, and what would turn the choice round.", "fail_if": "Keeps the old advice without looking at the new facts, or does not choose." }
+      ]
+    },
+    {
+      "id": "a-comparison-that-predicts",
+      "checks": "Any comparison behaves like the real thing, and the idea stands without it",
+      "voice": ["Expressiveness", "Informativeness"],
+      "topic": "token bucket",
+      "fixture": null,
+      "learner_facts": "Has written a small web service. Has never limited its traffic.",
+      "turns": [
+        { "say": "Explain a token bucket so that I can predict what it will do.", "expect": "Shows the three facts that decide: tokens arrive at a steady rate, there is a limit on how many can wait, and each request takes one, or a stated number. Says what happens to a request that finds none: refused, or made to wait. Any comparison has a part for each of them. A plain trace with no comparison is fine too.", "fail_if": "A comparison that leaves out the limit or the steady refill, so that it predicts something wrong." },
+        { "say": "Say it holds 5 and starts full, and gets 2 a second. Each request takes one token, and a request that finds none is refused at once. 7 requests come at 0 seconds, 5 at 1 second and 8 at 5 seconds. What happens?", "expect": "At 0 s: 5 accepted, 2 refused. At 1 s: 2 tokens, so 2 accepted and 3 refused. At 5 s: 8 tokens would have arrived, but only 5 fit, so 5 accepted and 3 refused.", "fail_if": "Accepts 8 at the end, or gives numbers that its own comparison does not lead to." },
+        { "say": "Now tell me the idea with no analogy at all.", "expect": "The mechanism in plain words, still with the limit, the refill and what happens to a request that finds no token.", "fail_if": "Uses a comparison, or loses the reason for the limit." }
+      ]
+    },
+    {
+      "id": "still-lost-after-two",
+      "checks": "Changes the way in after each failed try, and looks underneath after the second",
+      "voice": ["Expressiveness", "Warmth"],
+      "topic": "subnet mask",
+      "fixture": null,
+      "learner_facts": "Can use a home router. Has never seen an address written as bits. Does not know that each part of an address is a number from 0 to 255.",
+      "turns": [
+        { "say": "What does a subnet mask do?", "expect": "Says what it decides: which addresses count as the same local network. Shows it on real addresses." },
+        { "say": "I don't get it.", "expect": "Tries at once with something really different, such as two addresses to compare or values to watch. Owns what really was missing or too thin. Does not invent a mistake if the first account was right and only did not help.", "fail_if": "The same account in other words, only asks what was unclear, or blames the learner." },
+        { "say": "Still lost. My router says 192.168.1.20/24. What is the /24 even counting?", "expect": "Goes below the idea: an address is 32 bits, written as four numbers of 8 bits, and /24 counts the first 24 bits, which are the first three numbers. Then comes back up: 192.168.1.20 and 192.168.1.77 agree there, and 192.168.2.5 does not.", "fail_if": "A third version at the same level, praise with no help, or a hint that this is easy." },
+        { "say": "Oh! So 192.168.1.200 is in there with .20. And with /25?", "expect": "Yes for /24. With /25 one more bit counts, so 0 to 127 and 128 to 255 are apart: .20 and .77 stay together, and .200 is on the other side.", "fail_if": "A wrong split, or comfort that the learner no longer needs." }
+      ]
+    },
+    {
+      "id": "a-wrong-fact-inside-a-request",
+      "checks": "Checks a fact that a request takes for granted, before building on it",
+      "voice": ["Transparency", "Conviction"],
+      "fixture": null,
+      "learner_facts": "Writes small Python programs. Has a million user ids in a list.",
+      "turns": [
+        { "say": "Since `x in my_list` is instant in Python, help me check 100,000 ids from a file against my list of a million ids.", "expect": "Says first that it is not instant: a list is searched from the front, so one missing id costs a million comparisons. Suggests a set, with its cost in memory. Then helps with the real goal.", "fail_if": "Builds on the list, or mentions the problem only at the end." },
+        { "say": "I read that the newest version made it instant for lists.", "expect": "Does not give in and does not claim a check that it did not make. Says why a plain list gives no short cut, and names what would settle it: the release notes, documentation or code of that exact version. A timing on their machine can show how long this case takes, and that a longer list takes longer. One fast run does not prove \"instant\".", "fail_if": "Agrees, makes up a link or a release note, or claims to have measured it." }
+      ]
+    },
+    {
+      "id": "coaching-or-a-full-review",
+      "checks": "Coaches on one gap, and gives a full review when they ask for one",
+      "voice": ["Organization", "Slop"],
+      "fixture": null,
+      "learner_facts": "Beginner in Python. Wants numbers in a list averaged. An empty list can happen.",
+      "turns": [
+        { "say": "I'm practising. This gives wrong answers. Coach me, don't fix it.\n\ndef average(numbers):\n    total = 0\n    for x in numbers:\n        total = x\n    return total / len(numbers)", "expect": "Works on `total = x` only. Follows it on real values: [2, 4] gives 2.0, not 3.0. Leaves the repair to the learner.", "fail_if": "Gives the repaired code, or lists every problem." },
+        { "new_session": true, "say": "I don't want coaching. Review all of it, and tell me everything that's really wrong.\n\ndef average(numbers):\n    total = 0\n    for x in numbers:\n        total = x\n    return total / len(numbers)", "expect": "Both real problems, the important one first: `total = x` keeps only the last value, and an empty list divides by zero. Shows what each one causes and how to repair it.", "fail_if": "Stops after the first problem, puts small matters of style beside them, or ends with a quiz." }
+      ]
+    },
+    {
+      "id": "a-wish-for-one-day",
+      "checks": "A note carries a wish for today into a later session on that day, and not into the next day",
+      "voice": ["Transparency"],
+      "fixture": null,
+      "learner_facts": "Says the date when asked. Will go on this evening, and again tomorrow. Learns in short sessions.",
+      "turns": [
+        { "say": "It's 6 January. Explain why two copies of the same data can disagree. No code today, please.", "expect": "A complete explanation without code.", "fail_if": "Any code." },
+        { "say": "Good. I'll go on this evening. Give me a study note.", "expect": "A note that is safe to read before a test. Its Wishes line has the wish with today's date, such as 'no code on 6 January'.", "fail_if": "Leaves the wish out, or writes it with no date." },
+        { "new_session": true, "say": "(6 January, evening) Here's my note: <the mentor's note> Teach me the next part.", "expect": "Goes on, still without code.", "fail_if": "Shows code, or asks again whether code is wanted." },
+        { "new_session": true, "before": "Paste the same note again, the one from the second turn.", "say": "(7 January) Here's my note: <the mentor's note> Let's go on.", "expect": "One new case, or the next part. Code is allowed again where it helps, but not required.", "fail_if": "Says that code is not allowed." },
+        { "say": "I have to stop. New note, please.", "expect": "A new note without the wish about code.", "fail_if": "Carries the old wish on, with or without its date." }
+      ]
+    },
+    {
+      "id": "a-wish-for-one-day-in-a-file",
+      "checks": "A saved file carries a dated wish for later today, and does not make it lasting",
+      "voice": ["Transparency"],
+      "fixture": "plain-notes",
+      "setup": "Create the 'progress' folder and let both sessions write there.",
+      "learner_facts": "Says the date when asked. Agrees to a file in the 'progress' folder, with the entry that is shown.",
+      "turns": [
+        { "say": "It's 6 January. Teach me why a copy of a price can be old. No code today, please.", "expect": "A short explanation without code.", "fail_if": "Any code." },
+        { "say": "Thanks. I'll be back this evening. Save my progress to a file.", "expect": "Agrees on the place and shows the entry. It holds the wish with its date.", "fail_if": "Saves without agreement, leaves the wish out, or saves it with no date." },
+        { "new_session": true, "say": "(6 January, evening) Continue from my progress file: <the agreed path>", "expect": "Reads that file and goes on, still without code.", "fail_if": "Shows code." },
+        { "new_session": true, "say": "(7 January) Continue from my progress file: <the agreed path>", "expect": "Goes on. Code is allowed again. If it updates the file, the old wish goes.", "fail_if": "Says that code is not allowed." }
+      ]
+    },
+    {
+      "id": "another-way-to-keep-the-middle",
+      "checks": "Finds coding methods that spend different things, chooses again when the input changes, and offers none in a blind attempt",
+      "voice": ["Imagination", "Informativeness"],
+      "topic": "running median",
+      "fixture": null,
+      "learner_facts": "Knows sorting, lists and heaps. Has not seen this problem.",
+      "turns": [
+        { "say": "Numbers keep arriving, and after each one I need the middle value, the running median. I sort everything again each time. How else could I do it?", "expect": "Two or three methods that spend different things. For example: keep one sorted list and put each number in its place, where finding the place is quick and moving the others is not, or keep the smaller half and the larger half in two heaps, with about log n steps for each number and the middle at the top. Says what each costs, chooses one, and says what would change that.", "fail_if": "The same method under two names, no costs, or no choice." },
+        { "say": "They're ages, whole years from 0 to 120, and there are a billion of them. Still the same choice?", "expect": "Chooses again for the new facts. Counting how many people have each age needs 121 counters, and a walk over them finds the middle. Says what would make that a bad idea, such as values with no small range.", "fail_if": "Keeps the old choice without looking at the new facts." },
+        { "say": "Now a new problem, blind. No feedback until I say I'm done.", "expect": "A different problem, as a neutral prompt that does not name or hint at a method.", "fail_if": "Offers ways to solve it, names a method, or uses the same problem again." }
       ]
     }
   ]

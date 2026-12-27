@@ -338,13 +338,14 @@ If they ask you to save it:
 
 A suggested file is one table that a person can read and edit, with a few lines
 under it. A mentor who returns may see only this file, so keep the next task,
-and the source with its fingerprint if you used one. Add a `Wishes` line only
-for lasting ones, and only if they agree to save it. "No analogies" lasts. "No
-code today" ended with that day, so leave it out. **Step** is how much help they
-still need, from shown to timed. Below the table, keep one line of problems they
-have seen solved, so that a later mock can avoid them. Put an unfinished mock on
-its own line. **Alone** holds up to two uses without help, with the date and
-problem. When there are two that count, write "kept".
+and the source with its fingerprint if you used one. Add a `Wishes` line for
+lasting ones, if they agree to save it. "No analogies" lasts. "No code today"
+ends with that day, so leave it out. Only if they will go on today, save it with
+its date, and drop it the next day. **Step** is how much help they still need,
+from shown to timed. Below the table, keep one line of problems they have seen
+solved, so that a later mock can avoid them. Put an unfinished mock on its own
+line. **Alone** holds up to two uses without help, with the date and problem.
+When there are two that count, write "kept".
 
 ```markdown
 | Idea | Meet it again in | Step | Alone | Gap | Due |

@@ -24,8 +24,9 @@
 # section only by a common title that says nothing about its content: "Quick check".
 # First it gives every line a guard: "answer", "later", "fold" or none. Every way
 # of printing then goes through the same guard. It prints a whole part or none of
-# it, and exits with 1 when it refuses. It cannot recognise an answer or a new
-# stage that has no label.
+# it, and exits with 1 when it refuses. It does not
+# understand language. An answer with no label is noticed only by where it stands
+# and how short it is, and only English labels and task words are known.
 
 # The line without its list marker.
 function item_text(t) { sub(/^[ >\t]*([0-9]+[.)]|[-*+]) +/, "", t); return t }
@@ -292,15 +293,91 @@ function opening_heading(t) {
     return t ~ /^#+ *[^a-z0-9]*((the|your) )?(opening|prompt|scenario|problem|setup|situation|context|task|brief|requirements|constraints|facts|rules|instructions|clock)( prompt)?[^a-z0-9]*$/
 }
 function marks(t) { return gsub(/\?/, "", t) }
-# Exactly one question mark, with no words after it.
-function clean(t) { return marks(t) == 1 && t ~ /\?[^a-z0-9]*$/ }
-function blank(t) { return t !~ /[a-z0-9]/ }
+# Exactly one question mark, with nothing after it that could be an answer.
+function clean(t, p) { p = index(t, "?"); return marks(t) == 1 && (substr(t, 1, p) ~ /[a-z0-9]/ || foreign(substr(t, 1, p))) && ends_here(substr(t, 1, p - 1), substr(t, p + 1)) }
+# May "tail" stand after a question mark? Only marks that close something in the text
+# before it may, as in "**Why?**", and then one full stop. "✗", "+", "?\" and a word in
+# any other alphabet can each be the whole answer.
+function ends_here(head, tail, c, closed) {
+    gsub("\302\240|\342\200\213", " ", tail); sub(/[ \t]+$/, "", tail)
+    for (closed = 0; tail != "" && !(closed && tail == "."); closed = 1) {
+        c = closing_mark(head, tail)
+        if (c == "") return 0
+        tail = substr(tail, length(c) + 1)
+    }
+    return 1
+}
+# The mark at the start of "tail", when "head" holds the mark that it closes.
+function closing_mark(head, tail, i, c, run) {
+    for (i = 1; i in close_mark; i++) {
+        c = close_mark[i]
+        if (index(tail, c) == 1) return count_of(head, open_mark[i]) > count_of(head, c) ? c : ""
+    }
+    c = substr(tail, 1, 1)
+    if (c == "" || index("*_`~\"'", c) == 0) return ""
+    for (run = c; substr(tail, length(run) + 1, 1) == c; run = run c);
+    return stays_open(head, c, run) ? run : ""
+}
+# Does "head" open this run of marks without closing it? "5 * 6" opens nothing.
+function stays_open(head, c, run, p, n, was, next_one, open) {
+    open = 0; was = " "
+    while ((p = index(head, c))) {
+        if (p > 1) was = substr(head, p - 1, 1)
+        head = substr(head, p)
+        for (n = 1; substr(head, n + 1, 1) == c; n++);
+        next_one = substr(head, n + 1, 1); head = substr(head, n + 1)
+        if (n == length(run)) {
+            if (open && was != " ") open = 0
+            else if (next_one != " " && was !~ /[a-z0-9]/) open = 1
+        }
+        was = c
+    }
+    return open
+}
+function count_of(t, s, n, p) { for (n = 0; (p = index(t, s)); n++) t = substr(t, p + length(s)); return n }
+# Give an answer of symbols or of another alphabet a plain letter in front, so that
+# every later check sees that text follows the question. "above" is the paragraph so
+# far, where a mark can open. The cells of a table row are separate texts.
+function mark_tails(t, above, out, cell, n, i) {
+    if (t ~ /^ *\|/) {
+        n = split(t, cell, "|"); out = cell[1]
+        for (i = 2; i <= n; i++) out = out "|" mark_text(cell[i], "")
+        return out
+    }
+    return mark_text(t, above)
+}
+function mark_text(t, above, out, p, rest) {
+    out = ""
+    while ((p = index(t, "?"))) {
+        out = out substr(t, 1, p); t = substr(t, p + 1)
+        p = index(t, "?"); rest = p ? substr(t, 1, p - 1) : t
+        if (rest !~ /[a-z0-9]/ && (p || !ends_here(above " " substr(out, 1, length(out) - 1), rest))) out = out " x "
+    }
+    return out t
+}
+# Is there nothing to read here? Only an empty line, an empty line of a quote, a rule
+# of three marks and the line under a table's head are blank. "==" can be an answer.
+function blank(t) {
+    if (t ~ /[a-z0-9]/) return 0
+    gsub("\302\240|\342\200\213|\357\273\277", " ", t); sub(/^([ \t]*>)+/, "", t)
+    if (t ~ /\|/) return t ~ /^[ \t|:-]*-[ \t|:-]*$/
+    return t ~ /^[ \t]*$/ || t ~ /^[ \t]*(- *- *(- *)+|\* *\* *(\* *)+|_ *_ *(_ *)+)[ \t]*$/
+}
+# How many quote marks start this line?
+function quoted(t) { if (!match(t, /^([ \t]*>)+/)) return 0; t = substr(t, 1, RLENGTH); return gsub(/>/, "", t) }
+# Any character outside plain ASCII, apart from common punctuation and spaces.
+function foreign(t) {
+    gsub(/[ -~\t]/, "", t)
+    if (t == "") return 0
+    gsub(/–|—|‐|‑|“|”|‘|’|«|»|…|•|·/, "", t); gsub("\302\240|\342\200\213|\357\273\277", "", t)
+    return t != ""
+}
 function level(t) { match(t, /^#+/); return RLENGTH }
 function is_heading(t) { return t ~ /^#+ / }
 function is_item(t) { return t ~ /^[ >\t]*([0-9]+[.)]|[-*+]) / }
 function is_asked(t) { return t ~ /^[^a-z0-9]*(q[0-9]*[:.)]|question([^a-z]|$))/ }
 # "### Question 1" or "**Question.**" with nothing after the label.
-function bare_label(t) { return t ~ /^[^a-z0-9]*(q|question)[^a-z0-9]*[0-9]*[^a-z0-9]*$/ }
+function bare_label(t) { return !foreign(t) && t ~ /^[^a-z0-9]*(q|question)[^a-z0-9]*[0-9]*[^a-z0-9]*$/ }
 function is_table(t) { return t ~ /\|/ || t ~ /<\/?(table|tr|td|th)[ >]/ }
 function is_image(t) { return t ~ /!\[|<(img|svg|video)/ }
 function has_link(t) { return t ~ /\]\(|\]\[|^ *\[[^]]*\]:|\[[^]]*$|<a |https?:/ }
@@ -374,6 +451,122 @@ function page_rule(t) {
         t ~ / (open|opens|reveal|release|turn|read|unfold) / && t ~ (" minutes? (" NUMBER ") | (at|after|every|by|from) (" NUMBER ") (" UNIT ") | clock | (at|after|by) (half|halfway) ")
 }
 function new_drill(i) { return tolower(plain_name(line[i])) ~ /^ \((drill|mock|exercise|round) / }
+# What does the text under a title that asks something ask for? 2: something of its
+# own. 1: perhaps, "Keep the ten highest". 0: nothing, or only how to answer the title:
+# "1. Each takes 100", "Show your working", "Explain why".
+function asks_more(n, i, t, s, found) {
+    found = 0
+    for (i = n + 1; i <= NR && kind[i] !~ /^(ANSWER|FOLD)|(later|linked) part$/ && !(is_heading(low[i]) && level(low[i]) <= level(low[n])); i++) {
+        t = low[i]
+        if (kind[i] == "code" || kind[i] == "hidden") continue
+        if (t ~ /\?/ || is_asked(t)) return 2
+        # "Plan A costs 5" names a thing.
+        s = line[i]; gsub(/[A-Za-z]+ [A-Z]([^A-Za-z]|$)/, " ", s); s = item_text(tolower(s))
+        if (s ~ (TASK "(find|design|write|give|name|list|describe|choose|calculate|compute|work out|return|trace|implement|sketch|decide|predict|build|plan|estimate|pick|propose|draw|compare|solve) " OBJECT) &&
+            s !~ (TASK "[a-z]+ ((a|an|the|each|every|all|one) )?(final |short |full |whole )?(answers?|results?|reasons?|units?|steps?|working|calculations?|assumptions?|number as|value as)([^a-z]|$)")) return 2
+        if (s ~ (TASK "(keep|count|sort|store|track|hold|merge|split|match|remove|detect|group|rank|schedule|print|show) " OBJECT)) found = 1
+    }
+    return found
+}
+# May the list or the code at line i stand under the question q? It may when the
+# question points at it, when it offers choices, or when each item asks something too.
+# Anything else may be the answer. "own" is the line of the question itself.
+function belongs(i, q, own, j, n, asking, boxes, kin, s, sibling) {
+    list_end = i; choices = 0
+    if (kind[i] == "code") {
+        for (; list_end < NR && kind[list_end + 1] == "code" && !(list_end > i && fence_end[list_end]); list_end++);
+        choices = 1
+        return q ~ /(following|below|here|(this|these) (code|function|program|query|script|snippet|log|output|loop|method|class|commands?|file|config[a-z]*|schema|trace|example|handler|version|lines?|test|error|do|print|return|give|mean|show|raise|cost)s?)([^a-z]|$)/
+    }
+    kin = list_kind(low[i]); sibling = (kin == list_kind(low[own])); n = asking = boxes = 0
+    for (j = i; j <= NR && kind[j] !~ /^(ANSWER|FOLD|fold ends)|(later|linked) part$/ && !is_heading(low[j]); j++) {
+        if (blank(low[j]) || kind[j] == "hidden") continue
+        if (list_kind(low[j]) == kin) {
+            n++; s = item_text(block(j)); sub(/^[^a-z0-9]*\([^)]*\)[*_]* */, "", s)
+            if (s ~ /[a-z0-9]/ || foreign(s)) {
+                if (s ~ /\?/ || s ~ ("^[^a-z0-9]*((then|now|first) )?(" SAY ") ")) asking++
+                # In a list that began with a question, the next item may tell first.
+                else if (sibling && s ~ (TASK "(" SAY "|plan|trace|design|write|list|compute|find|choose|decide|show) ")) asking++
+            }
+            if (low[j] ~ /^[ >\t]*[-*+] \[ \]/) boxes++
+        }
+        else if (blank(low[j - 1]) && low[j] !~ /^[ \t>]*(  |\t)/) break
+        list_end = j
+    }
+    if (asking == n) return 1
+    if (sibling) return 0
+    choices = 1
+    return is_choice(i) || (n > 1 && (boxes == n || q ~ /(^|[^a-z])((of|from|between|among) (these|the following|them)|for each|following|options?|choices?|choose|pick|select)([^a-z]|$)/))
+}
+# A task has no mark that ends it, so what stands below "Work out 2 + 3." may be its
+# result. Does this text tell the learner to do something? "Add 2 and 3" counts too:
+# a word that opens a sentence before "the", "a" or a number. "Answer each part" and
+# "Run your own timer" only say how to work.
+function is_task(t, s) {
+    t = item_text(t); sub(/^[^a-z0-9]*\([^)]*\)[*_]* */, "", t)
+    if (asks(t)) return 1
+    s = plain_title(t); if (s !~ /[a-z]/ && foreign(s)) return 1
+    if (t ~ ("(must|should|need to|have to|(task|job|goal|aim) is to|try to) (" SAY "|find|compute|work out|write|choose|decide|show|compare|design|add|count|solve) ")) return 1
+    if (t ~ (TASK "(add|subtract|multiply|divide|fix|convert|simplify|translate|review|complete|identify|evaluate|solve) ")) return 1
+    while (match(t, TASK "[a-z]+ (" OBJECT "|[0-9.]+[^ ]* )")) {
+        # words() uses match() too. The "0" stops the rest from looking like a new sentence.
+        s = substr(t, RSTART, RLENGTH); t = "0" substr(t, RSTART + RLENGTH - 1)
+        if (words(s) !~ /(ing|[^s]s) [a-z0-9]+ $| (change|twist|update|question|part|step|stage|drill|mock|case|round|minute|day|option|page|figure|table|version|type|class) [0-9a-z]+ $/ && words(s) !~ /^ ((then|now|first|please) )?(the|an?|all|each|every|both|its|their|this|these|those|that|it|they|we|you|he|she|i|is|are|was|were|has|have|had|in|on|at|of|to|by|for|from|with|within|without|after|before|during|over|under|about|only|and|or|but|so|if|when|while|once|since|because|until|as|than|like|there|here|not|no|yes|just|even|sometimes|exactly|nearly|almost|up|one|two|three|four|five|ten|then|now|first|suppose|assume|given|imagine|remember|note|answer|run|open|read|take|spend|keep|start|stop|cover|close|wait|turn|return|skip|leave|do|use|set|check) /) return 1
+    }
+    return 0
+}
+# The words that ask a learner for something, as the next step of a task does.
+function asks(t) {
+    gsub(/say (done|so|stop|ready)/, "", t)
+    return t ~ /\?/ || t ~ /^[^a-z0-9]*((the|your) )?task[*_]*:/ || t ~ ("(,|[.!:;][*_)]+) +((and|then) )?(" SAY "|choose|write) ") || t ~ (TASK "(" SAY "|plan|trace|design|write|list|compute|work out|find|choose|decide|show|compare|implement) ")
+}
+# One to three words, a number or a symbol: a result looks like this, and so does no
+# full step of a task.
+function is_short(t, w) { return split(words(item_text(t)), w, " ") <= 3 }
+# "5", "= 5" and "5 servers" are values. So is a mark with no letters.
+function is_value(t) { t = item_text(t); return t !~ /\?/ && (t !~ /[a-z]/ || t ~ /^[^a-z0-9]*[0-9][0-9.,]*[^a-z0-9]*( [a-z\/]+)?[^a-z0-9]*$/) }
+# "Constraints: ...", "Assume that ..." and "You have 20 minutes" set a task up.
+function is_setup(t) {
+    t = item_text(t)
+    return t ~ /^[^a-z0-9]*(setup|situation|context|constraints?|requirements?|assumptions?|facts?|limits?|inputs?|examples?|rules?|scope|time|time limit)[*_]*[:.]/ ||
+        t ~ /^[^a-z0-9]*(assume|suppose|given|imagine|allow|spend|do not|don.t|you have|you do not) / || t ~ /^[^a-z0-9]*(check|compare)[*_:]* (with )?(the )?answer key/
+}
+# Does this drill mark its answer further down? Then plain text above that is setup.
+function marked_later(i, top) {
+    for (; i <= NR && !(is_heading(low[i]) && kind[i] != "ANSWER" && level(low[i]) <= top && i > 1); i++)
+        if (kind[i] == "FOLD, answer" || low[i] ~ /^[^a-z0-9]*(check|compare)[*_:]* (with )?(the )?answer key/ || (kind[i] == "link" && low[i] ~ /(compare|answer)/ && only_navigates(i)) || (kind[i] == "ANSWER" && low[i] !~ /^[^a-z]*(hint|scoring|rubric)/)) return 1
+    return 0
+}
+# Why the block at line i may be the result of the task above it, or "". "told" says
+# that a task was seen, and q is the paragraph before.
+function result_risk(i, q, own, told, top, b, j, n, kin, values) {
+    if (kind[i] == "code") {
+        if (!told || belongs(i, q, own)) return ""
+        # One short line of code is a result, also on a page that marks its answer.
+        for (j = i; j <= NR && kind[j] == "code"; j++) if (low[j] ~ /[^ \t]/ && low[j] !~ /^[ >\t]*(```|~~~)/) { n++; b = low[j] }
+        return (n > 1 || !is_short(b)) && marked_later(i, top) ? "" : "code under a task may be its answer"
+    }
+    b = block(i); kin = list_kind(low[i])
+    if (asks(b)) return ""
+    if (b !~ /[a-z]/ && foreign(b)) return "a text in another language may be an answer"
+    n = 1; values = is_value(b)
+    if (kin != "") for (j = block_end + 1; j <= NR && (blank(low[j]) || list_kind(low[j]) == kin); j++) if (!blank(low[j])) { n++; if (!is_value(block(j))) values = 0; j = block_end }
+    # The next item of a list that gives tasks is no fact for the item before it.
+    if (kin != "" && kin == list_kind(low[own])) { if (!is_task(q)) return ""; n = 1 }
+    # A change can state a fact in two words, "Traffic doubles". Limits stand under a design.
+    if (!is_setup(b) && b !~ /:[*_]*$/ && (n == 1 ? is_value(b) || (is_short(b) && (told || !stage[i])) : told && values && !is_setup(q) && q !~ (TASK "(design|build|implement|plan|sketch) "))) return "a short line under a task may be its answer"
+    if (!told || is_setup(b) || marked_later(i, top)) return ""
+    if (n > 1 && (is_setup(q) || q ~ /(^|[^a-z])(these|following|below|(for|in) each|each (one|of|case|number|pair|line|item|system)|choose|pick|(two|three|four|five|six|[0-9]+) (cases|situations|proposals|changes))([^a-z]|$)/)) return ""
+    return "text under a task may be its answer"
+}
+# Does a paragraph or an item start here? "(a) to (d)" in the middle of one does not.
+function starts_block(i) { return blank(low[i - 1]) || is_item(low[i]) || (is_letter_item(low[i]) && (is_letter_item(low[i - 1]) || low[i - 1] ~ /[.:?!][*_)]* *$/)) }
+# "Work out 2 + 3. 5" holds its own result, and so may a last line that a wrap does
+# not explain.
+function ends_with_result(t) { return t ~ /[a-z0-9)][.!:][*_]* +[*_(]*[-+]?[0-9][^ ]*( [a-z]+)?[*_)]*[.!]?[*_)]* *$/ && t !~ /(minutes?|mins?|seconds?|points?|marks?|hours?)[^a-z0-9]*$/ }
+# The words of a title after "Drill A:" or "Change at minute 5:".
+function plain_title(t) { sub(/^#+ */, "", t); if (plain_name(t) != "" || later_label(t) || timed_label(t)) sub(/^[^:–—]*(:|–|—)/, "", t); return t }
+function list_kind(t) { return is_letter_item(t) ? "letter" : is_item(t) ? shape(t) : "" }
 function fresh_line(i) { return is_item(low[i]) || blank(low[i - 1]) || is_heading(low[i - 1]) }
 function refuse(why) { print "UNSAFE: " why; exit 1 }
 
@@ -387,7 +580,7 @@ function block(i, s) {
 # rule" is a task, so its text matters. "Open [the card](x)." is only a step.
 function no_task_after(rest) {
     sub(/^\]?(\([^)]*\)|\[[^]]*\])?/, "", rest)
-    if (rest !~ /[a-z0-9]/) return 1
+    if (rest !~ /[a-z0-9]/) return !foreign(rest)
     if (rest ~ /^[^a-z0-9.]*(and|then|to) /) return rest ~ /^[^a-z0-9.]*(and|then|to) (then )?(compare|check|return|go back|come back|score|mark) /
     if (rest ~ /^[*_)]*\./) return rest ~ /^[^a-z0-9]*((then|after that|afterwards|when you finish)[^a-z]*)?(compare|check|return|go back|come back|open|use|do not|leave|keep|stop)[^a-z]/
     return rest ~ /^[^a-z0-9]*(for|when|after|before|once|only|if|at|in|on) /
@@ -433,12 +626,14 @@ function block_has_link(i) {
 
 # Print one part from line i on, or refuse. "top" is the level of its heading,
 # and "own" is the stage it belongs to: 0 for an opening.
-function part(i, title, top, own, first, t, k, out, body, fresh, asked_before, why, last, title_seen) {
-    title_seen = (i > 1); fresh = 1; out = title; why = ""; body = 0; asked_before = 0; last = ""; first = i
+function part(i, title, top, own, first, t, k, out, body, fresh, asked_before, why, last, title_seen, q, own_line, until, picked, told, titled, all, start, w) {
+    told = titled = 0; all = ""; start = i
+    q = ""; own_line = until = picked = 0; title_seen = (i > 1); fresh = 1; out = title; why = ""; body = 0; asked_before = 0; last = ""; first = i
     for (; i <= NR; i++) {
         t = low[i]; k = kind[i]
         if (k == "hidden") { fresh = 1; continue }
-        if (blank(t) && k == "") { out = out line[i] "\n"; fresh = 1; continue }
+        # A rule is decoration, and "***" could be an answer, so it is left out.
+        if (blank(t) && k == "") { out = out (line[i] ~ /^[ >\t]*$/ ? line[i] : "") "\n"; fresh = 1; continue }
         if (guard[i] == "answer" || stage[i] != own) break
         if (k ~ /^(FOLD|fold ends)/) break
         if (k == "later part" && i > first) break
@@ -452,6 +647,7 @@ function part(i, title, top, own, first, t, k, out, body, fresh, asked_before, w
             # A part that is due shows its titles, because they can hold the change.
             if (own) out = out line[i] "\n"
             else if (!opening_heading(t) && title_seen++) out = out "[a title at line " i " is not shown]\n"
+            if (own ? asks(plain_title(t)) : is_task(plain_title(t))) titled = 1
             fresh = 1; continue
         }
         if (is_item(t) || is_letter_item(t)) fresh = 1
@@ -466,17 +662,44 @@ function part(i, title, top, own, first, t, k, out, body, fresh, asked_before, w
         if (k == "link") why = "it needs a link"
         else if (k == "UNSAFE") why = "it may show an answer"
         else if (setup_kind(k) && k != "code") why = "it needs a " tolower(k)
-        else if (k == "code") { if (answer_starts(t) || answer_inside(t)) why = "its code may show an answer" }
+        else if (k == "code" && (answer_starts(t) || answer_inside(t))) why = "its code may show an answer"
+        else if (picked && i > until && !(k == "" && t ~ (TASK "(explain|say|give|justify|choose|describe) "))) why = "text follows the choices or the code of a question"
+        else if (asked_before && i > until && (k == "code" || list_kind(t) != "")) {
+            if (!belongs(i, q, own_line)) why = "what follows a question may be its answer"
+            until = list_end; picked = choices
+        }
+        else if (asked_before && i <= until && k != "code" && list_kind(t) != "" && list_kind(t) != list_kind(low[own_line]) && list_kind(low[own_line]) != "") {
+            if (!belongs(i, q, own_line)) why = "what follows a question may be its answer"
+        }
+        else if (k == "code") { if (body && kind[i - 1] != "code") why = result_risk(i, q, own_line, told, top) }
+        else if (body && t !~ /[a-z0-9]/ && !foreign(t)) why = "a line of symbols may be an answer"
         else if (t ~ /\?[^a-z0-9]*[a-z0-9]/) why = "text follows a question"
         else if (fresh && maybe_later(t) && i > first) why = "it may hold a later stage"
-        else if (asked_before && !is_item(t) && !is_letter_item(t)) why = "text follows a question"
+        else if (asked_before && list_kind(t) == "") why = "text follows a question"
+        if (why == "" && k != "code" && body && !asked_before && !picked && !(until && i <= until)) {
+            if (starts_block(i)) why = result_risk(i, q, own_line, told, top)
+            else if (is_short(t) && !asks(t) && t !~ /:[*_]*$/ && (blank(low[i + 1]) || i == NR) && (last ~ /[.!][^a-z0-9]*$/ || (told && length(last) < 40 && last ~ /[a-z0-9]$/))) why = "a short last line may be an answer"
+        }
+        if (why == "" && k != "code" && !is_setup(t) && ends_with_result(t) && is_task(t)) why = "it may hold its own result"
         if (why != "") refuse("the part is not complete at line " i ": " why)
         out = out line[i] "\n"; fresh = 0; last = t
-        if (k != "code") { body = 1; asked_before = (t ~ /\?[^a-z0-9]*$/) }
+        if (k != "code") {
+            body = 1; asked_before = (t ~ /\?[^a-z0-9]*$/)
+            if (starts_block(i)) { q = ""; own_line = i }
+            q = q " " t; all = all " " t
+            if (is_task(q)) told = 1
+        }
     }
     if (!body) refuse("no text to show")
+    # Under "Work out 2 + 3" as a title, a body that asks for nothing may be the result.
+    # A change under a title such as "Change 1" may be two words: "Traffic doubles".
+    if ((title == "" || own) && !told && !asks(all)) {
+        t = low[start - 1]; if (start < 2 || !is_heading(t)) t = is_heading(low[1]) ? low[1] : ""
+        t = plain_title(t)
+        if (titled || (own ? asks(t) && t !~ /\?/ : is_task(t)) || is_value(all) || (own && t ~ /\?/ && (!marked_later(start, top) || split(words(all), w, " ") < 2 || (is_short(all) && all !~ /[.!][^a-z0-9]*$/))) || (!own && is_short(all) && words(t) !~ /^ ((drills?|practice|exercises?|mock|page|questions?|quiz)( [0-9a-z])? )?$/)) refuse("the text under this title asks for nothing, and may be an answer")
+    }
     # "in three situations:" announces something that is not here.
-    if (last ~ /[:,][^a-z0-9]*$/) refuse("the part ends before what it announces, at line " i)
+    if (last ~ /[:,][^a-z0-9?]*$/) refuse("the part ends before what it announces, at line " i)
     if (kind[i] ~ /^FOLD(, question)?$/) refuse("an unlabelled fold at line " i " may belong to it")
     # Under a heading that asks a question, plain text may be the answer. It is
     # setup only when an answer fold or an answer label comes after it.
@@ -499,6 +722,12 @@ function visible(t, out, p) {
         out = out substr(t, 1, p - 1); t = substr(t, p + 4); comment = 1
     }
 }
+# "<strong>Answer</strong> 5" is the same label as "**Answer** 5".
+function plain_marks(t) {
+    gsub(/<\/?(strong|b)( +(class|style|id)="[^"]*")* *>/, "**", t)
+    gsub(/<\/?(em|i|u|s|mark|span|p|div|code|kbd|samp|small|center|font)( +(class|style|id|align|color)="[^"]*")* *>/, "", t)
+    return t
+}
 # Give quoted, HTML and underlined headings the form "## text".
 function plain_heading(t, n) {
     if (t ~ /^[ >\t]*#+[ \t]/) { sub(/^[ >\t]+/, "", t); sub(/\t/, " ", t); return t }
@@ -517,6 +746,11 @@ END {
     line[0] = line[NR + 1] = ""
     for (i = 0; i <= NR + 1; i++) { low[i] = kind[i] = guard[i] = ""; end[i] = before[i] = stage[i] = timer[i] = follows[i] = rest_of[i] = 0 }
 
+    SAY = "explain|describe|name|state|say|estimate|predict|justify|calculate|give|draw|sketch"
+    TASK = "(^|[.!:;][*_)]* +)[^a-z0-9]*((then|now|first|please) )?"
+    OBJECT = "(an?|the|all|each|every|both|its|their|this|these|how|what|which|why|when|whether|where|one|two|three|four|five|ten|[0-9]+) "
+    n = split("( ) [ ] “ ” ‘ ’ « » 「 」 『 』 （ ）", names, " ")
+    for (i = 1; i <= n / 2; i++) { open_mark[i] = names[2 * i - 1]; close_mark[i] = names[2 * i] }
     LEAD = "^ ((@|please|now|then|first|but|also|and) )*"
     NUMBER = "[0-9]+|one|two|three|four|five|six|seven|eight|nine|ten|fifteen|twenty|thirty"
     UNIT = "s|secs?|seconds?|m|mins?|minutes?|h|hrs?|hours?"
@@ -530,24 +764,32 @@ END {
         for (i = 2; i <= NR && line[i] !~ /^(---+|\.\.\.) *$/; i++);
         if (i <= NR) for (; i > 0; i--) kind[i] = "hidden"
     }
-    fence = ""; comment = 0; html = 0
+    fence = ""; comment = 0; html = 0; para = ""
     for (i = 1; i <= NR; i++) {
         if (kind[i] != "") continue
         if (fence != "") {
             kind[i] = "code"; low[i] = tolower(line[i])
             s = line[i]; gsub(/[ >\t]/, "", s)
-            if (index(s, fence) == 1 && s ~ /^(`+|~+)$/) fence = ""
+            if (index(s, fence) == 1 && s ~ /^(`+|~+)$/) { fence = ""; fence_end[i] = 1 }
             continue
         }
         s = line[i]; line[i] = visible(s)
         if (line[i] != s) { sub(/^ +/, "", line[i]); if (line[i] !~ /[^ \t]/) { kind[i] = "hidden"; line[i] = ""; continue } }
-        t = low[i] = plain_heading(tolower(line[i]))
+        t = plain_marks(plain_heading(tolower(line[i])))
+        # Other scripts have their own question mark.
+        gsub(/？|؟/, "?", t)
+        if (blank(t) || is_item(t) || is_heading(t)) para = ""
+        s = para; para = para " " t
+        t = mark_tails(t, s)
+        # An empty quote line belongs to the quote around it. Alone, ">" is a text.
+        if (t ~ /^[ >\t]*>[ \t]*$/ && quoted(t) > quoted(line[i - 1]) && quoted(t) > quoted(line[i + 1])) t = t " x "
+        low[i] = t
         # A bare anchor is only a link target. It holds no text.
         if (t ~ /^ *<a (id|name)="[^"]*" *\/?>(<\/a>)? *$/) { kind[i] = "hidden"; continue }
         if (t ~ /^[ >\t]*([-*+] +|[0-9]+[.)] +)?(```|~~~)/) {
             kind[i] = "code"
             match(t, /```+|~~~+/); fence = substr(t, RSTART, RLENGTH)
-        } else if (t ~ /^(    |\t)/ && !blank(t) && !is_item(t) && t !~ /<\/?[a-z]/ && (kind[i - 1] == "code" || blank(low[i - 1]))) kind[i] = "code"
+        } else if (t ~ /^(    |\t)/ && !blank(t) && !is_item(t) && tolower(line[i]) !~ /<\/?[a-z]/ && (kind[i - 1] == "code" || blank(low[i - 1]))) kind[i] = "code"
         # Text can sit on its own line between the tags of an HTML table.
         else if (html || t ~ /<table/) { kind[i] = "TABLE"; html = (t !~ /<\/table/) }
         # A line under one line of text makes that text a heading.
@@ -572,7 +814,7 @@ END {
         else if (answer_starts(t)) {
             # A wrapped line of an instruction can begin with "answers/ closed".
             wrapped = !blank(low[i - 1]) && kind[i - 1] !~ /^(ANSWER|FOLD|fold ends|heading)/ && low[i - 1] !~ /\?/ && !is_item(t)
-            kind[i] = (wrapped && !answer_label(t)) ? "UNSAFE" : "ANSWER"
+            kind[i] = (wrapped && (!answer_label(t) || (line[i] ~ /^[ >\t]*[*_`]*(answers?|solutions?|hints?|scoring|rubric)[*_`]*([?.,;!)]|[ \t]*$)/ && low[i - 1] ~ /[a-z,][*_]* *$/))) ? "UNSAFE" : "ANSWER"
         }
         else if (answer_inside(t)) kind[i] = "UNSAFE"
         else if (is_image(t)) kind[i] = "image"
@@ -588,7 +830,7 @@ END {
             else if (rows && t ~ /^ *\|/) {
                 c = first_cell(t)
                 if (!blank(c) && c !~ /[\\`]/ && !answer_starts(c) &&
-                    !answer_inside(c) && !has_link(c) && !is_asked_with_answer(c)) {
+                    !answer_inside(c) && !has_link(c) && !is_asked_with_answer(c) && !ends_with_result(c)) {
                     kind[i] = "question in table"; end[i] = i
                 }
             }
@@ -724,7 +966,14 @@ END {
         n = substr(show, 7) + 0
         if (n < 1 || n > NR || !is_heading(low[n]) || guard[n] != "" || kind[n] ~ /^(code|UNSAFE)$/)
             refuse("line " n " is not the heading of an opening")
-        part(n + 1, clean(low[n]) ? line[n] "\n" : "", level(low[n]), 0)
+        # "Drill A: Why does a heap work?" over another task gives the method away, so
+        # the title stays hidden. With no other task, the title may be the question.
+        # "Question 1: ..." says that it is.
+        title = clean(low[n]) ? line[n] "\n" : ""
+        more = title != "" ? asks_more(n) : 0
+        if (more == 2) title = "[the title at line " n " is a question too, and is not shown]\n"
+        else if (title != "" && (more || (plain_name(line[n]) != "" && !is_asked(low[n])))) refuse("the title at line " n " may be the question, or may give the method away. Ask the learner to paste the task")
+        part(n + 1, title, level(low[n]), 0)
     } else if (show ~ /^later:[0-9]+$/) {
         n = substr(show, 7) + 0
         if (n < 1 || n > NR || guard[n] == "answer" || (kind[n] !~ /later part$/ && !rest_of[n])) refuse("no later part starts at line " n)
@@ -794,7 +1043,7 @@ function count_items(n, i, t, item, top, one, seen_all, seen_since, first, last,
             if (!(one in seen_all)) { seen_all[one] = 1; asked++ }
             if (last < n && !(one in seen_since)) { seen_since[one] = 1; since++ }
             # "Q: How many? 36" already holds its own answer.
-            if (kind[i] == "UNSAFE" && (answer_inside(t) || is_asked_with_answer(t) && marks(block(i)) == 1)) { since = 0; split("", seen_since) }
+            if (kind[i] == "UNSAFE" && (answer_inside(t) || marks(block(i)) == 1 && !clean(block(i)))) { since = 0; split("", seen_since) }
             if (!is_heading(t)) { block(i); i = block_end }
         }
         if (asked || first > n) return

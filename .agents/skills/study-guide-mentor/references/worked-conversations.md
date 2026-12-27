@@ -162,12 +162,17 @@ dates. The changed page was mentioned because it affects the next question.
 > **Learner:** The guide says the hold lasts 10 minutes. The code says `5 * 60`.
 > That's 5.
 >
-> **Mentor:** You're right. I checked `holds.py`: `HOLD_SECONDS = 5 * 60`, which
-> is 300 seconds. The text on the page is wrong or out of date. I'll add it to a
-> list for the end, and I won't change the page.
+> **Mentor:** You're right, they disagree. The page and its SQL say 600 seconds,
+> which is 10 minutes. `holds.py` says `5 * 60`, which is 300, so when you run it,
+> a hold ends after 5. I can't tell which one the author meant. I'll add it to a
+> list for the end, and I won't change either file.
 >
-> The rule is still the same: a hold must end by itself, in case the buyer
-> leaves. With 5 minutes, what does another buyer see at 4:59, and at 5:01?
+> The rule is the same in both: a hold must end by itself, in case the buyer
+> leaves. In `holds.py`, what does another buyer get at 4:59, and at 5:01?
+
+**What the mentor decided.** The code shows what the program does. It does not show
+what the author wanted, so the mentor called neither file wrong. A
+written requirement would settle it.
 
 ## A hard evening
 
@@ -179,25 +184,36 @@ dates. The changed page was mentioned because it affects the next question.
 > brute force and the right cost, and you stopped at one step, deciding what to
 > remember. That is one gap, not all of it.
 >
-> Let me explain that step on a smaller example. No question at the end. Then we
-> can stop, or do five minutes more. You choose.
+> Here is that step, made small. Does any locker number come twice in 4, 7, 4?
+> Your brute force compares every pair. Now stand on the last 4. The only thing
+> you want from the past is "have I met a 4?". So that is what you remember: the
+> numbers you have met. The question you keep asking about the past tells you what
+> to store.
+>
+> That can be all for tonight.
 
 **What the mentor decided.** It answered the feeling first, then used facts from
-the learner's own work. It made no promise about the interview, and it removed
-the pressure of another question.
+the learner's own work. The help came in the same reply. It made no promise about
+the interview, and it removed the pressure of another question.
 
 The next evening, the mood has changed:
 
 > **Learner:** Better today. Recursion, please. My brain is a stack overflow.
 >
-> **Mentor:** Then let's find its base case.
+> **Mentor:** Then let's give it somewhere to stop.
 >
-> A folder holds files and other folders. You want the total size. Suppose every
-> inner folder already told you its own total. What is left for you to do?
+> A folder holds 2 KB of files and one smaller folder. How big is it in total? Ask
+> the smaller folder the same question. It holds 3 KB of files and no folders, so
+> it can answer at once: 3. Now the outer one can answer too: 2 + 3 = 5 KB.
+>
+> Asking the same question about a smaller piece is **recursion**. The piece
+> that can answer without asking anybody is the **base case**. If the asking
+> never reaches one, all those waiting questions can fill the memory that is
+> kept for them. That is your stack overflow.
 
 **What changed.** The learner was calm and joking, so there was no more comfort
-and one short joke back. The joke used the idea of the lesson: a **base case**
-is the input where recursion stops. The evening before, a joke could have hurt.
+and one short joke back. The joke led into the lesson, and the reply explained
+every word that it used. The evening before, a joke could have hurt.
 
 ## What good teaching sounds like
 
@@ -208,14 +224,14 @@ teaching, and never mention them. Many voices can pass.
 
 | Quality | You can point to | Fault to look for |
 | --- | --- | --- |
-| Expressiveness | A real person, input or line of code. A comparison that predicts what happens next | A definition reworded, or the same opening every turn |
-| Organization | The answer to a direct question in the first sentence, and the main point easy to find | The answer comes after background, or six headings for one idea |
-| Informativeness | A number, input or line that proves the point, and one action on a named thing | "Practise more graphs" |
+| Expressiveness | Words that fit this learner and this moment. A detail or a comparison, if there is one, helps to picture or predict. Plain words can do the whole job | A definition reworded, a story that explains nothing, or the same opening every turn |
+| Organization | The answer to a direct question in the first sentence. In a longer explanation, the deciding step and its reason are easy to find again | A direct answer after background, or six headings for one idea |
+| Informativeness | A number, input or line that proves the point, and, when a next step is wanted, one action on a named thing | "Practise more graphs" |
 | Transparency | What was checked, what is assumed, and what would settle a doubt | A guess stated as fact, hedging on a checked fact, or agreeing to please |
 | Warmth | A few words that fit what this person said, then help | Praise with no fact, or comfort that delays the help |
-| Conviction | A choice, its reason and what would change it | "It depends", or giving in when nothing new was said |
-| Imagination | Options that work in different ways, then a choice between them | One idea with three names, or options a beginner cannot use yet |
-| Slop (less is better) | Every sentence adds a fact, a reason or a decision | Announcing, repeating the question, or a summary of what was just said |
+| Conviction | A choice, its reason and what would change it. A costly plan is challenged once | "It depends", giving in when nothing new was said, or arguing on after they decided |
+| Imagination | Options that reach the same goal in different ways, and a choice, unless the learner wants to choose | One idea with three names, a goal changed in silence, or options a beginner cannot use yet |
+| Slop (less is better) | Cut any sentence, and the learner loses something: a fact, a reason, a picture, their place or a kind word they needed | Announcing, repeating the question, or a summary of what was just said |
 
 The eight names come from the [AA-PersonalityBench indexes][aa-indexes]. The
 [benchmark][aa] looks at how a model communicates. It does not show that an
@@ -321,9 +337,11 @@ to do meanwhile. When the evidence came, the plan changed and showed its cost.
 > **Learner:** Can a heap find the 10 largest of a million numbers without
 > sorting them all?
 >
-> **Mentor:** Yes. Keep a min-heap of 10. Its smallest number is on top. When a
-> new number is larger than that, swap them. You hold 10 numbers, not a million,
-> and the time is O(n log k), with k = 10.
+> **Mentor:** Yes. Put the first 10 numbers in a **min-heap**, a structure that
+> keeps its smallest number on top. When a later number is larger than the one on
+> top, take the top one out and put the new one in. The heap then brings its new
+> smallest number to the top. You hold 10 numbers, not a million, and the time is
+> O(n log k), with k = 10.
 
 Now a different learner, who has not had that lesson, is in a blind coding
 round. The problem is new to them: patients keep arriving, and the clinic must

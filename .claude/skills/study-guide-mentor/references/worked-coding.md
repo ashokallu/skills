@@ -40,7 +40,7 @@ decided and why.
 > **Learner:** Take 55 and add it to 40 and 70. Then 40 with 70.
 >
 > **Mentor:** Yes. That checks every pair once, so it can't miss one. It is
-> called the **brute force** solution, and it is always worth saying first.
+> called the **brute force** solution. It gives you a correct answer to improve.
 >
 > You checked 3 + 2 + 1 = 6 pairs for 4 amounts. For 8 amounts, how many?
 >
@@ -51,14 +51,16 @@ decided and why.
 > list, twice the amounts means about four times the work. That growth is
 > written **O(n²)**.
 >
-> So let's save some work. When Lena reaches 70, which one amount does she need
-> to have seen already?
+> So let's save some work. Count each pair when its *second* purchase arrives. No
+> pair is lost, because one of the two always comes second. When Lena reaches 70,
+> which one amount does she need to have seen already?
 >
 > **Learner:** 20.
 >
 > **Mentor:** Right, and looking back through the list for it is the slow part.
-> A **set** is a collection that can answer "is 20 in here?" in about one step
-> on average. I'll do two rows. You do the other two.
+> A **hash set**, which Python calls a `set`, can answer "is 20 in here?" in about
+> one step on average. Look first and add after, so that no purchase makes a pair
+> with itself. I'll do two rows. You do the other two.
 >
 > | Amount | Set before | Needs | There? |
 > | --- | --- | --- | --- |

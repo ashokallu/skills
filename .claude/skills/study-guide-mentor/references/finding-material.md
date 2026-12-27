@@ -155,11 +155,24 @@ refuses when an answer, a later stage or missing setup may be involved:
   headed as questions. The other cells often hold the answers.
 - **Openings:** it stops before the next drill, answer or change, and names the
   kind of line it stopped at. It prints no title, and says so if a title inside
-  may matter. A change that is due does show its title, because that can hold the
-  new fact. It refuses when a task needs a link, or when a table, an unlabelled
-  fold or a smaller section may belong to the drill. Use it
-  only on a drill. A lesson can explain the answer in plain text. On a page with
-  several drills, use `drill:` with the right heading's line.
+  may matter. A change that is due does show its title, because that can hold
+  the new fact. It refuses when a task needs a link, or when a table, an
+  unlabelled fold or a smaller section may belong to the drill. Use it only on a
+  drill. A lesson can explain the answer in plain text. On a page with several
+  drills, use `drill:` with the right heading's line.
+- **A title that is a question** can give the method away. The script hides it
+  when the text below has its own task. When that text only gives facts, it prints
+  the title with them. It refuses when it cannot tell, and for a named drill.
+- **After a question** it prints only what clearly belongs to it: code that the
+  question points at, choices, or items that ask something too. Any other list,
+  code or symbol may be the answer, so it refuses.
+- **After a task without a question mark,** such as "Work out 2 + 3.", it refuses
+  a short line, a value or any other text that may be the result. It still prints
+  a next step ("Then explain why"), setup with a label ("Limits: ...") and cases
+  that the task points at ("in these cases"). If the page marks its answer further
+  down, it also prints full sentences and lists above that mark.
+- **Read what it printed before you send it.** If nothing in it asks for
+  anything, or if it refused, ask the learner to paste the task.
 - **`question needs setup`:** the question depends on text, code or a table above
   it. Use `drill:` with the line of the heading above it, which prints both.
 - **`[text above it ... is not shown]`:** the question has its own label, but more
@@ -213,10 +226,15 @@ refuses when an answer, a later stage or missing setup may be involved:
   that a table may belong to the answer, ask the learner to look. If it refuses,
   ask them to read out only that answer. Do not open the whole page, even for a
   debrief.
-- **What it can miss:** an answer or a new stage in plain words with no label. A
-  comment inside code can also give a fault away. An unusual way to say "wait" can
-  hide a condition. If the page does not clearly
-  separate its parts, do not use it for a blind item.
+- **What it can miss:** an answer in a full sentence with no label, when the
+  task above it is worded in a way that the script does not know, or when the
+  page marks another answer further down. It can also miss an answer worded as
+  one more instruction, such as "Find the largest and return it.", and a new
+  stage with no label. It knows only English labels and English task words, so
+  on a page with labels in another language, ask the learner to paste the
+  question. A comment inside code can also give a fault away. An unusual way to
+  say "wait" can hide a condition. If the page does not clearly separate its
+  parts, do not use it for a blind item.
 - **It refuses, or you cannot run it:** do not ask half a question. Ask the
   learner to paste the question alone, choose another item, or offer coached
   practice.

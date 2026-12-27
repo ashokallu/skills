@@ -275,15 +275,16 @@ prompt.
 > phone with a status, and workers take pending rows. If it's too slow, I add
 > workers.
 >
-> **Mentor:** Recorded. Here is the change. 30,000 of those homes are next to
-> the river and must be sent to within the first minute. What do you change?
+> **Mentor:** Recorded. Here is the change. 30,000 of those phones are in homes
+> next to the river. The provider must accept their messages within the first
+> minute. What do you change?
 >
 > **Learner:** Can I get a hint?
 >
 > **Mentor:** You choose. I can keep it blind, or help now and mark the rest as
 > coached.
 >
-> **Learner:** Keep it blind. I'd send the river homes first, with a priority
+> **Learner:** Keep it blind. I'd send the river phones first, with a priority
 > column. 30,000 / 1,000 is 30 seconds. The rest follow.
 >
 > **Mentor:** Recorded. A worker sends to one phone and crashes before it saves
@@ -297,25 +298,30 @@ prompt.
 > | --- | --- | --- |
 > | Finds the slowest limit, and what would move it | "600 seconds, 10 minutes", then "I add workers" | Partly met |
 > | Work survives a crash | "a row per phone with a status" | Met |
-> | Meets the river deadline | "river homes first... 30 seconds" | Met |
+> | Meets the river deadline | "river phones first... 30 seconds" | Met |
 > | Says who retries, and what the person may receive | "Another worker picks it up" | Retry met. Person not shown |
 >
 > **What mattered most:** "If it's too slow, I add workers." More workers help
 > until you send 1,000 a second. After that the provider is the limit, and the
 > extra ones only wait or get refused.
 >
-> **Keep doing this:** you put 30,000 homes through the same limit and got 30
+> **Keep doing this:** you put 30,000 phones through the same limit and got 30
 > seconds before you trusted the priority column.
 >
 > For the crash, you said who retries. You didn't say what the person receives,
 > so that part is *not shown*. I won't guess.
 >
-> One repair now. Which would you rather risk for a flood warning, and why: some
-> people getting two messages, or some getting none?
+> One repair now. On the night of the flood, the provider cuts its limit to 400
+> messages a second. Can more workers still get one message for each of the
+> 30,000 river phones accepted in the first minute, and why?
 
 **What the mentor decided.** "Recorded" gave nothing away. The hint was the
 learner's choice. The missing point was reported as missing, not as a mistake.
-There is no overall number, and nothing about passing a real interview.
+The repair trained the gap that mattered most, with a changed limit: 30,000 /
+400 is 75 seconds at best, however many workers there are. The mentor asked
+about messages that the provider accepts, because that limit says nothing about
+when a phone receives one. There is no overall number, and nothing about passing
+a real interview.
 
 ## Two minutes left
 
@@ -366,29 +372,39 @@ note names situations. It does not contain tomorrow's answers.
 > **Learner:** Patients keep asking the desk how long they'll wait. A screen
 > with queue numbers is the only way, right?
 >
-> **Mentor:** It's one way. Here are three that work differently:
+> **Mentor:** No, and a queue number doesn't answer them. Three short visits and
+> three long ones put you at the same number, with very different waits. Here are
+> three ways that work differently:
 >
-> - **Show it:** a screen in the room. Cheap, but they must stay and watch.
-> - **Tell them:** a text when three people are ahead. They can leave.
-> - **Shorten the wait:** give each person a 15-minute window to arrive in. A
->   long visit before theirs can still make them wait.
+> - **Estimate it:** a screen says "about 20 to 40 minutes", worked out from
+>   today's visits. It answers their question, but it can be wrong, and they must
+>   stay to see it change.
+> - **Call them back:** a text when three people are ahead. It lets them spend the
+>   wait somewhere else, but it doesn't say how long. Three one-minute visits are
+>   over before somebody eight minutes away is back.
+> - **Make the wait shorter:** give each person a 15-minute window to arrive in.
+>   Fewer people wait at once. A long visit can still make them wait.
 >
-> I'd start with the text, if most of them have a phone with them. What fact
-> about this clinic would make you choose the screen?
+> I'd start with the estimate. It is the only one that answers what they ask. What
+> could you learn about these patients that would change that?
 >
-> **Learner:** We asked. The clinic has no mobile number for most patients.
+> **Learner:** I asked some. A rough time is fine, but they hate sitting there.
+> They'd rather wait in the café. Most of them left a mobile number.
 >
-> **Mentor:** Then I'd choose the screen. Most people could not get the text,
-> and everyone in the room can see a number. The cost is that they have to stay
-> close.
+> **Mentor:** That is a second goal, so I'd add the text and keep the estimate.
+> A text can come late, and the walk back takes time. So the clinic must also
+> decide how long it keeps a place after the message, for example 10 minutes.
+> Anyone without a phone still has the screen.
 >
-> A patient steps out and comes back. What must the screen show, besides the
-> current number, so they can tell that they were missed?
+> A patient comes back after 12 minutes. What must the screen show, besides the
+> estimate, so they can tell what happened to their place?
 
 **What the mentor decided.** The options solved the problem in different ways,
-not with three products. Then it chose one. A fact about the clinic changed that
-choice, and the lesson followed the new design. For a learner on their first
-design, one way would have been enough. In a blind round, it would have offered
-none.
+not with three products. The mentor chose the one that answers the question they
+had, and said where the text makes a different promise. A new fact about the
+patients changed the design. The text alone could not promise that nobody loses
+their turn, so the mentor named the rule that the clinic still has to set. For a
+learner on their first design, one way would have been enough. In a blind round,
+it would have offered none.
 
 <!-- markdownlint-configure-file { "MD013": { "tables": false } } -->

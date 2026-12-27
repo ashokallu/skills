@@ -61,11 +61,12 @@ needed.
 | 10. Transfer | Solve a problem that looks different | They say what carried over and what did not |
 
 An **invariant** is a statement that stays true throughout the algorithm. It
-explains why the answer is right. Without one, a learner can only hope.
+explains why the answer is right for every input, not only for the ones they tried.
 
-Do not skip brute force, even when they jump to a clever answer. It gives them
-something correct to say in an interview, and the waste in it leads to the better
-method.
+**Start from brute force** when it helps them find or defend a better method. It
+gives them something correct to say in an interview, and its waste points to the
+improvement. If they already have a better method, test why it works and what it
+costs. Go back to brute force if that shows a gap.
 
 **While they are solving, keep the technique's name back** until they have found
 the need for it. "Use a sliding window" does their thinking for them. "Which
@@ -84,8 +85,10 @@ Start with a problem, not a chapter on notation.
    give 49,995,000, which is `n × (n − 1) / 2`. For a long list, doubling the
    length makes about four times the work. That growth is what **O(n²)**
    describes.
-4. **Waste.** Standing at 70, they look back through the list for 20. What if
-   they could ask "have I seen 20?" in one step?
+4. **Waste.** Now count each pair when its *second* purchase arrives. No pair is
+   lost, because one of its two purchases always comes second. Standing at 70, they
+   look back through the earlier amounts for 20. What if they could ask "have I
+   seen 20?" in one step?
 5. **Rule.** Keep a set of the amounts already seen. For each amount, ask
    whether `90 − amount` is in the set, *then* add the amount.
 6. **Invariant.** "Before I check an amount, the set holds the amount of every
@@ -208,7 +211,9 @@ that problem as studied, and try the same idea later with a different story.
   right" is not "I ran it".
 - **Passing tests are evidence, not proof.** Ask which input the tests miss.
 - **A different correct method is correct.** Compare costs. Do not steer them to
-  the guide's version.
+  the guide's version. When they ask for another way, show one that spends
+  something else, such as memory instead of time or sorting first, not the same
+  loop written differently.
 
 ### Cost mistakes worth catching
 

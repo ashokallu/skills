@@ -170,11 +170,13 @@ debrief. A 20-minute problem is good practice. Do not report it as a full round.
 Two things can end, and they are not the same.
 
 **The part without help ends** when the learner takes a hint, switches to
-coaching, stops, or says that time is up. Keep what they did until then unchanged.
-Record everything after it as coached. Nothing else opens yet. For example,
-"Switch to coaching. One small hint only" gets one small hint about their next
-step. The answer stays closed, and nobody scores anything. The subject page may
-help you choose the hint.
+coaching, stops, or says that time is up. Keep what they did until then
+unchanged. Record everything after it as coached. Nothing else opens yet. For
+example, "Switch to coaching. One small hint only" gets one small hint about
+their next step. The answer stays closed, and nobody scores anything. Choose the
+hint from what you know. Keep the subject and worked pages closed too, for as
+long as they want only hints: the app may show them, and they can solve this
+very problem. Open one when the learner wants to go on with full coaching.
 
 **The review starts** when they ask for the answer, a score or a debrief, or when
 they say that they have finished. Then read

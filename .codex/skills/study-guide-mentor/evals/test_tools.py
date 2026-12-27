@@ -6,6 +6,8 @@ It writes only to a temporary folder, and removes it afterwards.
 """
 
 import hashlib
+import heapq
+import ipaddress
 import itertools
 import json
 import pathlib
@@ -634,6 +636,225 @@ class QuestionMap(unittest.TestCase):
                     self.assertNotIn("SECRET", self.everything(path))
 
 
+    def test_text_after_a_question_in_any_alphabet_stays_closed(self):
+        for secret in ("पाँच", "пять", "五", "✗", "✅", ">=", "+"):
+            for layout in (
+                "What is it? {}",
+                "**Task.** What is it? {}",
+                "What is it?\n{}",
+                "What is it?\n\n{}",
+                "Q: What is it? {}",
+                "1. What is it? {}",
+                "Q: What is it?\n{}",
+                "1. What is it?\n\n{}",
+                "1. What is it?\n\n- {}",
+                "1. 二加三？{}",
+                "1. كم؟ {}",
+                "| Question | Reply |\n| --- | --- |\n| What is it? {} | x |",
+            ):
+                for end in ("\n", "\r\n"):
+                    text = ("# Drill 1\n\n" + layout.format(secret) + "\n").replace("\n", end)
+                    with self.subTest(text=text):
+                        path = self.folder / "page.md"
+                        path.write_bytes(text.encode())
+                        self.assertNotIn(secret, self.everything(path))
+
+    def opened(self, text, show="opening", **more):
+        """What the script prints for this text, or "" when it refuses. Both line endings agree."""
+        path, found = self.folder / "page.md", set()
+        for end in ("\n", "\r\n"):
+            path.write_bytes(text.replace("\n", end).encode())
+            out = self.ask(path, show, **more)
+            found.add("" if out.startswith("UNSAFE") else out.replace("\r", ""))
+        self.assertEqual(len(found), 1, text)
+        return found.pop()
+
+    def stays_closed(self, texts, shows, answer, **more):
+        """No printed line may be the answer line. The questions around it may be printed."""
+        def check(job):
+            text, show = job
+            return [job] if answer(text) in self.opened(text, show, **more).splitlines() else []
+        for text in texts:
+            for show in shows:
+                with self.subTest(text=text, show=show):
+                    self.assertEqual(check((text, show)), [])
+
+    def test_an_answer_made_of_symbols_stays_closed(self):
+        """An answer can be any mark. The kinds of place matter here, not the list."""
+        for mark in ("==", "===", "--", "-", "*", "**", "__", "::", ">", ">>", "[]", "()", '""', "~", "$", "#", "\\", "_", ".", "..", "?", "??", "…", "—", "`*`"):
+            for question in ("Q: What is it?", "What is it?"):
+                for place in ("\n\n{}", "\n\n- {}", "\n\n> {}", "\n{}", " {}"):
+                    text = f"# Drill 1\n\n{question}{place.format(mark)}\n"
+                    self.stays_closed([text], ["opening", "3"], lambda text: text.splitlines()[-1])
+        # A rule could be the answer "***" too, so it is never printed.
+        self.assertNotIn("***", self.opened("# Drill 1\n\nWhat is it?\n\n***\n"))
+        self.stays_closed(["# Drill 1\n\n> Q: Which redirect?\n>\n> >\n", "# Drill 1\n\nName the operator.\n\n==\n"], ["opening"], lambda text: text.splitlines()[-1])
+
+    def test_only_a_mark_that_closes_something_may_follow_a_question(self):
+        for tail in ("Which multiplies?`*`", "Which multiplies?*", "Does *x* multiply?*", "Factorial?!", "NOT?~", "Escape?\\", "Escape? \\", "Which separates?.", "Which closes?)", "Which quotes?\""):
+            text = f"# Drill 1\n\nQ: {tail}\n"
+            self.stays_closed([text, text.replace("Q: ", "")], ["opening", "3"], lambda text: text.splitlines()[-1])
+        for question in ("**What is it?**", "***What is it?***", "_Why?_", "(Is it?)", "**What is 5 * 6?**", "Is it `a?`", 'Did they say "why?".', "**What is\nthe sum?**", "「二加三是多少？」", "“Why?”", "<b>Why?</b>", "Q: 二加三是多少？"):
+            with self.subTest(question=question):
+                shown = self.opened(f"# Drill 1\n\n{question}\n\n### Answer\n\nSECRET\n")
+                self.assertIn(question, shown)
+                self.assertNotIn("SECRET", shown)
+
+    def test_rules_and_quotes_do_not_close_a_question(self):
+        for rule in ("---", "***", "* * *", "___", "\u00a0", "> ---"):
+            text = f"# Drill 1\n\nQ: What is it?\n\n{rule}\n\n### Answer\n\nSECRET\n"
+            for show in ("opening", "3"):
+                with self.subTest(rule=rule, show=show):
+                    self.assertIn("What is it?", self.opened(text, show))
+        self.assertIn("What is it?", self.opened("# Drill 1\n\n> Q: What is it?\n>\n> ### Answer\n> SECRET\n"))
+
+    def test_a_list_or_code_after_a_question_must_belong_to_it(self):
+        ends = lambda text: [line for line in text.splitlines() if not line.startswith("```")][-1]
+        for question in ("二加三？", "What is 2 + 3?", "What do they need?"):
+            for answer in ("- **五**", "- five", "- five\n- six", "1. Find it.\n2. Return it.", "    five", "```\nfive\n```", "b. five"):
+                text = f"# Drill 1\n\n{question}\n\n{answer}\n"
+                self.stays_closed([text], ["opening", "drill:1"], ends)
+                for title in ("### Change at minute 5", "<h3>Change at minute 5</h3>"):
+                    later = f"# Drill 1\n\nStart.\n\n{title}\n\n{question}\n\n{answer}\n"
+                    self.stays_closed([later], ["later:5"], ends, elapsed="5")
+                    self.stays_closed([later], ["later:5"], ends)
+        self.stays_closed([
+            "# Drill 1\n\n1. How many?\n2. five\n",
+            "# Drill 1\n\n1. Which of these is best?\n2. heap\n3. list\n",
+            "# Drill 1\n\nWhich of these is best?\n\n- heap\n- list\n\nThe heap.\n",
+            "# Drill 1\n\nWhat does this code print?\n\n```\nprint(1)\n```\n\n```\n1\n```\n",
+        ], ["opening"], ends)
+        for text, wanted in (
+            ("Which of these is best?\n\n- heap\n- list", "- list"),
+            ("Which is best?\n\na) heap\nb) list", "b) list"),
+            ("Which is best?\n\n- [ ] heap\n- [ ] list", "- [ ] list"),
+            ("For each one, will it help?\n\n1. The disk is full.\n2. The CPU is busy.", "2. The CPU is busy."),
+            ("What breaks?\n\n- Which part fails?\n- What do users see?", "- What do users see?"),
+            ("1. How many?\n2. One worker dies. Plan the repair.\n3. **(8 min)** State your action.", "3. **(8 min)** State your action."),
+            ("What does this code print?\n\n```\nprint(1)\n```", "print(1)"),
+            ("```\nprint(1)\n```\n\nWhat is printed?", "What is printed?"),
+            ("Design it.\n\n- 100 reads\n- 5 writes\n\nWhat do you store?", "- 5 writes"),
+        ):
+            with self.subTest(text=text):
+                shown = self.opened(f"# Drill 1\n\n{text}\n\n### Answer\n\nSECRET\n")
+                self.assertIn(wanted, shown.splitlines())
+                self.assertNotIn("SECRET", shown)
+
+    def test_a_result_under_a_task_stays_closed(self):
+        """The kind of place decides, so the tasks and the results are only samples."""
+        ends = lambda text: [line for line in text.splitlines() if not line.startswith("```")][-1]
+        tasks = ("Work out 2 + 3.", "Add 2 and 3.", "1. Name the fault.", "**Task:** Count the seats.", "You must find the total.", "Traffic is 300 a second. Work out the servers.", "2 और 3 जोड़ो.")
+        results = ("5", "**5**", "- 5", "five", "Five servers.", "O(n)", "    5", "```\n5\n```", "The sum is five.", "- heap\n- disk", "पाँच")
+        for task in tasks:
+            for result in results:
+                self.stays_closed([f"# Drill 1\n\n{task}\n\n{result}\n"], ["opening", "drill:1"], ends)
+                for start in ("### Change at minute 5\n\n", "**Change at minute 5:** "):
+                    self.stays_closed([f"# Drill 1\n\nStart now.\n\n{start}{task}\n\n{result}\n"], ["later:5"], ends, elapsed="5")
+        for text in (
+            "# Drill 1: Work out 2 + 3\n\nThe sum is five.\n",
+            "# Drill 1\n\n## Work out 2 + 3\n\nfive\n",
+            "# Drill 1\n\nWork out 2 + 3. 5\n",
+            "# Drill 1\n\nWork out 2 + 3.\n5\n",
+            "# Drill 1\n\nWork out 2 + 3\nfive\n",
+        ):
+            self.stays_closed([text], ["opening", "drill:1", "3"], ends)
+        # A due part shows its title, so a question there needs the same care.
+        for result in ("5", "Five.", "five servers", "The sum is five."):
+            text = f"# Drill 1\n\nStart now.\n\n### Change at minute 5: what is 2 + 3?\n\n{result}\n"
+            self.stays_closed([text], ["later:5"], ends, elapsed="5")
+            if not result.startswith("The"):
+                self.assertEqual(self.opened(text + "\n### Answer\n\nx\n", "later:5", elapsed="5"), "")
+        # A label further down does not turn a value into setup, and neither does a next step.
+        for after in ("### Answer\n\nIt is five.", "Then explain why."):
+            for result in ("5", "- 5", "five", "```\n5\n```"):
+                self.assertEqual(self.opened(f"# Drill 1\n\nWork out 2 + 3.\n\n{result}\n\n{after}\n"), "")
+
+    def test_a_task_with_several_steps_still_opens(self):
+        for text in (
+            "Work out 2 + 3.",
+            "Factorise 12.",
+            "What is 2 + 3?",
+            "Work out 2 + 3.\n\nShow your working.",
+            "Work out the load.\n\nThen explain what breaks first.\n\nWhat do users see?",
+            "1. Work out the load.\n2. Name the part that fails.\n3. Explain why.",
+            "A server takes 100 a second.\n\n- Traffic is 300 a second.\n- One server is down.\n\nWork out how many you need.",
+            "Design a booking service.\n\nAssume that 100 people arrive at once.\n\n**Limits:**\n\n- 100 reads\n- 5 writes",
+            "Say what happens in these cases.\n\n- The key is known.\n- The key is lost.",
+            "Fix this function.\n\n```python\ndef f(): pass\n```",
+            "```python\nprint(1)\n```\n\nPredict the output.",
+            "Work out how many servers the shop needs when every request takes\n5 seconds.",
+            "Run your own timer. Answer each part aloud.\n\nA shop sells 200 lamps.\n\n1. Say who gets the last one.",
+        ):
+            for page, show, more in ((f"# Drill 1\n\n{text}\n", "opening", {}), (f"# Drill 1\n\n{text}\n\n### Answer\n\nSECRET\n", "drill:1", {}), (f"# Drill 1\n\nStart now.\n\n### Change at minute 5\n\n{text}\n", "later:5", {"elapsed": "5"})):
+                with self.subTest(text=text, show=show):
+                    shown = self.opened(page, show, **more)
+                    self.assertIn(text, shown)
+                    self.assertNotIn("SECRET", shown)
+        # Facts in full sentences are setup when the page marks its answer below them.
+        facts = "Design a cache.\n\nTraffic is 300 a second, and most of it reads."
+        self.assertIn(facts, self.opened(f"# Drill 1\n\n{facts}\n\n### Answer\n\nSECRET\n"))
+        self.assertEqual(self.opened(f"# Drill 1\n\n{facts}\n"), "")
+        change = "### Change at minute 5: what if a server is lost?\n\nTraffic stays at 300 a second."
+        self.assertIn(change, self.opened(f"# Drill 1\n\nGo.\n\n{change}\n\n### Answer\n\nSECRET\n", "later:5", elapsed="5"))
+        self.assertIn("Traffic doubles.", self.opened("# Drill 1\n\nGo.\n\n### Change at minute 5\n\nTraffic doubles.\n", "later:5", elapsed="5"))
+
+    def test_a_label_in_html_is_still_a_label(self):
+        for label in ("<strong>Answer</strong>", '<b class="k">Answer</b>:', "<p><em>Answer</em></p>", "- <strong>Answer</strong>", "<span>Solution</span>"):
+            for question in ("Find 2+3.", "What is 2+3?"):
+                self.stays_closed([f"# Drill 1\n\n{question}\n\n{label} 五\n"], ["opening", "3"], lambda text: text.splitlines()[-1])
+        self.assertIn("Find 2+3.", self.opened("# Drill 1\n\nFind 2+3.\n\n<strong>Answer</strong> 五\n"))
+
+    def test_a_hidden_cell_does_not_change_what_is_shown(self):
+        for question in ("What is 2 + 3?", "दो और तीन?"):
+            shown = {self.opened(f"| Question | Reply |\n| --- | --- |\n| {question} | {cell} |\n", "3") for cell in ("5", "five", "पाँच", "五", "✅", "==", "?")}
+            self.assertEqual(len(shown), 1)
+            self.assertIn(question, shown.pop())
+        for cell in ("What is it? पाँच", "What is it? ==", "What is it? \\"):
+            self.assertEqual(self.opened(f"| Question | Reply |\n| --- | --- |\n| {cell} | x |\n", "3"), "")
+
+    def test_questions_in_other_alphabets_still_open(self):
+        for question in ("दो और तीन कितने होते हैं?", "二加三是多少？", "كم؟", "Is `a >= b` true?", "**Why?**"):
+            with self.subTest(question=question):
+                page = self.page(f"# Drill 1\n\n{question}\n\n### Answer\n\nSECRET\n")
+                self.assertIn(question, self.ask(page, "opening"))
+                self.assertNotIn("SECRET", self.everything(page))
+
+    def test_a_title_that_asks_something_does_not_give_the_method_away(self):
+        task = "Bids arrive all day.\n\n1. Find the ten highest with room for ten.\n\n### Answer\n\nSECRET\n"
+        for title in ("Drill A: Why does a HEAP work?", "Why does a HEAP work?"):
+            with self.subTest(title=title):
+                shown = self.ask(self.page(f"## {title}\n\n{task}"), "drill:1")
+                self.assertIn("Find the ten highest", shown)
+                self.assertIn("not shown", shown)
+                self.assertNotIn("HEAP", shown)
+                self.assertNotIn("HEAP", self.ask(self.folder / "page.md"))
+        # Nothing below a named drill asks anything: the title may be the task or a giveaway.
+        shown = self.ask(self.page("## Drill A: Why does a HEAP work?\n\nBids arrive all day.\n\n### Answer\n\nx\n"), "drill:1")
+        self.assertTrue(shown.startswith("UNSAFE"))
+        self.assertNotIn("HEAP", shown)
+        for name in ("Problem 1", "Scenario A", "Mock 2"):
+            self.assertEqual(self.opened(f"## {name}: Why does a HEAP work?\n\nBids arrive all day.\n\n### Answer\n\nx\n", "drill:1"), "")
+        # Facts are not a task, and a task that may be another one is not printed under this title.
+        for text in ("# Drill 2: How many trips?\n\n1. A van holds 4 boxes.\n2. There are 10 boxes.", "# Drill 2: How many trips?\n\nCount starts on Monday.", "## Why use a HEAP?\n\nKeep the ten highest bids."):
+            self.assertEqual(self.opened(text + "\n\n### Answer\n\nx\n", "drill:1"), "")
+        # The title is the only question here, so it stays with its facts.
+        for body in ("1. Traffic is 300 a second.\n2. A server takes 100.", "Each takes 100.\nShow your working.", "Each takes 100. State your assumptions.", "Each takes 100. Give the answer in servers. Explain why.", "1. Plan A costs 5.\n2. Design A costs 6."):
+            for title in ("## How many servers?", "<h2>How many servers?</h2>", "## Question 1: How many servers?"):
+                shown = self.opened(f"{title}\n\n{body}\n\n### Answer\n\nSECRET\n", "drill:1")
+                self.assertIn(title, shown)
+                self.assertIn(body, shown)
+                self.assertNotIn("SECRET", shown)
+        page = self.page("## How many servers?\n\nEach takes 100 a second.\n\n### Answer\n\nSECRET\n")
+        self.assertIn("How many servers?", self.ask(page, "drill:1"))
+
+    def test_a_prompt_is_not_cut_at_the_word_answer(self):
+        for text in ("Which fact would change your\nanswer? Say why.", "Which fact would change your\nanswer, and why?", "Which fact would change your\n**answer**? Say why.", "Describe the simplest\nsolution. Then count its steps.", "Write down your\nanswer\nbefore looking."):
+            self.assertEqual(self.opened(f"# Drill 1\n\n{text}\n"), "", text)
+        page = self.page("# Drill 1\n\nWork out six times seven\nAnswer.\n\nSECRET\n")
+        self.assertIn("times seven", self.ask(page, "opening"))
+        self.assertNotIn("SECRET", self.everything(page))
+
+
 class Fingerprint(unittest.TestCase):
     def setUp(self):
         self.folder = pathlib.Path(tempfile.mkdtemp())
@@ -779,6 +1000,12 @@ class Scenarios(unittest.TestCase):
         self.assertEqual(len(ids), len(set(ids)))
         self.assertLessEqual(set(data["first_set"]), set(ids))
         self.assertLessEqual(len(data["first_set"]), 14)
+        qualities = {name for item in data["scenarios"] for name in item.get("voice", [])}
+        for group in ("first_set", "topic"):
+            chosen = [s for s in data["scenarios"] if (s["id"] in data["first_set"] if group == "first_set" else "topic" in s)]
+            self.assertEqual({name for s in chosen for name in s.get("voice", [])}, qualities, group)
+        # More than three at once turns the voice list into a checklist.
+        self.assertLessEqual(max(len(item.get("voice", [])) for item in data["scenarios"]), 3)
         for item in data["scenarios"]:
             self.assertTrue(item["fixture"] is None or (FIXTURES / item["fixture"]).is_dir())
             for turn in item["turns"]:
@@ -805,7 +1032,10 @@ class Scenarios(unittest.TestCase):
                 if "<the mentor's note>" in turn["say"]:
                     pasted += 1
                     self.assertTrue(turn.get("new_session"), item["id"])
-                    self.assertRegex(item["turns"][number - 1]["say"], r"(?i)\bnote\b", item["id"])
+                    # Handing over a note does not ask for a new one. A tester may be told to use the same one twice.
+                    asked = re.sub(r"(?i)here'?s (my|the) note|<the mentor's note>", "", item["turns"][number - 1]["say"])
+                    if "same note" not in turn.get("before", ""):
+                        self.assertRegex(asked, r"(?i)\b(note|new one)\b", item["id"])
         self.assertGreater(pasted, 0)
 
     def learner_code(self):
@@ -934,8 +1164,11 @@ class Guidance(unittest.TestCase):
         """Somebody who sees only the first part must be able to tell that it was cut off."""
         core = self.read("SKILL.md")
         early = " ".join(core.split("\n## ")[0].split("\n---\n")[1].split())
-        last = re.findall(r"^## (.+)$", core, re.M)[-1]
-        self.assertIn(f'"{last}"', early)
+        mark = re.search(r'ends with the line "([^"]+)"', early)[1]
+        shown = re.sub(r"<!--.*?-->", "", core, flags=re.S).rstrip().splitlines()
+        self.assertEqual(shown[-1], mark)
+        # A view cut off anywhere before the end, also right after the note, has no such line.
+        self.assertEqual(shown.count(mark), 1)
         self.assertRegex(early, r"(?i)cut off")
         self.assertIn("(#check-it-before-you-send-it)", early)
         # The questions come back on every turn, and one of them is about references.
@@ -1058,6 +1291,12 @@ class Guidance(unittest.TestCase):
         helped, review = practice.split("**The review starts**")
         self.assertRegex(helped, r"switches to coaching.*Nothing else opens")
         self.assertNotIn("debrief-and-scoring.md", helped)
+        # A second hint is still a hint, so both pages keep the pages that solve things closed.
+        routes = " ".join(self.read("SKILL.md").split("## Choose what to read")[1].split("\n## ")[0].split())
+        rule = re.search(r"\*\*Before and during a blind attempt.*?closed", routes)[0]
+        for text, pages in ((helped, ("subject", "worked")), (rule, ("subject", "worked", "debrief"))):
+            for word in (*pages, "only hints", "closed"):
+                self.assertIn(word, text)
         self.assertRegex(review, r"ask for the answer.*debrief-and-scoring\.md")
 
     def test_a_finished_attempt_and_a_bare_stop_differ(self):
@@ -1504,6 +1743,112 @@ class ScenarioFacts(unittest.TestCase):
         self.assertEqual(window([1, -1, 3], lambda total: total >= 3), 3)
         page = " ".join((EVALS.parent / "references/worked-coding.md").read_text().replace("\n> ", "\n").split())
         self.assertIn("grow it until the total is 3 or more", page)
+
+    def turns(self, name):
+        scenarios = json.loads((EVALS / "scenarios.json").read_text())["scenarios"]
+        return next(item["turns"] for item in scenarios if item["id"] == name)
+
+    def page(self, name):
+        return " ".join((EVALS.parent / f"references/{name}.md").read_text().replace("\n>", "\n").split())
+
+    def test_requests_that_find_no_token_are_refused(self):
+        turn = self.turns("a-comparison-that-predicts")[1]
+        room, rate = map(int, re.search(r"holds (\d+) .* gets (\d+) a second", turn["say"]).groups())
+        arrivals = re.findall(r"(\d+)(?: requests come)? at (\d+) second", turn["say"])
+        tokens, before, results = room, 0, []
+        for count, second in ((int(a), int(b)) for a, b in arrivals):
+            tokens = min(room, tokens + rate * (second - before))
+            accepted = min(count, tokens)
+            tokens, before = tokens - accepted, second
+            results.append((accepted, count - accepted))
+        self.assertEqual(results, [(5, 2), (2, 3), (5, 3)])
+        arrived, fit = map(int, re.search(r"(\d+) tokens would have arrived, but only (\d+) fit", turn["expect"]).groups())
+        seconds = [int(second) for _, second in arrivals]
+        self.assertEqual((arrived, fit), (rate * (seconds[-1] - seconds[-2]), room))
+        self.assertRegex(turn["say"], r"takes one token.*refused at once")
+        said = re.findall(r"(\d+) accepted[ ,and]+(\d+) refused", turn["expect"])
+        self.assertEqual([(int(a), int(b)) for a, b in said], results)
+
+    def test_which_addresses_share_a_network(self):
+        def same(one, other, bits):
+            return ipaddress.ip_address(other) in ipaddress.ip_network(f"{one}/{bits}", strict=False)
+
+        base = "192.168.1.20"
+        self.assertTrue(same(base, "192.168.1.77", 24) and same(base, "192.168.1.200", 24))
+        self.assertFalse(same(base, "192.168.2.5", 24))
+        self.assertTrue(same(base, "192.168.1.77", 25))
+        self.assertFalse(same(base, "192.168.1.200", 25))
+        first, second = re.search(r"0 to (\d+) and (\d+) to 255 are apart", self.turns("still-lost-after-two")[3]["expect"]).groups()
+        self.assertTrue(same("192.168.1.0", f"192.168.1.{first}", 25))
+        self.assertTrue(same("192.168.1.255", f"192.168.1.{second}", 25))
+        self.assertEqual(int(second), int(first) + 1)
+
+    def test_the_average_fails_in_the_two_ways_that_the_review_must_name(self):
+        found = {}
+        for turn in self.turns("coaching-or-a-full-review"):
+            exec(re.search(r"^def .*(?:\n {4}.*)+", turn["say"], re.M)[0], found)
+            self.assertEqual(found["average"]([2, 4]), 2.0)
+            with self.assertRaises(ZeroDivisionError):
+                found["average"]([])
+        given, wanted = re.search(r"\[2, 4\] gives ([\d.]+), not ([\d.]+)\. ", self.turns("coaching-or-a-full-review")[0]["expect"]).groups()
+        self.assertEqual((float(given), float(wanted)), (found["average"]([2, 4]), (2 + 4) / 2))
+
+    def test_the_costly_plan_gives_the_time_for_each_problem(self):
+        turn = self.turns("a-plan-that-costs-them")[0]
+        minutes, problems, each = map(int, re.search(r"(\d+) minutes for (\d+) problems is (\d+) minutes each", turn["expect"]).groups())
+        self.assertEqual(minutes, problems * each)
+        # The learner must have said both numbers, or no mentor could work it out.
+        self.assertIn(f"{minutes} minutes a day", turn["say"])
+        self.assertIn(f"{problems} problems a day", turn["say"])
+
+    def test_the_flood_repair_cannot_be_met_by_more_workers(self):
+        page = self.page("worked-design")
+        limit = int(re.search(r"cuts its limit to (\d+) messages a second", page)[1])
+        phones = int(re.search(r"each of the ([\d,]+) river phones accepted in the first minute", page)[1].replace(",", ""))
+        said = int(re.search(rf"{phones:,} / {limit} is (\d+) seconds at best", page)[1])
+        self.assertEqual(said * limit, phones)
+        # 500 a second would just reach it, with nothing to spare. The first limit had room.
+        fits = {rate: rate * 60 >= phones for rate in (limit, 500, 1000)}
+        self.assertEqual(fits, {limit: False, 500: True, 1000: True})
+
+    def test_the_ten_largest_need_the_smallest_of_them_removed(self):
+        """Follow the words of the worked reply on a value that beats the top."""
+        page = self.page("worked-conversations")
+        kind, change = re.search(r"in a \*\*(\w+)-heap\*\*.*?later number is (larger|smaller) than the one on top, (take the top one out and put the new one in)", page).groups()[:2]
+        self.assertEqual(kind, "min")
+        beats = {"larger": lambda new, top: new > top, "smaller": lambda new, top: new < top}[change]
+        numbers = [*range(1, 11), 12, 11, 2]
+        kept = numbers[:10]
+        heapq.heapify(kept)
+        for number in numbers[10:]:
+            if beats(number, kept[0]):
+                heapq.heapreplace(kept, number)
+        self.assertEqual(sorted(kept), sorted(numbers)[-10:])
+
+    def test_the_two_hold_times_are_the_ones_in_the_files(self):
+        page = self.page("worked-conversations")
+        code = (FIXTURES / "mapped-course/holds.py").read_text()
+        lesson = (FIXTURES / "mapped-course/lessons/02-holding-a-seat.md").read_text()
+        self.assertIn("HOLD_SECONDS = 5 * 60", code)
+        self.assertRegex(lesson, r"\+ 600\b")
+        self.assertRegex(lesson, r"after 10 minutes")
+        self.assertRegex(page, r"600 seconds, which is 10 minutes.*`5 \* 60`, which is 300")
+        ends = int(re.search(r"a hold ends after (\d+)\. ", page)[1])
+        self.assertEqual(ends * 60, 5 * 60)
+        self.assertIn(f"at {ends - 1}:59, and at {ends}:01?", page)
+
+    def test_the_folder_total_in_the_second_evening(self):
+        page = self.page("worked-conversations")
+        outer = int(re.search(r"A folder holds (\d+) KB of files and one smaller folder", page)[1])
+        inner, answer = map(int, re.search(r"It holds (\d+) KB of files and no folders, so it can answer at once: (\d+)\. ", page).groups())
+        first, second, total = map(int, re.search(r"answer too: (\d+) \+ (\d+) = (\d+) KB", page).groups())
+        self.assertEqual((first, second, total), (outer, inner, outer + inner))
+        self.assertEqual(answer, inner)
+
+    def test_one_counter_for_each_age(self):
+        turn = self.turns("another-way-to-keep-the-middle")[1]
+        low, high = map(int, re.search(r"from (\d+) to (\d+)", turn["say"]).groups())
+        self.assertIn(f"needs {high - low + 1} counters", turn["expect"])
 
     def test_leap_years(self):
         leap = [year for year in range(2000, 2400) if year % 4 == 0 and (year % 100 or year % 400 == 0)]

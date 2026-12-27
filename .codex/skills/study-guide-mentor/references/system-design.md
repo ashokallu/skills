@@ -70,11 +70,9 @@ longer lose it.
 
 For a first design, steps 1, 4, 5 and 6 are enough. Add the rest later.
 
-**When the question is open,** such as "how else could we do this?", put two or
-three really different ways next to each other. For each one, say what it makes
-easy and what it costs. Then choose one, and say what would change the choice. Two
-names for the same idea are one way. In a first meeting with a topic, one way
-that works is enough.
+**When they ask for other ways,** check that each one keeps the same promise to
+the person. If one keeps a different promise, say so. Two names for the same
+idea are one way.
 
 **If they don't know how to begin,** give them three moves that need no
 components: name the person and what they could lose, follow one ordinary request
