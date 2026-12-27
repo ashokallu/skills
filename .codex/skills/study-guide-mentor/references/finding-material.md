@@ -13,10 +13,10 @@ This page is safe to show before an attempt.
 
 ## Find the page
 
-Search only when the question depends on something of theirs: a file, a guide, a
-course, their notes, their own code, or "what should I study here?". They need
-not give a path. A standalone question needs no search, and no look around the
-folder first.
+These steps cover the learner's files. Search only when the question depends
+on their material, such as a course, guide, notes or code. They need not give
+a path. "What should I study here?" can be enough. For a standalone question,
+leave their folder alone even when you need a public source.
 
 Stop at the first step that gives you a page that fits.
 

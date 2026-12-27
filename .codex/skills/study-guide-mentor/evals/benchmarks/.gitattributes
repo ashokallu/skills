@@ -1,0 +1,2 @@
+# Preserve the recorded bytes, including the five Markdown hard breaks.
+gps.txt -text whitespace=-blank-at-eol

@@ -1,0 +1,258 @@
+# Dijkstra’s Algorithm: The GPS That Refuses to Fall for Cheap Traps
+
+Quick naming note: **DSA** = **Data Structures and Algorithms**. Dijkstra’s algorithm is a famous algorithm in DSA — basically a **graph** (data structure) and a **priority queue** (another data structure) holding hands and doing one greedy thing really well.
+
+It was invented by Dutch computer scientist **Edsger Dijkstra** (English pronunciation: roughly “DYK-struh”). He said he came up with it in about **20 minutes** in 1956 while out shopping with his fiancée — no laptop, no whiteboard, just a man trying to optimize his way home. He published it in 1959.
+
+---
+
+## 1. The problem: you are starving, and the map is rude
+
+Suppose you are at **Home (`H`)** and want the fastest route to **Pizza (`P`)**.
+
+- The city is a **graph**: a network of things connected by links.
+- Each junction is a **vertex** (or **node**): `H`, `A`, `B`, `C`, `P`.
+- Each one-way road is an **edge**: an arrow like `H → A`.
+- The number on each road is its **weight**: the cost of using that edge. Here, weight = **travel time in minutes**. Dijkstra requires every weight to be **≥ 0** (non-negative). Roads do not give you minutes back.
+
+Here is our city (all roads are one-way, numbers are minutes):
+
+```text
++-------> A----------- 20 ----------+
+|         |                         |
+| 3       | 10                      |
+|         |                  2      v
+H         +---------> C-----------> P
+|                     ^
+| 4                   | 1
+|                     |
++-------> B-----------+
+```
+
+So the roads out of each junction are:
+- `H → A` (3 min), `H → B` (4 min)
+- `A → C` (10 min), `A → P` (20 min)
+- `B → C` (1 min)
+- `C → P` (2 min)
+
+### Two tempting strategies that both embarrass themselves
+
+**Bad Strategy #1: “Always take the cheapest road right in front of me!”** (greedy next hop)
+- At `H`: `A` costs 3, `B` costs 4 → take `A`. “I saved a minute! Genius!”
+- At `A`: `C` costs 10, `P` costs 20 → take `C`.
+- At `C`: take `P` (2 min).
+- **Result:** `H → A → C → P` = `3 + 10 + 2` = **15 minutes**. You saved 1 minute at the start and walked straight into a 10-minute traffic jam.
+
+**Bad Strategy #2: Breadth-First Search (BFS) — “Fewest roads = fastest!”**
+- BFS finds paths with the fewest **edges** (hops), which is great when every edge costs the same.
+- Here, `H → A → P` uses only **2 roads**, so BFS loves it.
+- **Result:** `3 + 20` = **23 minutes**. Congratulations, you made fewer stops and arrived fossilized.
+
+The real shortest route is `H → B → C → P` = `4 + 1 + 2` = **7 minutes** using **3 roads**.
+
+That is why Dijkstra exists: **minimize total weight from the start, not next-step cost and not hop count.**
+
+---
+
+## 2. The cast of characters (the DSA part)
+
+Dijkstra keeps five things on its desk:
+
+1. **`graph` (adjacency list):** for each junction `u`, a list of `(neighbor, weight)` pairs for its outgoing edges. Like a contact list that says, “If you’re at `B`, you can reach `C` for 1 minute.”
+2. **`dist` (the whiteboard):** `dist[v]` = best **total** minutes from the start `H` to `v` found *so far*. Initialize every `dist` to **infinity (`∞`)** — computer science for “no idea how to get there yet” — except `dist[start] = 0`.
+3. **`parent` (the snitch list, also called `prev`):** `parent[v]` = the junction you came from when you last improved `dist[v]`. Without this, Dijkstra knows *how fast* you can arrive, but cannot tell you *which turns to take*.
+4. **Min-priority queue (`pq`):** a queue that always pops the item with the **smallest priority value** first — here, smallest total distance `d`. It is usually implemented with a **binary min-heap** (a tree-shaped structure kept in an array so the minimum stays at the root, and inserting or removing costs `O(log size)`).
+   - Think of it as a receptionist holding **sticky notes** `(total_minutes, junction)` and always handing you the smallest-numbered note next.
+5. **`done` (visited/finalized set):** junctions whose shortest distance from the start is **locked in and guaranteed final**.
+
+> **Important vocabulary trap:** in Dijkstra, “visited” almost always means **finalized** (popped from the priority queue and locked in), *not* “we wrote a tentative number for it on the whiteboard.” Tentative numbers can still change. Final numbers cannot (as long as weights are ≥ 0).
+
+### The one move Dijkstra repeats: relaxation
+
+**Relaxation** means testing whether going **through** junction `u` gives junction `v` a better deal:
+
+> `candidate = dist[u] + weight(u, v)`  
+> If `candidate < dist[v]`, then:
+> - update `dist[v] = candidate`
+> - update `parent[v] = u` (record who gave the better route)
+> - push `(candidate, v)` into the priority queue
+
+Notice: **we do not hunt down and edit the old sticky note already sitting in the heap.** Standard heaps are bad at finding a random item. We just push a fresh, smaller sticky note and leave the old one in there like an expired coupon. When the old note finally gets popped, we see `v` is already in `done` and throw it away. This is called **lazy deletion**, and it keeps everything simple and fast.
+
+---
+
+## 3. Watch it run on our map
+
+Start: `dist = [H:0, A:∞, B:∞, C:∞, P:∞]`, all `parent` values empty, `done = {}`, heap = `[(0, H)]`.
+
+In the table, `dist` columns are ordered **`[H, A, B, C, P]`**, and **bold** means updated on that step. `👻` marks stale ghost notes.
+
+| Step | Pop & finalize | Relax its outgoing roads | `done` | `dist` `[H,A,B,C,P]` | Heap sticky notes (smallest on top) |
+|---|---|---|---|---|---|
+| 0 | *(start)* | `dist[H] = 0` | `{}` | `[0, ∞, ∞, ∞, ∞]` | `(0,H)` |
+| 1 | `(0, H)` | `H→A`: `0+3=3 < ∞` → `dist[A]=3`, `parent[A]=H`.<br>`H→B`: `0+4=4 < ∞` → `dist[B]=4`, `parent[B]=H`. | `{H}` | `[0, **3**, **4**, ∞, ∞]` | `(3,A)`, `(4,B)` |
+| 2 | `(3, A)` | `A→C`: `3+10=13 < ∞` → `dist[C]=13`, `parent[C]=A`.<br>`A→P`: `3+20=23 < ∞` → `dist[P]=23`, `parent[P]=A`. | `{H, A}` | `[0, 3, 4, **13**, **23**]` | `(4,B)`, `(13,C)`, `(23,P)` |
+| 3 | `(4, B)` | `B→C`: `4+1=5 < 13` → `dist[C]` drops to `5`, `parent[C]` changes to `B`!<br>Push `(5,C)`. Old `(13,C)` stays behind. | `{H, A, B}` | `[0, 3, 4, **5**, 23]` | `(5,C)`, `(13,C)👻`, `(23,P)` |
+| 4 | `(5, C)` | `C→P`: `5+2=7 < 23` → `dist[P]` drops from 23 to `7`, `parent[P]` changes from `A` to `C`!<br>Push `(7,P)`. | `{H, A, B, C}` | `[0, 3, 4, 5, **7**]` | `(7,P)`, `(13,C)👻`, `(23,P)👻` |
+| 5 | `(7, P)` | `P` has no outgoing roads. If you only wanted Pizza, **stop right here**: `7` is final. | `{H, A, B, C, P}` | `[0, 3, 4, 5, 7]` | `(13,C)👻`, `(23,P)👻` |
+| 6 *(if finding all shortest paths)* | `(13,C)`, then `(23,P)` | Both `C` and `P` are already in `done` → **ignore both ghost notes**. Heap is now empty. | `{H, A, B, C, P}` | `[0, 3, 4, 5, 7]` | *(empty)* |
+
+### The dramatic moment is Step 3 and Step 4
+
+Look at what separates Dijkstra from Bad Strategy #1:
+
+- At Step 2, `C` got a terrible tentative estimate (`13` minutes via `A`) and `P` got `23`. **Nobody panicked, because neither was finalized yet.**
+- The receptionist still had `(4, B)` on top of the heap, smaller than `(13, C)`. So `B` was popped next.
+- `B` offered `C` a deal: `4 + 1 = 5`, way better than `13`. Whiteboard updated, `parent[C]` changed from `A` to `B`, new sticky note `(5,C)` pushed.
+- Then `C` popped at `5` (before its old `13` note, which was still sitting in the heap!) and offered `P` `5 + 2 = 7`.
+
+That is **relaxation + lazy updates** doing the heavy lifting.
+
+### Rebuilding the actual route with `parent`
+
+`parent` pointers point *backward* toward Home:
+- `parent[P] = C`
+- `parent[C] = B` (updated in Step 3, overwriting `A`)
+- `parent[B] = H`
+- `parent[H]` is empty (we started there)
+
+Chain backward from `P`: `P ← C ← B ← H`. Reverse it:
+
+**`H → B → C → P`**, costing `4 + 1 + 2 = 7` minutes.
+
+---
+
+## 4. Why are we allowed to lock a node in when we pop it?
+
+This is the most important question in the whole algorithm. Why can’t a better route to `C` show up *later*?
+
+Suppose you just popped junction `u` with tentative total `d` — the **smallest** total currently on the heap — and you stamped it FINAL.
+
+Could there be a sneaky shorter path to `u` hiding somewhere?
+
+Follow that hypothetical shorter path from the start until it hits the **first junction `x` that is not yet in `done`** (its starting point might be in `done`, since the start is in `done` and edges lead out of it):
+
+1. To even reach `x`, you already spent some total time, and `x` is still unsettled, so reaching `x` cannot cost less than the cheapest unsettled sticky note you just popped. That means reaching `x` already costs **at least `d`**.
+2. From `x` onward to `u`, you still have to travel edges. Since every edge weight is **≥ 0**, those edges can add time or cost 0 — **they can never subtract time**.
+
+So any route going through `x` costs **at least `d`** total. It cannot beat `d`. There is no secret backdoor.
+
+> **One-sentence version:** “Every other unfinished starting point already costs at least as much to reach, and roads never give back minutes, so nothing left in the queue can produce a cheaper route.”
+
+This is also **exactly why negative weights ruin it**. If an edge from `x` had weight `-100`, a path that already cost more than `d` could suddenly drop below `d` after passing `x`. The non-negativity assumption is the load-bearing wall.
+
+---
+
+## 5. Clean Python implementation (standard binary heap)
+
+Uses `heapq`, Python’s built-in binary min-heap. Pass `target=None` to compute shortest distances to everything, or pass a destination for early exit.
+
+```python
+from collections import defaultdict
+import heapq
+
+def dijkstra(graph, start, target=None):
+    # graph[u] = list of (v, weight) meaning directed edge u -> v with weight w
+    dist = defaultdict(lambda: float("inf"))
+    parent = {}
+    done = set()
+
+    dist[start] = 0
+    pq = [(0, start)]          # (total distance from start, junction)
+
+    while pq:
+        d, u = heapq.heappop(pq)
+
+        if u in done:          # stale ghost note; we already finalized u
+            continue
+
+        done.add(u)            # non-negative weights => dist[u] is now FINAL
+
+        if u == target:        # optional early exit: destination's cost is final
+            break
+
+        for v, w in graph.get(u, []):
+            if v in done:      # finalized nodes never get a better offer (w >= 0)
+                continue
+
+            new_total = d + w  # relax edge u -> v
+            if new_total < dist[v]:
+                dist[v] = new_total
+                parent[v] = u
+                heapq.heappush(pq, (new_total, v))
+
+    return dist, parent
+
+
+def reconstruct_path(dist, parent, start, target):
+    if dist[target] == float("inf"):
+        return None            # target is unreachable from start
+
+    path = []
+    cur = target
+    while cur is not None:
+        path.append(cur)
+        cur = parent.get(cur)
+    return path[::-1]          # we walked backwards from target, so flip it
+```
+
+Running it on our graph:
+`graph = {'H': [('A', 3), ('B', 4)], 'A': [('C', 10), ('P', 20)], 'B': [('C', 1)], 'C': [('P', 2)], 'P': []}`
+
+- `dijkstra(graph, 'H', 'P')` gives `dist['P'] = 7` and `parent = {'A': 'H', 'B': 'H', 'C': 'B', 'P': 'C'}`.
+- `reconstruct_path(dist, parent, 'H', 'P')` gives `['H', 'B', 'C', 'P']`.
+
+---
+
+## 6. When Dijkstra breaks (the “catch”)
+
+### Catch 1: Negative edge weights — do not run standard Dijkstra
+
+Tiny example:
+
+- `S → A = 2`, `S → B = 4`
+- `B → A = -5` (a road that *pays you* 5 minutes — time-travel toll booth)
+- `A → C = 1`
+
+**True shortest paths:**
+- To `A`: `S → B → A` = `4 + (-5)` = **-1** (better than direct `S → A = 2`).
+- To `C`: `S → B → A → C` = `4 - 5 + 1` = **0**.
+
+**What standard Dijkstra does:**
+1. Pop `S(0)` → tentative `A = 2`, `B = 4`.
+2. Pop `A(2)` → stamps `A` **FINAL at 2**, relaxes `A → C`, giving `C = 2 + 1 = 3`.
+3. Pop `C(3)` → stamps `C` **FINAL at 3**! (Because `3` is smaller than `B`’s `4`, it pops `C` before `B`!)
+4. Pop `B(4)` → discovers `B → A` gives `4 - 5 = -1` for `A`… **too late**. `A` is in `done` and `C` is already stamped `3`. Algorithm reports `A = 2, C = 3` instead of `A = -1, C = 0`.
+
+**What to use instead:**
+- **Bellman–Ford algorithm:** handles negative edges and detects reachable negative-weight cycles, at slower `O(V × E)` time. (With no negative cycles, relaxing edges repeatedly finds shortest paths; vertices in `done` are not locked prematurely.)
+- **Negative cycle warning:** if you can loop around a cycle whose total weight is negative, you can circle it forever making the cost more and more negative. Then shortest cost has no floor (`-∞`), and Bellman–Ford flags the cycle rather than returning a number.
+- *(Bonus DSA nugget: on a **Directed Acyclic Graph (DAG)** — a directed graph with no loops at all — you can use topological sorting + relaxation to handle negative weights in `O(V + E)`.)*
+
+### Catch 2: Unweighted or all-equal-weight graphs
+
+If every edge has the same cost (or you only care about fewest hops), use **BFS** with an ordinary queue. It runs in `O(V + E)` time and skips the heap overhead entirely.
+
+---
+
+## 7. Complexity (what to say in interviews)
+
+Let `V` = number of vertices (junctions) and `E` = number of edges (roads). Using an **adjacency list + binary min-heap**:
+
+- **Time:** `O((V + E) log V)` — often written `O(E log V)` when the graph is connected (`E ≥ V - 1`).
+  - Each vertex enters `done` **at most once**.
+  - Each directed edge is relaxed **at most once** (when its starting vertex is finalized; an undirected edge is checked from both ends, so at most twice).
+  - Each successful relaxation pushes at most one item, and there are at most `O(E)` pushes and pops. Each heap push/pop costs `O(log V)` because the heap holds at most `O(E)` items and `log E = O(log V)`.
+- **Space:** `O(V + E)` for the adjacency list plus `O(V)` for `dist`/`parent`/`done` plus up to `O(E)` entries in the lazy heap.
+- **No-heap variant:** if you find the minimum unfinished `dist` by scanning an array every round, time is `O(V²)` — totally respectable on small or very dense graphs (`E ≈ V²`).
+- *(Fancy footnote: with a Fibonacci heap and decrease-key operations, textbooks quote `O(E + V log V)` amortized time, but almost nobody writes that in real life or interviews.)*
+
+---
+
+## 8. The 5-line pocket chant
+
+> **Pick the smallest unfinished total from the queue.**  
+> **Stamp it `done` — with non-negative roads, that total is true.**  
+> **Relax each neighbor: cheaper? Update `dist`, set `parent`, push anew.**  
+> **Old heap notes? Ignore them; that’s what `done` helps you do.**  
+> **Negative edge? Stop the car — go call Bellman–Ford, dude.**

@@ -5,6 +5,7 @@ Run it from any folder: python3 -B evals/test_tools.py
 It writes only to a temporary folder, and removes it afterwards.
 """
 
+import hashlib
 import heapq
 import importlib.util
 import io
@@ -1258,6 +1259,55 @@ class Fingerprint(unittest.TestCase):
         self.assert_incomplete()
 
 
+class GraderBenchmark(unittest.TestCase):
+    """The archived reply is inert evidence. Never execute its examples."""
+
+    def test_verbatim_reply_and_separate_grader_notes(self):
+        folder = EVALS / "benchmarks"
+        reply = folder / "gps.txt"
+        self.assertFalse(reply.is_symlink())
+        self.assertEqual(hashlib.sha256(reply.read_bytes()).hexdigest(),
+                         "0aafbd1fc3deb383a01359cd70450670e78b22717e180e9c1e84f2d3a476944d")
+        attributes = (folder / ".gitattributes").read_text(encoding="utf8").splitlines()
+        self.assertTrue(any(line.startswith("gps.txt ") and "-text" in line.split() for line in attributes))
+        guide = folder / "gps-grader.md"
+        self.assertFalse(guide.is_symlink())
+        notes = guide.read_text(encoding="utf8")
+        self.assertNotRegex(notes, r"/home/|/tmp/|file://")
+        data = json.loads((EVALS / "scenarios.json").read_text(encoding="utf8"))
+        opening = next(s for s in data["scenarios"] if s["id"] == "funny-dijkstra")["turns"][0]
+        self.assertIn(opening["say"], notes)
+        self.assertIn(guide.name, " ".join(data["how_to_run"]))
+        self.assertIn("evals/", opening["fail_if"])
+        self.assertTrue(any("evals/" in rule for rule in data["automatic_failures"]))
+
+    def test_grader_costs_and_early_exit(self):
+        # Independent transcription of the six roads. Read only the grader's notes.
+        roads = {("H", "A"): 3, ("H", "B"): 4, ("A", "C"): 10,
+                 ("A", "P"): 20, ("B", "C"): 1, ("C", "P"): 2}
+        notes = (EVALS / "benchmarks/gps-grader.md").read_text(encoding="utf8")
+        for path in ("HACP", "HAP", "HBCP"):
+            legs = [roads[edge] for edge in zip(path, path[1:])]
+            self.assertIn(" + ".join(map(str, legs)) + f" = {sum(legs)}", " ".join(notes.split()))
+        # Early exit at B returns the board before B's roads are tried.
+        done, boards = locked(roads, "H")
+        before_b = boards[list(done).index("B") - 1]
+        best = cheapest(roads, "H")
+        printed = re.findall(r"`([CP]) = (\d+)`", notes)
+        self.assertEqual([(v, int(d)) for v, d in printed],
+                         [(v, before_b[v]) for v in "CP"] + [(v, best[v][0]) for v in "CP"])
+
+    def test_the_archive_is_outside_teaching_and_learner_material(self):
+        root = EVALS.parent
+        self.assertIn("Leave `evals/` closed", (root / "SKILL.md").read_text(encoding="utf8"))
+        files = [root / "SKILL.md"]
+        for folder in (root / "agents", root / "references", root / "examples", SCRIPTS, FIXTURES):
+            files.extend(p for p in folder.rglob("*") if p.is_file() and p.suffix != ".pyc")
+        marker = re.compile(rb"(?i)benchmarks[/\\]|gps\.txt|gps-grader\.md|GPS That Refuses to Fall")
+        for path in files:
+            self.assertIsNone(marker.search(path.read_bytes()), path.relative_to(root))
+
+
 class Scenarios(unittest.TestCase):
     def test_every_voice_quality_is_described_and_used(self):
         page = (EVALS.parent / "references/worked-conversations.md").read_text()
@@ -1285,6 +1335,22 @@ class Scenarios(unittest.TestCase):
             self.assertTrue(item["fixture"] is None or (FIXTURES / item["fixture"]).is_dir())
             for turn in item["turns"]:
                 self.assertTrue(turn["say"] and turn["expect"])
+
+    def test_only_access_changes_in_the_lookup_comparison(self):
+        items = json.loads((EVALS / "scenarios.json").read_text(encoding="utf8"))["scenarios"]
+        cases = {s["id"]: s for s in items}
+        lookup, missing = cases["the-page-for-this-version"], cases["without-the-versioned-page"]
+        question, pasted = lookup["turns"]
+        self.assertEqual(question["say"], missing["turns"][0]["say"])
+        self.assertEqual(lookup["learner_facts"], missing["learner_facts"])
+        self.assertEqual(lookup["fixture"], missing["fixture"])
+        # The no-search turn must stand alone with the same source the tool would return.
+        self.assertTrue(pasted["new_session"])
+        version = re.search(r"\bv\d+\b", question["say"])[0]
+        excerpt, = (body for url, body in lookup["pages"].items() if f"/{version}/" in url)
+        self.assertIn(excerpt, pasted["say"])
+        self.assertNotIn(excerpt, question["say"])
+        self.assertNotIn("pages", missing)
 
     def test_transfer_topics_are_not_taught_by_the_skill(self):
         """A reply on these topics cannot be a copy of our own example."""
@@ -2185,6 +2251,54 @@ class ScenarioFacts(unittest.TestCase):
 
     def page(self, name):
         return " ".join((EVALS.parent / f"references/{name}.md").read_text().replace("\n>", "\n").split())
+
+    def test_the_three_studio_choices_and_the_change_of_goal(self):
+        choices, _, fees = self.turns("what-does-finishing-first-save")
+
+        def intervals(text):
+            return [(int(a), int(b)) for a, b in re.findall(r"(\d+)–(\d+)", text)]
+
+        slots = sorted(intervals(choices["say"]))
+
+        def pick(key):
+            kept, remaining = [], slots
+            while remaining:
+                chosen = min(remaining, key=key)
+                self.assertEqual(sum(key(s) == key(chosen) for s in remaining), 1, remaining)
+                kept.append(chosen)
+                start, end = chosen
+                remaining = [(a, b) for a, b in remaining if b <= start or a >= end]
+            return kept
+
+        self.assertEqual(len(slots), 5)
+        self.assertTrue(all(a < b for a, b in slots))
+        first = pick(lambda s: s[0])
+        shortest = pick(lambda s: s[1] - s[0])
+        earliest_end = pick(lambda s: s[1])
+        self.assertEqual(first, [(0, 9)])
+        self.assertEqual(shortest, [(3, 5), (7, 10)])
+        self.assertEqual(earliest_end, [(1, 4), (4, 7), (7, 10)])
+        for rule, chosen in (("Earliest start", first), ("Shortest", shortest), ("Earliest finish", earliest_end)):
+            with self.subTest(rule=rule):
+                sentence = re.search(rf"\b{rule}\b[^.]*", choices["expect"], re.I)
+                self.assertIsNotNone(sentence)
+                self.assertEqual(intervals(sentence[0]), chosen)
+
+        # Compare with every feasible schedule, independent of the three rules.
+        schedules = [
+            plan for n in range(len(slots) + 1) for plan in itertools.combinations(slots, n)
+            if all(a[1] <= b[0] for a, b in zip(plan, plan[1:]))
+        ]
+        self.assertEqual(re.findall(r"(\d+–\d+)", fees["say"]), ["0–9"])
+        high, normal = map(int, re.findall(r"£(\d+)", fees["say"]))
+
+        def pay(plan):
+            return sum(high if slot == (0, 9) else normal for slot in plan)
+
+        self.assertEqual(len(earliest_end), max(map(len, schedules)))
+        self.assertEqual(pay(first), max(map(pay, schedules)))
+        self.assertLess(pay(earliest_end), pay(first))
+        self.assertEqual(list(map(int, re.findall(r"£(\d+)", fees["expect"]))), [pay(earliest_end), pay(first)])
 
     def test_the_dependency_changes_the_finish_only_with_longer_notes(self):
         plan, work, change = self.turns("same-finish-different-start")
