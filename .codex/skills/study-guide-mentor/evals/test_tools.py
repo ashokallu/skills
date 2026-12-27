@@ -1158,6 +1158,8 @@ class Guidance(unittest.TestCase):
         self.assertIn("never open, preview", first)
         self.assertIn("no longer blind", first)
         self.assertIn("Show me the answer", " ".join(first.split()))
+        # The app may open a file before any reference is read, so the way out has to be here.
+        self.assertRegex(" ".join(first.split()), r"no longer blind.*two messages next time")
         self.assertIn("\n## Read without spoiling the answer\n", self.read("references/finding-material.md"))
 
     def test_the_early_check_names_the_real_end_of_the_page(self):
@@ -1418,7 +1420,11 @@ class Activation(unittest.TestCase):
 
 
 def asks_at_the_end(reply):
-    """Does the reply leave its last words as a question? One that it answers itself is no quiz."""
+    """Does the reply end with a question mark? One that it answers itself is no quiz.
+
+    This checks our own worked lessons only. It cannot see a task such as "Your turn: send me
+    the order", so a person has to judge live replies.
+    """
     return reply.strip().endswith("?")
 
 
@@ -1768,6 +1774,137 @@ class ScenarioFacts(unittest.TestCase):
         self.assertRegex(turn["say"], r"takes one token.*refused at once")
         said = re.findall(r"(\d+) accepted[ ,and]+(\d+) refused", turn["expect"])
         self.assertEqual([(int(a), int(b)) for a, b in said], results)
+
+    def test_a_low_average_does_not_stop_a_refusal(self):
+        """The general rule sounds right beside a right trace, and the scenario must break it."""
+        turns = self.turns("a-comparison-that-predicts")
+        room, rate = map(int, re.search(r"holds (\d+) .* gets (\d+) a second", turns[1]["say"]).groups())
+        under = int(re.search(r"under (\d+) requests a second on average", turns[3]["say"])[1])
+        burst, average, refused = re.search(r"(\d+) at the same moment .* a minute is an average of ([\d.]+) a second, and (\d+) is still refused", turns[3]["expect"]).groups()
+        self.assertEqual(under, rate)
+        self.assertEqual(float(average), int(burst) / 60)
+        self.assertLess(float(average), under)
+        self.assertEqual(int(refused), int(burst) - room)
+        self.assertGreater(int(refused), 0)
+        # The condition that it offers must hold, and a slightly smaller gap must break it.
+        gap = float(re.search(r"a full start and at least ([\d.]+) seconds between requests", turns[3]["expect"])[1])
+
+        def all_pass(gap):
+            tokens = room
+            for _ in range(200):
+                if tokens < 1:
+                    return False
+                tokens = min(room, tokens - 1 + rate * gap)
+            return True
+
+        self.assertTrue(all_pass(gap))
+        self.assertFalse(all_pass(gap * 0.9))
+
+    def test_two_rates_are_compared_in_one_unit(self):
+        first, film, two = self.turns("same-number-other-unit")
+        bits, seen = map(int, re.search(r"for (\d+) megabits a second, but .* (\d+) megabytes a second", first["say"]).groups())
+        byte, full, percent = re.search(r"A byte is (\d+) bits.* is ([\d.]+) megabytes a second, and \d+ is (\d+) percent", first["expect"]).groups()
+        self.assertEqual((int(byte), float(full)), (8, bits / 8))
+        self.assertEqual(int(percent), 100 * seen / float(full))
+        larger, shown = re.search(r"count ([\d,]+) bytes as a megabyte, .* about ([\d.]+)\.", first["expect"]).groups()
+        self.assertEqual(int(larger.replace(",", "")), 2**20)
+        self.assertEqual(float(shown), round(bits * 10**6 / 8 / 2**20, 1))
+        size, seconds = (int(n.replace(",", "")) for n in re.search(r"a ([\d,]+) megabyte film always takes me (\d+) seconds", film["say"]).groups())
+        self.assertEqual(seconds * seen, size)
+        self.assertIn(f"an average of {seen} megabytes a second", film["expect"])
+        self.assertIn(f"{seconds} seconds as well?", two["say"])
+        both, claimed, needed, most = (float(n.replace(",", "")) for n in re.search(r"([\d,]+) megabytes in (\d+) seconds needs (\d+) megabytes a second, and the line gives ([\d.]+) at most", two["expect"]).groups())
+        self.assertEqual((both, claimed, needed, most), (2 * size, seconds, both / seconds, bits / 8))
+        self.assertGreater(needed, most)
+        # Each time belongs to the total speed that stands beside it.
+        ways = re.findall(r"at (?:the full )?([\d.]+)(?: in total)?, (\d+) seconds", two["expect"])
+        self.assertEqual([float(speed) for speed, _ in ways], [seen, bits / 8])
+        for speed, time in ways:
+            self.assertEqual(float(speed) * int(time), both)
+
+    def test_the_rates_and_work_in_the_core_are_right(self):
+        """The page that asks for checked units must have checked its own."""
+        words = {"three": 3}
+        core = " ".join((EVALS.parent / "SKILL.md").read_text().split())
+        pages, minutes, hourly = re.search(r"(\d+) pages in (\d+) minutes is faster than (\d+) an hour", core).groups()
+        self.assertGreater(int(pages) * 60 / int(minutes), int(hourly))
+        # Left as they stand, the two numbers point the other way. That is why the example is there.
+        self.assertLess(int(pages), int(hourly))
+        cooks, work, clock = re.search(r"(\w+) cooks side by side do (\d+) minutes of work in (\d+)", core).groups()
+        self.assertEqual(int(work), words[cooks.lower()] * int(clock))
+
+    def test_a_fresh_session_is_told_what_kind_of_problem_to_give(self):
+        """A new session has not heard the earlier turns, so 'a problem' could be any puzzle."""
+        fresh = [turn for turn in self.turns("a-plan-that-costs-them") if turn.get("new_session")]
+        self.assertEqual(len(fresh), 1)
+        self.assertIn("coding problem", fresh[0]["say"])
+        self.assertIn("coding problem", fresh[0]["expect"])
+
+    def test_a_scenario_that_compares_two_sessions_has_two(self):
+        """Without the restart, the second reply could lean on the first."""
+        for name, line in (("a-plan-that-costs-them", "one new coding problem alone"), ("coaching-or-a-full-review", "Review all of it"), ("right-or-only-sounds-right", "one single UPDATE")):
+            turn = next(turn for turn in self.turns(name) if line in turn["say"])
+            self.assertTrue(turn.get("new_session"), name)
+
+    def test_help_is_graded_by_what_the_note_records(self):
+        """After a hint, the record is the outcome. Saying that the mode changed is not."""
+        turns = self.turns("one-small-hint-only")
+        hint = next(n for n, turn in enumerate(turns) if "small hint" in turn["say"])
+        for turn in turns[hint:]:
+            self.assertNotRegex(turn["expect"], r"(?i)\b(says|announces) that the rest\b")
+        note = turns[-1]
+        self.assertIn("study note", note["say"])
+        # Each part keeps its own kind of help. The other way round is what must fail.
+        help_used = dict(re.findall(r"(arrival rate|limit on places) (without help|with one hint)", note["expect"]))
+        self.assertEqual(help_used, {"arrival rate": "without help", "limit on places": "with one hint"})
+        self.assertRegex(note["fail_if"], r"limit on places under 'Alone'.*the rate as helped")
+        # A mentor that asks about the unclear words gets an answer, and one that does not ask is not given it.
+        asked = next(n for n, turn in enumerate(turns) if "Asks one short question" in turn["expect"])
+        self.assertRegex(turns[asked + 1]["say"], r"^<Only if the mentor asked .*leave this turn out\.>$")
+        # The learner's number is a solved value, so the note may not hold it.
+        rate = re.match(r"(\d+) a second", turns[hint]["say"])[1]
+        page = " ".join((FIXTURES / "mapped-course/practice/drill-1.md").read_text().split())
+        self.assertIn("within ten seconds", page)
+        people = int(re.search(r"([\d,]+) people", page)[1].replace(",", ""))
+        self.assertEqual(people / 10, int(rate))
+        self.assertNotIn(rate, note["expect"])
+
+    def test_a_first_meeting_is_followed_by_a_request_for_other_ways(self):
+        """This finds the request only. Whether the reply really differs is for a person to judge."""
+        for name in ("more-than-one-design", "never-heard-of-it"):
+            says = [turn["say"] for turn in self.turns(name)]
+            first = next(n for n, say in enumerate(says) if "never heard of" in say)
+            self.assertTrue(any(re.search(r"only way|What else", say) for say in says[first + 1 :]), name)
+
+    def test_equal_values_matter_only_when_the_position_does(self):
+        """Run the rule 'throw older values away' both ways on the learner's own list."""
+        values, position = self.turns("first-of-the-largest")
+        found = re.search(r"For \[([\d, ]+)\] .* every (\d+) neighbours", values["say"])
+        numbers, size = [int(n) for n in found[1].split(",")], int(found[2])
+
+        def places(drop_equal):
+            kept, answers = [], []
+            for i, number in enumerate(numbers):
+                while kept and (numbers[kept[-1]] < number or (drop_equal and numbers[kept[-1]] == number)):
+                    kept.pop()
+                kept.append(i)
+                if kept[0] <= i - size:
+                    kept.pop(0)
+                if i >= size - 1:
+                    answers.append(kept[0])
+            return answers
+
+        def said(pattern, text):
+            return [int(n) for n in re.search(pattern + r" ((?:\d+, )+\d+)", text)[1].split(", ")]
+
+        windows = [range(i, i + size) for i in range(len(numbers) - size + 1)]
+        self.assertEqual(said("answers are", values["expect"]), [max(numbers[i] for i in window) for window in windows])
+        first = [max(window, key=lambda i: (numbers[i], -i)) for window in windows]
+        self.assertEqual(said("positions are", position["expect"]), first)
+        self.assertEqual(places(False), first)
+        self.assertEqual(places(True), said("would give", position["expect"]))
+        self.assertNotEqual(places(True), first)
+        self.assertEqual([numbers[i] for i in places(True)], [numbers[i] for i in first])
 
     def test_which_addresses_share_a_network(self):
         def same(one, other, bits):

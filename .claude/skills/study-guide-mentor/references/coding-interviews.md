@@ -74,13 +74,15 @@ part of this sum did you already know?" does not.
 
 ## First lesson for someone who has never done this
 
-Start with a problem, not a chapter on notation.
+Start with a problem, not a chapter on notation. This is one route through a
+first problem. Keep the reasoning that makes each step useful, and choose a
+story and numbers of your own that fit this learner.
 
 1. **Problem.** Lena works on support at a shop. A customer says two of their
    purchases add up to exactly 90. **Is there such a pair, yes or no?** They must
    be two different purchases, but they may cost the same.
-2. **By hand.** Use `[20, 55, 40, 70]`. Most people compare each amount with every
-   later one. That is a correct brute force: it misses no pair.
+2. **By hand.** Say they are `[20, 55, 40, 70]`. Most people compare each amount
+   with every later one. That is a correct brute force: it misses no pair.
 3. **Count.** Four amounts give 6 pairs, counting each pair once. Ten thousand
    give 49,995,000, which is `n × (n − 1) / 2`. For a long list, doubling the
    length makes about four times the work. That growth is what **O(n²)**
