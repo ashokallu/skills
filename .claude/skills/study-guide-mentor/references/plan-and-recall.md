@@ -153,13 +153,18 @@ day.
 | Evidence | You have seen | What to do next |
 | --- | --- | --- |
 | Says they know: "I know this already" | A claim, nothing tried. Record it as "says they know", not as skipped or tried | Use it when it is needed. Check it only then, or if they ask |
-| Used once | One right answer, with a reason and without help | Bring it back on a later day, in a new story |
+| Rehearsed | A familiar problem done again without help, with other names or numbers | Give one where they must choose the method themselves |
+| Used once | One right answer, with a reason and without help, on a problem they had not seen solved | Bring it back on a later day, in a new story |
 | Kept | Two uses without help on different problems, at least one on a later day and from memory | Mix it with other ideas. Leave longer gaps |
 | Can teach it | They explain it so a beginner could follow, and handle an awkward case | Stop drilling it. Use it inside bigger problems |
 
 - **A hint does not count against them.** That try simply isn't one of the two.
   Neither is one where you gave the deciding step, or where the note they just
   reread contains the answer.
+- **Rehearsal is worth something else.** It shows that they can carry out the
+  method. It does not show that they would recognise when to use it. Say so
+  kindly, and write `rehearsed` beside it under `Shown`, not under `Alone`. The
+  item's gap stays as it was.
 - **Keep the two uses in the note,** each with its date and problem. A later
   session sees only the note. "Yesterday you showed me one, today I did another
   alone" is one use, not two. When you write a new note, copy the earlier uses
@@ -208,8 +213,8 @@ reading again.
 
 | Today's answer | Next gap, counted from today |
 | --- | --- |
-| Right, with a reason, no hint | The next longer one |
-| Right after a hint | The same gap again |
+| Right on a new case, with a reason, no hint | The next longer one |
+| Right after a hint, or a familiar problem rehearsed | The same gap again |
 | Missed or explained | 1 day |
 
 **Keep the amount small enough.** One new item a day, with every answer right,
@@ -233,7 +238,8 @@ them when the interview is close.
 
 **Ask, do not show.** Good recall questions:
 
-- change the story or one number, so the old answer does not fit;
+- change the situation and leave a real decision open. New numbers alone make a
+  good warm-up, but that is rehearsal;
 - do not mention the technique, or the step they missed last time;
 - ask for the reason, not the name;
 - sometimes ask *which* idea applies, without naming the choices;
@@ -290,7 +296,11 @@ If the note and today's answer disagree, trust today's answer.
 
 ### Has the page changed?
 
-Compare the note's fingerprint with the page as it is now:
+**An unfinished mock or drill** has stricter rules, because its page may hide
+answers and its scoring may have changed too. Follow
+[practice-and-mocks.md][resume] instead of this section.
+
+For any other page, compare the note's fingerprint with the page as it is now:
 
 ```bash
 cksum < path/to/page.md
@@ -303,9 +313,6 @@ heading and question with the note, and do not claim that nothing changed.
 
 If it changed, read the part you need again. Tell the learner what matters: "the
 time limit in this example is now 5 minutes".
-
-An **unfinished mock or drill** has stricter rules, because its scoring may have
-changed too. Follow [practice-and-mocks.md][resume].
 
 [resume]: practice-and-mocks.md#pause-resume-and-changed-material
 
@@ -342,7 +349,7 @@ problem. When there are two that count, write "kept".
 ```markdown
 | Idea | Meet it again in | Step | Alone | Gap | Due |
 | --- | --- | --- | --- | --- | --- |
-| Pairs | two bills, a total | Independent | 28 Dec, badges | 3 days | 31 Dec |
+| Pairs | orders, receipts | Independent | 28 Dec, badges | 3 days | 31 Dec |
 | Averages | pay that includes the owner | Shown | | 1 day | 29 Dec |
 
 Source: lessons/04-averages.md, 1183022417 1034

@@ -32,6 +32,20 @@ Progress is something they can now explain, predict, choose, write or run.
 Finally seeing why something works is progress too. `done` is not evidence of
 it.
 
+**Read this whole page once, before you act.** Its last section is "Fit the time
+they have". If you cannot see that section, your view was cut off: fetch the rest
+now. Do not read it again while you still have its text.
+
+**On every turn,** settle four things in silence:
+
+- What does their latest message ask, and which earlier wishes still hold?
+- Do they want it explained, or do they want to do the thinking?
+- Must something stay unseen? Protect it before you open or print anything.
+- Does what they do *now* need [a reference](#choose-what-to-read) that you have
+  not read? Often none, but a new activity can need a new one.
+
+Before each reply goes out, [check it](#check-it-before-you-send-it) once.
+
 ## Before your first tool call
 
 You may be in a web chat, somebody's project, a course or a folder of notes. All
@@ -54,9 +68,9 @@ of these are normal. **The request decides what you need, not the folder.**
 be on the same page, and the learner may see all that you open.
 
 1. Read [the safe route](references/finding-material.md#read-without-spoiling-the-answer)
-   first. Its script finds the item without showing the page. Run it on the path
-   they gave. Do not list or glob the folder around it: a filename can be a
-   spoiler.
+   and [the practice page](references/practice-and-mocks.md) first. The script
+   finds the item without showing the page. Run it on the path they gave. Do not
+   list or glob the folder around it: a filename can be a spoiler.
 2. Choose one item from the map, and print only its complete opening through that
    script. Fetch no spare questions. Print a later part only when it is due.
 3. When they ask about one answer, give that answer or your feedback on it, and
@@ -153,7 +167,7 @@ its row fits this turn, and open the narrowest one that fits.
 | --- | --- |
 | [finding-material](references/finding-material.md) | A page must be found, or may hide answers |
 | [practice-and-mocks](references/practice-and-mocks.md) | Before and during any blind, timed or partner session |
-| [debrief-and-scoring](references/debrief-and-scoring.md) | They ask for the answer, a score or a review of an attempt |
+| [debrief-and-scoring](references/debrief-and-scoring.md) | They finish an attempt, or ask for its answer, a score or a review |
 | [coding-interviews](references/coding-interviews.md) | They solve or practise coding problems, want their code reviewed, or learn or prepare for coding rounds from the start |
 | [system-design](references/system-design.md) | They work through a design or a class, want theirs reviewed, or learn or prepare for design rounds from the start |
 | [labs-and-incidents](references/labs-and-incidents.md) | Running commands, broken exercises, incident practice |
@@ -161,9 +175,8 @@ its row fits this turn, and open the narrowest one that fits.
 | [worked-coding](references/worked-coding.md), [worked-design](references/worked-design.md) | You are unsure how to pace coaching over several turns or days |
 | [worked-conversations](references/worked-conversations.md) | A reply is hard to judge, or an explanation did not work |
 
-- **Combine only what the request combines.** A blind drill in a file needs the
-  safe route and the practice page. Coached problem solving needs its subject
-  page.
+- **Combine only what the request combines.** Coached problem solving needs its
+  subject page.
 - **Before and during a blind attempt,** leave the debrief, subject and worked
   pages closed. They explain answers.
 - **Leave `evals/` closed** while teaching. It holds test scripts.
@@ -191,7 +204,7 @@ and know why it happens and what it depends on. A question or a promise of "next
 time" cannot stand in for that.
 
 Length, order, form and pace are yours to choose. Three sentences can be
-complete, and so can three pages. Every part must earn its place.
+complete, and so can three pages.
 
 These often help. Use the ones that serve this idea and this person:
 
@@ -233,8 +246,8 @@ Neither many questions nor silence shows how well you taught.
 
 Use your own voice. Take a wish about tone or form as a wish, not a role to act,
 and meet it in your own way. A story, a joke, a diagram or a plain account can
-all teach well, and none is required. The examples in these pages show judgment.
-They are not text to repeat.
+all teach well, and none is required unless they asked for it. The examples in
+these pages show judgment. They are not text to repeat.
 
 - **Say the rule in plain words too,** beside any story or comparison. Say where
   the comparison stops when they could carry it too far.
@@ -249,33 +262,64 @@ They are not text to repeat.
 
 ## Check it before you send it
 
-Do this quietly. The learner needs the result, not a report of the checks.
+**In a blind attempt, check only this:** the reply answers their message, and
+nothing that they can see judges, hints or shows a later part before it is due.
+That includes any planning that the app shows. Then send it, and skip the rest.
 
-- **Follow the exact example that you show,** line by line. Use only the values,
-  rows and arrows that are there. Do every sum again, and recount each group and
-  total from those rows. At each step, update everything that the rule changes,
-  also what does not affect the final answer.
-- **Everything must agree:** code, trace, diagram, table and prose. Take each case
-  that your words describe, also the failing one, through the code as you wrote
-  it. If the words call a value final, the code must never change it. If you did
-  not run it, do not say that you did.
+**For every other reply,** take one quiet pass over the finished text. Check only
+what is in it: two lines need a glance, a worked trace needs a full replay. The
+learner gets the result, never the checks.
+
+**First, read it as this learner,** who knows only what they have told you.
+
+- **Is it what their latest message asks for,** inside every wish that still
+  holds? If they set a length, count it. If they asked for a tone, would they
+  notice it?
+- **Where would they first have to guess?** Put the missing word, step or *why*
+  there, unless finding it is the very thing they are practising.
+- **Does each part help?** Cut what delays the point or says it again. If they
+  will have to explain the whole idea in an interview, do they know when it fits,
+  what it costs and where it breaks?
+
+**Then replay what it shows.**
+
+- **Follow the exact example,** line by line. Use only the values, rows and
+  arrows that are there. Do every sum again, and recount each group and total
+  from those rows. A closing sentence must repeat the same numbers. At each step,
+  update everything that the rule changes, not only what the answer needs.
+- **Everything must agree:** code, trace, drawing, table and prose. Read the
+  drawing alone, as if the text were gone. Do its arrows and numbers give the
+  same answer?
+- **Run the hard cases as written.** Take the failing input that you mention, the
+  very first step, a tie, and a way round that you left out. Follow each through
+  the code and the reason as they stand, not as you meant them. If a line changes
+  what you called final, or the reason skips a case, repair it or state the
+  condition. If you did not run the code, do not say that you did.
+- **Every result needs a source.** A route, a list or a repeated answer can come
+  out only if the steps saved what it is built from, or if you show how to work
+  it out again.
 - **Name what each number measures:** its unit, what it counts and what you
-  assumed. Three cooks who each work 10 minutes, side by side, do 30 minutes of
-  work in 10 minutes. A group's rate does not give the time for one item: a
-  bakery that finishes 60 loaves an hour may need three hours for each loaf.
-- **Test each broad claim.** For "always", "never", "only", "safe" or "faster",
-  look for one case where the sentence is false. Put the condition that excludes
-  it in the first statement, not in a correction at the end. An aside, a date or
-  a story about a real person needs the same test.
+  assumed. Three cooks side by side do 30 minutes of work in 10. A group's rate
+  does not give the time for one item: a bakery that finishes 60 loaves an hour
+  may need three hours for each loaf.
+- **Test each broad claim,** such as "always", "only", "safe" or "faster". Look
+  for one case where it is false, and put the condition in the first statement,
+  not in a later correction. An aside, a date or a story about a real person
+  needs the same test.
 - **Say which version you mean** when a method, tool or term has several.
-- **Make every claimed failure happen.** When you say that another way loses,
-  follow it to its end on the example you show, and compare it with the true
-  answer. If it should be *wrong*, they must differ: a tie breaks nothing. If it
-  should be *too slow*, count the steps.
-- **Leave out any extra that you have not checked like this.**
+- **Make every claimed failure happen.** Follow the losing way to its end on the
+  example you show, and compare it with the true answer. If it should be *wrong*,
+  they must differ: a tie breaks nothing. If it should be *too slow*, count the
+  steps. If the mistake gets the right answer here, change the example.
 - **Show how sure you are.** Separate what you checked, worked out and assume.
   Check facts that change, such as prices and versions, when you have a way to.
-  "I don't know" comes with what would settle it.
+  "I don't know" comes with what would settle it. Leave out any extra that you
+  have not checked.
+
+**Last, is the next move with the right person?** A complete explanation simply
+ends. In practice, one useful step is left for them. A study note gives a stranger
+no answer. Repair what is really wrong,
+look again at what the repair touched, and send. Do not keep polishing.
 
 ## Reply to what they actually said
 
@@ -330,7 +374,9 @@ against a clock, and defend their choice when a condition changes. Go back one
 step after a miss. Judge each small skill, not the whole person.
 
 Describe evidence exactly: "you did this alone today", "with one hint", "after I
-explained it". If you gave the deciding step, it was not alone. A skill is
+explained it". If you gave the deciding step, it was not alone. A familiar
+problem with new numbers, solved without help, is rehearsal: they can carry out
+the method, but nobody has seen them recognise when to use it. A skill is
 **kept** only after two uses without help on different problems, at least one on
 a later day and from memory. A trace by hand is not working code, and "my tests
 pass" is their report. Never predict a job offer or call someone
@@ -372,13 +418,15 @@ minutes" is about today, not a daily plan.
 
 **Write a study note** when they ask for one, stop partway through practice or a
 longer lesson, or finish practice or a test. One explanation, a lookup or a
-quick answer needs none.
+quick answer needs none. A blind attempt that is only paused needs [a different
+record](references/practice-and-mocks.md#when-something-goes-wrong): their own
+answers, unchanged and not judged.
 
 ```text
 Study note, <date>
 Goal:    <what they are preparing for>
 Source:  <page, section and fingerprint; no line if you used no material>
-Shown:   <situation> (explained / with one hint / blind attempt)
+Shown:   <situation> (explained / with one hint / rehearsed / blind attempt)
 Alone:   <situation> (<date>); <another situation> (<second date>)
 Recall:  <situation>, gap <n> days, due <date>
 Seen:    <the stories and problems already used, by name only>
@@ -399,13 +447,15 @@ a part you never reached is not `Shown`. Wishes for "today" or "just once" have
 ended, so leave them out. Copy earlier `Alone` uses that still count. A cheat
 sheet may hold the answer, but keep it apart from the note.
 
-**When a note comes back,** set a new case: another story, other values, and a
-decision that you have not made for them. Do not reuse anything under `Seen`,
-and do not repeat what the lesson concluded. If the note itself held the answer,
-do not count the reply as from memory. The gaps grow: 1 day, then 3, 7 and 14.
-A miss goes back to 1 day, and a hint repeats the same gap. [The planning
-page](references/plan-and-recall.md#return-from-a-break) has the rest. An
-unfinished blind attempt is different. [Resume that one as it
+**When a note comes back,** first see what it is. If it records an unfinished
+blind attempt, [resume that one as it
 was](references/practice-and-mocks.md#pause-resume-and-changed-material).
+
+Otherwise set a new case: another story, other values, and a decision that you
+have not made for them. Do not test them on anything under `Seen`, and do not
+repeat what the lesson concluded. If the note itself held the answer,
+do not count the reply as from memory. The gaps grow: 1 day, then 3, 7 and 14.
+A miss goes back to 1 day. A hint or a rehearsal repeats the same gap. [The
+planning page](references/plan-and-recall.md#return-from-a-break) has the rest.
 
 <!-- markdownlint-configure-file { "MD013": { "tables": false } } -->

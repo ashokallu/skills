@@ -1,7 +1,7 @@
 # Scoring and debrief
 
 - **Use when:** the learner asks for the answer, a score or a review of an attempt,
-  or agrees that they have finished it.
+  or says that they have finished it.
 - **Owns:** the result words, the order of a debrief, and the short debrief.
 - **Needs:** the attempt as the learner gave it, and the criteria it began with.
 - **Gives:** a result for each criterion, one repair and a study note.

@@ -86,14 +86,29 @@ decided and why.
 
 > **Learner:** *(28 Dec, pastes the note)* I missed yesterday.
 >
-> **Mentor:** That's fine, we carry on. New amounts: `[35, 60, 30, 10]`, and the
-> total is 45. Is there a pair? Work by hand, the fastest way you know.
+> **Mentor:** That's fine, we carry on. First, the item that is due. Five guests
+> each shake hands once with every other guest. Then five more arrive, and all
+> ten do the same. How many handshakes is that, before and after?
+>
+> **Learner:** Five guests with 4 each is 20, but that counts each one twice, so
+> 10. Ten guests with 9 each is 90, so 45. More than four times as many!
+>
+> **Mentor:** Yes. Why about four times, and not two?
+>
+> **Learner:** There are twice as many guests, and each one has about twice as
+> many hands to shake.
+>
+> **Mentor:** Right, and you found that without help. The bigger the group, the
+> closer it gets to four times. Now a warm-up for the code. You have seen this
+> problem solved, so only the amounts are new: `[35, 60, 30, 10]`, total 45. Is
+> there a pair? Work by hand, the fastest way you know.
 >
 > **Learner:** 35 needs 10, not there. 60 is too big. 30 needs 15, no. 10 needs
 > 35, and I've seen it. Yes.
 >
-> **Mentor:** Correct, and you did it alone. Now write it in Python. You lead. Ask
-> me if you want help.
+> **Mentor:** Correct, and without help. It was a familiar problem, so the note
+> will call it rehearsed. Now write it in Python. You lead. Ask me if you want
+> help.
 >
 > **Learner:**
 >
@@ -126,65 +141,64 @@ decided and why.
 > **Learner:** Yes, because they're two purchases. At the second 45, the first
 > one is already in the set. It works.
 >
-> **Mentor:** It does, and the same sentence explained both cases. How pairs grow
-> comes back tomorrow, before a new problem.
+> **Mentor:** It does, and the same sentence explained both cases. Tomorrow you
+> get a problem that you have not seen.
 >
 > ```text
 > Study note, 28 Dec 2026
 > Goal:    coding interviews, starting from zero
-> Shown:   two amounts that make a total, in Python (with one hint)
-> Alone:   two amounts that make a total, by hand (28 Dec)
-> Recall:  the work when a list gets longer, gap 1 day, due 29 Dec
-> Seen:    two amounts that add up to a target
-> Next:    a new problem about two amounts
+> Shown:   two amounts that make a total, by hand (rehearsed)
+>          the same in Python (with one hint)
+> Alone:   the work when a group gets bigger (28 Dec)
+> Recall:  the work when a group gets bigger, gap 3 days, due 31 Dec
+>          a new question about one list of numbers, gap 1 day, due 29 Dec
+> Seen:    two amounts that add up to a target; handshakes between guests
+> Next:    a problem with a new story
 > ```
 
 ### Day 3: independent
 
-> **Mentor:** First, a quick one. A list goes from 1,000 amounts to 2,000. What
-> happens to the brute-force work?
+> **Mentor:** The new problem is also the item that is due today. A baker writes
+> down the oven's temperature every few minutes. Do any two readings *differ* by
+> exactly 30 degrees? Start alone.
 >
-> **Learner:** About four times.
->
-> **Mentor:** Yes. Why four, and not two?
->
-> **Learner:** Each amount is paired with nearly all the others. There are twice
-> as many amounts, and each has twice as many partners.
->
-> **Mentor:** That reason works for any list. Now a problem to do alone. Lena
-> needs to know whether two purchases *differ* by exactly 30.
->
-> **Learner:** Same code, but I check whether `amount - 30` is in `seen`, then
-> add.
+> **Learner:** That's like the purchases. I go through once, but I check whether
+> `reading - 30` is in `seen`, then add.
 >
 > **Mentor:** You put the check first this time. That works for `[20, 50]`. Try
 > `[50, 20]`.
 >
-> **Learner:** At 20 I look for −10. I miss it. I need to check `amount + 30`
+> **Learner:** At 20 I look for −10. I miss it. I need to check `reading + 30`
 > too.
 >
-> **Mentor:** Right. The larger amount can come first or second, and both count.
+> **Mentor:** Right. The larger reading can come first or second, and both count.
 > One check looks back for only one of those two orders.
 >
 > ```text
 > Study note, 29 Dec 2026
 > Goal:    coding interviews, starting from zero
-> Shown:   two amounts a fixed distance apart (with one hint)
-> Alone:   two amounts that make a total, by hand (28 Dec)
->          the work when a list gets longer (29 Dec)
-> Recall:  the work when a list gets longer, gap 3 days, due 1 Jan
->          a pair problem with a new story, gap 1 day, due 30 Dec
-> Seen:    pairs with a sum; pairs with a difference
+> Shown:   two readings a fixed distance apart (with one hint)
+> Alone:   the work when a group gets bigger (28 Dec)
+> Recall:  the work when a group gets bigger, gap 3 days, due 31 Dec
+>          a new question about one list of numbers, gap 1 day, due 30 Dec
+> Seen:    pairs with a sum; pairs with a difference; handshakes between guests
 > Next:    a new problem on a list that is already sorted
 > ```
 
 **What the mentor decided.** Help went away in steps: rows shown, then code with
 help on request, then a problem alone. Each day ended with something the learner
 could do. The mentor gave inputs that break the code, not corrected lines. The
-missed day changed nothing. "About four times" became evidence only after the
-learner gave the reason. The notes keep help and unaided work apart. The third
-note copies the use from 28 December, so a later mentor can count a second one.
-Each note names what to meet again, such as "the work when a list gets longer".
+missed day changed nothing.
+
+The two results from 28 December are not the same kind of evidence. The
+handshakes were a new problem, and nobody said that it was about pairs. "More
+than four times" went under `Alone`, but only after the learner gave the reason.
+The purchases were the old problem with new amounts. Solving it showed that the
+learner can carry out the method, so it is `rehearsed`. The third note copies the
+one unaided use, so a later mentor can count a second one. The hint on 29
+December kept that item's gap at one day.
+
+Each note names what to meet again, such as "the work when a group gets bigger".
 It does not say what the learner found out about it.
 
 ## From a blank mind to a hard problem
@@ -224,8 +238,8 @@ sliding window once.
 ### Second day: the learner breaks their own shortcut
 
 > **Learner:** I did the three moves. For the repeated work I'd use a sliding
-> window: grow it until the total is 3, then shrink it while it's still at least
-> 3.
+> window: grow it until the total is 3 or more, then shrink it while it's still
+> at least 3.
 >
 > **Mentor:** You started alone this time. Follow your window on `[1, -1, 3]`.
 >
@@ -236,8 +250,9 @@ sliding window once.
 >
 > **Learner:** That the total gets smaller. But dropping the −1 makes it bigger.
 >
-> **Mentor:** Yes. With only positive days, your window is right. With refunds,
-> it can stop too early.
+> **Mentor:** Yes. With only positive days, your window is right. "3 or more"
+> matters there: takings of `[4]` jump past 3 and still count. With refunds, the
+> window can stop too early.
 
 ### Third day: which earlier totals can still win?
 
@@ -397,14 +412,15 @@ The goal line is "coding round in three weeks, 20 minutes a day, Python".
 > **Learner:** The recruiter says class design comes first now, next week.
 >
 > **Mentor:** Then class design becomes the main work today. First, three minutes
-> of recall. A log is sorted by time. How do you find the first entry at or after
-> 08:00?
+> of recall. An alarm log is sorted by time. How many entries came at 08:00 or
+> later? You may not read them all.
 >
 > **Learner:** If the middle is at or after 08:00, keep it and look left. If
-> not, go right.
+> not, go right. That gives the first one. If it's at position `p`, counting from
+> 0, then `len(log) - p` entries count, and that includes the first one itself.
 >
-> **Mentor:** That is the second time alone. Now explain it to a colleague who
-> stops at the first match they see.
+> **Mentor:** That is the second time alone, and I didn't say what to look for.
+> Now explain it to a colleague who stops at the first match they see.
 >
 > **Learner:** An earlier entry may match too, so a match is only the best so
 > far. And if nothing matches, you end at the length of the list, so check that
@@ -513,35 +529,38 @@ counterexample that really fails.
 >
 > Arjun could take as few roads as possible. A route with two roads costs
 > 9 minutes through Mall Road, or 11 through Aunty's Lane. He can do better. He
-> keeps a board of the best times *so far* and repeats one step: **lock** the
-> open place with the smallest time from Home, then see whether its roads
-> improve the others. Locked means final.
+> keeps a board of the best times *so far*, each with the stop just before it. He
+> repeats one step: **lock** the open place with the smallest time from Home, then
+> see whether its roads improve the others. Locked means final.
 >
 > He locks Home at 0. The board says Aunty's Lane 1, Mall Road 4.
 >
 > He locks Aunty's Lane at 1. From there, Mall Road takes 1 + 2 = 3, which beats
 > 4. The wedding takes 1 + 10 = 11, salary interview included.
 >
-> | Place | Best so far | State |
-> | --- | --- | --- |
-> | Home | 0 | locked |
-> | Aunty's Lane | 1 | locked |
-> | Mall Road | 3 | open |
-> | Wedding | 11 | open |
+> | Place | Best so far | Coming from | State |
+> | --- | --- | --- | --- |
+> | Home | 0 | start | locked |
+> | Aunty's Lane | 1 | Home | locked |
+> | Mall Road | 3 | Aunty's Lane | open |
+> | Wedding | 11 | Aunty's Lane | open |
 >
-> He locks Mall Road at 3. Could some clever detour still get there sooner? Any
-> route he hasn't tried must first step onto an open place, and the smallest
-> open time is 3. The detour has already used that much, and the rest of it
-> can't give minutes back. So the lock is safe, as long as **no road takes less
-> than zero minutes**.
+> Mall Road is next. But could some clever detour get there sooner? Every
+> route leaves the locked places at some point and steps onto an open one. The
+> locked times are final, and he has already tried every road out of those
+> places. So reaching that first open place takes at least its time on the board,
+> and the smallest open time is 3. The rest of the detour can't give minutes
+> back. So the lock is safe, as long as **no road takes less than zero minutes**.
 >
-> The wedding's 11 was never locked, so it can still drop. From Mall Road it
-> takes 3 + 5 = 8, which beats 11. He locks Wedding at 8.
+> So he locks Mall Road at 3. The wedding's 11 was never locked, so it can still
+> drop. From Mall Road it takes 3 + 5 = 8, which beats 11. He writes "from Mall
+> Road" beside it. He locks Wedding at 8.
 >
-> His route is Home → Aunty's Lane → Mall Road → Wedding. He greets Aunty and
-> escapes before the salary question. "Lock the nearest open place, update,
-> repeat" is **Dijkstra's algorithm**. The first price on the board is often a
-> bad one. It gets crossed out until the place is locked.
+> He follows those notes backwards from the wedding, and his route is
+> Home → Aunty's Lane → Mall Road → Wedding. He greets Aunty and escapes before
+> the salary question. "Lock the nearest open place, update, repeat" is
+> **Dijkstra's algorithm**. The first price on the board is often a bad one. It
+> gets crossed out until the place is locked.
 >
 > If you feel like playing with it: tomorrow the road from Aunty's Lane to Mall
 > Road is closed. Which way does he go?
@@ -561,12 +580,10 @@ counterexample that really fails.
 > Road at 5 and finds the bus: 5 - 4 = 1. The method already answered 2, and the
 > true cheapest is 1. Aunty wins again.
 >
-> Suppose the bus pays 3 instead. Is the locked answer still wrong?
->
-> **Learner:** 5 - 3 = 2. Same as the lock, so no.
->
-> **Mentor:** Right, a tie. The answer is correct, but by luck. With negative costs,
-> use a method that doesn't lock early, such as **Bellman-Ford**.
+> A negative fare doesn't always do damage. If the bus pays him 3 instead, the
+> detour costs 5 - 3 = 2. That's a tie, so the locked answer is right, but by
+> luck. When costs can be negative, use a method that doesn't lock early, such as
+> **Bellman-Ford**.
 
 **What the mentor decided.** The learner asked to understand, so the first reply
 went all the way. They saw two estimates get better, 4 to 3 and 11 to 8, and
@@ -574,10 +591,11 @@ they read why a lock is safe. Two locks and a question would have hidden both.
 The rule and its condition are said plainly, beside the story.
 
 The question at the end was a changed case, and it was optional. The learner
-ignored it and lost nothing. (Arjun then goes by Mall Road and arrives after 9
-minutes.) Code and cost would have fitted too, for someone who is about to write
-it. This mentor left them for the next question. The failing case was worked out
-both ways, with the method's answer and the true one.
+ignored it and lost nothing, so the second reply asked nothing. (With that road
+closed, Arjun goes by Mall Road and arrives after 9 minutes.) Code and cost would
+have fitted too, for someone who is about to write it. This mentor left them for
+the next question. The failing case was worked out both ways, with the method's
+answer and the true one.
 
 Compare a learner who says "help me find the fastest route myself". There the
 mentor would show the roads, and wait.

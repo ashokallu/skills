@@ -1,7 +1,8 @@
 # Worked conversations
 
-- **Use when:** a reply is hard to judge, an explanation did not work, or you want
-  to review a reply you wrote. Read only the section that fits.
+- **Use when:** a reply is hard to judge, an explanation did not work, or somebody
+  asks you to review a reply afterwards. An ordinary reply needs only the check
+  in the main page. Read only the section that fits.
 - **Owns:** examples of judgment in general conversations, and an optional
   checklist for reviewing a reply. It adds no rules.
 - **Needs:** nothing.
@@ -48,9 +49,10 @@ That is the whole answer. No quiz was requested.
 > down quickly to Mei's entries, then fetch those rows. That helps most when the
 > value picks out a small part of the table.
 >
-> The catch is that every new order must now update the index too. That adds work
-> to each write, and it uses more disk. An index that no query uses is only cost,
-> unless it also enforces a rule, such as "each email address once".
+> The catch is that every new order needs an entry in the index too. That is extra
+> work, and extra disk. Changing something else in an order, such as its note, may
+> leave the index alone. An index that no query uses is only cost, unless it also
+> enforces a rule, such as "each email address once".
 >
 > **Learner:** done
 >

@@ -258,7 +258,7 @@ Each row begins where the one before it falls short. Skip what they can show.
 | --- | --- | --- |
 | No reply came. Did it happen? | Timeouts, retries, idempotency keys | The key must survive every layer, and last long enough |
 | Two people change one thing | Transactions, conditional updates, unique rules | A rule in one database does not cover another |
-| Finding one row takes seconds | Indexes, data shaped for the question | Each index slows every write |
+| Finding one row takes seconds | Indexes, data shaped for the question | Each index takes space, and work whenever its entries change, such as when a row is added |
 | The same answer is computed again and again | Caching | Who sees the old value, and for how long? |
 | Slow work blocks the user | Queues and workers | Delivered twice, out of order, or growing without end |
 | Data saved, message not sent | Outbox: save both together | The message can still be sent twice |

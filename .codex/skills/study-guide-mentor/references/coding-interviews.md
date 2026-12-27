@@ -215,8 +215,8 @@ that problem as studied, and try the same idea later with a different story.
 - `x in list` inside a loop hides a second loop.
 - In Python, `list.pop(0)` moves every other item. `collections.deque` removes
   the first item in one step.
-- Python's `heapq` keeps the *smallest* item on top. For the largest, store
-  negative numbers.
+- Python's `heapq` keeps the *smallest* item on top. To get the
+  largest of some numbers, store their negatives.
 - `[[0] * 3] * 2` makes one row and points to it twice. A change in one row shows
   in both.
 - Slicing or joining strings in a loop copies them each time.

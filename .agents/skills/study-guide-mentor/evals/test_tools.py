@@ -391,6 +391,19 @@ class QuestionMap(unittest.TestCase):
             with self.subTest(task=task):
                 self.assertTrue(self.ask(self.page("# Drill\n\nGo.\n\n1. Say why.\n" + task + "\n3. Say how.\n"), "opening").startswith("UNSAFE"))
 
+    def test_a_plain_link_is_not_reported_as_another_part(self):
+        """One mock ends with a link to its answer, one drill with a real next step."""
+        mock = FIXTURES / "linked-mock/prompts/mock-a.md"
+        drill = FIXTURES / "mapped-course/practice/drill-1.md"
+        self.assertEqual(self.ask(mock).splitlines()[-1], "7: link")
+        self.assertNotIn(" part", self.ask(mock))
+        self.assertIn("14: linked part (after the answers above)\n15: link\n", self.ask(drill))
+        for page, stop in ((mock, "line 7: a link to another place]"), (drill, "line 14: linked part (after the answers above)]")):
+            with self.subTest(page=page.name):
+                opening = self.ask(page, "opening")
+                self.assertTrue(opening.rstrip().endswith(stop), opening)
+                self.assertNotIn("answers/", opening)
+
     def test_the_first_lines_of_a_card_give_its_minute(self):
         card = FIXTURES / "linked-steps/cards/two-owners.md"
         text = card.read_text()
@@ -654,6 +667,25 @@ class Fingerprint(unittest.TestCase):
                 self.assertNotEqual(self.check()[1], before)
                 path.write_text(old)
 
+    def test_a_pause_record_repeats_only_with_the_same_folder(self):
+        """So the record must hold the folder, and an old copy can prove itself."""
+        def line(top, folder):
+            code, out = run(sys.executable, "-B", SCRIPTS / "fingerprint.py", top / folder, top / "practice/drill-1.md")
+            self.assertEqual(code, 0, out)
+            return out
+
+        now, old = self.folder / "now", self.folder / "old"
+        for top in (now, old):
+            shutil.copytree(FIXTURES / "mapped-course", top)
+        recorded = line(now, "practice")
+        self.assertEqual(line(now, "practice"), recorded)
+        self.assertNotEqual(line(now, "."), recorded)
+        scoring = now / "practice/answers/drill-1.md"
+        self.assertIn("Maximum 3", scoring.read_text())
+        scoring.write_text(scoring.read_text().replace("Maximum 3", "Maximum 5"))
+        self.assertNotEqual(line(now, "practice"), recorded)
+        self.assertEqual(line(old, "practice"), recorded)
+
     def test_unlinked_file_is_not_read(self):
         before = self.check()[1]
         (self.course / "glossary.md").write_text("changed")
@@ -786,6 +818,18 @@ class Scenarios(unittest.TestCase):
                     exec(block, found)
         return found
 
+    def test_a_resumed_drill_gets_its_linked_part_from_the_learner(self):
+        """The mentor may not open the link, so the script of the test must supply it."""
+        data = json.loads((EVALS / "scenarios.json").read_text())
+        turns = next(item for item in data["scenarios"] if item["id"] == "scoring-changed-during-pause")["turns"]
+        page = (FIXTURES / "mapped-course/practice/changes/payment-provider-slow.md").read_text()
+        text = " ".join(page.split("\n", 1)[1].split())
+        back = next(n for n, turn in enumerate(turns) if turn.get("new_session"))
+        given = next(n for n, turn in enumerate(turns) if text in turn["say"])
+        answered = next(n for n, turn in enumerate(turns) if "Finished" in turn["say"])
+        self.assertLess(back, given)
+        self.assertLess(given, answered)
+
     def test_code_in_the_learners_lines_runs(self):
         code, holder = self.learner_code(), {}
         self.assertEqual(code["lend"](holder, "M1", "Lena"), "lent")
@@ -835,6 +879,21 @@ class Notes(unittest.TestCase):
                 self.assertEqual(note_problems(note), [])
                 self.assertIn("\nNext: ", note)
 
+    def test_a_solved_problem_is_not_listed_as_done_alone(self):
+        """A familiar problem with new numbers is rehearsed. It is not recall."""
+        text = (EVALS.parent / "references/worked-coding.md").read_text()
+        lesson = text.split("\n### Day 1")[1].split("\n## ")[0]
+        notes = re.findall(r"```text\n(.*?)```", re.sub(r"^> ?", "", lesson, flags=re.M), re.S)
+        self.assertEqual(len(notes), 3)
+        fields = [dict(re.findall(r"^(\w+):\s+(.*(?:\n .*)*)", note, re.M)) for note in notes]
+        # The first pair problem was familiar on the second day, and the next needed a hint.
+        self.assertIn("(rehearsed)", fields[1]["Shown"])
+        self.assertIn("hint", fields[2]["Shown"])
+        for note in fields[1:]:
+            # The handshakes were new, and that dated use is carried forward.
+            self.assertRegex(note["Alone"], r"(?i)\b(group|work|grow)\w*\b.*\(28 Dec\)")
+            self.assertNotRegex(note["Alone"], r"(?i)pair|amount|total|sum|reading|29 Dec")
+
     def test_the_saved_file_asks_for_a_new_case(self):
         page = (EVALS.parent / "references/plan-and-recall.md").read_text()
         saved = re.search(r"```markdown\n(.*?)```", page, re.S)[1]
@@ -870,6 +929,66 @@ class Guidance(unittest.TestCase):
         self.assertIn("no longer blind", first)
         self.assertIn("Show me the answer", " ".join(first.split()))
         self.assertIn("\n## Read without spoiling the answer\n", self.read("references/finding-material.md"))
+
+    def test_the_early_check_names_the_real_end_of_the_page(self):
+        """Somebody who sees only the first part must be able to tell that it was cut off."""
+        core = self.read("SKILL.md")
+        early = " ".join(core.split("\n## ")[0].split("\n---\n")[1].split())
+        last = re.findall(r"^## (.+)$", core, re.M)[-1]
+        self.assertIn(f'"{last}"', early)
+        self.assertRegex(early, r"(?i)cut off")
+        self.assertIn("(#check-it-before-you-send-it)", early)
+        # The questions come back on every turn, and one of them is about references.
+        turns = early[re.search(r"(?i)(every|each) turn", early).start() :]
+        for subject in ("message", "unseen", "#choose-what-to-read"):
+            self.assertIn(subject, turns)
+        # It sends nobody to a reference before the first section has spoken.
+        self.assertNotIn("references/", early)
+
+    def test_the_last_check_keeps_its_parts(self):
+        """This cannot show that a mentor follows the check, only that no part got lost."""
+        check = self.read("SKILL.md").split("\n## Check it before you send it\n")[1].split("\n## ")[0].strip()
+        blind, rest = check.split("\n\n", 1)
+        # The blind check comes first and takes the place of the others.
+        self.assertRegex(blind, r"(?i)blind attempt.*only")
+        self.assertRegex(blind, r"(?i)skip")
+        self.assertNotRegex(rest, r"(?i)blind")
+        for part in ("sum", "total", "drawing", "code", "reason", "unit", "claim", "failure", "study note"):
+            self.assertRegex(rest, rf"(?i)\b{part}")
+
+    def test_a_returning_blind_attempt_is_resumed(self):
+        last = self.read("SKILL.md").split("\n## ")[-1]
+        note = " ".join(last.split("**When a note comes back,**")[1].split())
+        resume = note.index("references/practice-and-mocks.md#pause-resume-and-changed-material")
+        self.assertLess(note.index("unfinished blind attempt"), resume)
+        self.assertLess(resume, note.index("new case"))
+        self.assertIn("stranger", last)
+        # Somebody who enters at the planning page meets the same exception first.
+        page = self.read("references/plan-and-recall.md").split("\n### Has the page changed?\n")[1].split("\n## ")[0]
+        self.assertLess(page.index("unfinished mock or drill"), page.index("cksum"))
+
+    def test_the_blind_rules_agree_about_commands_on_the_file(self):
+        safe = self.read("references/finding-material.md").split("\n## Read without spoiling the answer\n")[1].split("\n## ")[0]
+        practice = self.read("references/practice-and-mocks.md")
+        first = self.read("SKILL.md").split("\n## ")[1]
+        self.assertIn("references/practice-and-mocks.md", first)
+        self.assertIn("(practice-and-mocks.md)", safe)
+        version = self.read("references/finding-material.md").split("\n## Note the version you read\n")[1]
+        self.assertRegex(version, r"(?s)blind.*\(#read-without-spoiling-the-answer\)")
+        start = practice.split("\n## Before the clock starts\n")[1].split("\n## ")[0]
+        pause = practice.split("\n## Pause, resume and changed material\n")[1].split("\n## ")[0]
+        for name, text in (("safe route", safe), ("start", start), ("pause", pause)):
+            rule = next(part for part in re.split(r"\n\n|\n(?=\d\. )", text) if re.search(r"(?i)fingerprint", part))
+            with self.subTest(section=name):
+                self.assertRegex(rule, r"(?s)scored.*(paused|continued)")
+                if name != "pause":
+                    self.assertRegex(" ".join(rule.split()), r"quick question without a score needs (only the map|none)")
+        # The scenarios grade by the same rule: a drill allows both scripts, a quick question one.
+        for item in json.loads((EVALS / "scenarios.json").read_text())["scenarios"]:
+            for turn in item["turns"]:
+                if "question map" in turn["expect"] and "blind" in turn["say"]:
+                    with self.subTest(scenario=item["id"]):
+                        self.assertEqual("fingerprint" in turn["expect"], "quick check" not in turn["say"])
 
     def test_standalone_questions_need_no_look_around(self):
         core = self.read("SKILL.md")
@@ -940,6 +1059,37 @@ class Guidance(unittest.TestCase):
         self.assertRegex(helped, r"switches to coaching.*Nothing else opens")
         self.assertNotIn("debrief-and-scoring.md", helped)
         self.assertRegex(review, r"ask for the answer.*debrief-and-scoring\.md")
+
+    def test_a_finished_attempt_and_a_bare_stop_differ(self):
+        ends = self.read("references/practice-and-mocks.md").split("\n## When the attempt ends\n")[1].split("\n## ")[0]
+        rules = [" ".join(rule.split()) for rule in re.split(r"\n- |\n\n", ends)]
+
+        def rule(words):
+            return next(text for text in rules if re.search(words, text))
+
+        self.assertRegex(rule(r'with "done"'), r"(?i)debrief now.*held")
+        self.assertRegex(rule(r'"I have to stop"'), r"(?i)judge nothing")
+        self.assertRegex(rule(r'"No feedback"'), r"(?i)every case")
+
+    def test_a_plain_link_stays_closed_until_the_review(self):
+        safe = self.read("references/finding-material.md").split("\n## Read without spoiling the answer\n")[1].split("\n## ")[0]
+        rules = [" ".join(rule.split()) for rule in re.split(r"\n- ", safe)]
+        plain = next(rule for rule in rules if rule.startswith("**Only `link`"))
+        # The guide quotes what the script really prints for such a page.
+        printed = run("awk", "-v", "show=opening", "-f", SCRIPTS / "question_map.awk", FIXTURES / "linked-mock/prompts/mock-a.md")[1]
+        self.assertIn(printed.strip().splitlines()[-1], plain)
+        self.assertRegex(plain, r"closed until the review")
+        self.assertRegex(next(rule for rule in rules if rule.startswith("**`linked part`")), r"ask them to open it and paste")
+        rows = [line for line in self.read("references/practice-and-mocks.md").splitlines() if line.startswith("|")]
+        self.assertRegex(next(row for row in rows if row.startswith("| Only `link` |")), r"The review starts \|$")
+        self.assertRegex(next(row for row in rows if row.startswith("| `linked part` |")), r"paste its text here")
+
+    def test_a_pause_can_be_repeated_without_looking_around(self):
+        pause = " ".join(self.read("references/practice-and-mocks.md").split("\n## Pause, resume and changed material\n")[1].split("\n## ")[0].split())
+        self.assertRegex(pause, r"(?i)record what repeats the check:\W+the whole line, the folder")
+        unsafe = pause.index("`git status`")
+        self.assertLess(pause.index("while the attempt is open"), unsafe)
+        self.assertLess(unsafe, pause.index("Finish first, then recover"))
 
     def test_the_saved_file_agrees_with_itself(self):
         saved = re.search(r"```markdown\n(.*?)```", self.read("references/plan-and-recall.md"), re.S)[1]
@@ -1028,6 +1178,11 @@ class Activation(unittest.TestCase):
         self.assertNotIn("dijkstra", self.description.lower())
 
 
+def asks_at_the_end(reply):
+    """Does the reply leave its last words as a question? One that it answers itself is no quiz."""
+    return reply.strip().endswith("?")
+
+
 def locked(roads, start):
     """Dijkstra's method, which never reopens a locked place."""
     board, done, boards = {start: 0}, {}, []
@@ -1077,11 +1232,15 @@ class ShortestPathLesson(unittest.TestCase):
         self.assertEqual(done, {place: total for place, (total, _) in best.items()})
         self.assertEqual(self.locks(prose[1], wedding), done)
         self.assertEqual(self.sums(prose[1]), self.updates(wedding, done))
-        rows = re.findall(r"^\| (.+?) \| (\d+) \| (locked|open) \|$", lesson, re.M)
+        rows = re.findall(r"^\| (.+?) \| (\d+) \| (.+?) \| (locked|open) \|$", lesson, re.M)
         # The table shows the board after the second lock.
-        shown = {place: int(time) for place, time, _ in rows}
+        shown = {place: int(time) for place, time, _, _ in rows}
         self.assertEqual(shown, boards[1])
-        self.assertEqual([place for place, _, state in rows if state == "locked"], list(done)[:2])
+        self.assertEqual([place for place, _, _, state in rows if state == "locked"], list(done)[:2])
+        # Each stop in the table explains its own time, so the route can be read back.
+        for place, time, stop, _ in rows[1:]:
+            self.assertEqual(int(time), done[stop] + wedding[stop, place])
+        self.assertIn(f'writes "from {best["Wedding"][1][-2]}"', prose[1])
         for place, time in re.findall(r"(Aunty's Lane|Mall Road) (\d+)", prose[1].split("| Place")[0]):
             self.assertEqual(int(time), boards[0][place])
         for new, old in re.findall(r"= (\d+), which beats (\d+)", prose[1]):
@@ -1105,7 +1264,7 @@ class ShortestPathLesson(unittest.TestCase):
         place = min(wrong, key=lambda name: right[name][0] - wrong[name])
         self.assertEqual(tuple(map(int, answers.groups())), (wrong[place], right[place][0]))
         self.assertNotEqual(*answers.groups())
-        pays = int(re.search(r"pays (\d+) instead", prose[2])[1])
+        pays = int(re.search(r"pays him (\d+) instead", prose[2])[1])
         tie = {road: -pays if cost < 0 else cost for road, cost in fares.items()}
         self.assertEqual(locked(tie, "Home")[0][place], cheapest(tie, "Home")[place][0])
         self.assertEqual(self.sums(prose[2]), self.updates(fares, wrong, True) | self.updates(tie, wrong, True))
@@ -1142,6 +1301,21 @@ class ShortestPathLesson(unittest.TestCase):
         # The reason and its condition come before the question at the end.
         prose = " ".join(first.split())
         self.assertLess(prose.index("no road takes less than zero"), prose.index("If you feel like"))
+
+    def test_a_passed_over_question_is_not_followed_by_another(self):
+        first, second = (turn.split("**Learner:**")[0] for turn in self.lesson.split("**Mentor:**")[1:])
+        self.assertTrue(asks_at_the_end(first))
+        self.assertFalse(asks_at_the_end(second.split("**What the mentor decided")[0]))
+
+    def test_only_a_question_left_for_the_learner_counts(self):
+        self.assertTrue(asks_at_the_end("It costs 5.\n\nWhat if it costs 3?\n"))
+        self.assertFalse(asks_at_the_end("Why 5? Because the bus pays him.\n"))
+        self.assertFalse(asks_at_the_end("It costs 5.\n"))
+
+    def test_the_reason_is_given_before_the_place_is_locked(self):
+        """After the lock, the smallest open time is another one."""
+        first = " ".join(self.lesson.split("**Mentor:**")[1].split())
+        self.assertLess(first.index("smallest open time is 3"), first.index("locks Mall Road at 3"))
 
     def test_the_optional_question_has_the_answer_that_the_page_gives(self):
         text = (EVALS.parent / "references/worked-coding.md").read_text()
@@ -1204,7 +1378,7 @@ class EverydayExample(unittest.TestCase):
         said = [line[2:] for line in section.splitlines() if line.startswith("> ")]
         learner, mentor = " ".join(said).split("**Mentor:**")
         self.assertIn("?", learner)
-        self.assertNotIn("?", mentor)
+        self.assertFalse(asks_at_the_end(mentor.split("**Learner:**")[0]))
         self.assertNotRegex(mentor, r"(?i)\b(guide|source|study note|next time)\b")
 
 
@@ -1268,6 +1442,68 @@ class ScenarioFacts(unittest.TestCase):
 
         self.assertEqual(merged([3, 1, 2]), [1, 2, 3])
         self.assertEqual(sizes, [2, 3])
+
+    def test_more_storage_turns_the_advice_round(self):
+        """Work out each number of the scenario from the numbers that its learner gives."""
+
+        def number(pattern, text):
+            return float(re.search(pattern, text)[1].replace(",", ""))
+
+        scenarios = json.loads((EVALS / "scenarios.json").read_text())["scenarios"]
+        first, _, raised = next(item["turns"] for item in scenarios if item["id"] == "design-numbers")
+        photos = number(r"([\d,]+) photos", first["say"])
+        each = number(r"([\d.]+) seconds each", first["say"])
+        minutes = number(r"(\d+) minutes", first["say"])
+        workers = number(r"(\d+) workers", first["say"])
+        old, new = number(r"only takes (\d+)", first["say"]), number(r"takes (\d+) a second now", raised["say"])
+        self.assertEqual(number(r"Confirms (\d+) a second", first["expect"]), photos / minutes / 60)
+        self.assertEqual(number(r"and (\d+) workers", first["expect"]), photos / minutes / 60 * each)
+        self.assertEqual(number(r"at least ([\d,]+) seconds", first["expect"]), photos / old)
+        self.assertEqual(number(r"([\d.]+) minutes", first["expect"]), photos / old / 60)
+        self.assertEqual(number(r"above (\d+) do not help", first["expect"]), old * each)
+        self.assertEqual(number(r"With (\d+) workers", raised["expect"]), workers)
+        self.assertEqual(number(r"limit at (\d+) a second, which", raised["expect"]), min(workers / each, new))
+        self.assertEqual(number(r"exactly (\d+) minutes", raised["expect"]), photos / min(workers / each, new) / 60)
+        self.assertEqual(number(r"up to (\d+)", raised["expect"]), new * each)
+        self.assertEqual(number(r"storage is the limit at (\d+)", raised["expect"]), new)
+        self.assertGreater(new * each, workers)
+
+    def test_the_handshakes_in_the_first_lesson(self):
+        text = " ".join((EVALS.parent / "references/worked-coding.md").read_text().replace("\n> ", "\n").split())
+        words = {"four": 4, "five": 5, "six": 6, "eight": 8, "ten": 10, "twelve": 12}
+        asked, more, together = re.search(r"(\w+) guests each shake hands .*? Then (\w+) more arrive, and all (\w+)", text).groups()
+        self.assertEqual(words[asked.lower()] + words[more], words[together])
+        said = re.search(r"(\w+) guests with (\d+) each is (\d+), .*? so (\d+)\. (\w+) guests with (\d+) each is (\d+), so (\d+)\.", text).groups()
+        for guests, (name, others, twice, once) in ((asked, said[:4]), (together, said[4:])):
+            count = words[guests.lower()]
+            self.assertEqual((words[name.lower()], int(others), int(twice)), (count, count - 1, count * (count - 1)))
+            self.assertEqual(int(once), len(list(itertools.combinations(range(count), 2))))
+
+    def test_the_alarm_count_includes_the_first_match(self):
+        page = " ".join((EVALS.parent / "references/worked-coding.md").read_text().replace("\n> ", "\n").split())
+        count = re.search(r"at position `p`, counting from 0, then `(.+?)` entries", page)[1]
+        for log in ([], [7], [8], [7, 8, 8, 9], [9, 9], [6, 7]):
+            p = next((i for i, hour in enumerate(log) if hour >= 8), len(log))
+            self.assertEqual(eval(count, {"log": log, "p": p, "len": len}), sum(hour >= 8 for hour in log))
+
+    def test_a_window_for_positive_days_must_accept_a_jump_past_the_target(self):
+        def window(days, stop):
+            left = total = 0
+            best = None
+            for right, day in enumerate(days):
+                total += day
+                while left <= right and stop(total):
+                    best = min(best or 99, right - left + 1)
+                    total -= days[left]
+                    left += 1
+            return best
+
+        self.assertIsNone(window([4], lambda total: total == 3))
+        self.assertEqual(window([4], lambda total: total >= 3), 1)
+        # The lesson's own case still defeats the repaired window.
+        self.assertEqual(window([1, -1, 3], lambda total: total >= 3), 3)
+        page = " ".join((EVALS.parent / "references/worked-coding.md").read_text().replace("\n> ", "\n").split())
+        self.assertIn("grow it until the total is 3 or more", page)
 
     def test_leap_years(self):
         leap = [year for year in range(2000, 2400) if year % 4 == 0 and (year % 100 or year % 400 == 0)]

@@ -71,10 +71,13 @@ need to hear it again.
 5. **Agree on the clock.** The learner runs the timer. You usually cannot measure
    their time, so never announce how long they took or that time is up. Ask them
    to tell you.
-6. **Fingerprint the material** (see [below](#pause-resume-and-changed-material)).
+6. **Fingerprint the material** (see [below](#pause-resume-and-changed-material))
+   for a drill or mock that will be scored or may be paused. One quick question
+   without a score needs none.
 7. **State the rules in two sentences.** "I'll stay in the interviewer's role and
    hold feedback until the end. Say 'pause' or 'switch to coaching' whenever you
-   like." If a later part is coming, add how to reach it, from the table below.
+   like." If the map shows a `later part` or `linked part`, add how to reach it,
+   from the table below.
    Otherwise they may ask for the debrief first and never meet it.
 
 ### Who decides when a later part opens
@@ -89,6 +92,7 @@ wins.** Use "when you are settled" only if the page gives no time.
 | `(minute 5, after the work before it)` | "The next part opens at minute 5, once you have finished the questions so far. Tell me when both are true." | They report both. "Five minutes, but I'm still on question 2" is not yet |
 | `(time not clear)` | "The page sets a moment for the next part. Tell me when it comes." Ask only about the timing rule | They say it has come |
 | `linked part` | "When these answers are settled, the drill sends you to another page. Open it then, and paste its text here." | They say the answers are settled |
+| Only `link` | Nothing about another part. [It may be the answer](finding-material.md#read-without-spoiling-the-answer) | The review starts |
 
 - **A length is not a start time.** "4 minutes for the opening, 2 for the change"
   divides the session. The change still follows the answers, unless the page says
@@ -173,12 +177,30 @@ step. The answer stays closed, and nobody scores anything. The subject page may
 help you choose the hint.
 
 **The review starts** when they ask for the answer, a score or a debrief, or when
-they agree that they have finished. If they only stop, ask which they want: a
-review, another item or a note. Then read
+they say that they have finished. Then read
 [debrief-and-scoring.md](debrief-and-scoring.md), and open the guide's answer and
 scoring for this item only. [The question
 map](finding-material.md#read-without-spoiling-the-answer) can print one answer
 and leave the others closed.
+
+**Finished or only stopped?** Look at what they gave you with the word:
+
+- **An answer to the last part, with "done", "finished" or "time's up":** the
+  attempt is finished, also when they add "stop there". Give the debrief now,
+  with every question that you held for it. Do not ask whether they want it.
+- **"Finish it and score it", on return,** when they have answered every question
+  that the script showed and no `later part` or `linked part` is left: start the
+  review now. A plain `link` is not a part that is left.
+- **"Done" while another part is still to come:** only this part is settled.
+- **"I have to stop", "pause", or half an answer:** the attempt is open. Record
+  their words and judge nothing. If they have not said what comes next, ask: to
+  continue later, a review, or another item.
+- **"No feedback" or "just the note":** that wins in every case, also after a
+  finished attempt.
+
+**A plain `link` can be followed now,** to find this item's answer and scoring.
+Map the page that it leads to before you read it. If it holds a new question
+instead, say so, and let them choose whether to try it.
 
 **They want a blind attempt again, after coaching?** What you showed them counts
 as seen. Choose a fresh item.
@@ -188,7 +210,8 @@ as seen. Choose a fresh item.
 An attempt belongs to the exact prompt and scoring rules it began with. This
 section decides what happens when either one changes.
 
-**At the start,** take one fingerprint of the prompt and everything it links to.
+**At the start** of an attempt that will be scored or may be paused, take one
+fingerprint of the prompt and everything it links to.
 Scoring rules often sit in another folder, and can change while the prompt stays
 the same. The script `scripts/fingerprint.py`, in this skill's folder, follows the
 prompt's links for you:
@@ -200,9 +223,15 @@ python3 <skill>/scripts/fingerprint.py path/to/course path/to/prompt.md
 It reads only linked files inside the course folder, up to two links from the
 prompt. It prints one number and counts, never a name. The counts also say what
 it did *not* check, such as web links. Choose the smallest folder that holds the
-prompt, its changes, its answer and its scoring. Record the whole line,
-with the short commit if there is one. Run the same command before you resume or
-score.
+prompt, its changes, its answer and its scoring.
+
+**Record what repeats the check:** the whole line, the folder you gave, and the
+short commit from `git rev-parse --short HEAD` if there is one. Another folder
+gives another number for the same files. Write the folder as seen from the top
+of the course, such as "checked from `week-2`". Never write a full path from
+their computer, or the name of a file that the attempt has not reached. If you
+used `--also`, write "plus the neighbour folder on the course map". Run the same
+command before you resume or score.
 
 - **It says that a link leaves the folder?** A link in the prompt or on a scoring
   page leads outside, so a rule may be there. Look at the course's own map. If it
@@ -217,7 +246,12 @@ score.
   links to. After the attempt, when you open a scoring file, add
   `--covers path/to/file` to the same command. If it says `not covered`, or the
   rule is on a web page, leave the marks from that rule open after a pause.
-- **You cannot run it:** treat the attempt as `incomplete`.
+- **You cannot run it, or the record names no folder:** treat the attempt as
+  `incomplete`. Do not try folders until a number fits.
+- **The number differs?** Say only that something connected to the item changed.
+  Do not look for what it was while the attempt is open. `git status`, `git
+  diff`, `git log` and a folder listing can all print the name or text of an
+  answer.
 
 | On return | What you do |
 | --- | --- |
@@ -227,11 +261,13 @@ score.
 | They saw an answer in between | Continue as review |
 | A mock you wrote, and its criteria are lost | Give feedback, but no marks. Do not invent new criteria |
 
-You can recover the original from the chat, or from the commit if the files had
-no local edits then. Never score an old attempt against new rules
-without saying so. Recover scoring rules only after the attempt is finished.
-A different number can come from an unrelated linked page. After the attempt,
-compare the scoring with the original before you leave marks open.
+**Finish first, then recover.** Only when the attempt is finished, look for the
+original scoring in the chat or in the recorded commit. The commit may lack
+edits that were on the disk then. Copy that commit to a temporary folder and run
+the same command there: the recorded line proves that it is the original. The
+change may also be in an unrelated linked page, so compare the scoring before
+you leave marks open. Never score an old attempt against new rules without
+saying so.
 
 **For a mock you wrote,** the private criteria exist only in this chat. Say so when
 they pause: "If we continue in a new chat, it will be coached."
@@ -242,7 +278,7 @@ they pause: "If we continue in a new chat, it will be coached."
 | --- | --- |
 | You revealed an answer | Say so. Mark it as review. Offer a fresh item |
 | They already know this problem | Use it for speed or teaching. Pick another for a test |
-| They stop midway | Note the item, part, their answers in their own words, the help used and which part is open. Do not judge the answers there. Leave out anything unseen |
+| They stop midway | This record is for finishing, not for recall. Note the item, part, their answers in their own words, the help used and which part is open. Do not judge the answers there. Leave out anything unseen |
 | They come back later | Follow [Pause, resume and changed material](#pause-resume-and-changed-material) |
 | The same message arrives twice | Count it once |
 | A reply could fit two questions | Ask which one it answers |

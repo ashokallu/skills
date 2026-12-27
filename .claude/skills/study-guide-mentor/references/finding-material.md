@@ -104,15 +104,23 @@ another. Before you offer a blind item:
 Use this when the learner will answer before they see the answer. An ordinary
 lesson does not need it. Raw files show the answers that a rendered page hides,
 and you cannot check what your app shows the learner. So until the attempt is
-over, **this script is your only way into the file.**
+over, **this script is your only way to its text.** The [practice
+page](practice-and-mocks.md) has the rules for the clock, the wording and the
+end of the attempt. Read it before you print the first question.
+
+One other command may touch the file: [the fingerprint
+script](practice-and-mocks.md#pause-resume-and-changed-material), which prints a
+number and counts, but no names or text. Use it for an attempt that will be
+scored or may be continued later. A single quick question without a score needs
+only the map.
 
 **Get the positions first, not the words.** Headings, fold labels and table rows
 can contain the answer. If you have a path, run the map on it at once. Do not list
-or glob the folder, even to check that the file exists: the names around it can
-be answers. Do not `grep` the file either, or read or count its lines in another
-way. The script `scripts/question_map.awk`, in this skill's
-folder, prints only line numbers, kinds and plain names such as "Drill A" or
-"Quick check":
+or glob the folder, even to check that the file exists, and do not run `git
+status` or `git diff`: the names around it can be answers. Do not `grep` the file
+either, or read or count its lines in another way. The script
+`scripts/question_map.awk`, in this skill's folder, prints only line numbers,
+kinds and plain names such as "Drill A" or "Quick check":
 
 ```bash
 awk -f <skill>/scripts/question_map.awk path/to/page.md
@@ -179,15 +187,21 @@ refuses when an answer, a later stage or missing setup may be involved:
   questions so far." When they report both, open it.
 - **`linked part`:** the drill sends the learner to another file at this point.
   The opening stops before it, and is complete up to there. The script never
-  opens the link. When they have answered what comes before, ask them to open it
-  and paste its text. If they give you its path instead, start again with the map
-  of that file. It may have a clock of its own.
+  opens the link, and `later:` does not work on it. When they have answered what
+  comes before, also after a pause, ask them to open it and paste its text. If
+  they give you its path instead, start again with the map of that file. It may
+  have a clock of its own.
 - **`More of it starts at line 41`:** the drill goes on after the link. Tell the
   learner now that more will follow, but not what. When they have answered the
   linked part, use `later:41` with `release=yes`. If it refuses, ask them to
   read out the rest. Never open the link early to complete the list.
-- **It refuses for another reason:** the learner opens that part and reads it to
-  you.
+- **Only `link`,** or `[stopped before line 7: a link to another place]`: the
+  script does not know where it leads, and it is often the answer. The label is
+  no sign of another question. So do not announce one, write one in the record,
+  or ask the learner to open the link. Keep it closed until the review. If the
+  question itself needs the link, the script refuses instead of stopping.
+- **It refuses a part that is due, for another reason:** the learner opens that
+  part and reads it to you.
 - **One answer at a time.** Use `answer:` only when the learner asks for that
   answer or for the review. It prints one answer and stops before the next
   question, table, fold or section, so the other items stay fresh. When several
@@ -242,7 +256,8 @@ cksum < path/to/page.md
 
 It prints a checksum and a size, never the text. It works without Git. Add the
 short commit when there is one, because it lets you find the old text again. With
-no command line, note the title and the exact question.
+no command line, note the title and the exact question. For a blind item, follow
+[the safe route](#read-without-spoiling-the-answer) instead.
 
 Read a page again before quoting it in a later session.
 
