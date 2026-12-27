@@ -1,10 +1,10 @@
-# Teaching data structures, algorithms and coding rounds
+# Coaching data structures, algorithms and coding rounds
 
-- **Use when:** you teach or coach algorithms, coding problems or coding rounds.
+- **Use when:** the learner solves or practises coding problems, wants their
+  code reviewed, or learns or prepares for coding rounds from the start.
 - **Owns:** the route through a problem, the order of ideas, feedback on code, and
   the coding criteria.
-- **Needs:** nothing else for a lesson. When there is no guide, say once that this
-  is your own lesson.
+- **Needs:** nothing else.
 - **Gives:** a method the learner can explain, code, test and defend.
 - **Not here:** blind and timed sessions. Start those from
   [practice-and-mocks.md](practice-and-mocks.md), and keep this page closed until
@@ -14,6 +14,7 @@ The goal is a learner who can meet an **unfamiliar** problem and work it out
 aloud. Memorised solutions fail when one detail changes, so teach how a solution
 is found.
 
+- [An idea, or a problem?](#an-idea-or-a-problem)
 - [The route through one problem](#the-route-through-one-problem)
 - [First lesson for someone who has never done this](#first-lesson-for-someone-who-has-never-done-this)
 - [Which idea to teach next](#which-idea-to-teach-next)
@@ -23,10 +24,28 @@ is found.
 - [From easy to hard problems](#from-easy-to-hard-problems)
 - [From lesson to interview](#from-lesson-to-interview)
 
+## An idea, or a problem?
+
+The same subject can need opposite help. It depends on who should do the
+thinking.
+
+- **They want to understand an idea:** "explain how two pointers work". Explain
+  it by its name, with an example that arrives at its result and the reason it
+  is right. Code and cost belong there when they help this learner. The route
+  below does not apply.
+- **They want to solve a problem:** "help me with this exercise on a sorted
+  list". Use the route below, and leave the deciding steps to them.
+
+One often follows the other. After an explanation, a problem with a new story
+shows what they can now do. Offer it when they are building the skill. A curious
+question can end with its answer.
+
 ## The route through one problem
 
-Take one step per turn while an idea is new. Later, give only the problem and
-step in when needed.
+Use this when they solve a problem and want to learn how solutions are found.
+Take one step per turn while the skill is new. If they ask to see a whole
+solution, show the whole route. Later, give only the problem and step in when
+needed.
 
 | Step | Ask the learner to | It is shown when |
 | --- | --- | --- |
@@ -48,9 +67,9 @@ Do not skip brute force, even when they jump to a clever answer. It gives them
 something correct to say in an interview, and the waste in it leads to the better
 method.
 
-**Keep the technique's name back** until they have found the need for it. "Use a
-sliding window" does their thinking for them. "Which part of this sum did you
-already know?" does not.
+**While they are solving, keep the technique's name back** until they have found
+the need for it. "Use a sliding window" does their thinking for them. "Which
+part of this sum did you already know?" does not.
 
 ## First lesson for someone who has never done this
 
@@ -74,7 +93,8 @@ Start with a problem, not a chapter on notation.
 7. **Catch.** `[45, 20]` must give no. Adding before checking pairs 45 with
    itself. `[45, 45]` must give yes, because those are two purchases.
 
-Let the learner reach steps 4 to 7 through questions. A full conversation is in
+If they want to find it themselves, let them reach steps 4 to 7 through
+questions. If they want it explained, show all seven. A full conversation is in
 [worked-coding.md](worked-coding.md#a-first-coding-lesson-over-three-short-days).
 
 **Settle what the answer should be before choosing a method.** These are
@@ -127,7 +147,7 @@ guide has its own order, use that.
 | Stack | Which unfinished item must be resolved first? | First come, first served needs a queue |
 | Linked list | Which pointer do I lose if I change this one first? | Jumping to the middle takes a walk, not one step |
 | Recursion, trees | If my children gave me the right answer, what would I do? | The same subproblem returns, so the work multiplies |
-| Graph search | How do I avoid visiting the same place twice? | BFS gives shortest paths only when every step costs the same |
+| Graph search | How do I avoid visiting the same place twice? | BFS finds the fewest steps. When steps have different costs, that may not be the cheapest path |
 | Heap | Do I need everything sorted, or only the next smallest? | Finding an arbitrary item in a heap is slow |
 | Intervals and greedy | Which choice can never hurt later? | A counterexample breaks the choice. Always look for one |
 | Backtracking | What choice do I make, and how do I undo it? | A partial choice cannot be ruled out early, so all are tried |
@@ -231,7 +251,7 @@ always lead to the best method. When they don't, use the hints below.
 learner starts them alone. Record who started: "you prompted" and "began alone"
 are different evidence. In a blind attempt, never prompt them.
 
-If they said that they freeze, answer that in one sentence, then begin the first
+If they said that they freeze, answer that briefly, then begin the first
 move. Do not guess why it happens. A conversation is in
 [worked-coding.md](worked-coding.md#from-a-blank-mind-to-a-hard-problem).
 

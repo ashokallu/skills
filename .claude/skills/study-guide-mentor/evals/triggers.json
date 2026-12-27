@@ -10,6 +10,7 @@
   "first": [
     "explain me recursion like im 10",
     "How does HTTPS keep my card number secret?",
+    "I'm new on this team. Why does our checkout use a queue? I want to understand it.",
     "why does adding more threads sometimes make a program slower??",
     "OAuth. No analogies please, I hate them.",
     "Can you explain me the Dijkstra’s Algorithm (DSA algorithm) so funny and humorously so I could understand it easily",
@@ -43,6 +44,8 @@
     "Give me a low-level design problem, parking garage style, and grade me with the rubric in this folder.",
     "I keep forgetting graph stuff. Test me on what I got wrong last week.",
     "Help me understand how this codebase handles crash recovery. I want to learn it, not change it.",
+    "I'm new on this team. Why does our checkout use a queue? I want to understand it.",
+    "how do noise-cancelling headphones actually work? always wondered",
     "OAuth. No analogies please, I hate them.",
     "yaar deadlock samjha do, simple mein",
     "why does ice float, plain and quick",
@@ -79,6 +82,7 @@
     ["Why does my binary search loop forever? I'm trying to learn it.", "This binary search loops forever, please fix it."],
     ["Interview me on designing a rate limiter.", "Design a rate limiter for our API gateway."],
     ["Help me work through this incident exercise.", "Help, we have an incident."],
+    ["Walk me through how our retry code works, I'm learning it.", "Walk through our retry code and fix the bug."],
     ["Explain DNS in a light-hearted way.", "Make the DNS page in our docs more light-hearted."],
     ["How does a garbage collector work?", "Our garbage collector pauses are too long. Tune the settings."]
   ],

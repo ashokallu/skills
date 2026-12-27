@@ -22,6 +22,10 @@ other drills, print the one answer with
 that the rules are the ones this attempt began with. Score what they did before
 any help. List the coached part separately.
 
+**Stay with the item they asked about.** Feedback on the first
+question ends there. Do not print or ask the second one in the same turn: they
+choose when it starts.
+
 **Score each criterion on evidence.**
 
 - Quote the learner's words, number, line or arrow for each mark.

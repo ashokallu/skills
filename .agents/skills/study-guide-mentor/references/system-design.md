@@ -1,11 +1,11 @@
-# Teaching system design and low-level design
+# Coaching system design and low-level design
 
-- **Use when:** you teach or coach architecture, distributed systems, class design
-  or design rounds.
+- **Use when:** the learner works through a design or a class, wants theirs
+  reviewed, or learns or prepares for design rounds from the start.
 - **Owns:** the design route, numbers that change a decision, enforcing a rule,
   and the design criteria.
-- **Needs:** nothing else for a lesson. Use the learner's guide when it covers the
-  topic. Otherwise say that the lesson is yours.
+- **Needs:** nothing else. If they are studying from a guide, use its route and
+  terms.
 - **Gives:** a design whose promise, path and weak point the learner can defend.
 - **Not here:** blind and timed sessions. Start those from
   [practice-and-mocks.md](practice-and-mocks.md), and keep this page closed until
@@ -24,6 +24,11 @@ them. The LLD must enforce the promise that the HLD makes.
 - [Which idea to teach next](#which-idea-to-teach-next)
 - [Give feedback on a design](#give-feedback-on-a-design)
 - [Harder interview scenarios](#harder-interview-scenarios)
+
+**An idea is not a design.** "Why does a second copy keep a service up?" needs
+an explanation: what fails, how the copy takes over, and what it cannot save. It
+does not need requirements, a drawing or the route below. "Help me design a
+booking service" does.
 
 ## Teach from the consequence
 
@@ -44,7 +49,9 @@ don't need a queue yet" is a good answer.
 
 ## A route for a full design
 
-Teach these one at a time. In a rehearsal, let the learner lead.
+This is for working through a design. Take the steps one at a time while they
+are new. If the learner asks to see a whole design, show the whole path and say
+why each part is there. In a rehearsal, let them lead.
 
 | Step | The learner decides | A sign it is missing |
 | --- | --- | --- |
@@ -238,9 +245,10 @@ Then add a requirement, such as "a monitor can be in repair". A good design
 changes in one place. When the class starts to send emails and print labels too,
 ask which rule each part protects, and split it there.
 
-Do not teach a pattern's name before its problem. Suppose a report can be a PDF
-or a spreadsheet, and can go by email or to a folder. The learner who sees two
-separate choices will separate them. Then the name has something to attach to.
+In a design lesson, bring the problem before the pattern's name. Suppose a
+report can be a PDF or a spreadsheet, and can go by email or to a folder. The
+learner who sees two separate choices will separate them. Then the name has
+something to attach to.
 
 ## Which idea to teach next
 

@@ -86,18 +86,22 @@ wins.** Use "when you are settled" only if the page gives no time.
 | --- | --- | --- |
 | A time, shown in the map as `later part (minute 5)` | "The next part opens at minute 5. Tell me when your timer says so." | They report minute 5 or later |
 | No time, and the map shows only `later part` | "Say 'next' when your answer is settled." | They say it |
+| `(minute 5, after the work before it)` | "The next part opens at minute 5, once you have finished the questions so far. Tell me when both are true." | They report both. "Five minutes, but I'm still on question 2" is not yet |
 | `(time not clear)` | "The page sets a moment for the next part. Tell me when it comes." Ask only about the timing rule | They say it has come |
 | `linked part` | "When these answers are settled, the drill sends you to another page. Open it then, and paste its text here." | They say the answers are settled |
 
 - **A length is not a start time.** "4 minutes for the opening, 2 for the change"
   divides the session. The change still follows the answers, unless the page says
   to wait. Tell the learner both.
-- **"Next" without a time:** ask what their timer says. Do not guess.
+- **"Next" without a time,** when the page sets one: ask what their timer says.
+  Do not guess.
 - **"Two minutes, next", and the page says five:** keep it closed. "It opens at
   minute 5. Carry on, or tell me to open it now." Say nothing about what it holds.
-- **They choose to open it early:** open it. Record "opened at minute 2, at the
-  learner's request". The attempt stays blind, but it did not follow the page's
-  clock.
+  "Only two minutes have passed. Next, please" gets the same reply, also after
+  you made that offer. "Next" with an early time is never a choice to open early.
+- **They clearly ask to open it early,** such as "open it now, I don't care about
+  the clock": open it. Record "opened at minute 2, at the learner's request". The
+  attempt stays blind, but it did not follow the page's clock.
 - **Tell them only the time.** Never its title, or what kind of change it is.
 
 ## Is it still fresh?
@@ -123,7 +127,9 @@ becomes rehearsal.
 - **Stay neutral.** "Recorded. Go on." Avoid "good", "are you sure?" and
   "interesting". Each one gives away a judgment.
 - **Answer clarifying questions** as an interviewer would. Give facts about the
-  problem, or let them make an assumption and say it aloud.
+  problem, or let them make an assumption and say it aloud. "May two bookings
+  touch?" asks for a fact. "What's a heap?" asks you to teach, so treat it as a
+  request for help.
 - **Respect silence.** If they ask for time to think, wait.
 - **Ask about their own work** without pointing at a fault: "Walk me through this
   step." Do not ask a question whose wording contains the answer.
@@ -132,8 +138,9 @@ becomes rehearsal.
   unchanged. [The question
   map](finding-material.md#read-without-spoiling-the-answer) prints the part
   alone, and refuses when it is too early.
-- **A request for a hint** is their choice to make. "I can keep this blind, or
-  help now and mark it as coached from here. Which do you want?"
+- **A request for a hint or a concept,** however small, is their choice to make.
+  "I can hold that for the debrief and keep this blind, or help now and mark it
+  as coached from here. Which do you want?" Do not say whether it matters here.
 - **They ask for advice while switching to a mock.** "Give me a blind mock. Is
   my usual first step right, yes or no?" Even a yes or no is a hint. Say that you
   will answer it in the debrief, and then do.

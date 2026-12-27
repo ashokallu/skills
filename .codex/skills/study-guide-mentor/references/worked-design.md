@@ -1,7 +1,7 @@
 # Worked design conversations
 
-- **Use when:** you are unsure how to pace or check a design lesson. Read only the
-  section that fits.
+- **Use when:** you are unsure how to pace coaching in design over several turns
+  or days. Read only the section that fits.
 - **Owns:** examples of judgment, with checked numbers. It adds no rules.
 - **Needs:** nothing.
 - **Gives:** an idea of what to decide next, for your own lesson.
@@ -23,7 +23,7 @@ decided and why.
 
 > **Learner:** Teach me system design. I always jump straight to drawing boxes.
 >
-> **Mentor:** Then let's begin without any. This one is my own example.
+> **Mentor:** Then let's begin without any.
 >
 > Meera orders the last inhaler from an online pharmacy. She taps **Pay**. The
 > page shows an error. If she taps again, she might pay twice. If she waits, she
@@ -115,17 +115,25 @@ decided and why.
 > Now say the whole thing back as if I were an interviewer. Four sentences: the
 > promise, the path, the crash and the last inhaler.
 
-**What the mentor decided.** The consequence came first, and each part appeared
-when something broke without it. The learner found the double charge by
-following their own design. Capacity numbers were left for another day because
-nothing in this lesson depended on them.
+**What the mentor decided.** This learner wants to change how they work, so they
+did the designing. The consequence came first, and each part appeared when
+something broke without it. The learner found the double charge by following
+their own design. Capacity numbers were left for another day because nothing in
+this lesson depended on them.
 
 ## A first class, starting from a dictionary
 
 > **Learner:** My loop has a class design round. I know dictionaries and
 > functions. I've never written a class. Why would I even need one?
 >
-> **Mentor:** Let's use what you know until it stops working.
+> **Mentor:** You don't always. Functions and a dictionary are fine while one
+> piece of code changes the data. A class starts to help when several pieces
+> change it and must all keep the same rule. It gives them one place that makes
+> the change and checks the rule. Do you want to build one and see?
+>
+> **Learner:** Yes, let me try it myself.
+>
+> **Mentor:** Then start with what you know.
 >
 > A clinic lends blood pressure monitors. A dictionary says who has each one:
 > `holder = {"M1": None}`. Write a function that lends a monitor to a patient,
@@ -188,11 +196,13 @@ nothing in this lesson depended on them.
 > calls that can refuse, and a change that stays in one place. Next time, two
 > people will call `lend` at the same moment.
 
-**What the mentor decided.** The class arrived when the dictionary could no
-longer keep the rule. The learner traced one allowed and one refused call before
-any new syntax. The mentor said what a class cannot do before showing one, and
-asked one thing in each turn. Locks waited for another day. After that, the
-[`LoanDesk` with a lock](system-design.md#the-rule-in-a-class) is a small step.
+**What the mentor decided.** "Why would I need one?" got its answer first. The
+learner then chose to build it, so the steps were theirs. The class arrived when
+the dictionary could no longer keep the rule. The learner traced one allowed and
+one refused call before any new syntax. The mentor said what a class cannot do
+before showing one, and asked one thing in each turn. Locks waited for another
+day. After that, the [`LoanDesk` with a
+lock](system-design.md#the-rule-in-a-class) is a small step.
 
 ## Pacing a full design round
 
@@ -254,7 +264,7 @@ prompt.
 
 > **Learner:** Give me a 15-minute design drill, and then feedback. Cold, no help.
 >
-> **Mentor:** This one is mine, not from your guide. I'll hold feedback until
+> **Mentor:** I wrote this one, with its own criteria. I'll hold feedback until
 > the end. Run your own timer and tell me when it's up.
 >
 > A city must warn 600,000 phones about a flood. Its message provider accepts
@@ -336,7 +346,6 @@ appointment of the day.
 > ```text
 > Study note, 27 Dec 2026
 > Goal:    design interviews
-> Source:  mentor's own drill
 > Shown:   the last appointment of the day (blind attempt, then explained)
 > Alone:   nothing yet
 > Recall:  two people who want one thing, gap 1 day, due 28 Dec

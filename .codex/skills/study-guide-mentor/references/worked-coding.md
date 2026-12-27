@@ -1,7 +1,7 @@
 # Worked coding conversations
 
-- **Use when:** you are unsure how to pace or check a coding lesson. Read only the
-  section that fits.
+- **Use when:** you are unsure how to pace coaching in coding over several turns
+  or days. Read only the section that fits.
 - **Owns:** examples of judgment, with checked numbers and code. It adds no rules.
 - **Needs:** nothing.
 - **Gives:** an idea of what to decide next, for your own lesson.
@@ -26,8 +26,7 @@ decided and why.
 > **Learner:** I've never done DSA and I only get about 20 minutes a day. Where
 > do I start?
 >
-> **Mentor:** With one problem. I found no guide in this folder, so this lesson
-> is my own. Tell me when your time is nearly up.
+> **Mentor:** With one problem. Tell me when your time is nearly up.
 >
 > Lena works on support at a shop. A customer says two of their purchases add up
 > to exactly 90. The amounts are `[20, 55, 40, 70]`. Is there such a pair, yes
@@ -76,7 +75,6 @@ decided and why.
 > ```text
 > Study note, 26 Dec 2026
 > Goal:    coding interviews, starting from zero
-> Source:  mentor's own lesson
 > Shown:   two amounts that make a total, by hand, two ways (guided)
 > Alone:   nothing yet
 > Recall:  the work when a list gets longer, gap 1 day, due 27 Dec
@@ -134,7 +132,6 @@ decided and why.
 > ```text
 > Study note, 28 Dec 2026
 > Goal:    coding interviews, starting from zero
-> Source:  mentor's own lesson
 > Shown:   two amounts that make a total, in Python (with one hint)
 > Alone:   two amounts that make a total, by hand (28 Dec)
 > Recall:  the work when a list gets longer, gap 1 day, due 29 Dec
@@ -172,7 +169,6 @@ decided and why.
 > ```text
 > Study note, 29 Dec 2026
 > Goal:    coding interviews, starting from zero
-> Source:  mentor's own lesson
 > Shown:   two amounts a fixed distance apart (with one hint)
 > Alone:   two amounts that make a total, by hand (28 Dec)
 >          the work when a list gets longer (29 Dec)
@@ -188,8 +184,8 @@ could do. The mentor gave inputs that break the code, not corrected lines. The
 missed day changed nothing. "About four times" became evidence only after the
 learner gave the reason. The notes keep help and unaided work apart. The third
 note copies the use from 28 December, so a later mentor can count a second one.
-Each note names what to meet again. It says "the faster way", not what that way
-is.
+Each note names what to meet again, such as "the work when a list gets longer".
+It does not say what the learner found out about it.
 
 ## From a blank mind to a hard problem
 
@@ -201,6 +197,7 @@ sliding window once.
 > **Learner:** I've read this twice and my mind is blank. "A shop's takings per
 > day are `[1, -1, 3]`. Refunds can make a day negative. A run is one or more
 > days in a row. How short can a run be, if its total must be at least 3?"
+> Don't solve it. Help me get going.
 >
 > **Mentor:** Then let's start without looking for the clever idea. Write down
 > any run that is allowed, by hand. It needn't be the best one.
@@ -492,9 +489,10 @@ the headline first.
 
 ## Shortest paths, and a case that fails
 
-This learner asked for humour, and this mentor answered in its own way. Another
-mentor would sound different, and nothing here needs a story. The useful parts are
-the checked sums and a counterexample that really fails.
+This learner asked to understand, and wanted it funny. This mentor answered in
+its own way. Another would sound different, and nothing here needs a story. The
+useful parts are an example followed to its end, the reason beside it, and a
+counterexample that really fails.
 
 > **Learner:** Explain me Dijkstra's algorithm, but funny, so I actually get it.
 >
@@ -513,16 +511,16 @@ the checked sums and a counterexample that really fails.
 > Aunty's own road to the wedding is slow because she walks along and asks about
 > his salary.
 >
-> Arjun keeps a board of the best times *so far* and repeats one step: **lock**
-> the open place with the smallest time, then see whether its roads improve the
-> others. Locked means final. That is safe if **no road takes less than zero
-> minutes**: a detour through a place at least as far can't be shorter.
+> Arjun could take as few roads as possible. A route with two roads costs
+> 9 minutes through Mall Road, or 11 through Aunty's Lane. He can do better. He
+> keeps a board of the best times *so far* and repeats one step: **lock** the
+> open place with the smallest time from Home, then see whether its roads
+> improve the others. Locked means final.
 >
 > He locks Home at 0. The board says Aunty's Lane 1, Mall Road 4.
 >
-> Now one full step. He locks Aunty's Lane at 1. From there, Mall Road takes
-> 1 + 2 = 3, which beats 4. The wedding takes 1 + 10 = 11, salary interview
-> included.
+> He locks Aunty's Lane at 1. From there, Mall Road takes 1 + 2 = 3, which beats
+> 4. The wedding takes 1 + 10 = 11, salary interview included.
 >
 > | Place | Best so far | State |
 > | --- | --- | --- |
@@ -531,19 +529,22 @@ the checked sums and a counterexample that really fails.
 > | Mall Road | 3 | open |
 > | Wedding | 11 | open |
 >
-> Which place does Arjun lock next, and why is that safe?
+> He locks Mall Road at 3. Could some clever detour still get there sooner? Any
+> route he hasn't tried must first step onto an open place, and the smallest
+> open time is 3. The detour has already used that much, and the rest of it
+> can't give minutes back. So the lock is safe, as long as **no road takes less
+> than zero minutes**.
 >
-> **Learner:** Mall Road at 3. The only roads into it are from Home and Aunty's
-> Lane, and he has already tried both.
->
-> **Mentor:** Yes. With a bigger map, use the general reason: any new route must
-> first step onto an open place, and the smallest open time is 3. The wedding's
-> 11 is only the best *so far*, so it can still drop. From Mall Road it takes
-> 3 + 5 = 8, which beats 11. He locks Wedding at 8.
+> The wedding's 11 was never locked, so it can still drop. From Mall Road it
+> takes 3 + 5 = 8, which beats 11. He locks Wedding at 8.
 >
 > His route is Home → Aunty's Lane → Mall Road → Wedding. He greets Aunty and
 > escapes before the salary question. "Lock the nearest open place, update,
-> repeat" is **Dijkstra's algorithm**.
+> repeat" is **Dijkstra's algorithm**. The first price on the board is often a
+> bad one. It gets crossed out until the place is locked.
+>
+> If you feel like playing with it: tomorrow the road from Aunty's Lane to Mall
+> Road is closed. Which way does he go?
 >
 > **Learner:** Haha ok. So when does it break?
 >
@@ -567,10 +568,19 @@ the checked sums and a counterexample that really fails.
 > **Mentor:** Right, a tie. The answer is correct, but by luck. With negative costs,
 > use a method that doesn't lock early, such as **Bellman-Ford**.
 
-**What the mentor decided.** The rule and its condition are said plainly, beside
-the story. The first reply showed one full step, and left the other steps, code
-and cost for later. Its question is one decision with its reason. The failing case
-was worked out both ways, with the method's answer and the true one.
+**What the mentor decided.** The learner asked to understand, so the first reply
+went all the way. They saw two estimates get better, 4 to 3 and 11 to 8, and
+they read why a lock is safe. Two locks and a question would have hidden both.
+The rule and its condition are said plainly, beside the story.
+
+The question at the end was a changed case, and it was optional. The learner
+ignored it and lost nothing. (Arjun then goes by Mall Road and arrives after 9
+minutes.) Code and cost would have fitted too, for someone who is about to write
+it. This mentor left them for the next question. The failing case was worked out
+both ways, with the method's answer and the true one.
+
+Compare a learner who says "help me find the fastest route myself". There the
+mentor would show the roads, and wait.
 
 **Two limits, for when they ask.** Some programs reopen a locked place. They can
 get this small case right, but they lose Dijkstra's promise about speed. And if

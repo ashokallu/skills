@@ -8,15 +8,20 @@
 #                                                    the change at line 24, when due
 #   awk -v show=answer:40 -v release=yes -f question_map.awk page.md
 #                                                    one answer, when they ask for it
+#   the same with release=all                        a whole answer section, when they
+#                                                    ask for every answer in it
 #
 # The map gives the minute of a later part when the page states one clearly. That
 # part opens only with elapsed=<minutes on the learner's timer> at or after it. Any
-# other sign of a time or a cue gives "time not clear". Such a part opens only with
-# release=yes: the learner said that its moment has come, or chose to open it now.
+# other sign of a time or a cue gives "time not clear", and so do two different times.
+# Such a part opens only with release=yes: the learner said that its moment has come, or
+# chose to open it now. "Minute 5, after both answers" gives "minute 5, after the work
+# before it". That part needs finished=yes as well: the learner said that they are done.
 # A "linked part" is a step that sends the learner to another file. The script never
 # follows it.
 #
-# The map names an item only by a plain name, such as "Drill A" or "Question 2".
+# The map names an item only by a plain name, such as "Drill A" or "Question 2", and a
+# section only by a common title that says nothing about its content: "Quick check".
 # First it gives every line a guard: "answer", "later", "fold" or none. Every way
 # of printing then goes through the same guard. It prints a whole part or none of
 # it, and exits with 1 when it refuses. It cannot recognise an answer or a new
@@ -168,12 +173,76 @@ function told_to_wait(i, t) {
         t ~ /^ (do not |only )?read (this|it) ((file|page|card|part|section) )?(only )?(at|after|when|once|until) (your |you |minute )/
 }
 # When does this stage start? -1: the page gives no time for it. -2: it may give
-# one that cannot be read safely.
-function stage_minute(i, t, heading, m, below) {
-    m = label_minute(i, t, heading)
-    # A title and the text below it that name two different minutes are not clear.
-    below = (heading && m >= 0) ? opening_rule(first_paragraph(i)) : -1
-    return below >= 0 && below != m ? -2 : m
+# one that cannot be read safely, or the time is not the only thing to wait for.
+function stage_minute(i, t, heading, m, from, n, k, s, w) {
+    after_work = 0
+    m = label_minute(i, t, heading); from = counts_from
+    if (m < 0) return m
+    n = split(stage_text(i), s, "\n")
+    for (k = 1; k <= n; k++) {
+        w = says_to_wait(s[k], m)
+        if (w == 1) return -2
+        if (w == 2) after_work = 1
+    }
+    counts_from = from
+    return m
+}
+# The label and the text of a stage, with one sentence or clause on each line.
+function stage_text(i, s, top) {
+    top = is_heading(low[i]) ? level(low[i]) : 0
+    if (kind[i] ~ /^FOLD/) { s = fold_label(i); top = 6; for (; i <= NR && low[i] !~ /<\/summary/; i++); }
+    else s = low[i]
+    for (i++; i <= NR; i++) {
+        if (kind[i] ~ /^(ANSWER|FOLD|fold ends)|later part$/) break
+        if (is_heading(low[i]) && kind[i] != "code" && level(low[i]) <= top) break
+        if (is_heading(low[i]) && !top) break
+        if (kind[i] ~ /^(code|TABLE|hidden)$/ || blank(low[i])) s = s "\n"
+        else s = s (is_item(low[i]) || is_heading(low[i]) ? "\n" : " ") item_text(low[i])
+    }
+    gsub(/[.!?;:]+[*_)"]*( |$)|—|–| - |\(/, "\n", s)
+    return s
+}
+# Does this sentence hold the stage back for anything except minute m? 2: only until
+# the learner has finished earlier work, "once you have answered both". 1: for something
+# else, "wait until minute 8". 0: no, "after 20 minutes it fails" is part of the story.
+# A wrong yes only means that the learner must confirm the moment.
+function says_to_wait(t, m) {
+    if (!holds_back(t, m)) return 0
+    t = rest_of_sentence
+    return (finished_first(t) || t ~ (LEAD "(finish|complete|answer|write|settle|solve) ")) && !names_a_time(t) &&
+        t !~ / (interviewer|partner|coach|mentor|teacher|asks?|asked|says?|tells?|signal|cue|or) / ? 2 : 1
+}
+function holds_back(t, m, comma, w, u, s) {
+    comma = index(t, ","); t = words(t)
+    for (w in number) gsub(" " w " ", " " number[w] " ", t)
+    u = t
+    rest_of_sentence = " wait 1 min "
+    while (match(u, / minute [0-9.]+ /)) {
+        s = substr(u, RSTART + 8, RLENGTH - 9); if (s + 0 != m) return 1
+        u = substr(u, RSTART + RLENGTH - 1)
+    }
+    gsub(" ((at|after|from|until|till|before|by) )?(minute " m "|" m " (min|mins|minutes?))( in)?( have passed| has passed| are up)?( of (the|this|your) [a-z]+)? ", " @ ", t)
+    rest_of_sentence = t
+    if (t ~ / (at|until|till|before|after|from|by) minute [a-z0-9]/ || t ~ /^ [0-9]+ (min|mins|minutes?)( in)? $/) return 1
+    # "Do not open this until ...", "read on when ...", "not before ...".
+    if (t ~ (LEAD "((do not|don t|never|only|not) )*(open|read|reveal|unfold|release|turn|continue|move|start|begin|use|give|look)( (this|it|on|the|these|next|any|card|change|part|page|section|update|twist|further|ahead|file|over|@))* (only )?(until|till|before|unless|yet|if|when|once|after|at|from) ")) return 1
+    if (t ~ / (do not|don t|never|only) (open|read|reveal|unfold|release|turn|continue|start|begin)( (this|it|on|the|these|next|any|card|change|part|page|section|update|twist|further|ahead|file|over|@))* (only )?(until|till|before|unless|yet|if|when|once|after|at|from) /) return 1
+    if (t ~ (LEAD "(only|not|never) (before|after|until|till|at|once|when|if|from) ")) return 1
+    if (t ~ (LEAD "((you|must|should|have|need|to) )*(wait|hold|pause|stay|stop|(keep|leave) (this|it|the (card|change|part|page))) ") && (t ~ / (until|till|unless|for|before) / || names_a_time(t))) return 1
+    # "This card opens after 8 minutes."
+    if (t ~ / (this|it|card|change|part|page|section|update|twist) ((is|only|then|must|should|not|be|stays|closed) )*(opens?|starts?|begins?|comes|due|opened|revealed|released|for|until) / && (names_a_time(t) || t ~ / (you|your|answers?) /)) return 1
+    if (t ~ (LEAD "((finish|complete|answer) .*(first|before|then)|(write|settle|solve) .*first) ") || t ~ / (needs?|requires?) ((both|your|all|the) )+(answers?|questions?|parts?|tests?) /) return 1
+    if (!finished_first(t)) return 0
+    # "When you finish, compare your notes" is about what comes next, and so is "say
+    # done when you finish".
+    if (t ~ /^ (say|tell|stop|raise|let|type|note|mark|compare|check) /) return 0
+    return t !~ /^ (after|when|once|before|if|until|unless) / || !comma || t ~ / (open|read|reveal|unfold|start|begin|use|turn|continue) (this|it|on|the (card|change|part|page|twist|update)) /
+}
+# "once you have answered", "after your tests pass", "minute 5 and both answers".
+function finished_first(t) {
+    return t ~ / (until|till|unless|once|when|after|before|if|and|or|as) (you|both|all|they)( (have|ve|are|both|all|already|also|of|them))* (answer|answered|finish|finished|complete|completed|written|wrote|done|solved?|said|stated|explained|drawn|settled|submitted|ready|passed|tried) / ||
+        t ~ / (until|till|unless|once|when|after|before|if|and|or|as) ((both|your|the|all|each|2|every|these|those|previous|first|earlier|last) )*(answers?|questions?|q|q[0-9]+|parts?|tasks?|tests?|steps?|exercise|attempt|answering|finishing|completing)( [0-9]+| and| q[0-9]+)* ((are|is|have|has|been) )*(answered|finished|complete|completed|done|written|ready|settled|pass|passed|solved) / ||
+        t ~ / (until|till|unless|once|after|@ and|@ plus|@ with|@ but) ((both|your|the|all|each|2|every|these|those|previous|first|earlier|last) )*(answers?|questions?|q|q[0-9]+|answering|finishing|completing) /
 }
 function label_minute(i, t, heading, m, head, tail) {
     m = start_minute(words(t))
@@ -197,6 +266,8 @@ function set_due(p, i, t, heading, m) {
     m = stage_minute(i, t, heading)
     vague[p] = (m == -2 || waiting_vague || (m >= 0 && (m < waiting || (counts_from && waiting >= 0))) || (m == -1 && page_clock))
     cue[p] = ""
+    if (after_work) waiting_work = 1
+    work[p] = waiting_work
     from_label[p] = (m >= 0)
     due[p] = m > waiting ? m : waiting
     waiting = due[p]; waiting_vague = vague[p]; waiting_level = cur
@@ -205,7 +276,7 @@ function due_text(p) {
     if (cue[p] != "") return " (" cue[p] ")"
     if (vague[p]) return " (time not clear)"
     if (due[p] < 0) return ""
-    return " (minute " due[p] (from_label[p] ? "" : " or later") ")"
+    return " (minute " due[p] (from_label[p] ? "" : " or later") (work[p] ? ", after the work before it" : "") ")"
 }
 function check_due(p) {
     if (tolower(release) == "yes") return
@@ -214,6 +285,8 @@ function check_due(p) {
     if (vague[p]) refuse("the start time of this part is not clear. Use release=yes only when the learner says that its moment has come")
     if (due[p] >= 0 && (elapsed == "" || elapsed + 0 < due[p]))
         refuse("not due before minute " due[p] ". Use elapsed= with the minutes on the learner's timer, or release=yes if the learner chooses to open it now")
+    if (work[p] && tolower(finished) != "yes")
+        refuse("this part also waits until the work before it is finished. Use finished=yes when the learner says that it is, or release=yes if they choose to open it now")
 }
 function opening_heading(t) {
     return t ~ /^#+ *[^a-z0-9]*((the|your) )?(opening|prompt|scenario|problem|setup|situation|context|task|brief|requirements|constraints|facts|rules|instructions|clock)( prompt)?[^a-z0-9]*$/
@@ -289,6 +362,12 @@ function plain_name(s, t) {
     if (!match(t, /^(drill|question|mock|exercise|problem|scenario|round) ([0-9]+|[a-z])( *([:.)*_?(-]|—|–)| *$)/)) return ""
     match(t, /^[a-z]+ [a-z0-9]+/)
     return " (" substr(s, 1, RLENGTH) ")"
+}
+# "Quick check" from "## Quick check". Only a whole title that is common to any subject.
+function section_name(i, s) {
+    if (low[i] !~ /^#+ *[^a-z0-9]*([0-9]+[.)] *)?((quick|self|knowledge)[- ]?(checks?|test|quiz)|check yourself|check your understanding|test yourself|((practice|review|revision|quiz|interview|warm-?up) )?questions|quiz|practice|exercises|drills|warm-?up)( [0-9]+)?[^a-z0-9]*$/) return ""
+    s = line[i]; gsub(/<[^>]*>/, "", s); sub(/^[^A-Za-z0-9]+/, "", s); sub(/[^A-Za-z0-9]+$/, "", s)
+    return " (" s ")"
 }
 function page_rule(t) {
     return t ~ / (changes?|twists?|curveballs?|follow ?ups?|interruptions?|cards?|(later|second|next) parts?) / && names_a_time(t) &&
@@ -438,6 +517,7 @@ END {
     line[0] = line[NR + 1] = ""
     for (i = 0; i <= NR + 1; i++) { low[i] = kind[i] = guard[i] = ""; end[i] = before[i] = stage[i] = timer[i] = follows[i] = rest_of[i] = 0 }
 
+    LEAD = "^ ((@|please|now|then|first|but|also|and) )*"
     NUMBER = "[0-9]+|one|two|three|four|five|six|seven|eight|nine|ten|fifteen|twenty|thirty"
     UNIT = "s|secs?|seconds?|m|mins?|minutes?|h|hrs?|hours?"
     STAGE = "((the|a|first|second|third|next|new|final|last|later|injected) )*(changes?|update|twist|curveball|complication|escalation|requirement|interruption|follow ?ups?|question|q|part|stage|prompt)( card| question| requirement)?( [0-9]+| [a-h])? "
@@ -518,7 +598,7 @@ END {
     # Give every line its guard. A label without a heading covers the rest of its
     # section, so a smaller heading below it does not end it.
     zone = 0; later = 0; depth = 0; part_no = 0; cur = 6
-    waiting = -1; waiting_vague = 0; waiting_level = 0; page_clock = 0; cue[0] = ""
+    waiting = -1; waiting_vague = waiting_work = work[0] = 0; waiting_level = 0; page_clock = 0; cue[0] = ""
     due[0] = -1; vague[0] = from_label[0] = 0
     for (i = 1; i <= NR; i++) {
         t = low[i]; k = kind[i]
@@ -536,7 +616,7 @@ END {
             if (new_drill(i)) { if (later && !later_heads) later = 0; waiting_level = level(t) }
             cur = level(t)
             # Another drill starts, so its stages have their own clock.
-            if (cur < waiting_level || (cur == waiting_level && k !~ /^(later part|ANSWER)/)) { waiting = -1; waiting_vague = 0; waiting_level = 0 }
+            if (cur < waiting_level || (cur == waiting_level && k !~ /^(later part|ANSWER)/)) { waiting = -1; waiting_vague = waiting_work = 0; waiting_level = 0 }
         }
         else if (zone && label_zone && is_asked(t) && k != "ANSWER") zone = 0
         if (k == "ANSWER" && !zone) { zone = (is_heading(t) || answer_label(t)) ? cur : 6; label_zone = !is_heading(t) }
@@ -636,7 +716,7 @@ END {
             if (guard[i] == "answer" && k == "heading" && plain_name(line[i]) != "") { print i ": ANSWER" plain_name(line[i]); continue }
             if (k !~ /^(ANSWER|FOLD|fold ends)/ && guard[i] ~ /^(answer|fold)$/) continue
             if (k == "heading" && guard[i] == "later") k = "later part, continued"
-            print i (end[i] > i ? "-" end[i] : "") ": " k (k ~ /(later|linked) part$/ ? due_text(timer[i]) : "") (guard[i] == "" && k ~ /^(heading|question|UNSAFE)/ ? plain_name(line[i]) : "")
+            print i (end[i] > i ? "-" end[i] : "") ": " k (k ~ /(later|linked) part$/ ? due_text(timer[i]) : "") (guard[i] == "" && k ~ /^(heading|question|UNSAFE)/ ? (plain_name(line[i]) != "" ? plain_name(line[i]) : k == "heading" ? section_name(i) : "") : "")
         }
     } else if (show == "opening") {
         part(1, "", 1, 0)
@@ -685,18 +765,67 @@ function in_one_drill(n, i, top) {
     }
     return 0
 }
+# Count the items that an answer at line n may belong to. The parts of one named
+# drill are one item. asked: all before line n. since: those directly before it, with
+# no answer, other text or new section between them.
+# With nothing before it, count what follows.
+function count_items(n, i, t, item, top, one, seen_all, seen_since, first, last, bare) {
+    asked = since = 0; first = 1; last = n - 1
+    for (;;) {
+        item = top = bare = 0
+        for (i = first; i <= last; i++) {
+            t = low[i]
+            if (kind[i] == "code" || kind[i] == "hidden") continue
+            if (guard[i] == "answer") {
+                if (kind[i] ~ /^(ANSWER|FOLD, answer)$/ && last < n && words(kind[i] == "ANSWER" ? t : fold_label(i)) ~ / (answers?|ans|solutions?) |^ a[0-9]* $/) { since = 0; split("", seen_since) }
+                continue
+            }
+            if (is_heading(t)) {
+                if (item && level(t) <= top && !opening_heading(t) && !later_heading(t)) item = 0
+                if (!item && plain_name(line[i]) != "") { item = i; top = level(t) }
+            }
+            if (!(kind[i] ~ /question/ && kind[i] !~ /^FOLD/) && !is_asked(t) && !(is_item(t) && block(i) ~ /\?/)) {
+                if (!blank(t) && !item && last < n) { since = 0; split("", seen_since) }
+                continue
+            }
+            # "### Question 1" and the question below it are one.
+            if (bare && !is_asked(t)) { bare = 0; continue }
+            bare = bare_label(t); one = item ? item : i
+            if (!(one in seen_all)) { seen_all[one] = 1; asked++ }
+            if (last < n && !(one in seen_since)) { seen_since[one] = 1; since++ }
+            # "Q: How many? 36" already holds its own answer.
+            if (kind[i] == "UNSAFE" && (answer_inside(t) || is_asked_with_answer(t) && marks(block(i)) == 1)) { since = 0; split("", seen_since) }
+            if (!is_heading(t)) { block(i); i = block_end }
+        }
+        if (asked || first > n) return
+        first = n + 1; last = NR
+    }
+}
+# "Answer 2", "Answer to question 2" and "2. A late reply" name one item. "Answers
+# 1-3" does not.
+function names_one(t, s) {
+    t = words(t); s = t
+    if (gsub(/[0-9]+/, "", s) != 1) return 0
+    return t ~ / (q|question|part|item) ?[0-9]+ / || t ~ / (a|answer|ans|solution|hint) ?[0-9]+ / || t ~ /^ [0-9]+ [b-z]/
+}
 # Print one answer and nothing that belongs to another item, or refuse.
-function answer(n, i, t, k, out, own, fold_here, numbered, why) {
-    if (tolower(release) != "yes") refuse("an answer opens only with release=yes, after the learner asks for it or for the review")
+function answer(n, i, t, k, out, own, fold_here, numbered, why, label, many, bullets, labelled, whole) {
+    whole = (tolower(release) == "all")
+    if (tolower(release) != "yes" && !whole) refuse("an answer opens only with release=yes, after the learner asks for it or for the review")
     own = is_heading(low[n]) ? level(low[n]) : 0; fold_here = (kind[n] ~ /^FOLD/)
     if (kind[n] !~ /^(ANSWER|FOLD, answer)$/ && !(guard[n] == "answer" && ((own && plain_name(line[n]) != "") || kind[n] == "later part"))) refuse("no answer starts at line " n)
-    out = ""; numbered = 0; why = ""
+    label = fold_here ? fold_label(n) : own ? low[n] : label_head(item_text(low[n]))
+    many = (words(label) ~ / (answers|solutions|answer key) /)
+    count_items(n)
+    if (!whole && !in_one_drill(n) && !names_one(label) && ((many && asked > 1) || (words(label) ~ / (answer|ans|solution|key) |^ a $/ && since > 1)))
+        refuse("this answer follows several questions. Ask the learner to read out only theirs")
+    out = ""; numbered = bullets = labelled = 0; why = ""
     for (i = n; i <= NR; i++) {
         t = low[i]; k = kind[i]
         if (i > n && k != "code") {
             if (is_heading(t) && !fold_here) {
                 if (!own || level(t) <= own) break
-                if (plain_name(line[i]) != "") refuse("this section answers several items. Use the line of one of them")
+                if (!whole && plain_name(line[i]) != "") refuse("this section answers several items. Use the line of one of them")
             }
             if (k == "later part") { why = "what follows is for a later part"; break }
             if (fold_here && in_fold[i] < in_fold[n]) break
@@ -706,13 +835,15 @@ function answer(n, i, t, k, out, own, fold_here, numbered, why) {
                 if ((is_item(t) || (blank(low[i - 1]) && !blank(t))) && block(i) ~ /\?/) break
                 if (is_item(t) && is_item(low[n]) && shape(t) == shape(low[n])) break
             }
-            if (is_item(t) && shape(t) == "0n") numbered++
+            if ((is_item(t) && shape(t) == "0n") || t ~ /^[ >\t]*([-*+] +)?[*_]+[0-9]+[*_]*[.):]/) numbered++
+            else if (is_item(t) && shape(t) == "0b") bullets++
+            if (item_text(t) ~ /^[^a-z0-9]*(q|question|a|ans|answer) ?[0-9]+[^a-z0-9]/) labelled++
         }
         out = out line[i] "\n"
         if (fold_here && k == "fold ends" && in_fold[i] == in_fold[n]) { i++; break }
     }
-    if ((own || fold_here) && (fold_here ? fold_label(n) : low[n]) ~ /answers|solutions/ && plain_name(line[n]) == "" &&
-        (items > 1 || numbered > 1) && !in_one_drill(n)) refuse("this section may answer several items. Ask the learner to read out only theirs")
+    if (!whole && !in_one_drill(n) && ((many && plain_name(line[n]) == "" && (items > 1 || numbered > 1 || (bullets > 1 && !asked))) ||
+        (labelled > 1 && !(items == 1 && asked == 1)))) refuse("this section may answer several items. Ask the learner to read out only theirs")
     printf "%s", out
     print "[stopped before line " i (i <= NR ? "" : ", the end") (why != "" ? ": " why : "") "]"
 }

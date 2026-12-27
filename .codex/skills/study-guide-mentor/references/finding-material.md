@@ -13,9 +13,10 @@ This page is safe to show before an attempt.
 
 ## Find the page
 
-Search only when the learner points to material: a file, a guide, a course, their
-notes, or "what should I study here?". A standalone question needs no search, and
-no look around the folder first.
+Search only when the question depends on something of theirs: a file, a guide, a
+course, their notes, their own code, or "what should I study here?". They need
+not give a path. A standalone question needs no search, and no look around the
+folder first.
 
 Stop at the first step that gives you a page that fits.
 
@@ -53,9 +54,10 @@ Stop at the first step that gives you a page that fits.
    choose by number. If names have already appeared, say so and offer a drill
    you write yourself.
 
-4. **No page found.** Say what you searched, where, and what you left out.
-   Then offer the nearest page you did find, or teach it yourself and say it is
-   your own lesson.
+4. **No page found.** Say what you searched, where, and what you left out. Then
+   offer the nearest page you did find, or explain it yourself and make clear
+   that this part is not from their material. This is only for a page that they
+   asked for. Nobody needs to hear about a guide they never mentioned.
 
 Stay inside the repository or folder the learner means. Do not search their home
 directory, and do not follow links or `../` paths that lead outside. If two
@@ -107,14 +109,22 @@ over, **this script is your only way into the file.**
 **Get the positions first, not the words.** Headings, fold labels and table rows
 can contain the answer. If you have a path, run the map on it at once. Do not list
 or glob the folder, even to check that the file exists: the names around it can
-be answers. The script `scripts/question_map.awk`, in this skill's
-folder, prints only line numbers, kinds and plain names such as "Drill A":
+be answers. Do not `grep` the file either, or read or count its lines in another
+way. The script `scripts/question_map.awk`, in this skill's
+folder, prints only line numbers, kinds and plain names such as "Drill A" or
+"Quick check":
 
 ```bash
 awk -f <skill>/scripts/question_map.awk path/to/page.md
 ```
 
 For example, `7: heading (Drill A)` means that `show=drill:7` prints its opening.
+After `18: heading (Quick check)`, the first line marked `question` is the first
+question of that check. A line that says only `heading` has a title that might
+give something away. If the learner means a section that the map does not name,
+ask them which heading it is, counted from the top. Do not search for their
+words.
+
 Then let the same script print the text of **the one item that you will ask now**.
 Fetch no second question as a spare. It prints a whole part or nothing. It
 refuses when an answer, a later stage or missing setup may be involved:
@@ -126,8 +136,10 @@ refuses when an answer, a later stage or missing setup may be involved:
 | The opening of the drill under the heading at line 18 | `-v show=drill:18` before `-f` |
 | The change or follow-up at line 24, when the map shows no time or cue for it | `-v show=later:24` before `-f` |
 | The same, when the map says `(minute 5)` and the learner's timer says 5 | `-v show=later:24 -v elapsed=5` before `-f` |
+| The same, when the map says `(minute 5, after the work before it)`, the timer says 5 and the learner says they are done | `-v show=later:24 -v elapsed=5 -v finished=yes` before `-f` |
 | The same, when the learner chooses to open it now | `-v show=later:24 -v release=yes` before `-f` |
 | The answer that starts at line 40, when they ask for it | `-v show=answer:40 -v release=yes` before `-f` |
+| A whole answer section, when they ask for every answer in it | `-v show=answer:40 -v release=all` before `-f` |
 
 - **Do not read around it.** `UNSAFE` means that a question and an answer may
   share those lines. Do not open them another way.
@@ -152,7 +164,8 @@ refuses when an answer, a later stage or missing setup may be involved:
   stops before the answer.
 - **The time comes from the learner.** Put in `elapsed` only the minutes that
   they reported. Use `release=yes` only after they say that the moment has come,
-  or that they want it sooner. Never use it to get past a refusal. [Who decides
+  or clearly ask to open it early. "Next" alone is neither. Never use it to get
+  past a refusal. [Who decides
   when a later part
   opens](practice-and-mocks.md#who-decides-when-a-later-part-opens) has the words
   to use.
@@ -160,6 +173,10 @@ refuses when an answer, a later stage or missing setup may be involved:
   cannot read safely, such as "after 90 seconds" or "open when you finish". Ask
   the learner for the page's timing rule, not for its title. `(minute 5 or
   later)` means that it follows a part due at minute 5.
+- **`(minute 5, after the work before it)`:** two things must be true, and the map
+  has told you both. Do not ask the learner for the rule: they have not seen it.
+  Tell them, "The next part opens at minute 5, once you have finished the
+  questions so far." When they report both, open it.
 - **`linked part`:** the drill sends the learner to another file at this point.
   The opening stops before it, and is complete up to there. The script never
   opens the link. When they have answered what comes before, ask them to open it
@@ -173,12 +190,18 @@ refuses when an answer, a later stage or missing setup may be involved:
   you.
 - **One answer at a time.** Use `answer:` only when the learner asks for that
   answer or for the review. It prints one answer and stops before the next
-  question, table, fold or section, so the other items stay fresh. If it says
+  question, table, fold or section, so the other items stay fresh. When several
+  questions share one answer section, it refuses. Use `release=all` only when
+  they asked for all of those answers, and none of them must stay blind. To give
+  feedback on one of them, you need no answer key: judge the learner's words on
+  what you know, and say that this is your own view. Then stop. The next question
+  opens when they ask for it, not together with the feedback. If it says
   that a table may belong to the answer, ask the learner to look. If it refuses,
   ask them to read out only that answer. Do not open the whole page, even for a
   debrief.
 - **What it can miss:** an answer or a new stage in plain words with no label. A
-  comment inside code can also give a fault away. If the page does not clearly
+  comment inside code can also give a fault away. An unusual way to say "wait" can
+  hide a condition. If the page does not clearly
   separate its parts, do not use it for a blind item.
 - **It refuses, or you cannot run it:** do not ask half a question. Ask the
   learner to paste the question alone, choose another item, or offer coached
@@ -203,9 +226,9 @@ refuses when an answer, a later stage or missing setup may be involved:
 | Notes with no questions | Teach them. Write your own checks and mark them as additions |
 | Exercises with tests | The learner writes the code. The tests are the check |
 | Notebook, PDF, slides, diagram | Read it if you can. Otherwise ask for the smallest part you need |
-| Only code or engineering docs | Say so. Trace one real path through the code as the lesson |
+| Code or engineering docs | Trace one real path through them as the lesson. Name the file for each fact. If a document and the code disagree, show both |
 | Pasted extract | Teach just that. Do not invent the steps around it |
-| No files, or no file access | Teach from the chat, or from first principles |
+| A file you cannot open | Say which one. Ask for the part that you need, or teach the general idea meanwhile |
 
 ## Note the version you read
 

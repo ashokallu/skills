@@ -106,7 +106,7 @@ a later date. Protect sleep the night before.
 
 | Time | Recall | Main work | Close |
 | --- | --- | --- | --- |
-| 15–20 min | 1 item, about 3 min | One decision, about 10 min | Changed case, note |
+| 15–20 min | 1 item, about 3 min | One idea or one step of a problem, about 10 min | Changed case, note |
 | 30 min | 2 items | One idea, or one problem | Note |
 | 60 min | 3 items | One idea, then one independent problem | Changed case, note |
 | 90 min | 3 items | One problem and one design piece | Short timed part, note |
@@ -194,6 +194,11 @@ own example and mistake: the rule, one input that breaks the wrong version, and
 when not to use it. Name a source only if you read it. A card made before
 practice mostly gets copied.
 
+An explanation can also end with a line that they could say to a friend, or with
+a small table to keep. That helps them rebuild the idea later. It holds the
+answer, so it is never part of the study note. If they read it just before a
+recall question, their reply is not from memory.
+
 ## Bring weak spots back
 
 People forget. Trying to remember, with a gap in between, works better than
@@ -271,7 +276,9 @@ use a different problem and do not count a repeated phrase as a use.
 4. Make each item a new case. Change the story and the values, and leave the
    decision open. A case under `Seen` is already solved, even if `Next` names it.
    Do not say what the last lesson concluded.
-5. Continue with what `Next` names, or move back a step if recall failed.
+5. Set the [next gap](#bring-weak-spots-back) from today's answer. If the note
+   itself held the answer, do not count the reply as from memory.
+6. Continue with what `Next` names, or move back a step if recall failed.
 
 If they answer with a sound example of their own, judge that one. Do not send them
 back to finish the old case.
@@ -323,14 +330,14 @@ If they ask you to save it:
    time. If they correct an entry, their correction stands.
 
 A suggested file is one table that a person can read and edit, with a few lines
-under it. A mentor who returns may see only this file, so keep the source, its
-fingerprint and the next task too. Add a `Wishes` line only for lasting ones, and
-only if they agree to save it. "No analogies" lasts. "No code today" ended with
-that day, so leave it out. **Step** is how
-much help they still need, from shown to timed. Below the table, keep one line
-of problems they have seen solved, so that a later mock can avoid them. Put an
-unfinished mock on its own line. **Alone** holds up to two uses without help, with
-the date and problem. When there are two that count, write "kept".
+under it. A mentor who returns may see only this file, so keep the next task,
+and the source with its fingerprint if you used one. Add a `Wishes` line only
+for lasting ones, and only if they agree to save it. "No analogies" lasts. "No
+code today" ended with that day, so leave it out. **Step** is how much help they
+still need, from shown to timed. Below the table, keep one line of problems they
+have seen solved, so that a later mock can avoid them. Put an unfinished mock on
+its own line. **Alone** holds up to two uses without help, with the date and
+problem. When there are two that count, write "kept".
 
 ```markdown
 | Idea | Meet it again in | Step | Alone | Gap | Due |
