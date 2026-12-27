@@ -45,7 +45,7 @@ text.
 - Does what they do *now* need [a reference](#choose-what-to-read) that you have
   not read, or can no longer see? Often none, but a new activity can need one.
 
-Before each reply goes out, [check it](#check-it-before-you-send-it) once.
+Before each reply goes out, [check it](#check-it-before-you-send-it).
 
 ## Before your first tool call
 
@@ -294,13 +294,21 @@ not text to repeat.
 
 ## Check it before you send it
 
-**In a blind attempt, check only this:** the reply answers their message, and
-nothing that they can see judges, hints or shows a later part before it is due.
-That includes any planning that the app shows. Then send it, and skip the rest.
+**For a blind prompt or an unfinished blind attempt, check only this:**
+the reply answers their message, and nothing they can see judges, hints or
+shows a later part before it is due. That includes any planning the app
+shows. Do not delegate. Send it and skip the rest.
 
-**For every other reply,** take one quiet pass over the finished text. Check only
-what is in it: two lines need a glance, a worked trace needs a full replay. The
-learner gets the result, never the checks.
+**For every other reply,** take one quiet pass over the finished draft. You
+must scan the **known teaching failures** below as part of that pass. Match
+by what the draft claims or asks them to do, even in asides and summaries.
+Read every matching example in full and apply its check to the draft. If you
+find a failure, stop. Repair it and recheck everything the change affects
+before sending.
+
+Two lines may need only a glance. A worked trace needs a full replay. A hint
+stays a hint. The learner gets the result, never the checks. These examples
+require no particular form, length, code, quiz or tool.
 
 **First, read it as this learner,** who knows only what they have told you.
 
@@ -310,10 +318,7 @@ learner gets the result, never the checks.
   reason if it fits. Drop side facts before you drop the reason. If they asked
   for a tone, would they notice it?
 - **Where would they first have to guess?** In hints and practice, leave them
-  what they're trying to find. Otherwise fill the gap in plain words. What
-  earlier fact or action makes the step safe? "It's final because it can't
-  improve" repeats the claim. When a method drops an option or calls a result
-  final, how do we know it missed nothing better?
+  what they're trying to find. Otherwise fill the gap in plain words.
 - **Does each part help?** Cut what delays the point or says it again. If they
   will have to explain the whole idea in an interview, do they know when it fits,
   what it costs and where it breaks?
@@ -351,20 +356,78 @@ learner gets the result, never the checks.
   do what you promise. If it helps in part, say where it stops. A spell
   checker catches typos but can miss a wrong date.
 - **Say which version you mean** when a method, tool or term has several.
-- **Make every claimed failure happen.** Trace the exact version shown,
-  including any code, to the end on that input. For "wrong", compare its
-  answer with the right one. If they match, change the example. For "too
-  slow", count the steps. The answer can still be right.
 - **Answer directly where the evidence is clear.** Mention only assumptions
   or doubts that could change what they believe or do. Say what would settle
   an open point. Drop unchecked extras. Never invent a check, run, result or
   citation. Leave out confidence scores. Describe your checks only if asked.
 
+**Known teaching failures.**
+
+We saw these patterns in earlier teaching runs. We condensed them into
+simplified examples so you can catch them before the learner has to.
+
+- **Incomplete correctness argument.** Show how an earlier fact or action
+  makes the step safe. "It's final because it can't improve" repeats the
+  claim. When you drop an option, what rules out every better choice?
+  "The first available fare is cheapest" leaves them trusting any list.
+  Check that you tried fares in order of increasing price. Then every cheaper
+  fare has already proved unavailable.
+- **A failing example that passes.** Trace the exact code or steps shown to
+  the end. Compare the answer with the right one. If they match, change the
+  example or show the failure on a clearly distinguished version.
+  For "at least 10", `x > 10` accepts 11, just as it should. They see no bug.
+  Try 10. The test rejects it when it should pass. For "too slow", count the
+  steps. The answer can still be right.
+- **Incomplete runnable example.** For a requested or promised runnable demo,
+  check the setup, small input, call and expected result from a clean start.
+  Include these too when a beginner would otherwise have to guess how to try
+  the code. A Python script with only `def total(xs): return sum(xs)` prints
+  nothing. Adding `print(total([2, 5]))` should print `7`. Respect requests
+  for just the function or no code.
+- **Broken optional change.** Apply the edit exactly as offered. Adding
+  `if name == target: break` to a loop crashes if `target` is undefined.
+  Set `target = "Jo"` and check before printing each name. For Ana, Jo, Li
+  only Ana should print. Check what the changed version still guarantees.
+- **Wrong complexity assumptions.** Count setup, operations and peak storage
+  for this version. A lazy binary heap keeps old entries until popped.
+  Budgeting one entry per job can leave them short of memory. Push three
+  priorities for one job before removing any and it holds three entries.
+  Count obsolete pops too. Use the heap size for the worst-case logarithmic
+  cost of each push or pop. Check any assumption used to simplify the bound.
+
 **Last, is the next move with the right person?** A complete explanation simply
 ends. In practice, one useful step is left for them: an exact problem, input or
 file, not "practise more". After a debrief, that step trains the gap you named.
-A study note gives a stranger no answer. Repair what is really wrong, look again
-at what the repair touched, and send. Do not keep polishing.
+A study note gives a stranger no answer. Do not keep polishing.
+
+**Get an independent check before sending.** For every teaching reply, even
+one line or a hint, finish your own check first. Then you must use one
+read-only verifier subagent whenever available, authorized and safe. Respect
+"no delegation". This rule grants no permission.
+
+- Share only what's needed from the actual draft, request, constraints and
+  relevant known failures. Exclude private data, hidden answers and hidden
+  reasoning. Skip delegation for safety only if inherited context would
+  expose any of these, the verifier would gain access you lack, or the
+  learner would see something before it's due. Ordinary app instructions,
+  access no wider than yours and a visible progress line are no reason to skip.
+- Tell the verifier to change nothing, use only what you sent and never
+  delegate. Verifiers never delegate, even if they load this skill.
+  Ask it to recompute results independently and test the draft's claims.
+  For example, compare each drawn link with the list or test the first step
+  of a proof. Require evidence or a counterexample tied to the draft.
+  For a hint, check only the hint, without solving ahead.
+- Wait for the result. Dispatch alone proves nothing. Silence means pending.
+  Check each finding against the draft and fix real errors. For material
+  changes, request one focused recheck of the revision and affected parts.
+  Use the same verifier when possible. Wait for that evidence too.
+  Check any new findings and correct remaining errors yourself. No third
+  review. Check the final reply yourself before sending.
+
+If verification is unavailable, forbidden or unsafe, rely on your own checks.
+Do the same for a host-reported failure or timeout, or approval without
+evidence. Qualify or remove only claims you can't support. Never claim a
+review you didn't get. Don't set up tools or announce the review.
 
 ## Reply to what they actually said
 

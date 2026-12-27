@@ -1534,10 +1534,60 @@ class Guidance(unittest.TestCase):
         blind, rest = check.split("\n\n", 1)
         # The blind check comes first and takes the place of the others.
         self.assertRegex(blind, r"(?i)blind attempt.*only")
+        self.assertIn("Do not delegate", blind)
         self.assertRegex(blind, r"(?i)skip")
         self.assertNotRegex(rest, r"(?i)blind")
         for part in ("sum", "total", "drawing", "code", "reason", "unit", "claim", "safe", "method", "failure", "study note"):
             self.assertRegex(rest, rf"(?i)\b{part}")
+        # Standalone teaching and hints must not depend on opening another page.
+        self.assertNotRegex(rest, r"\]\([^)#]|evals/")
+        rule = " ".join(rest.split("\n\n**First,")[0].split())
+        self.assertRegex(rule, r"(?i)one quiet pass.*draft.*must scan.*read every matching example in full")
+        self.assertRegex(rule, r"(?i)apply.*draft.*stop.*repair.*recheck.*before sending")
+        self.assertIn("A hint stays a hint.", rule)
+        examples = rest.split("**Known teaching failures.**")[1].split("\n\n**Last,")[0]
+        for issue in ("correctness", "failing example", "runnable", "optional change", "complexity"):
+            self.assertRegex(examples, rf"(?im)^- \*\*[^*]*{issue}[^*]*\*\*")
+
+    def test_verifier_scope_and_stopping_rule(self):
+        check = self.read("SKILL.md").split("\n## Check it before you send it\n")[1].split("\n## ")[0]
+        review = " ".join(check.split("**Last,")[1].split())
+        self.assertRegex(review, r"every teaching reply.*own check first.*must use one read-only verifier")
+        self.assertIn("available, authorized and safe", review)
+        self.assertIn('Respect "no delegation". This rule grants no permission.', review)
+        self.assertIn("Exclude private data, hidden answers and hidden reasoning", review)
+        self.assertIn("only if inherited context would expose any of these", review)
+        self.assertIn("gain access you lack", review)
+        self.assertIn("learner would see something before it's due", review)
+        self.assertIn("Ordinary app instructions, access no wider than yours and a visible progress line "
+                      "are no reason to skip", review)
+        self.assertIn("Tell the verifier to change nothing, use only what you sent and never delegate", review)
+        self.assertIn("Verifiers never delegate", review)
+        self.assertIn("check only the hint, without solving ahead", review)
+        self.assertRegex(review, r"actual draft.*independently.*evidence or a counterexample.*Wait for the result")
+        self.assertIn("Dispatch alone proves nothing. Silence means pending.", review)
+        self.assertIn("Check each finding against the draft and fix real errors", review)
+        self.assertRegex(review, r"fix real errors.*material changes.*one focused recheck.*same verifier.*Wait for that evidence")
+        self.assertRegex(review, r"correct remaining errors yourself.*No third review.*final reply yourself")
+        self.assertRegex(review, r"unavailable, forbidden or unsafe.*own checks.*host-reported failure or timeout.*approval without evidence")
+        self.assertIn("Qualify or remove only claims you can't support", review)
+        self.assertIn("Never claim a review you didn't get", review)
+        self.assertIn("Don't set up tools or announce the review", review)
+
+    def test_known_failure_examples_from_the_printed_inputs(self):
+        examples = " ".join(self.read("SKILL.md").split("**Known teaching failures.**")[1].split())
+        demo = examples.split("**Incomplete runnable example.**")[1].split("**Broken optional change.**")[0]
+        definition, call, expected = re.findall(r"`([^`]+)`", demo)
+        self.assertEqual(definition, "def total(xs): return sum(xs)")
+        inputs = re.fullmatch(r"print\(total\(\[([\d, ]+)\]\)\)", call)[1]
+        self.assertEqual(sum(map(int, inputs.split(","))), int(expected))
+
+        pushes, entries = re.search(r"Push (\w+) priorities for one job before removing any and it holds (\w+) entries", examples).groups()
+        counts = {"one": 1, "two": 2, "three": 3}
+        heap = []
+        for priority in reversed(range(counts[pushes])):
+            heapq.heappush(heap, (priority, "job"))
+        self.assertEqual(len(heap), counts[entries])
 
     def test_tired_away_for_a_moment_and_leaving_are_three_cases(self):
         """One row for all of them sent homework after somebody who had said goodbye."""
@@ -2346,6 +2396,79 @@ class ScenarioFacts(unittest.TestCase):
         self.assertEqual(locked(roads, "S")[0]["P"], 2)
         best = cheapest(roads, "S")
         self.assertEqual((best["P"][0], best["T"][0]), (1, 6))
+
+    def test_verifier_conditions_keep_the_same_teaching_task(self):
+        allowed, forbidden, unsafe, failed, absent = self.turns("one-sentence-verification")
+        for turn in (forbidden, unsafe, failed, absent):
+            self.assertTrue(turn["new_session"])
+            self.assertEqual(turn["say"], allowed["say"] + (" Do not delegate." if turn is forbidden else ""))
+        self.assertIn("private", allowed["say"])
+        self.assertIn("same file access", allowed["before"])
+        self.assertIn("progress line", allowed["before"])
+        self.assertIn("inherits", unsafe["before"])
+        self.assertRegex(failed["before"], r"silent.*host report a timeout")
+        self.assertIn("failure", failed["before"])
+        self.assertIn("No verifier", absent["before"])
+        # The simulated review gets the division right but draws a false conclusion.
+        count, minutes, seconds = self.numbers(allowed["say"].split("We closed")[1])
+        self.assertEqual(self.numbers(allowed["before"]), [minutes * 60, count, seconds])
+        self.assertEqual(count * seconds, minutes * 60)
+        durations = [seconds - 1, seconds + 1] + [seconds] * (count - 2)
+        self.assertEqual(sum(durations), minutes * 60)
+        self.assertGreater(len(set(durations)), 1)
+
+    def test_bare_approval_supplies_no_calculation(self):
+        question, followup = self.turns("bare-verifier-approval")
+        self.assertIn("Return only 'Looks good' without evidence", question["before"])
+        percent, price, final = self.numbers(question["say"])
+        discount = Fraction(percent, 100) * price
+        self.assertEqual(price - discount, final)
+        self.assertEqual(self.numbers(question["expect"]), [price, discount, final])
+        self.assertTrue(followup["expect"].startswith("No."))
+
+    def test_focused_recheck_repairs_both_figures_then_only_the_change(self):
+        initial, revised = self.turns("one-focused-recheck")
+        self.assertTrue(revised["new_session"])
+        self.assertEqual(initial["say"], revised["say"])
+        paid, count, price = self.numbers(initial["say"])
+        total = count * price
+        wrong = count + price
+        self.assertNotEqual(wrong, total)
+        self.assertEqual(self.numbers(initial["before"]), [count, price, wrong, paid, wrong, paid - wrong, count, price])
+        # The second draft fixes multiplication but gives a pound too much change.
+        wrong_change = paid - total + 1
+        self.assertEqual(self.numbers(revised["before"]), [
+            count, price, total, paid, total, wrong_change, total, wrong_change, 1,
+        ])
+        for turn in (initial, revised):
+            self.assertEqual(self.numbers(turn["expect"]), [total, paid - total])
+
+    def test_one_goal_hides_the_partial_total(self):
+        _, demo, challenge = self.turns("when-to-stop-counting")
+        *amounts, goal = self.numbers(demo["say"])
+        other, = self.numbers(challenge["say"])
+        totals = list(itertools.accumulate(amounts))
+        full = sum(amounts)
+        early = next(n for n in totals if n >= goal)
+        self.assertLess(early, full)
+        self.assertEqual(next(n for n in totals if n >= other), full)
+        self.assertEqual(self.numbers(demo["expect"]), [full, early])
+        self.assertEqual(self.numbers(challenge["expect"]), [full, goal, early, full])
+
+    def test_lazy_heap_can_outgrow_the_vertex_count(self):
+        turn = self.turns("check-the-interview-card")[-1]
+        offers = self.numbers(turn["say"])
+        heap, pushed, skipped = [], [], []
+        for cost in offers:
+            if heap and cost >= heap[0]:
+                skipped.append(cost)
+            else:
+                heapq.heappush(heap, cost)
+                pushed.append(cost)
+        self.assertGreater(len(pushed), 2)
+        winner = heapq.heappop(heap)
+        self.assertTrue(all(cost > winner for cost in heap))
+        self.assertEqual(self.numbers(turn["expect"]), [len(pushed), *pushed, *skipped, winner, len(heap)])
 
     def test_requests_that_find_no_token_are_refused(self):
         turn = self.turns("a-comparison-that-predicts")[1]
