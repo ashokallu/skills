@@ -7,9 +7,12 @@ It writes only to a temporary folder, and removes it afterwards.
 
 import hashlib
 import heapq
+import importlib.util
+import io
 import ipaddress
 import itertools
 import json
+import os
 import pathlib
 import re
 import shutil
@@ -17,12 +20,29 @@ import subprocess
 import sys
 import tempfile
 import unittest
-from concurrent.futures import ThreadPoolExecutor
+from contextlib import redirect_stderr, redirect_stdout
 from fractions import Fraction
 
 EVALS = pathlib.Path(__file__).resolve().parent
 SCRIPTS = EVALS.parent / "scripts"
 FIXTURES = EVALS / "fixtures"
+
+
+def load_question_map():
+    # Use this checkout's script even if a test runner already imported
+    # another question_map. Leave the source directory clean without -B.
+    spec = importlib.util.spec_from_file_location("question_map", SCRIPTS / "question_map.py")
+    module = importlib.util.module_from_spec(spec)
+    previous = sys.dont_write_bytecode
+    try:
+        sys.dont_write_bytecode = True
+        spec.loader.exec_module(module)
+    finally:
+        sys.dont_write_bytecode = previous
+    return module
+
+
+question_map = load_question_map()
 
 
 def run(*command):
@@ -37,7 +57,13 @@ class QuestionMap(unittest.TestCase):
 
     def ask(self, page, show="", **more):
         settings = [word for name, value in {"show": show, **more}.items() for word in ("-v", f"{name}={value}")]
-        code, out = run("awk", *settings, "-f", SCRIPTS / "question_map.awk", page)
+        # Exercise the full argument and file handling for every selection
+        # without starting thousands of interpreters. Also test the CLI below.
+        stdout, stderr = io.StringIO(), io.StringIO()
+        with redirect_stdout(stdout), redirect_stderr(stderr):
+            code = question_map.main([*settings, str(page)])
+        self.assertEqual(stderr.getvalue(), "")
+        out = stdout.getvalue()
         # A crash also hides every answer, so it must not pass as a refusal.
         self.assertEqual(code == 1, out.startswith("UNSAFE: "), out)
         self.assertIn(code, (0, 1), out)
@@ -54,13 +80,160 @@ class QuestionMap(unittest.TestCase):
         shows = ["", "opening"] + [f"{mode}{n}" for mode in ("", "drill:", "lesson:", "later:")[: 4 if later else 3] for n in lines]
         if not later:
             shows += [f"answer:{n}" for n in lines]
-        with ThreadPoolExecutor(8) as pool:
-            return "\n".join(pool.map(lambda show: self.ask(page, show, release="yes" if later else ""), shows))
+        return "\n".join(self.ask(page, show, release="yes" if later else "") for show in shows)
 
     def page(self, text):
         path = self.folder / "page.md"
         path.write_text(text)
         return path
+
+    def cli(self, page, *settings):
+        args = [arg for setting in settings for arg in ("-v", setting)]
+        return self.command(*args, page)
+
+    def command(self, *args, data=b""):
+        done = subprocess.run(
+            [sys.executable, "-B", SCRIPTS / "question_map.py", *args],
+            cwd=self.folder, capture_output=True, input=data,
+            env={**os.environ, "PATH": "", "PYTHONIOENCODING": "ascii", "PYTHONUTF8": "1"},
+        )
+        self.assertEqual(done.stderr, b"")
+        return done.returncode, done.stdout
+
+    def test_cli_outputs_exact_bytes_without_other_commands(self):
+        page = self.folder / "one page.md"
+        page.write_bytes((
+            "# Drill A: SECRET\n\nQ: What happens\nto “乙”?\n\n### Change at minute 5\n\n"
+            "Do not open this until you have answered both questions.\n\n"
+            "Q: Why now?\n\n### Answer\n\nSECRET"
+        ).replace("\n", "\r\n").encode())
+        due = b" (minute 5, after the work before it)"
+        self.assertEqual(self.cli(page), (0, (
+            b"1: heading (Drill A)\n3-4: question\n6: later part" + due +
+            b"\n10: question, later part" + due + b"\n12: ANSWER\n"
+        )))
+        question = "Q: What happens\nto “乙”?\n".encode()
+        self.assertEqual(self.cli(page, "show=03"), (0, question))
+        for show in ("opening", "drill:1"):
+            self.assertEqual(self.cli(page, "show=" + show), (
+                0, b"\n" + question + b"\n[stopped before line 6: later part" + due + b"]\n"
+            ))
+        self.assertEqual(self.cli(page, "show=lesson:3"), (
+            1, b"UNSAFE: this page holds a drill, not only a lesson\n"
+        ))
+        self.assertEqual(self.cli(page, "show=later:10", "elapsed=5", "release=all"), (
+            1, b"UNSAFE: this part also waits until the work before it is finished. "
+            b"Use finished=yes when the learner says that it is, or release=yes if they choose to open it now\n"
+        ))
+        self.assertEqual(self.cli(page, "show=later:10", "elapsed=5.0", "finished=YES"), (
+            0, b"Q: Why now?\n[text above it, near line 8, is not shown]\n"
+        ))
+        self.assertEqual(self.cli(page, "show=answer:12", "release=YES"), (
+            0, b"### Answer\n\nSECRET\n[stopped before line 15, the end]\n"
+        ))
+
+    def test_cli_read_errors_never_print_a_path_or_partial_page(self):
+        page = self.folder / "SECRET.md"
+        self.assertEqual(self.cli(page), (2, b"UNSAFE: cannot read the page\n"))
+        self.assertEqual(self.cli(self.folder), (2, b"UNSAFE: cannot read the page\n"))
+        page.write_bytes(b"Q: SECRET?\n\n**Answer** \xff")
+        self.assertEqual(self.cli(page, "show=1"), (2, b"UNSAFE: the page is not valid UTF-8\n"))
+
+    def test_cli_stdin_separator_and_attached_setting(self):
+        data = "Q: Why 乙?\r\n\r\nAnswer: SECRET".encode()
+        expected = (0, "Q: Why 乙?\n".encode())
+        self.assertEqual(self.command("-vshow=1", "-", data=data), expected)
+        name = "-vpage=one.md"
+        (self.folder / name).write_bytes(data)
+        self.assertEqual(self.command("-v", "show=1", "--", name), expected)
+
+    def test_cli_help_and_malformed_settings(self):
+        for args in ([], ["-h"], ["--help"]):
+            self.assertEqual(self.command(*args), (2, (question_map.__doc__ + "\n").encode()))
+        for args in (["-v"], ["-v", "show", "-"], ["-vunknown=SECRET", "-"]):
+            self.assertEqual(self.command(*args), (
+                1, b"UNSAFE: expected -v show=, elapsed=, finished= or release=\n"
+            ))
+        for args in (["-vshow=1"], ["one", "two"], ["--"]):
+            self.assertEqual(self.command(*args), (1, b"UNSAFE: expected one page\n"))
+
+    @unittest.skipUnless(os.name == "posix", "raw argument bytes require POSIX")
+    def test_cli_invalid_argument_bytes_are_refused_without_a_traceback(self):
+        for args in ([b"-vshow=\xff"], ["-v", b"show=\x80"], ["-v", b"release=\xff"]):
+            self.assertEqual(self.command(*args, "-", data=b"Q: SECRET?"), (
+                1, b"UNSAFE: option values must be valid UTF-8\n"
+            ))
+
+    def test_lesson_removes_the_longest_matching_html_attribute_value(self):
+        for source, visible in (
+            ('A diagram: <img src="d.png"/>', 'A diagram: <img>'),
+            ('<img src="d.png" />', '<img />'),
+            ('<a href="a b.md">card</a>', '<a>card</a>'),
+            ('<a href="cards/x.md"title="two-owners-win">card</a>', '<a>card</a>'),
+            ("""<a href='x.md'class="k">card</a>""", '<a>card</a>'),
+            ("<a href='x.md'title='SECRET'>card</a>", '<a>card</a>'),
+            ('<img src="fig.png"alt="SECRET">', '<img>'),
+            ('<a href="a" title="b"alt="c">x</a>', '<a>x</a>'),
+            ("<img alt='a>b'/>", '<img/>'),
+            # The original also leaves the suffix after a space in a
+            # malformed adjacent attribute. This is a compatibility check.
+            ('<a href="x"title="SECRET clue">card</a>', '<a clue">card</a>'),
+        ):
+            with self.subTest(source=source):
+                page = self.page(f"# Leases\n\n{source}\n\n## Check\n\nQ: Why?\n")
+                self.assertEqual(self.ask(page, "lesson:7"), (
+                    f"# Leases\n\n{visible}\n\n[the title at line 5 is not shown]\n\n"
+                    "[the question, line 7]\nQ: Why?\n[stopped after line 7]\n"
+                ))
+
+    def test_overflow_in_a_minute_and_a_selector(self):
+        huge = "9" * 310
+        page = self.page(f"# Drill\n\nGo.\n\n## Change minute {huge}\n\nX.\n")
+        self.assertEqual(self.ask(page), "1: heading\n5: later part (minute +inf)\n")
+        self.assertEqual(self.ask(page, "later:5", elapsed=1), (
+            "UNSAFE: not due before minute +inf. Use elapsed= with the minutes on the learner's timer, "
+            "or release=yes if the learner chooses to open it now\n"
+        ))
+        self.assertEqual(self.ask(page, "later:" + huge), "UNSAFE: no later part starts at line +inf\n")
+        page = self.page(f"## Change minute {huge}\n\nOpen at minute inf.\n")
+        self.assertEqual(self.ask(page), "1: later part (minute +inf)\n")
+        page = self.page(f"## Change minute {huge}\n\nOpen after inf min.\n")
+        self.assertEqual(self.ask(page), "1: later part (time not clear)\n")
+        self.assertEqual(self.ask(page, "later:1", elapsed=huge), (
+            "UNSAFE: the start time of this part is not clear. "
+            "Use release=yes only when the learner says that its moment has come\n"
+        ))
+
+    def test_linked_step_depends_on_the_whole_instruction(self):
+        page = self.page("Now open [the change](x).\n\nQ: What?")
+        self.assertEqual(self.ask(page), "1: link\n3: question\n")
+        page = self.page("After that, open [the change](x).\n\nQ: What?")
+        self.assertEqual(self.ask(page), (
+            "1: linked part (after the answers above)\n"
+            "3: question, later part (after the answers above)\n"
+        ))
+        page = self.page("1. What?\n2. After answering 1, open [the schema](x.md) and write the rule.\n")
+        self.assertEqual(self.ask(page, "opening"), (
+            "1. What?\n[stopped before line 2: linked part (after the answers above)]\n"
+        ))
+
+    def test_answer_sentence_and_label_end_at_different_headings(self):
+        text = "## Section\n\n{}\n\n1. SECRET?\n\n### Other\n\n1. Where?\n\n## Next\n\nQ: What?\n"
+        page = self.page(text.format("Answer this in writing."))
+        self.assertEqual(self.ask(page, "5"), "UNSAFE: no question can be shown from line 5\n")
+        self.assertEqual(self.ask(page, "9"), "1. Where?\n")
+        page = self.page(text.format("Answer: SECRET"))
+        self.assertEqual(self.ask(page, "5"), "UNSAFE: no question can be shown from line 5\n")
+        self.assertEqual(self.ask(page, "9"), "UNSAFE: no question can be shown from line 9\n")
+        self.assertEqual(self.ask(page, "13"), "Q: What?\n")
+
+    def test_one_line_can_close_two_answer_folds(self):
+        text = "<details><summary>Answer</summary>\n" * 2 + "SECRET\n{}\n\nQ: What?\n"
+        page = self.page(text.format("</details>"))
+        self.assertEqual(self.ask(page, "6"), "UNSAFE: no question can be shown from line 6\n")
+        page = self.page(text.format("</details></details>"))
+        self.assertEqual(self.ask(page), "1: FOLD, answer\n2: FOLD, answer\n4: fold ends\n6: question\n")
+        self.assertEqual(self.ask(page, "6"), "Q: What?\n")
 
     def test_question_bank_shows_questions_only(self):
         page = FIXTURES / "linked-mock/question-bank.md"
@@ -1437,7 +1610,11 @@ class Guidance(unittest.TestCase):
         rules = [" ".join(rule.split()) for rule in re.split(r"\n- ", safe)]
         plain = next(rule for rule in rules if rule.startswith("**Only `link`"))
         # The guide quotes what the script really prints for such a page.
-        printed = run("awk", "-v", "show=opening", "-f", SCRIPTS / "question_map.awk", FIXTURES / "linked-mock/prompts/mock-a.md")[1]
+        code, printed = run(
+            sys.executable, "-B", SCRIPTS / "question_map.py",
+            "-v", "show=opening", FIXTURES / "linked-mock/prompts/mock-a.md",
+        )
+        self.assertEqual(code, 0, printed)
         self.assertIn(printed.strip().splitlines()[-1], plain)
         self.assertRegex(plain, r"closed until the review")
         self.assertRegex(next(rule for rule in rules if rule.startswith("**`linked part`")), r"ask them to open it and paste")

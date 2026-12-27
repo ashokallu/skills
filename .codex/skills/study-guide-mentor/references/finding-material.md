@@ -120,11 +120,12 @@ can contain the answer. If you have a path, run the map on it at once. Do not li
 or glob the folder, even to check that the file exists, and do not run `git
 status` or `git diff`: the names around it can be answers. Do not `grep` the file
 either, or read or count its lines in another way. The script
-`scripts/question_map.awk`, in this skill's folder, prints only line numbers,
-kinds and plain names such as "Drill A" or "Quick check":
+`scripts/question_map.py`, in this skill's folder, prints only line numbers,
+kinds and plain names such as "Drill A" or "Quick check". Replace `<skill>`
+with the path to this skill's folder.
 
 ```bash
-awk -f <skill>/scripts/question_map.awk path/to/page.md
+python3 <skill>/scripts/question_map.py path/to/page.md
 ```
 
 For example, `7: heading (Drill A)` means that `show=drill:7` prints its opening.
@@ -136,20 +137,21 @@ words.
 
 Then let the same script print the text of **the one item that you will ask now**.
 Fetch no second question as a spare. It prints a whole part or nothing. It
-refuses when an answer, a later stage or missing setup may be involved:
+refuses when an answer, a later stage or missing setup may be involved.
+Put the options between the script name and the page path.
 
 | You want | Add |
 | --- | --- |
-| The question that starts at line 29 | `-v show=29` before `-f` |
-| A lesson that you will teach, down to its first question at line 29, and that question | `-v show=lesson:29` before `-f` |
-| The opening of a page made for one drill | `-v show=opening` before `-f` |
-| The opening of the drill under the heading at line 18 | `-v show=drill:18` before `-f` |
-| The change or follow-up at line 24, when the map shows no time or cue for it | `-v show=later:24` before `-f` |
-| The same, when the map says `(minute 5)` and the learner's timer says 5 | `-v show=later:24 -v elapsed=5` before `-f` |
-| The same, when the map says `(minute 5, after the work before it)`, the timer says 5 and the learner says they are done | `-v show=later:24 -v elapsed=5 -v finished=yes` before `-f` |
-| The same, when the learner chooses to open it now | `-v show=later:24 -v release=yes` before `-f` |
-| The answer that starts at line 40, when they ask for it | `-v show=answer:40 -v release=yes` before `-f` |
-| A whole answer section, when they ask for every answer in it | `-v show=answer:40 -v release=all` before `-f` |
+| The question that starts at line 29 | `-v show=29` |
+| A lesson that you will teach, down to its first question at line 29, and that question | `-v show=lesson:29` |
+| The opening of a page made for one drill | `-v show=opening` |
+| The opening of the drill under the heading at line 18 | `-v show=drill:18` |
+| The change or follow-up at line 24, when the map shows no time or cue for it | `-v show=later:24` |
+| The same, when the map says `(minute 5)` and the learner's timer says 5 | `-v show=later:24 -v elapsed=5` |
+| The same, when the map says `(minute 5, after the work before it)`, the timer says 5 and the learner says they are done | `-v show=later:24 -v elapsed=5 -v finished=yes` |
+| The same, when the learner chooses to open it now | `-v show=later:24 -v release=yes` |
+| The answer that starts at line 40, when they ask for it | `-v show=answer:40 -v release=yes` |
+| A whole answer section, when they ask for every answer in it | `-v show=answer:40 -v release=all` |
 
 - **Do not read around it.** `UNSAFE` means that a question and an answer may
   share those lines. Do not open them another way.
