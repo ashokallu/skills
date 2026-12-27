@@ -1,4 +1,4 @@
 interface:
   display_name: "Study Guide Mentor"
   short_description: "Understand any idea, then practise with feedback"
-  default_prompt: "Use $study-guide-mentor to explain an idea to me simply, with a real-life story, then let me try one step."
+  default_prompt: "Use $study-guide-mentor to help me learn. I'll name an idea, a study guide, a problem or an interview round, and how I'd like it explained."

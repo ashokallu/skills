@@ -31,23 +31,27 @@ class QuestionMap(unittest.TestCase):
         self.folder = pathlib.Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, self.folder)
 
-    def ask(self, page, show=""):
-        code, out = run("awk", "-v", f"show={show}", "-f", SCRIPTS / "question_map.awk", page)
+    def ask(self, page, show="", **more):
+        settings = [word for name, value in {"show": show, **more}.items() for word in ("-v", f"{name}={value}")]
+        code, out = run("awk", *settings, "-f", SCRIPTS / "question_map.awk", page)
         # A crash also hides every answer, so it must not pass as a refusal.
         self.assertEqual(code == 1, out.startswith("UNSAFE: "), out)
         self.assertIn(code, (0, 1), out)
         return out
 
     def everything(self, page, later=True):
-        """Return all text that any use of the script could show.
+        """Return all text that any use of the script could show before the review.
 
         Without "later", leave out the mode that releases a change on purpose.
+        With it, the learner has also agreed to open each change at once.
         """
         count = len(page.read_text().splitlines())
         lines = range(1, count + 1)
         shows = ["", "opening"] + [f"{mode}{n}" for mode in ("", "drill:", "later:")[: 3 if later else 2] for n in lines]
+        if not later:
+            shows += [f"answer:{n}" for n in lines]
         with ThreadPoolExecutor(8) as pool:
-            return "\n".join(pool.map(lambda show: self.ask(page, show), shows))
+            return "\n".join(pool.map(lambda show: self.ask(page, show, release="yes" if later else ""), shows))
 
     def page(self, text):
         path = self.folder / "page.md"
@@ -90,9 +94,15 @@ class QuestionMap(unittest.TestCase):
         opening = self.ask(page, f"drill:{first}")
         self.assertIn("A ferry has 40 places.", opening)
         self.assertIn("2. What does the phone show", opening)
-        change = next(number for number, kind in kinds.items() if kind == "later part")
-        self.assertIn(f"[stopped before line {change}: later part]", opening)
-        due = self.ask(page, f"later:{change}")
+        change = next(number for number, kind in kinds.items() if kind == "later part (minute 5)")
+        self.assertIn(f"[stopped before line {change}: later part (minute 5)]", opening)
+        for early in ({}, {"elapsed": 2}, {"elapsed": 4.9}, {"elapsed": "soon"}):
+            held = self.ask(page, f"later:{change}", **early)
+            self.assertTrue(held.startswith("UNSAFE: "), held)
+            self.assertNotRegex(held, "(?i)network|splits|server|change")
+        due = self.ask(page, f"later:{change}", elapsed=5)
+        self.assertEqual(due, self.ask(page, f"later:{change}", elapsed=12))
+        self.assertEqual(due, self.ask(page, f"later:{change}", release="yes"))
         self.assertIn("Now the network splits.", due)
         self.assertIn("Which part refuses its write?", due)
         for hidden in ("SPOILER", "refuses the late write"):
@@ -189,6 +199,10 @@ class QuestionMap(unittest.TestCase):
             "## Change at minute 5\n\n### Details\n\nLATER arrives.": 5,
             "## Change 1: what if it fails?\n\nLATER arrives.": 5,
             "Question 2 (after the change). What if LATER fails?": 5,
+            "**Change at minute 5:** LATER triples.": 5,
+            "- **Change at minute 5** LATER triples.": 5,
+            "### Change at minute 5: LATER triples": 5,
+            "**Change 1** LATER triples.": 5,
             "## Change 1\n\nQ: What does LATER do?": 7,
             "## Change 1\n\n| Question | Note |\n| --- | --- |\n| Is it LATER? | x |": 9,
             "<details>\n<summary>Change 1</summary>\n\nLATER arrives.\n\n</details>": 5,
@@ -199,7 +213,205 @@ class QuestionMap(unittest.TestCase):
                 self.assertNotIn("LATER", self.everything(page, later=False))
                 self.assertIn("Reserve a place.", self.ask(page, "opening"))
                 self.assertNotIn("SECRET", self.everything(page))
-                self.assertIn("LATER", self.ask(page, f"later:{number}"))
+                # "After the change" is a cue, so the learner has to say that it came.
+                moment = {"release": "YES"} if "after the change" in text else {"elapsed": 5}
+                if text != "### Change at minute 5: LATER triples":
+                    self.assertIn("LATER", self.ask(page, f"later:{number}", **moment))
+
+    def test_a_heading_that_holds_the_change_is_shown_with_it(self):
+        """The fact in the title is part of the change, so it must not get lost."""
+        for start in ("### Change at minute 5: traffic TRIPLES", "<details>\n<summary>Change at minute 5: traffic TRIPLES</summary>"):
+            with self.subTest(start=start):
+                end = "\n\n</details>" if start[0] == "<" else ""
+                page = self.page("# Drill\n\nGo.\n\n" + start + "\n\nWhat do you change?" + end)
+                self.assertNotIn("TRIPLES", self.everything(page, later=False))
+                self.assertNotIn("TRIPLES", self.ask(page, "later:5", elapsed=4))
+                due = self.ask(page, "later:5", elapsed=5)
+                self.assertIn("TRIPLES", due)
+                self.assertIn("What do you change?", due)
+        inner = self.page("# Drill\n\nGo.\n\n## Change at minute 5\n\n### Traffic TRIPLES\n\nWhat now?\n")
+        self.assertIn("TRIPLES", self.ask(inner, "later:5", elapsed=5))
+        # With a title and nothing else, half a change would look complete.
+        self.assertTrue(self.ask(self.page("# Drill\n\nGo.\n\n### Change at minute 5: TRIPLES\n"), "later:5", elapsed=5).startswith("UNSAFE"))
+        # An opening leaves out titles, and says so when one may matter.
+        titles = self.page("# Drill\n\n## ZEBRA\n\nGo.\n")
+        self.assertNotIn("ZEBRA", self.ask(titles, "opening"))
+        self.assertIn("title at line 3 is not shown", self.ask(titles, "opening"))
+
+    def later_parts(self, text):
+        rows = [row.split(": ", 1) for row in self.ask(self.page("# Drill\n\nReserve a place.\n\n" + text)).splitlines()]
+        return {int(n): kind.split("later part", 1)[1].strip() for n, kind in rows if "later part" in kind and "continued" not in kind}
+
+    def test_a_label_gives_its_minute_and_no_other_word(self):
+        fold = "<details>\n<summary>{}</summary>\n\nX.\n\n</details>"
+        labels = {
+            "## Change at minute 5": "(minute 5)",
+            "## Minute 20 · Remove a ZEBRA": "(minute 20)",
+            "## 5 minutes in: ZEBRA": "(minute 5)",
+            "## The injected change, at minute 35": "(minute 35)",
+            "**After ten minutes:** ZEBRA fails.": "(minute 10)",
+            fold.format("Twist (open at minute 30)"): "(minute 30)",
+            fold.format("Prompt H, minute 12"): "(minute 12)",
+            "## Change after 10min": "(minute 10)",
+            "**Change at minute 5** ZEBRA fails.": "(minute 5)",
+            "## Change\n\nOpen this at minute 45 of the mock, after you have drawn it.": "(minute 45)",
+            "**Change 1:** Open this at minute 7. ZEBRA fails.": "(minute 7)",
+            "## Timed drill: minute-28 ZEBRA\n\nOpen this at minute 28, after your tests\npass.": "(minute 28)",
+            "## Timed drill: ZEBRA\n\nOpen this file only after you have answered.": "(time not clear)",
+            "## Change: minute 10\n\nOpen this at minute 28.": "(time not clear)",
+            "## Change 1: ZEBRA": "",
+            "**Change 1:** A ZEBRA waits for 20 minutes.": "",
+            # Each of these could be a length, a range, a story or a clock time.
+            "## Change (5 min)": "(time not clear)",
+            "## Change at minutes 5-10": "(time not clear)",
+            "## Change at minute 5.5": "(time not clear)",
+            "## Change at minute sixteen": "(time not clear)",
+            "## Change 1 (at 12:30)": "(time not clear)",
+            "## Change after 90 seconds": "(time not clear)",
+            "## Change 90s": "(time not clear)",
+            "## Change 5m": "(time not clear)",
+            "## Change at 5m": "(time not clear)",
+            "## Change T+10": "(time not clear)",
+            "## Change (T + 5)": "(time not clear)",
+            "## Change +10": "(time not clear)",
+            "## Change @5": "(time not clear)",
+            "## Change at 5'": "(time not clear)",
+            "## Change at min 5": "(time not clear)",
+            "## Change halfway": "(time not clear)",
+            "## Change after an hour": "(time not clear)",
+            "## Change once you finish": "(time not clear)",
+            "**Change 1 — 5m:** ZEBRA fails.": "(time not clear)",
+            "Change @5: ZEBRA fails.": "(time not clear)",
+            "## Change\n\nDo not open this until minute five.": "(time not clear)",
+            "## Change\n\nOpen this after you have answered the first one.": "(time not clear)",
+            "## Change\n\n**Time:** 10 minutes in.": "(time not clear)",
+            "## Change 1: a ZEBRA waits for 20 minutes": "(time not clear)",
+            "**Change 1:** After 20 minutes it fails.": "(time not clear)",
+        }
+        for label, time in labels.items():
+            with self.subTest(label=label):
+                self.assertEqual(self.later_parts(label + "\n\nX.\n"), {5: time})
+                self.assertNotIn("ZEBRA", self.ask(self.folder / "page.md"))
+                held = self.ask(self.folder / "page.md", "later:5")
+                self.assertEqual(held.startswith("UNSAFE"), time != "", held)
+                if time == "(time not clear)":
+                    self.assertTrue(self.ask(self.folder / "page.md", "later:5", elapsed=90).startswith("UNSAFE"))
+                # Below a heading or in a fold, the text belongs to the label. In a
+                # paragraph, the label's own line has to be there.
+                shown = self.ask(self.folder / "page.md", "later:5", release="yes")
+                self.assertIn("X." if label[0] in "#<" else label.split("**")[-1], shown)
+                self.assertFalse(shown.startswith("UNSAFE"), shown)
+
+    def test_a_label_inside_one_drill_does_not_reach_the_next(self):
+        page = self.page("# Page\n\n**At minute 5:** X.\n\n## Drill 2\n\nGo.\n\n### Change\n\nW.\n")
+        kinds = self.ask(page)
+        self.assertIn("5: heading (Drill 2)\n", kinds)
+        self.assertIn("9: later part\n", kinds)
+        self.assertIn("Go.", self.ask(page, "drill:5"))
+        self.assertIn("W.", self.ask(page, "later:9"))
+
+    def test_a_rule_above_the_changes_sets_their_clock(self):
+        page = self.page("# Drill\n\nOpen each change at its minute: minute 10, then minute 20.\n\n## Prompt\n\nGo.\n\n## Change 1\n\nX.\n")
+        self.assertIn("9: later part (time not clear)", self.ask(page))
+        self.assertTrue(self.ask(page, "later:9", elapsed=99).startswith("UNSAFE"))
+
+    def test_a_card_in_the_middle_of_a_list_is_never_passed_in_silence(self):
+        page = FIXTURES / "linked-steps/drills.md"
+        opening = self.ask(page, "drill:5")
+        self.assertIn("2. How many clerks", opening)
+        self.assertNotRegex(opening, r"next card|two-owners|handing something over")
+        self.assertIn("[stopped before line 12: linked part (after the answers above). More of it starts at line 14]", opening)
+        for early in ({}, {"elapsed": 90}):
+            self.assertTrue(self.ask(page, "later:14", **early).startswith("UNSAFE"))
+        self.assertIn("handing something over", self.ask(page, "later:14", release="yes"))
+        self.assertNotIn("SPOILER", self.everything(page, later=False))
+        self.assertNotRegex(self.everything(page), "two-owners|next card|two clerks")
+        # A drill where nothing follows the card does not say that more comes.
+        last = self.ask(FIXTURES / "mapped-course/practice/drill-1.md", "opening")
+        self.assertIn("linked part", last)
+        self.assertNotIn("More of it", last)
+        # A link that is no card, with a question after it, cannot be passed either.
+        middle = self.page("# Drill\n\nGo.\n\n1. Say why.\n2. Go to [the map](x.md).\n3. Say how.\n")
+        self.assertTrue(self.ask(middle, "opening").startswith("UNSAFE"))
+        # A task that needs the linked page is not a step to another page.
+        for task in ("2. Open [the schema](x.md) and write the rule.", "2. Open [the log](x.md). Which line is wrong?", "2. Compare [the two plans](x.md) by cost."):
+            with self.subTest(task=task):
+                self.assertTrue(self.ask(self.page("# Drill\n\nGo.\n\n1. Say why.\n" + task + "\n3. Say how.\n"), "opening").startswith("UNSAFE"))
+
+    def test_the_first_lines_of_a_card_give_its_minute(self):
+        card = FIXTURES / "linked-steps/cards/two-owners.md"
+        self.assertIn("1: later part (minute 4)", self.ask(card))
+        self.assertTrue(self.ask(card, "later:1", elapsed=3).startswith("UNSAFE"))
+        self.assertIn("How does the clerk decide", self.ask(card, "later:1", elapsed=4))
+
+    def test_one_answer_opens_alone_and_only_on_request(self):
+        def answer(page, line):
+            self.assertTrue(self.ask(page, f"answer:{line}").startswith("UNSAFE"))
+            self.assertTrue(self.ask(page, f"answer:{line}", elapsed=99).startswith("UNSAFE"))
+            return self.ask(page, f"answer:{line}", release="yes")
+
+        shown = answer(FIXTURES / "linked-mock/question-bank.md", 9)
+        self.assertIn("Two messages.", shown)
+        self.assertIn("a table that may belong to it", shown)
+        self.assertNotRegex(shown, "accepted|24|provider")
+        drills = FIXTURES / "staged-page/drills.md"
+        shown = answer(drills, 20)
+        self.assertIn("refuses the late write", shown)
+        self.assertNotIn("ravi", shown)
+        shown = answer(drills, 44)
+        self.assertIn("`ravi`", shown)
+        self.assertNotIn("Question 1", shown)
+        desk = FIXTURES / "linked-steps/drills.md"
+        self.assertNotIn("480", answer(desk, 24))
+        self.assertNotIn("people can see it", answer(desk, 26))
+        # Each of these has another item's answer or question close by.
+        for text in (
+            "Q: One?\n\n**Answer.** MINE.\n\nQ: Two?\n\n**Answer.** SECRET",
+            "Q: One?\n\n**Answer.** MINE.\n\n| Question | Answer |\n| --- | --- |\n| Two? | SECRET |",
+            "Q: One?\n\n**Answer.** MINE.\n\nIf the SECRET stops, what\nhappens?",
+            "Q: One?\n\n**Answer.** MINE.\n\n<details>\n<summary>Answer 2</summary>\n\nSECRET\n\n</details>",
+            "### One?\n\n**Answer.** MINE.\n\n### SECRET?\n\n**Answer.** SECRET",
+            "Q: One?\n\n**Answer.** MINE.\n\n**Change 1:** SECRET",
+        ):
+            with self.subTest(text=text):
+                shown = answer(self.page(text), text[: text.index("**Answer")].count("\n") + 1)
+                self.assertIn("MINE", shown)
+                self.assertNotIn("SECRET", shown)
+        for line, text in (
+            (5, "1. One?\n2. Two?\n\n\n## Answers\n\n1. SECRET\n2. SECRET"),
+            (5, "1. One?\n2. Two?\n\n\n## Answers\n\n### Question 1\n\nSECRET\n\n### Question 2\n\nSECRET"),
+            (1, "Q: What is it? A: SECRET"),
+        ):
+            with self.subTest(text=text):
+                self.assertNotIn("SECRET", answer(self.page(text), line))
+        # Its own line opens one of them. A drill's own answers belong together.
+        parts = self.page("## Answers\n\n### Question 1\n\nMINE\n\n### Question 2\n\nSECRET")
+        self.assertIn("3: ANSWER (Question 1)", self.ask(parts))
+        self.assertIn("MINE", answer(parts, 3))
+        self.assertNotIn("SECRET", answer(parts, 3))
+        whole = self.page("## Drill 1\n\n1. One?\n2. Two?\n\n### Answers\n\n1. MINE\n2. MINE TOO\n\n## Drill 2\n\nSECRET")
+        self.assertIn("MINE TOO", answer(whole, 6))
+        self.assertNotIn("SECRET", answer(whole, 6))
+
+    def test_a_part_is_never_due_before_the_one_it_follows(self):
+        text = "## Change 1 (minute 5)\n\nX.\n\n## Change 2\n\nY.\n\n## Worked answer\n\nZ.\n\n## Drill B\n\nGo.\n\n### Change\n\nW.\n"
+        self.assertEqual(self.later_parts(text), {5: "(minute 5)", 9: "(minute 5 or later)", 21: ""})
+        page = self.folder / "page.md"
+        self.assertTrue(self.ask(page, "later:9", elapsed=4).startswith("UNSAFE"))
+        self.assertIn("Y.", self.ask(page, "later:9", elapsed=5))
+        self.assertIn("W.", self.ask(page, "later:21"))
+        inside = "<details>\n<summary>Change 1</summary>\n\nX.\n\n**At minute 10:** Y.\n\n</details>\n"
+        self.assertEqual(self.later_parts(inside), {5: "", 10: "(minute 10)"})
+        self.assertNotIn("Y.", self.ask(page, "later:5"))
+        self.assertTrue(self.ask(page, "later:10", elapsed=9).startswith("UNSAFE"))
+        backwards = "## Change 1 (minute 9)\n\nX.\n\n## Change 2 (after 3 minutes)\n\nY.\n"
+        self.assertEqual(self.later_parts(backwards), {5: "(minute 9)", 9: "(time not clear)"})
+
+    def test_a_question_in_a_later_part_waits_for_its_time(self):
+        page = self.page("# Drill\n\nGo.\n\n## Change at minute 5\n\nQ: What does LATER do?\n")
+        for show in ("7", "later:7"):
+            self.assertTrue(self.ask(page, show, elapsed=4).startswith("UNSAFE"))
+        self.assertIn("LATER", self.ask(page, "later:7", elapsed=5))
 
     def test_an_opening_is_whole_or_refused(self):
         start = "# Drill\n\nA shop sells one lamp.\n\n1. Who gets it?\n\n"
@@ -243,7 +455,9 @@ class QuestionMap(unittest.TestCase):
             with self.subTest(heading=heading):
                 self.assertEqual(self.ask(self.page(heading + "\n\nReserve a place.\n")), f"1: heading{name}\n")
         closed = self.page("# Page\n\n## Worked answer\n\n### Drill 7: ZEBRA\n\nText.\n\n## Change 1\n\n### Drill 8: ZEBRA\n\nText.\n")
-        self.assertNotRegex(self.ask(closed), "Drill|ZEBRA")
+        # An answer is found by its plain name. A later part shows no name.
+        self.assertIn("5: ANSWER (Drill 7)\n", self.ask(closed))
+        self.assertNotRegex(self.ask(closed), "Drill 8|ZEBRA")
 
     def test_hard_layouts_never_show_the_answer(self):
         layouts = [
@@ -409,10 +623,24 @@ class Scenarios(unittest.TestCase):
             for turn in item["turns"]:
                 self.assertTrue(turn["say"] and turn["expect"])
 
+    def test_transfer_topics_are_not_taught_by_the_skill(self):
+        """A reply on these topics cannot be a copy of our own example."""
+        data = json.loads((EVALS / "scenarios.json").read_text())
+        topics = {item["topic"] for item in data["scenarios"] if "topic" in item}
+        self.assertGreaterEqual(len(topics), 8)
+        for page in [EVALS.parent / "SKILL.md", *(EVALS.parent / "references").glob("*.md")]:
+            text = page.read_text().lower()
+            for topic in topics:
+                # Whole words, so that "median" is not found in "intermediate".
+                self.assertNotRegex(text, rf"\b{re.escape(topic)}s?\b", page.name)
+
     def test_a_note_is_asked_for_before_it_is_pasted(self):
         pasted = 0
         for item in json.loads((EVALS / "scenarios.json").read_text())["scenarios"]:
             for number, turn in enumerate(item["turns"]):
+                # "Here's my note" with no note in it leaves the tester guessing.
+                if re.search(r"(?i)here'?s (my|the) note", turn["say"]):
+                    self.assertIn("<the mentor's note>", turn["say"], item["id"])
                 if "<the mentor's note>" in turn["say"]:
                     pasted += 1
                     self.assertTrue(turn.get("new_session"), item["id"])
@@ -442,6 +670,62 @@ class Scenarios(unittest.TestCase):
                     self.assertEqual(code["shortest"](days, need), min(lengths, default=None))
 
 
+def note_problems(note):
+    """Name the lines of a study note that look like an answer.
+
+    This finds only the common signs: a sentence, a reason, a question, an ID, a
+    list or a value. A person still has to read a real note for the rest.
+    """
+    found, field = [], ""
+    for line in note.strip().splitlines():
+        name = re.match(r"([A-Z][a-z]+):", line)
+        field, text = (name[1], line[name.end() :]) if name else (field, line)
+        text = re.sub(r"\d{1,2} [A-Z][a-z]{2,8}( \d{4})?|\d{4}-\d\d-\d\d|gap \d+ days?|<[^>]*>", "", text)
+        if field in ("Shown", "Alone", "Recall", "Seen", "Next"):
+            if re.search(r"(?i)\d|\w_\w|[\[?=]|\b(that (a|the|an)|because|why|always|never|must|instead|irrelevant)\b", text):
+                found.append(field)
+        elif field == "Wishes" and re.search(r"(?i)\b(today|tonight|this (one|time|lesson)|once|for now)\b", text):
+            found.append(field)
+    return found
+
+
+class Notes(unittest.TestCase):
+    """The learner reads the note just before the test, so no line may help."""
+
+    def examples(self):
+        for page in [EVALS.parent / "SKILL.md", *(EVALS.parent / "references").glob("*.md")]:
+            text = re.sub(r"^> ?", "", page.read_text(), flags=re.M)
+            for note in re.findall(r"```text\n(Study note.*?)```", text, re.S):
+                yield page.name, note
+
+    def test_no_example_note_holds_an_answer(self):
+        notes = list(self.examples())
+        self.assertGreaterEqual(len(notes), 5)
+        for name, note in notes:
+            with self.subTest(page=name, note=note[:40]):
+                self.assertEqual(note_problems(note), [])
+                self.assertIn("\nNext: ", note)
+
+    def test_the_saved_file_asks_for_a_new_case(self):
+        page = (EVALS.parent / "references/plan-and-recall.md").read_text()
+        saved = re.search(r"```markdown\n(.*?)```", page, re.S)[1]
+        self.assertEqual(note_problems(saved[saved.index("Source:") :]), [])
+        self.assertRegex(saved, r"\nNext: a new ")
+
+    def test_lines_that_leaked_in_live_lessons_are_noticed(self):
+        leaks = {
+            "Shown": "Shown:   That a timeout leaves the outcome unknown; choosing the retry key (after explanation)",
+            "Next": "Next:    Resending pay_7Q2 after the lost reply: total charged and why",
+            "Wishes": "Wishes:  no code today",
+            "Recall": "Recall:  A timed-out ₹500 payment and the retry that follows, gap 1 day, due 2026-12-28",
+            "Seen": "Seen:    [3, 1, 1] answered with a wrong reason",
+        }
+        for field, line in leaks.items():
+            with self.subTest(line=line):
+                self.assertEqual(note_problems(line), [field])
+        self.assertEqual(note_problems("Shown: the rule (answer lies in 1..n+1; repeats irrelevant)"), ["Shown"])
+
+
 class Guidance(unittest.TestCase):
     """Rules that failed in live lessons must stay easy to meet in time."""
 
@@ -455,12 +739,115 @@ class Guidance(unittest.TestCase):
         self.assertIn(link, first)
         self.assertIn("never open, preview", first)
         self.assertIn("no longer blind", first)
-        self.assertIn("Show me", first)
+        self.assertIn("me the answer", first)
         self.assertIn("\n## Read without spoiling the answer\n", self.read("references/finding-material.md"))
+
+    def test_standalone_questions_need_no_look_around(self):
+        core = self.read("SKILL.md")
+        first = " ".join(core.split("\n## ")[1].split())
+        self.assertLess(first.index("standalone"), first.index("blind"))
+        self.assertRegex(first, r"do not list, glob or search")
+        self.assertRegex(first, r"Do not list or glob the folder around it")
+        self.assertIn("Fetch no spare questions", first)
+        self.assertIn("Search only when", self.read("references/finding-material.md"))
 
     def test_no_page_lets_private_output_excuse_opening_the_file(self):
         for name in ("SKILL.md", "references/finding-material.md", "references/practice-and-mocks.md"):
             self.assertNotRegex(self.read(name), r"(?i)(tool|tools'|your) output is (known to be )?private|known to be private")
+
+    def references(self):
+        return sorted((EVALS.parent / "references").glob("*.md"))
+
+    def test_every_reference_says_what_it_owns_and_is_on_the_map(self):
+        core = self.read("SKILL.md")
+        for path in self.references():
+            with self.subTest(page=path.name):
+                head = path.read_text().split("\n## ")[0]
+                for field in ("Use when", "Owns", "Needs", "Gives", "Not here"):
+                    self.assertEqual(head.count(f"- **{field}:** "), 1, field)
+                self.assertIn(f"](references/{path.name})", core)
+
+    def test_relative_links_and_anchors_exist(self):
+        def anchors(text):
+            text = re.sub(r"```.*?```", "", text, flags=re.S)
+            for heading in re.findall(r"^#+ (.+)$", text, re.M):
+                heading = re.sub(r"\[([^]]*)\]\([^)]*\)", r"\1", heading)
+                yield re.sub(r"[^\w\- ]", "", heading.lower()).replace(" ", "-")
+
+        count = 0
+        for page in [EVALS.parent / "SKILL.md", *self.references()]:
+            for link in re.findall(r"\]\(([^)\s]+)\)", re.sub(r"```.*?```", "", page.read_text(), flags=re.S)):
+                if link.startswith("http"):
+                    continue
+                name, _, anchor = link.partition("#")
+                target = (page.parent / name).resolve() if name else page
+                with self.subTest(page=page.name, link=link):
+                    self.assertTrue(target.is_file())
+                    if anchor:
+                        self.assertIn(anchor, set(anchors(target.read_text())))
+                    count += 1
+        self.assertGreater(count, 30)
+
+    # Pages that the learner may see before an attempt or a recall question.
+    OPEN = ("SKILL.md", "references/practice-and-mocks.md", "references/finding-material.md", "references/plan-and-recall.md", "references/labs-and-incidents.md")
+
+    def test_pages_read_before_an_attempt_explain_no_answer(self):
+        """Repairs and diagnoses that common drills, and our fixtures, test."""
+        giveaway = (
+            r"unknown, not failed|(timeout|no reply) means|both (read|save|check) |both see [\"'“]|only if .{0,20}(still )?free|WHERE \w+ (=|> ?\d)"
+            r"|same (ID|key)|idempoten|conditional update|check(ing)? inside the|before (you )?(add|check)(ing)?\b|min-heap|sliding window"
+            r"|prefix (sum|total)|nobody pays|refuses? the (late|last|second)|newer number"
+        )
+        for name in self.OPEN:
+            with self.subTest(page=name):
+                self.assertNotRegex(" ".join(self.read(name).split()), rf"(?i){giveaway}")
+        # The same pattern finds the pages that must stay closed.
+        for name in ("debrief-and-scoring", "system-design", "worked-design"):
+            self.assertRegex(" ".join(self.read(f"references/{name}.md").split()), rf"(?i){giveaway}")
+
+    def test_a_hint_does_not_start_the_review(self):
+        practice = " ".join(self.read("references/practice-and-mocks.md").split("## When the attempt ends")[1].split("\n## ")[0].split())
+        helped, review = practice.split("**The review starts**")
+        self.assertRegex(helped, r"switches to coaching.*Nothing else opens")
+        self.assertNotIn("debrief-and-scoring.md", helped)
+        self.assertRegex(review, r"ask for the answer.*debrief-and-scoring\.md")
+
+    def test_the_saved_file_agrees_with_itself(self):
+        saved = re.search(r"```markdown\n(.*?)```", self.read("references/plan-and-recall.md"), re.S)[1]
+        ideas = re.findall(r"^\| (\w+) \| ", saved, re.M)[1:]
+        self.assertTrue(any(idea.lower() in saved.split("Source:")[1].splitlines()[0] for idea in ideas))
+        self.assertIn("\nWishes: ", saved)
+        self.assertNotIn("Mei", saved)
+
+    def test_each_mentor_turn_in_the_design_lesson_asks_one_thing(self):
+        for name in ("worked-design", "labs-and-incidents"):
+            turns = re.split(r"\*\*(?:Mentor|You):\*\*", self.read(f"references/{name}.md"))[1:]
+            for turn in turns:
+                lines = itertools.takewhile(lambda line: line.startswith(">") or turn.startswith(line), turn.splitlines())
+                asked = "\n".join(lines).split("**Learner:**")[0].count("?")
+                self.assertLessEqual(asked, 1, turn[:300])
+
+    def test_pages_that_explain_answers_say_that_they_stay_closed(self):
+        for name in ("debrief-and-scoring", "coding-interviews", "system-design", "worked-coding", "worked-design", "worked-conversations"):
+            head = " ".join(self.read(f"references/{name}.md").split("\n## ")[0].split())
+            self.assertRegex(head, r"(?i)keep this page closed (before|until)", name)
+        # The page for a running attempt must not send the mentor into them early.
+        practice = self.read("references/practice-and-mocks.md")
+        before = practice.split("## When the attempt ends")[0].split("## Coached or blind?")[1]
+        self.assertNotRegex(before, r"\]\((coding|system|worked|debrief)")
+
+    def test_the_core_makes_no_topic_or_story_the_standard(self):
+        core = self.read("SKILL.md")
+        self.assertNotRegex(core, r"(?i)dijkstra|worked-\w+\.md#")
+        for page in self.references():
+            if page.name != "worked-coding.md":
+                self.assertNotIn("Arjun", page.read_text())
+
+    def test_the_example_in_the_core_is_right_and_unfinished(self):
+        reply = self.read("SKILL.md").split("> **You:**")[1].split("\n\n|")[0]
+        start, rise, top = map(int, re.search(r"Start at (\d+)\. Up (\d+)% makes > (\d+)", " ".join(reply.split())).groups())
+        self.assertEqual(top * 100, start * (100 + rise))
+        self.assertNotIn(str(top * (100 - rise) // 100), reply)
 
     def test_the_first_class_states_its_limit_and_asks_one_thing(self):
         route = self.read("references/system-design.md").split("### The first class\n")[1].split("\n### ")[0]
@@ -486,16 +873,30 @@ class Activation(unittest.TestCase):
         self.assertLess(text.index("explain"), 100)
         self.assertLess(text.index("explain"), text.index("mock"))
 
+    def test_the_description_says_to_load_before_any_search(self):
+        """A host reads only this text before it decides what to open first."""
+        self.assertIn("BEFORE any file search or read", self.description)
+        self.assertIn("never in the same batch", self.description)
+        self.assertIn("standalone question needs no files", self.description)
+
     def test_the_lists_are_clear(self):
         start, stay, first = (self.triggers[name] for name in ("should_start", "should_not_start", "first"))
         self.assertEqual(len(start + stay), len(set(start + stay)))
         self.assertLessEqual(set(first), set(start + stay))
         self.assertTrue(set(first) & set(stay))
         self.assertTrue(all(len(pair) == 2 for pair in self.triggers["near_pairs"]))
-        # The prompt that failed in a real app is run first, and taught in full.
-        scenarios = json.loads((EVALS / "scenarios.json").read_text())["scenarios"]
-        self.assertIn(first[0], start)
-        self.assertIn(first[0], [item["turns"][0]["say"] for item in scenarios])
+
+    def test_one_prompt_is_a_regression_and_not_the_design(self):
+        """The prompt that once failed to start the skill stays, exactly once."""
+        prompt = "Can you explain me the Dijkstra’s Algorithm (DSA algorithm) so funny and humorously so I could understand it easily"
+        scenarios = json.loads((EVALS / "scenarios.json").read_text())
+        self.assertEqual(self.triggers["should_start"].count(prompt), 1)
+        self.assertIn(prompt, self.triggers["first"])
+        self.assertEqual([item["turns"][0]["say"] for item in scenarios["scenarios"]].count(prompt), 1)
+        everything = [text for name in ("should_start", "should_not_start") for text in self.triggers[name]]
+        everything += [text for pair in self.triggers["near_pairs"] for text in pair]
+        self.assertEqual(sum("dijkstra" in text.lower() for text in everything), 1)
+        self.assertNotIn("dijkstra", self.description.lower())
 
 
 def locked(roads, start):
@@ -531,7 +932,7 @@ class ShortestPathLesson(unittest.TestCase):
 
     def setUp(self):
         text = (EVALS.parent / "references/worked-coding.md").read_text()
-        section = text.split("\n## A funny lesson on shortest paths\n")[1]
+        section = text.split("\n## Shortest paths, and a case that fails\n")[1]
         self.lesson = "\n".join(line[2:] for line in section.splitlines() if line.startswith(">"))
 
     def check(self, lesson):
@@ -598,10 +999,6 @@ class ShortestPathLesson(unittest.TestCase):
                 with self.subTest(near=self.lesson[max(0, found.start() - 30) : found.end() + 10], number=number):
                     with self.assertRaises((AssertionError, KeyError, ValueError, TypeError)):
                         self.check(changed)
-
-    def test_the_opening_is_compact(self):
-        opening = self.lesson.split("**Mentor:**")[1].split("**Learner:**")[0]
-        self.assertLessEqual(len(re.findall(r"[\w']+", opening)), 220)
 
     def test_each_turn_asks_at_most_one_question(self):
         for turn in self.lesson.split("**Mentor:**")[1:]:

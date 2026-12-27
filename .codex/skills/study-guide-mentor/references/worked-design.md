@@ -1,8 +1,15 @@
 # Worked design conversations
 
-Read only the section that fits the moment.
-These are invented examples of tone, pacing and judgment. Do not reuse them as
-scripts. The notes after each one say what the mentor decided and why.
+- **Use when:** you are unsure how to pace or check a design lesson. Read only the
+  section that fits.
+- **Owns:** examples of judgment, with checked numbers. It adds no rules.
+- **Needs:** nothing.
+- **Gives:** an idea of what to decide next, for your own lesson.
+- **Not here:** text to repeat. Teach in your own voice, with your own example.
+
+Keep this page closed before and during a blind attempt. All people and
+conversations here are invented. The notes after each one say what the mentor
+decided and why.
 
 - [A design lesson, from promise to code](#a-design-lesson-from-promise-to-code)
 - [A first class, starting from a
@@ -36,8 +43,8 @@ scripts. The notes after each one say what the mentor decided and why.
 >
 > **Mentor:** The path is clear, and you put saving before the reply. The gap is
 > between "charges her card" and "saves the order". Suppose the server loses
-> power right there. What does Meera see? What does the database say? What has
-> the card company done?
+> power right there. What does each of them now have on record: Meera's phone,
+> the database and the card company?
 >
 > **Learner:** She sees an error. The database has nothing. The card was
 > charged. So if she taps again, she pays twice.
@@ -293,9 +300,8 @@ prompt.
 > For the crash, you said who retries. You didn't say what the person receives,
 > so that part is *not shown*. I won't guess.
 >
-> One repair now. Which would you rather risk for a flood warning: some people
-> getting two messages, or some getting none? What would you save to support
-> that?
+> One repair now. Which would you rather risk for a flood warning, and why: some
+> people getting two messages, or some getting none?
 
 **What the mentor decided.** "Recorded" gave nothing away. The hint was the
 learner's choice. The missing point was reported as missing, not as a mistake.
@@ -331,11 +337,11 @@ appointment of the day.
 > Study note, 27 Dec 2026
 > Goal:    design interviews
 > Source:  mentor's own drill
-> Shown:   last appointment (blind attempt, then the repair was explained)
+> Shown:   the last appointment of the day (blind attempt, then explained)
 > Alone:   nothing yet
 > Recall:  two people who want one thing, gap 1 day, due 28 Dec
-> Seen:    the vaccine appointment drill, with its first repair
-> Next:    a payment page that never answers
+> Seen:    the vaccine appointment drill
+> Next:    a new case about a request with no reply
 > ```
 >
 > That's all for today.
@@ -347,8 +353,6 @@ They never said where the slot is stored, so the mentor did not credit it. The
 note names situations. It does not contain tomorrow's answers.
 
 ## More than one good design
-
-*Imagination and conviction.*
 
 > **Learner:** Patients keep asking the desk how long they'll wait. A screen
 > with queue numbers is the only way, right?

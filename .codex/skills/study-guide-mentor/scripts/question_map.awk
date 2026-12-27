@@ -4,7 +4,17 @@
 #   awk -v show=29 -f question_map.awk page.md       the question that starts at 29
 #   awk -v show=opening -f question_map.awk page.md  a drill page's opening
 #   awk -v show=drill:18 -f question_map.awk page.md the opening under heading 18
-#   awk -v show=later:24 -f question_map.awk page.md the change at line 24, when due
+#   awk -v show=later:24 -v elapsed=5 -f question_map.awk page.md
+#                                                    the change at line 24, when due
+#   awk -v show=answer:40 -v release=yes -f question_map.awk page.md
+#                                                    one answer, when they ask for it
+#
+# The map gives the minute of a later part when the page states one clearly. That
+# part opens only with elapsed=<minutes on the learner's timer> at or after it. Any
+# other sign of a time or a cue gives "time not clear". Such a part opens only with
+# release=yes: the learner said that its moment has come, or chose to open it now.
+# A "linked part" is a step that sends the learner to another file. The script never
+# follows it.
 #
 # The map names an item only by a plain name, such as "Drill A" or "Question 2".
 # First it gives every line a guard: "answer", "later", "fold" or none. Every way
@@ -49,18 +59,161 @@ function later_label(t) {
         (maybe_later(t) && t ~ /^[^:–—]*(minutes?|min)( [0-9]+)?( in)?[*_)]*(:|–|—| - )/) ||
         t ~ /^[^a-z0-9]*(q|question) *[0-9]* *\(?[^:.?]*(change|twist|follow-?up|minute|later)[^:.?]*[:.)]/
 }
+# "**Change at minute 5:** ..." and "Twist, 90 seconds in - ..." name a stage and
+# then say when. "**Change 1**" can also stand alone on its line.
+function timed_label(t, head) {
+    t = item_text(t); head = bold_start(t)
+    if (head ~ /\?/) return 0
+    if (head != "") { if (stage_with_time(head) || words(head) ~ /^ ((the|first|second|third|next|final) )?(change|twist|curveball|follow ?up)( [0-9]+)? $/ && (head ~ /[0-9]/ || t ~ /^[^a-z]*[a-z0-9 -]+[^a-z0-9]*$/)) return 1 }
+    head = label_head(t)
+    return head != t && stage_with_time(head)
+}
+function stage_with_time(head, n, part) {
+    head = words(head)
+    if (start_minute(head) >= 0) return 1
+    return split(head, part, " ") < 10 && head ~ ("^ (" STAGE ")") && (names_a_time(head) || names_a_cue(head))
+}
+# The words in bold at the start of a line: "Change 1 - 5m" in "**Change 1 - 5m** X".
+function bold_start(t) {
+    sub(/^[^a-z0-9*_]+/, "", t)
+    return match(t, /^(\*\*|__)[^*_]+(\*\*|__)/) ? substr(t, 3, RLENGTH - 4) : ""
+}
+# The part of a label before its first colon, dash or full stop.
+function label_head(t) {
+    label_tail = ""
+    if (!match(t, /:[^0-9]|:$|–|—| - | · |\.[*_ ]|\.$/)) return t
+    label_tail = substr(t, RSTART + RLENGTH)
+    return substr(t, 1, RSTART - 1)
+}
 function later_heading(t) {
-    if (later_label(t)) return 1
+    return later_label(t) || later_title(t) || timed_label(t)
+}
+function later_title(t) {
     return t !~ /\?/ && (t ~ /(^|[^a-z])(changes?|twist|curveball|follow-?ups?|escalation|complication|new requirement)([^a-z]|$)/ ||
         t ~ /(minute|after|part|stage) ([2-9]|[1-9][0-9])/)
 }
 # "At minute 5" may start a new stage, or belong to the problem. "Ten minutes."
 # is only a length.
 function maybe_later(t) {
-    t = item_text(t); sub(/^[^a-z0-9]+/, "", t)
-    return t ~ /^((at|after|from|by) )?minute ([0-9]|one|two|three|four|five|six|seven|eight|nine|ten)/ ||
-        t ~ /^(at|after|from|by) ([0-9]+|one|two|three|four|five|six|seven|eight|nine|ten|fifteen|twenty|thirty) min/ ||
-        t ~ /^([0-9]+|one|two|three|four|five|six|seven|eight|nine|ten|fifteen|twenty|thirty) min(ute)?s? (in|later)[^a-z]/
+    t = words(item_text(t))
+    return t ~ ("^ ((at|after|from|by) )?minute (" NUMBER ")") ||
+        t ~ ("^ (at|after|from|by) (" NUMBER ") (" UNIT ") ") ||
+        t ~ ("^ (" NUMBER ") (" UNIT ") (in|later) ") || t ~ /^ (at )?t (plus )?[0-9]+ /
+}
+# A label as plain words, with one space around each: " change at minute 5 ".
+function words(t) {
+    gsub(/<[^>]*>/, " ", t); gsub(/[0-9]+:[0-9][0-9]/, " clock ", t)
+    gsub(/@/, " at ", t); gsub(/\+/, " plus ", t)
+    gsub(/[^a-z0-9.]+/, " ", t); gsub(/\.( |$)/, " ", t)
+    # "10min", "90s" and "5m" are a number and a unit.
+    t = " " t " "
+    while (match(t, /[0-9](s|secs?|seconds?|m|mins?|minutes?|h|hrs?|hours?) /)) t = substr(t, 1, RSTART) " " substr(t, RSTART + 1)
+    gsub(/ +/, " ", t)
+    return t
+}
+# The minute in a label that holds only a stage name and one start time, or -1.
+# "Change 1 (minute 5)" has one. "Change, 5 min" may be a length, so it has none.
+# "after" counts from the start only when no timed stage came before.
+function start_minute(t, s) {
+    counts_from = 0
+    if (!match(t, "( (at|after|from))? minute (" NUMBER ") ")) {
+        if (!match(t, " (at|after|from) (" NUMBER ") (min|mins|minutes?)( in)? ") &&
+            !match(t, " (" NUMBER ") (min|mins|minutes?) in ")) return -1
+        counts_from = (substr(t, RSTART, RLENGTH) ~ /^ after /)
+    }
+    s = substr(t, RSTART, RLENGTH)
+    t = substr(t, 1, RSTART - 1) " @ " substr(t, RSTART + RLENGTH)
+    if (t !~ ("^ (" STAGE ")?(open (only )?)?@ (" STAGE ")?$")) return -1
+    return minute_in(s)
+}
+function minute_in(s) {
+    gsub(/ (at|after|from|minutes?|mins?|in)( |$)/, " ", s); gsub(/ (at|after|from|minutes?|mins?|in)( |$)/, " ", s)
+    gsub(/ /, "", s)
+    return s ~ /^[0-9]+$/ ? s + 0 : number[s]
+}
+# Any sign of a time. A form that is not known must never count as "no time".
+function names_a_time(t) {
+    return t ~ / (secs?|seconds?|mins?|minutes?|hrs?|hours?|clock|half|halfway|midway|quarter|noon|midnight) / ||
+        t ~ / [0-9.]+ (s|m|h) / || t ~ (" (at|after|from|by|around|about|t|plus) (" NUMBER ") ")
+}
+# Any sign that a stage waits for something: "open at the cue", "after part 1".
+function names_a_cue(t) { return t ~ / (at|after|when|once|until|before|by|open|opens) / }
+# The first paragraph below a label may say when to open it: "Open this at minute
+# 45 of the mock". -1: it says nothing. -2: it says something else.
+function opening_rule(s, t, m) {
+    m = -1
+    t = words(s)
+    if (match(t, "^ (open|read|reveal|use|start|give) ((this|it|the)( (card|part|page|change))? )?(only )?(at|after|from) minute (" NUMBER ") ")) {
+        s = substr(t, 1, RLENGTH); t = " " substr(t, RLENGTH + 1)
+        sub(/^.* minute/, "", s)
+        m = minute_in(s)
+        sub(/^ of (the|this|your) (mock|round|drill|session|interview|clock|timer|test) /, " ", t)
+        return names_a_time(substr(t, 1, 80)) ? -2 : m
+    }
+    if (t ~ /^ (do not|only|not before|wait|keep|stop|open|reveal) / || t ~ / (open|reveal|release|read|start) (this|it) / ||
+        (t ~ /^ (time|timing|when|starts?|due|clock) / && names_a_time(t)) || t ~ (" minute (" NUMBER ") ")) return -2
+    return maybe_later(s) ? -2 : -1
+}
+function first_paragraph(i, s) {
+    if (kind[i] ~ /^FOLD/) { for (; i <= NR && low[i] !~ /<\/summary/; i++); }
+    for (i++; i <= NR && (kind[i] == "hidden" || (blank(low[i]) && kind[i] == "")); i++);
+    for (s = ""; i <= NR && !blank(low[i]) && kind[i] !~ /^(ANSWER|FOLD|code|TABLE)/ && !is_heading(low[i]); i++) s = s " " low[i]
+    return s
+}
+# "Open this at minute 28" under a title makes a page or section a later part, even
+# when the title has no such word.
+function told_to_wait(i, t) {
+    t = words(first_paragraph(i))
+    return t ~ /^ (do not |only )?(open|reveal|unfold) (this|it) ((file|page|card|part|section) )?(only )?(at|after|when|once|until|from|in) / ||
+        t ~ /^ (do not |only )?read (this|it) ((file|page|card|part|section) )?(only )?(at|after|when|once|until) (your |you |minute )/
+}
+# When does this stage start? -1: the page gives no time for it. -2: it may give
+# one that cannot be read safely.
+function stage_minute(i, t, heading, m, below) {
+    m = label_minute(i, t, heading)
+    # A title and the text below it that name two different minutes are not clear.
+    below = (heading && m >= 0) ? opening_rule(first_paragraph(i)) : -1
+    return below >= 0 && below != m ? -2 : m
+}
+function label_minute(i, t, heading, m, head, tail) {
+    m = start_minute(words(t))
+    if (m >= 0) return m
+    # The words in bold are the label when a line starts with them.
+    head = heading ? "" : bold_start(item_text(t))
+    if (head != "") { tail = item_text(t); sub(/^[^a-z0-9*_]+/, "", tail); tail = substr(tail, length(head) + 5) }
+    else { head = label_head(t); tail = label_tail }
+    m = start_minute(words(head))
+    if (m >= 0) return m
+    counts_from = 0
+    # A long title and the first paragraph can both name the same minute.
+    if (heading && names_a_time(words(t))) { m = opening_rule(first_paragraph(i)); if (m >= 0 && words(t) ~ (" minute " m " ")) return m }
+    if (names_a_time(words(heading ? t : head)) || names_a_cue(words(head))) return -2
+    if (!blank(tail) && !heading) return opening_rule(tail)
+    if (maybe_later(tail)) return -2
+    return opening_rule(first_paragraph(i))
+}
+# Record the start of stage p. A stage is never due before the one it follows.
+function set_due(p, i, t, heading, m) {
+    m = stage_minute(i, t, heading)
+    vague[p] = (m == -2 || waiting_vague || (m >= 0 && (m < waiting || (counts_from && waiting >= 0))) || (m == -1 && page_clock))
+    cue[p] = ""
+    from_label[p] = (m >= 0)
+    due[p] = m > waiting ? m : waiting
+    waiting = due[p]; waiting_vague = vague[p]; waiting_level = cur
+}
+function due_text(p) {
+    if (cue[p] != "") return " (" cue[p] ")"
+    if (vague[p]) return " (time not clear)"
+    if (due[p] < 0) return ""
+    return " (minute " due[p] (from_label[p] ? "" : " or later") ")"
+}
+function check_due(p) {
+    if (tolower(release) == "yes") return
+    if (elapsed != "" && elapsed !~ /^[0-9]+(\.[0-9]+)?$/) refuse("elapsed must be a number of minutes")
+    if (cue[p] != "") refuse("this part comes " cue[p] ". Use release=yes only when the learner has reached it")
+    if (vague[p]) refuse("the start time of this part is not clear. Use release=yes only when the learner says that its moment has come")
+    if (due[p] >= 0 && (elapsed == "" || elapsed + 0 < due[p]))
+        refuse("not due before minute " due[p] ". Use elapsed= with the minutes on the learner's timer, or release=yes if the learner chooses to open it now")
 }
 function opening_heading(t) {
     return t ~ /^#+ *[^a-z0-9]*((the|your) )?(opening|prompt|scenario|problem|setup|situation|context|task|brief|requirements|constraints|facts|rules|instructions|clock)( prompt)?[^a-z0-9]*$/
@@ -137,16 +290,59 @@ function plain_name(s, t) {
     match(t, /^[a-z]+ [a-z0-9]+/)
     return " (" substr(s, 1, RLENGTH) ")"
 }
+function page_rule(t) {
+    return t ~ / (changes?|twists?|curveballs?|follow ?ups?|interruptions?|cards?|(later|second|next) parts?) / && names_a_time(t) &&
+        t ~ / (open|opens|reveal|release|turn|read|unfold) / && t ~ (" minutes? (" NUMBER ") | (at|after|every|by|from) (" NUMBER ") (" UNIT ") | clock | (at|after|by) (half|halfway) ")
+}
+function new_drill(i) { return tolower(plain_name(line[i])) ~ /^ \((drill|mock|exercise|round) / }
+function fresh_line(i) { return is_item(low[i]) || blank(low[i - 1]) || is_heading(low[i - 1]) }
 function refuse(why) { print "UNSAFE: " why; exit 1 }
 
+# The paragraph or item that starts at line i, as one line.
+function block(i, s) {
+    s = low[i]; block_end = i
+    for (i++; i <= NR && !blank(low[i]) && !is_item(low[i]) && !is_heading(low[i]); i++) { s = s " " low[i]; block_end = i }
+    return s
+}
+# Is there nothing left to do after a link? "Open [the schema](x) and write the
+# rule" is a task, so its text matters. "Open [the card](x)." is only a step.
+function no_task_after(rest) {
+    sub(/^\]?(\([^)]*\)|\[[^]]*\])?/, "", rest)
+    if (rest !~ /[a-z0-9]/) return 1
+    if (rest ~ /^[^a-z0-9.]*(and|then|to) /) return rest ~ /^[^a-z0-9.]*(and|then|to) (then )?(compare|check|return|go back|come back|score|mark) /
+    if (rest ~ /^[*_)]*\./) return rest ~ /^[^a-z0-9]*((then|after that|afterwards|when you finish)[^a-z]*)?(compare|check|return|go back|come back|open|use|do not|leave|keep|stop)[^a-z]/
+    return rest ~ /^[^a-z0-9]*(for|when|after|before|once|only|if|at|in|on) /
+}
 # Does this paragraph or item only send the reader to another place?
 function only_navigates(i, s) {
-    s = low[i]
-    for (i++; i <= NR && !blank(low[i]) && !is_item(low[i]); i++) s = s " " low[i]
+    s = block(i)
     if (s ~ /\?/) return 0
     s = item_text(s)
-    return s ~ /^[^a-z]*(compare|check your|reveal|show|back to|next|previous|answers?|solutions?|scoring|sources?|related|further reading)([^a-z]|$)/ ||
-        s ~ /(^|, |and |then )[^a-z]*(open|compare|check|go to|turn to|continue with)[^.?!]*\[/
+    if (!match(s, /\[[^]]*/)) return s ~ /^[^a-z]*(compare|check your|back to|next|previous)([^a-z]|$)/
+    return (s ~ /^[^a-z]*(compare|check your|reveal|show|back to|return|next|previous|answers?|solutions?|scoring|sources?|related|further reading)([^a-z]|$)/ ||
+        s ~ /(^|, |and |then )[^a-z]*(open|compare|check|go to|turn to|continue with)[^.?!]*\[/) &&
+        no_task_after(substr(s, RSTART + RLENGTH))
+}
+# "After answering 1 and 2, open the [update](x.md)." starts the next stage.
+function linked_step(i, s, name, before_link) {
+    s = item_text(block(i))
+    if (s ~ /\?/ || !match(s, /\[[^]]*/)) return 0
+    name = substr(s, RSTART + 1, RLENGTH - 1); before_link = words(substr(s, 1, RSTART - 1))
+    if (words(name) ~ / (answers?|solutions?|scoring|rubric|review|debrief|notes?|key|back|clock|index|map|list|drill|mock|part 1) /) return 0
+    if (before_link ~ / before you / || words(s) ~ / first $/) return 0
+    if (before_link !~ / (open|go to|turn to|continue with|read|reveal|take) ((the|this|your|only|its) )*$/) return 0
+    if (!(before_link ~ /^ (after|when|once|at|then|now|from) / || words(name) ~ ("^ (" STAGE ")$") || words(name) ~ / (changes?|updates?|twist|follow ups?|cards?|next part|second part) /)) return 0
+    return no_task_after(substr(s, RSTART + RLENGTH))
+}
+# Does more of this part come after line i, apart from links to other places?
+function more_after(i, own) {
+    for (i++; i <= NR; i++) {
+        if (kind[i] == "hidden" || (blank(low[i]) && kind[i] == "")) continue
+        if (stage[i] != own || guard[i] == "answer" || is_heading(low[i]) || kind[i] ~ /^(ANSWER|FOLD|fold ends)|(later|linked) part$/) return 0
+        if (block_has_link(i) && only_navigates(i)) { block(i); i = block_end; continue }
+        return i
+    }
+    return 0
 }
 function block_has_link(i) {
     for (; i <= NR && !blank(low[i]); i++) {
@@ -158,8 +354,8 @@ function block_has_link(i) {
 
 # Print one part from line i on, or refuse. "top" is the level of its heading,
 # and "own" is the stage it belongs to: 0 for an opening.
-function part(i, title, top, own, first, t, k, out, body, fresh, asked_before, why, last) {
-    fresh = 1; out = title; why = ""; body = 0; asked_before = 0; last = ""; first = i
+function part(i, title, top, own, first, t, k, out, body, fresh, asked_before, why, last, title_seen) {
+    title_seen = (i > 1); fresh = 1; out = title; why = ""; body = 0; asked_before = 0; last = ""; first = i
     for (; i <= NR; i++) {
         t = low[i]; k = kind[i]
         if (k == "hidden") { fresh = 1; continue }
@@ -174,11 +370,18 @@ function part(i, title, top, own, first, t, k, out, body, fresh, asked_before, w
                 if (level(t) > top) refuse("another section of this part starts at line " i)
                 break
             }
+            # A part that is due shows its titles, because they can hold the change.
+            if (own) out = out line[i] "\n"
+            else if (!opening_heading(t) && title_seen++) out = out "[a title at line " i " is not shown]\n"
             fresh = 1; continue
         }
         if (is_item(t) || is_letter_item(t)) fresh = 1
         if (fresh && block_has_link(i)) {
-            if (only_navigates(i)) { kind[i] = "a link to another place"; break }
+            if (only_navigates(i)) {
+                block(i)
+                if (more_after(block_end, own)) refuse("the part is not complete at line " i ": it needs a link")
+                kind[i] = "a link to another place"; break
+            }
             refuse("the part is not complete at line " i ": it needs a link")
         }
         if (k == "link") why = "it needs a link"
@@ -198,9 +401,9 @@ function part(i, title, top, own, first, t, k, out, body, fresh, asked_before, w
     if (kind[i] ~ /^FOLD(, question)?$/) refuse("an unlabelled fold at line " i " may belong to it")
     # Under a heading that asks a question, plain text may be the answer. It is
     # setup only when an answer fold or an answer label comes after it.
-    if (title != "" && kind[i] !~ /^(ANSWER|FOLD, answer)$/) refuse("the text under this heading may be its answer")
+    if (title != "" && !own && kind[i] !~ /^(ANSWER|FOLD, answer)$/) refuse("the text under this heading may be its answer")
     printf "%s", out
-    print "[stopped before line " i (i <= NR ? ": " kind[i] : ", the end") "]"
+    print "[stopped before line " i (i <= NR ? ": " kind[i] (kind[i] ~ /(later|linked) part$/ ? due_text(timer[i]) : "") (follows[i] ? ". More of it starts at line " follows[i] : "") : ", the end") "]"
 }
 
 # Remove comments from a line, and remember a comment that stays open.
@@ -233,7 +436,14 @@ END {
     # Give every element a value first. Some versions of gawk 5.2 crash when an
     # element that was never set is passed to a function.
     line[0] = line[NR + 1] = ""
-    for (i = 0; i <= NR + 1; i++) { low[i] = kind[i] = guard[i] = ""; end[i] = before[i] = stage[i] = 0 }
+    for (i = 0; i <= NR + 1; i++) { low[i] = kind[i] = guard[i] = ""; end[i] = before[i] = stage[i] = timer[i] = follows[i] = rest_of[i] = 0 }
+
+    NUMBER = "[0-9]+|one|two|three|four|five|six|seven|eight|nine|ten|fifteen|twenty|thirty"
+    UNIT = "s|secs?|seconds?|m|mins?|minutes?|h|hrs?|hours?"
+    STAGE = "((the|a|first|second|third|next|new|final|last|later|injected) )*(changes?|update|twist|curveball|complication|escalation|requirement|interruption|follow ?ups?|question|q|part|stage|prompt)( card| question| requirement)?( [0-9]+| [a-h])? "
+    n = split("one two three four five six seven eight nine ten", names, " ")
+    for (i = 1; i <= n; i++) number[names[i]] = i
+    number["fifteen"] = 15; number["twenty"] = 20; number["thirty"] = 30
 
     # Comments, front matter and code first. Their text is never a question.
     if (line[1] ~ /^---+ *$/) {
@@ -252,6 +462,8 @@ END {
         s = line[i]; line[i] = visible(s)
         if (line[i] != s) { sub(/^ +/, "", line[i]); if (line[i] !~ /[^ \t]/) { kind[i] = "hidden"; line[i] = ""; continue } }
         t = low[i] = plain_heading(tolower(line[i]))
+        # A bare anchor is only a link target. It holds no text.
+        if (t ~ /^ *<a (id|name)="[^"]*" *\/?>(<\/a>)? *$/) { kind[i] = "hidden"; continue }
         if (t ~ /^[ >\t]*([-*+] +|[0-9]+[.)] +)?(```|~~~)/) {
             kind[i] = "code"
             match(t, /```+|~~~+/); fence = substr(t, RSTART, RLENGTH)
@@ -284,7 +496,7 @@ END {
         }
         else if (answer_inside(t)) kind[i] = "UNSAFE"
         else if (is_image(t)) kind[i] = "image"
-        else if (is_heading(t) ? later_heading(t) : later_label(t)) kind[i] = "later part"
+        else if (is_heading(t) ? (later_heading(t) || told_to_wait(i)) : (later_label(t) || ((fresh_line(i) || bold_start(t) != "") && timed_label(t)))) kind[i] = "later part"
         else if (has_link(t)) kind[i] = "link"
         else if (t ~ /\?[^a-z0-9]*[a-z0-9]/) kind[i] = "UNSAFE"
         else if (is_heading(t)) kind[i] = "heading"
@@ -306,19 +518,45 @@ END {
     # Give every line its guard. A label without a heading covers the rest of its
     # section, so a smaller heading below it does not end it.
     zone = 0; later = 0; depth = 0; part_no = 0; cur = 6
+    waiting = -1; waiting_vague = 0; waiting_level = 0; page_clock = 0; cue[0] = ""
+    due[0] = -1; vague[0] = from_label[0] = 0
     for (i = 1; i <= NR; i++) {
         t = low[i]; k = kind[i]
-        if (k ~ /^FOLD/) { n = t; n = gsub(/<details/, "", n); for (; n > 0; n--) fold[++depth] = k; fold_no[depth] = ++part_no }
+        if (k ~ /^FOLD/) {
+            n = t; n = gsub(/<details/, "", n)
+            for (; n > 0; n--) {
+                fold[++depth] = k; fold_no[depth] = ++part_no
+                if (k == "FOLD, later part") set_due(part_no, i, fold_label(i), 1)
+            }
+        }
         if (is_heading(t) && k != "code") {
             if (zone && level(t) <= zone) zone = 0
             if (later && level(t) <= later) later = 0
+            # A label under the page title does not reach into the next drill.
+            if (new_drill(i)) { if (later && !later_heads) later = 0; waiting_level = level(t) }
             cur = level(t)
+            # Another drill starts, so its stages have their own clock.
+            if (cur < waiting_level || (cur == waiting_level && k !~ /^(later part|ANSWER)/)) { waiting = -1; waiting_vague = 0; waiting_level = 0 }
         }
         else if (zone && label_zone && is_asked(t) && k != "ANSWER") zone = 0
         if (k == "ANSWER" && !zone) { zone = (is_heading(t) || answer_label(t)) ? cur : 6; label_zone = !is_heading(t) }
-        if (k == "later part") { later = cur; later_no = ++part_no }
+        # "Open each change at its minute: 10, then 20" outside the stages sets the
+        # clock for all of them.
+        if (!zone && !later && !depth && k ~ /^(link|UNSAFE)?$/ && !blank(t) && !is_heading(t) && fresh_line(i) && page_rule(words(block(i)))) page_clock = 1
+        if ((k == "link" || k == "") && !zone && !depth && !blank(t) && fresh_line(i) && block_has_link(i) && linked_step(i)) {
+            kind[i] = k = "linked part"; later = cur; later_heads = 1; later_no = ++part_no
+            due[part_no] = waiting; vague[part_no] = 1; from_label[part_no] = 0; cue[part_no] = "after the answers above"
+            waiting_vague = 1; waiting_level = cur
+            block(i)
+            for (n = block_end + 1; n <= NR && (kind[n] == "hidden" || (blank(low[n]) && kind[n] == "")); n++);
+            if (n <= NR && !is_heading(low[n]) && kind[n] !~ /^(ANSWER|FOLD|fold ends|later part)/ && !(block_has_link(n) && only_navigates(n))) follows[i] = n
+        }
+        if (k == "later part") { later_heads = is_heading(t); later = cur; later_no = ++part_no; set_due(later_no, i, t, is_heading(t)) }
         g = zone ? "answer" : later ? "later" : ""
         stage[i] = later ? later_no : 0
+        # The newest open stage sets the time, because times never go down.
+        timer[i] = stage[i]
+        for (n = 1; n <= depth; n++) if (fold[n] == "FOLD, later part" && fold_no[n] > timer[i]) timer[i] = fold_no[n]
         for (n = 1; n <= depth && g != "answer"; n++) {
             if (fold[n] == "FOLD, answer") g = "answer"
             else if (fold[n] == "FOLD, later part") { g = "later"; stage[i] = fold_no[n] }
@@ -387,14 +625,18 @@ END {
         i = j - 1
     }
 
+    # What follows a linked part belongs to it, so it can be asked for by line.
+    for (i = 1; i <= NR; i++) if (follows[i]) { rest_of[follows[i]] = 1; if (kind[follows[i]] == "") kind[follows[i]] = "later part" }
+
     if (show == "") {
         for (i = 1; i <= NR; i++) {
             k = kind[i]
             if (k == "" || k == "hidden" || (k == "code" && kind[i - 1] == "code")) continue
             # Inside an answer or a fold, only its edges are named.
+            if (guard[i] == "answer" && k == "heading" && plain_name(line[i]) != "") { print i ": ANSWER" plain_name(line[i]); continue }
             if (k !~ /^(ANSWER|FOLD|fold ends)/ && guard[i] ~ /^(answer|fold)$/) continue
             if (k == "heading" && guard[i] == "later") k = "later part, continued"
-            print i (end[i] > i ? "-" end[i] : "") ": " k (guard[i] == "" && k ~ /^(heading|question|UNSAFE)/ ? plain_name(line[i]) : "")
+            print i (end[i] > i ? "-" end[i] : "") ": " k (k ~ /(later|linked) part$/ ? due_text(timer[i]) : "") (guard[i] == "" && k ~ /^(heading|question|UNSAFE)/ ? plain_name(line[i]) : "")
         }
     } else if (show == "opening") {
         part(1, "", 1, 0)
@@ -405,17 +647,74 @@ END {
         part(n + 1, clean(low[n]) ? line[n] "\n" : "", level(low[n]), 0)
     } else if (show ~ /^later:[0-9]+$/) {
         n = substr(show, 7) + 0
-        if (n < 1 || n > NR || guard[n] == "answer" || kind[n] !~ /later part$/) refuse("no later part starts at line " n)
-        if (kind[n] ~ /^question/) question(n, stage[n])
+        if (n < 1 || n > NR || guard[n] == "answer" || (kind[n] !~ /later part$/ && !rest_of[n])) refuse("no later part starts at line " n)
+        check_due(timer[n])
+        if (rest_of[n] && kind[n] == "UNSAFE") refuse("line " n " may show an answer. Ask the learner to read this part out")
+        if (rest_of[n]) part(n, "", 6, stage[n])
+        else if (kind[n] ~ /^question/) question(n, stage[n])
         else if (kind[n] ~ /^FOLD/) {
             for (i = n; i < n + 4 && low[i] !~ /<\/summary/; i++);
             # Text on the label's own line cannot be separated from it.
             if (low[i] !~ /<\/summary> *$/) refuse("the fold at line " n " has no separate text")
-            part(i + 1, "", 0, stage[n])
-        } else if (is_heading(low[n])) part(n + 1, "", level(low[n]), stage[n])
+            part(i + 1, fold_title(n), 0, stage[n])
+        } else if (is_heading(low[n])) part(n + 1, line[n] "\n", level(low[n]), stage[n])
         else part(n, "", 6, stage[n])
+    } else if (show ~ /^answer:[0-9]+$/) {
+        n = substr(show, 8) + 0
+        if (n < 1 || n > NR) refuse("no answer starts at line " n)
+        items = 0
+        for (i = 1; i <= NR; i++) if (guard[i] != "answer" && is_heading(low[i]) && kind[i] != "code" && plain_name(line[i]) != "") items++
+        answer(n)
     } else if (show ~ /^[0-9]+$/ && show + 0 <= NR) question(show + 0, 0)
     else refuse("no question can be shown from line " show)
+}
+# The words on a fold's label, without tags, as the page writes them.
+function fold_title(n, s) {
+    s = ""
+    for (; n <= NR; n++) { s = s " " line[n]; if (low[n] ~ /<\/summary/) break }
+    gsub(/<[^>]*>/, "", s); gsub(/^ +| +$/, "", s)
+    return s "\n"
+}
+# Is line n inside one named drill? Then its answers belong to that drill alone.
+function in_one_drill(n, i, top) {
+    top = 7
+    for (i = n - 1; i > 0; i--) if (is_heading(low[i]) && kind[i] != "code" && level(low[i]) < top) {
+        top = level(low[i])
+        if (is_heading(low[n]) && top >= level(low[n])) continue
+        if (new_drill(i)) return 1
+    }
+    return 0
+}
+# Print one answer and nothing that belongs to another item, or refuse.
+function answer(n, i, t, k, out, own, fold_here, numbered, why) {
+    if (tolower(release) != "yes") refuse("an answer opens only with release=yes, after the learner asks for it or for the review")
+    own = is_heading(low[n]) ? level(low[n]) : 0; fold_here = (kind[n] ~ /^FOLD/)
+    if (kind[n] !~ /^(ANSWER|FOLD, answer)$/ && !(guard[n] == "answer" && ((own && plain_name(line[n]) != "") || kind[n] == "later part"))) refuse("no answer starts at line " n)
+    out = ""; numbered = 0; why = ""
+    for (i = n; i <= NR; i++) {
+        t = low[i]; k = kind[i]
+        if (i > n && k != "code") {
+            if (is_heading(t) && !fold_here) {
+                if (!own || level(t) <= own) break
+                if (plain_name(line[i]) != "") refuse("this section answers several items. Use the line of one of them")
+            }
+            if (k == "later part") { why = "what follows is for a later part"; break }
+            if (fold_here && in_fold[i] < in_fold[n]) break
+            if (!own && !fold_here) {
+                if (k == "TABLE") { why = "a table that may belong to it"; break }
+                if (k ~ /^(FOLD|fold ends|ANSWER|question)/ || guard[i] != "answer" || is_asked(t)) break
+                if ((is_item(t) || (blank(low[i - 1]) && !blank(t))) && block(i) ~ /\?/) break
+                if (is_item(t) && is_item(low[n]) && shape(t) == shape(low[n])) break
+            }
+            if (is_item(t) && shape(t) == "0n") numbered++
+        }
+        out = out line[i] "\n"
+        if (fold_here && k == "fold ends" && in_fold[i] == in_fold[n]) { i++; break }
+    }
+    if ((own || fold_here) && (fold_here ? fold_label(n) : low[n]) ~ /answers|solutions/ && plain_name(line[n]) == "" &&
+        (items > 1 || numbered > 1) && !in_one_drill(n)) refuse("this section may answer several items. Ask the learner to read out only theirs")
+    printf "%s", out
+    print "[stopped before line " i (i <= NR ? "" : ", the end") (why != "" ? ": " why : "") "]"
 }
 function question(n, own, i) {
     if (!end[n]) refuse("no question can be shown from line " n)
@@ -428,5 +727,5 @@ function question(n, own, i) {
     else for (i = n; i <= end[n]; i++) print line[i]
     if (before[n]) print "[text above it, near line " before[n] ", is not shown]"
     for (i = end[n] + 1; i <= NR && blank(low[i]) && kind[i] == ""; i++);
-    if (kind[i] == "FOLD, later part") print "[a later part follows at line " i "]"
+    if (kind[i] == "FOLD, later part") print "[a later part follows at line " i due_text(timer[i]) "]"
 }

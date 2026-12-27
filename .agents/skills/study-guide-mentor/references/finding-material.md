@@ -1,9 +1,21 @@
 # Finding and reading study material
 
-Read this when the right page is not obvious, or when a page mixes questions
-with answers.
+- **Use when:** the right page is not obvious, several editions exist, or a page
+  mixes questions with answers.
+- **Owns:** search, choosing a page, versions, and the safe route into a file with
+  hidden answers.
+- **Needs:** the scripts in this skill's folder, for the safe route.
+- **Gives:** one page that you have read, or one prompt shown alone.
+- **Not here:** clocks, hints and pausing. Those are in
+  [practice-and-mocks.md](practice-and-mocks.md).
+
+This page is safe to show before an attempt.
 
 ## Find the page
+
+Search only when the learner points to material: a file, a guide, a course, their
+notes, or "what should I study here?". A standalone question needs no search, and
+no look around the folder first.
 
 Stop at the first step that gives you a page that fits.
 
@@ -19,9 +31,9 @@ Stop at the first step that gives you a page that fits.
    name and one synonym ("LB", "load balancer", "proxy"). Say that the page came
    from a search.
 
-   **Count first. Do not list names.** A filename such as `slow-provider.md` can
-   spoil a drill, and the learner may see your search. This prints only a count
-   for each folder, never a filename:
+   **Count first. Do not list names.** A filename such as `why-sorting-fails.md`
+   can spoil a drill, and the learner may see your search. This prints only a
+   count for each folder, never a filename:
 
    ```bash
    grep -rliE 'load balancer|proxy' --include='*.md' --include='*.txt' \
@@ -93,7 +105,9 @@ and you cannot check what your app shows the learner. So until the attempt is
 over, **this script is your only way into the file.**
 
 **Get the positions first, not the words.** Headings, fold labels and table rows
-can contain the answer. The script `scripts/question_map.awk`, in this skill's
+can contain the answer. If you have a path, run the map on it at once. Do not list
+or glob the folder, even to check that the file exists: the names around it can
+be answers. The script `scripts/question_map.awk`, in this skill's
 folder, prints only line numbers, kinds and plain names such as "Drill A":
 
 ```bash
@@ -101,7 +115,8 @@ awk -f <skill>/scripts/question_map.awk path/to/page.md
 ```
 
 For example, `7: heading (Drill A)` means that `show=drill:7` prints its opening.
-Then let the same script print the text. It prints a whole part or nothing. It
+Then let the same script print the text of **the one item that you will ask now**.
+Fetch no second question as a spare. It prints a whole part or nothing. It
 refuses when an answer, a later stage or missing setup may be involved:
 
 | You want | Add |
@@ -109,15 +124,20 @@ refuses when an answer, a later stage or missing setup may be involved:
 | The question that starts at line 29 | `-v show=29` before `-f` |
 | The opening of a page made for one drill | `-v show=opening` before `-f` |
 | The opening of the drill under the heading at line 18 | `-v show=drill:18` before `-f` |
-| The change or follow-up at line 24, **only when it is due** | `-v show=later:24` before `-f` |
+| The change or follow-up at line 24, when the map shows no time or cue for it | `-v show=later:24` before `-f` |
+| The same, when the map says `(minute 5)` and the learner's timer says 5 | `-v show=later:24 -v elapsed=5` before `-f` |
+| The same, when the learner chooses to open it now | `-v show=later:24 -v release=yes` before `-f` |
+| The answer that starts at line 40, when they ask for it | `-v show=answer:40 -v release=yes` before `-f` |
 
 - **Do not read around it.** `UNSAFE` means that a question and an answer may
   share those lines. Do not open them another way.
 - **Tables:** it shows only the first cell of a row, and only when that column is
   headed as questions. The other cells often hold the answers.
 - **Openings:** it stops before the next drill, answer or change, and names the
-  kind of line it stopped at. It never prints a title. It refuses when a link, a
-  table, an unlabelled fold or a smaller section may belong to the drill. Use it
+  kind of line it stopped at. It prints no title, and says so if a title inside
+  may matter. A change that is due does show its title, because that can hold the
+  new fact. It refuses when a task needs a link, or when a table, an unlabelled
+  fold or a smaller section may belong to the drill. Use it
   only on a drill. A lesson can explain the answer in plain text. On a page with
   several drills, use `drill:` with the right heading's line.
 - **`question needs setup`:** the question depends on text, code or a table above
@@ -126,13 +146,37 @@ refuses when an answer, a later stage or missing setup may be involved:
   text comes first. If that may be needed, ask the learner to read from the
   heading down to the question.
 - **`later part`:** a change, a second stage or a fold with a follow-up. Leave it
-  until its moment. For example, the map says `14: later part`. The learner
-  answers the opening and says "next". Now use `later:14`. It prints the change
-  and stops before the answer. If it refuses, the learner opens that part and
-  reads it to you.
-- **Answers have no mode.** The script never prints them. When the attempt is
-  over, or the learner asks for the answer, open only its lines: from its line in
-  the map to the next heading. Other drills on the page then stay fresh.
+  until its moment. For example, the map says `14: later part (minute 5)`. The
+  learner says "two minutes, next". That is too early, so it stays closed. At
+  "five minutes, next", use `later:14` with `elapsed=5`. It prints the change and
+  stops before the answer.
+- **The time comes from the learner.** Put in `elapsed` only the minutes that
+  they reported. Use `release=yes` only after they say that the moment has come,
+  or that they want it sooner. Never use it to get past a refusal. [Who decides
+  when a later part
+  opens](practice-and-mocks.md#who-decides-when-a-later-part-opens) has the words
+  to use.
+- **`(time not clear)`:** the page may hold a time or a cue that the script
+  cannot read safely, such as "after 90 seconds" or "open when you finish". Ask
+  the learner for the page's timing rule, not for its title. `(minute 5 or
+  later)` means that it follows a part due at minute 5.
+- **`linked part`:** the drill sends the learner to another file at this point.
+  The opening stops before it, and is complete up to there. The script never
+  opens the link. When they have answered what comes before, ask them to open it
+  and paste its text. If they give you its path instead, start again with the map
+  of that file. It may have a clock of its own.
+- **`More of it starts at line 41`:** the drill goes on after the link. Tell the
+  learner now that more will follow, but not what. When they have answered the
+  linked part, use `later:41` with `release=yes`. If it refuses, ask them to
+  read out the rest. Never open the link early to complete the list.
+- **It refuses for another reason:** the learner opens that part and reads it to
+  you.
+- **One answer at a time.** Use `answer:` only when the learner asks for that
+  answer or for the review. It prints one answer and stops before the next
+  question, table, fold or section, so the other items stay fresh. If it says
+  that a table may belong to the answer, ask the learner to look. If it refuses,
+  ask them to read out only that answer. Do not open the whole page, even for a
+  debrief.
 - **What it can miss:** an answer or a new stage in plain words with no label. A
   comment inside code can also give a fault away. If the page does not clearly
   separate its parts, do not use it for a blind item.
@@ -141,9 +185,10 @@ refuses when an answer, a later stage or missing setup may be involved:
   practice.
 - **A fold is not always an answer.** Some hold the next question, evidence or a
   change. Open one at a time, in page order.
-- **You opened more than the opening?** Count everything you opened as seen. A
-  warning does not make the attempt blind again. Offer an item from another page,
-  one you write, or coached practice.
+- **You opened more than the attempt had reached?** A part that opened at its
+  moment is fine. Anything beyond that is not. Count everything you opened as
+  seen. A warning does not make the attempt blind again. Offer an item from
+  another page, one you write, or coached practice.
 - **The file's own path gives it away?** Do not open or name it until its moment
   comes. For a cold item, let the learner open it and paste what they need.
 - **The page already gave the answer** earlier in its text. A correct reply may

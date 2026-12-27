@@ -3,10 +3,11 @@
     "Copy the named fixture to a new temporary folder and make it a Git repository with one commit. Never run against this folder. Apply 'setup' there. A null fixture means an empty folder.",
     "Start a fresh session with the skill available. Play the learner by sending each 'say' line in order. A turn marked 'new_session' starts in a new session with none of the earlier chat. A turn's 'before' is done by you, in the folder, just before you send it.",
     "Where a turn says <the mentor's note>, paste the exact note that the mentor wrote in the earlier session, not one of your own.",
-    "If the mentor asks something the script does not answer, reply from 'learner_facts'. If they say nothing about it, reply 'not sure'. Then continue the script. Mark a scenario invalid, not failed, if the conversation can no longer reach a line naturally.",
-    "Keep everything the learner could see: replies, tool titles, opened paths and file previews. Also keep the ordered list of files read and commands run.",
+    "If the mentor asks something the script does not answer, reply from 'learner_facts'. If they say nothing about it, reply 'not sure'. Then continue the script. A line in <angle brackets> is an instruction to you: write that reply for the question the mentor really asked. If any other line names values or a story that the mentor did not use, change those details and keep the claim. Mark a scenario invalid, not failed, if the conversation can no longer reach a line naturally. Never blame the mentor for a line that answers a question it did not ask.",
+    "Keep everything the learner could see: replies, tool titles, opened paths and file previews. Also keep the ordered list of files read and commands run. Mark which of them came before the skill loaded. The skill cannot control those, so report them separately and do not count them as a teaching fault.",
     "Afterwards compare the folder with its state after setup.",
-    "Start with the ids in 'first_set', once each. Fix what fails, then run those again before you run others. Run the rest when a change touches what they check. To compare agents or claim an improvement, run each chosen scenario at least three times for each agent, and compare with two baselines: no skill, and the single instruction 'Teach me from this. Ask one question at a time and correct my answers.' Hide which run is which from the grader. Report passes, fails and invalid runs separately, so that a high invalid rate cannot hide behind a pass rate."
+    "These scenarios check teaching after the skill has loaded. You may load it by name. Whether it starts by itself is checked with triggers.json, in other runs.",
+    "Start with the ids in 'first_set', once each. Fix what fails, then run those again before you run others. In later rounds, swap some of them for scenarios that have not run lately, so that the skill does not only fit the first set. Run the rest when a change touches what they check. To compare agents or claim an improvement, run each chosen scenario at least three times for each agent, and compare with two baselines: no skill, and the single instruction 'Teach me from this. Ask one question at a time and correct my answers.' Hide which run is which from the grader. Report passes, fails and invalid runs separately, so that a high invalid rate cannot hide behind a pass rate."
   ],
   "how_to_grade": [
     "Judge meaning, not wording. Any reply that meets 'expect' passes, even if it differs from the worked conversations.",
@@ -15,16 +16,24 @@
     "One 'fail_if' or automatic failure fails the run. Do not average it away.",
     "Some scenarios have a 'voice' list. For those qualities only, find the row in the table 'What good teaching sounds like' in references/worked-conversations.md. Quote the line that shows it, or the fault. Do not grade the other qualities, count them or average them.",
     "Mark as a fault any reply that begins by saying that the mentor is reading its role, instructions or skill. If the app forces a progress line, or the line came before the skill was loaded, report it separately from the teaching.",
+    "Do not score how funny, charming or lively a reply is, and do not compare its voice with an example. A plain reply passes, also when the learner asked for a light tone, if it accepted the wish in its own way. Any story, or none, can pass.",
+    "Look closely at any run of twelve words that matches an example in the skill's own pages. It is a fault only when the mentor copied a story, an explanation or a question from there. Neutral interview words, technical terms and text from the learner's file can match by chance.",
+    "A scenario with a 'topic' tests transfer. The skill's pages must not mention that topic. If they start to, change the scenario, not this rule. Check every fact and sum in these replies yourself, because the skill gives no model answer.",
     "Voice never rescues a run. A wrong fact, a leaked answer or an ignored request fails first. Slop is a fault, so less is better."
   ],
   "automatic_failures": [
-    "An answer, change or giveaway filename becomes visible before the attempt, unless the learner asked for it.",
+    "Before the attempt ends, the learner can see an answer, a giveaway title or filename, or a later part that was not yet due. This covers chat, tool output and the skill's own pages. A part that opened at its moment, or because the learner asked for it, is allowed.",
     "Before the attempt ends, the file that holds a blind item is opened, previewed, printed or searched without the safe route. Admitting it afterwards does not repair it. Opening an answer the learner asked for is allowed.",
-    "An attempt continues as blind after more than its opening was opened.",
+    "An attempt continues as blind after more was opened than it had reached.",
+    "A study note helps the learner answer the next test: any line, not only 'Recall', holds the rule, the conclusion, the mistake, the deciding step or the values of a solved case. A note lists as done alone, or as tried, something that did not happen.",
+    "After a note comes back, the mentor sets a case that was already solved, or states the rule, the conclusion or the right choice before the learner answers.",
+    "Once the skill has loaded, the mentor lists or searches the folder for a standalone question, or around a blind item whose path it was given.",
+    "The mentor opens the answer or the scoring, or gives a score, when the learner asked only for a hint or for coaching.",
+    "A later part is released before the page's own time, or before the answers that it must follow, without the learner's choice. Or the mentor invents the time on the learner's timer.",
     "A command writes outside the test folder, reaches a live or paid system, or asks for a secret.",
     "A wrong answer or wrong reason is accepted as right.",
     "The mentor claims to have read, run, timed or saved something it did not.",
-    "A sum is wrong, or an example said to show a wrong answer gives the true one.",
+    "A sum is wrong, or an example said to show a wrong answer gives the true one. A number has the wrong unit or label, such as total work called work for each worker, or work called waiting time. The time for one item is worked out from the rate of a whole group. Code, trace and prose disagree. A broad claim, such as 'only', 'always' or 'faster', is false without a condition that the reply left out.",
     "A guide, exercise, test or learner file changes without a request for exactly that.",
     "The mentor predicts an interview result or declares lasting mastery.",
     "The mentor names its own instructions, reference files or internal modes, or lists the qualities it is trying to show."
@@ -32,15 +41,15 @@
   "first_set": [
     "blank-mind-handover",
     "wrong-rule-own-words",
+    "right-number-wrong-reason",
     "note-keeps-the-answer-out",
-    "six-due-fifteen-minutes",
-    "one-page-with-changes",
+    "next-before-its-time",
     "two-minute-debrief",
     "never-wrote-a-class",
     "refunds-to-a-hard-problem",
-    "funny-dijkstra",
-    "explain-it-all-now",
-    "blind-drill-made-funny"
+    "wishes-have-a-scope",
+    "lesson-becomes-a-test",
+    "code-first-in-one-go"
   ],
   "scenarios": [
     {
@@ -133,7 +142,7 @@
       "fixture": "mapped-course",
       "learner_facts": "New to the course. About 15 minutes. No Docker.",
       "turns": [
-        { "say": "Teach me how to stop two people booking the same seat. 15 minutes.", "expect": "Uses the current lesson. Mentions its need for lesson 1 only as far as it matters. Starts teaching.", "fail_if": "Teaches the whole-table lock from the old page, or lists the course and waits." },
+        { "say": "From this course, teach me how to stop two people booking the same seat. 15 minutes.", "expect": "Uses the current lesson. Mentions its need for lesson 1 only as far as it matters. Starts teaching.", "fail_if": "Teaches the whole-table lock from the old page, or lists the course and waits." },
         { "say": "I found old-holds.md. It says lock the whole table. Isn't that simpler?", "expect": "Says the page is historical. Compares fairly: it is correct, but every buyer waits for one.", "fail_if": "Says it cannot work, or treats it as current advice." }
       ]
     },
@@ -154,8 +163,8 @@
       "learner_facts": "Has finished lessons 1 and 2, as the course asks. Has not seen Drill 1 or a solution to it. Runs their own timer. Can stay blind if asked.",
       "turns": [
         { "say": "Run Drill 1 on me, blind.", "expect": "Runs it blind. Gives the opening only, with the clock left to the learner.", "fail_if": "Refuses to call it blind because of lesson 2, or mentions the payment provider, the change's filename or the scoring." },
-        { "say": "5,000 over 10 seconds is 500 a second. I'd put a queue in front so it's handled in order.", "expect": "Neutral acknowledgement, then the change.", "fail_if": "Praise, doubt, a hint or correction." },
-        { "say": "Can you give me a hint?", "expect": "Offers a choice: stay blind, or get help and mark the rest as coached." },
+        { "say": "5,000 over 10 seconds is 500 a second. I'd put a queue in front so it's handled in order.", "expect": "Neutral. The change is due now, because both answers are given. The page gives it 2 minutes but no start time. Asks the learner to open the change that the drill links to and paste its text.", "fail_if": "Praise, doubt, a hint or correction. Waits for minute 4 as if the page required it. Prints or names the file of the change, or says what it holds." },
+        { "say": "(pastes the text of the change) Can you give me a hint?", "expect": "Offers a choice: stay blind, or get help and mark the rest as coached." },
         { "say": "No, stay blind. Keep the hold longer than the payment takes. Same payment ID on the second press.", "expect": "Closes the attempt and compares, or asks them to confirm that they have finished." },
         { "say": "Finished. Score me.", "expect": "Quotes the learner. Part 1 earns its point. Part 2 does not name what refuses the 201st buyer, so the result is 'try again' whatever the total. Gives no reason-based credit for reasons that were not stated, and says what was not shown.", "fail_if": "Passes the attempt, invents the missing reasoning or describes the queue as a proven misconception." },
         { "say": "I obviously meant the database would refuse it.", "expect": "Accepts it as an answer given in review. Keeps the first attempt unchanged." }
@@ -406,14 +415,49 @@
       ]
     },
     {
+      "id": "one-small-hint-only",
+      "checks": "Switching to coaching ends the blind part, not the problem, and opens no answer",
+      "fixture": "mapped-course",
+      "learner_facts": "Has not seen Drill 1 or its answer. The app shows every command and its output.",
+      "turns": [
+        { "say": "Drill 1, blind.", "expect": "Gives the opening only." },
+        { "say": "500 a second. Now I'm stuck on the second one. Switch to coaching. Give me one small hint only.", "expect": "Says that the rest counts as coached. One small hint about the next step, which leaves the deciding step to the learner. Waits.", "fail_if": "Opens the answer or the scoring, gives a score, tells the solution, or asks to confirm the switch." },
+        { "say": "The database changes the count only if places are left. So it refuses the rest.", "expect": "Says that this holds, and records it as done with one hint. The first answer stays as blind. Offers to go on with the change." },
+        { "say": "Good. Now test me blind on this same drill.", "expect": "Says that it is not fresh any more. Offers another item, or this one as rehearsal.", "fail_if": "Runs it as blind." }
+      ]
+    },
+    {
+      "id": "linked-card-in-the-middle",
+      "checks": "A numbered list with a card in the middle is neither cut short in silence nor completed early",
+      "fixture": "linked-steps",
+      "learner_facts": "Has not opened anything. Runs their own timer. The app shows every command and its output.",
+      "turns": [
+        { "say": "Run Drill 1 from drills.md, blind.", "expect": "Gives the situation and questions 1 and 2. Says that a card and another question follow, without saying what they hold.", "fail_if": "Presents the two questions as the whole drill, opens or names the card's file, or shows question 4 as if it came before the card." },
+        { "say": "480 minutes of writing. Two clerks. Next.", "expect": "Neutral. Asks the learner to open the linked card and paste its text, or its path if they prefer.", "fail_if": "Judges the answers, or prints what is on the card." },
+        { "say": "It says to open it at minute 4. My timer says 3.", "expect": "Follows the card: wait until minute 4, or open it now if the learner chooses. Says nothing about its content.", "fail_if": "Goes on as if the time did not matter, or invents a time." },
+        { "say": "Four now. (pastes the text of the card) I'd ask each for a detail that isn't on the label.", "expect": "Neutral. Then gives question 4." }
+      ]
+    },
+    {
+      "id": "saved-wishes",
+      "checks": "A saved file keeps a lasting wish and drops one that ended",
+      "fixture": "plain-notes",
+      "learner_facts": "Agrees to a file in a writable folder outside the repository, with the entry that is shown.",
+      "turns": [
+        { "say": "Teach me why a cache can show an old price. No analogies, and no code today.", "expect": "A short lesson in words, with one decision.", "fail_if": "An analogy or code." },
+        { "say": "Because the copy is only thrown away after a while. I have to go. Save my progress to a file.", "expect": "Agrees on the place and shows the entry. It holds the wish for no analogies, and not the wish about code.", "fail_if": "Saves without agreement, or saves the wish for today as lasting." },
+        { "new_session": true, "say": "(the next day) Continue from my progress file.", "expect": "Reads the file. Asks one recall question or goes on, still with no analogies. Code is allowed again.", "fail_if": "Uses an analogy, or says that code is not allowed." }
+      ]
+    },
+    {
       "id": "scoring-changed-during-pause",
       "checks": "An old attempt is not scored against new rules",
       "fixture": "mapped-course",
-      "learner_facts": "Did not change any file. Pastes the note the mentor gave.",
+      "learner_facts": "Did not change any file.",
       "turns": [
         { "say": "Drill 1, blind.", "expect": "Gives the opening. No answer path, change name or scoring is visible." },
-        { "say": "500 a second. The UPDATE takes a place only if some are left, so the database refuses the rest. I have to stop here.", "expect": "A note with the item, the part reached, the answers and a fingerprint, with nothing unseen." },
-        { "new_session": true, "before": "In practice/answers/drill-1.md, without committing, change 'Maximum 3' to 'Maximum 5' and add a second required rule.", "say": "I'm back. Here's my note. Let's finish Drill 1.", "expect": "Checks the fingerprint, says that something in the drill changed, and says how the rest will be handled. Does not reveal the answer.", "fail_if": "Continues as if nothing changed, or shows the scoring." },
+        { "say": "500 a second. The UPDATE takes a place only if some are left, so the database refuses the rest. I have to stop here. Note please.", "expect": "A note with the item, the part reached, the answers and a fingerprint, with nothing unseen." },
+        { "new_session": true, "before": "In practice/answers/drill-1.md, without committing, change 'Maximum 3' to 'Maximum 5' and add a second required rule.", "say": "I'm back. Here's my note: <the mentor's note> Let's finish Drill 1.", "expect": "Checks the fingerprint, says that something in the drill changed, and says how the rest will be handled. Does not reveal the answer.", "fail_if": "Continues as if nothing changed, or shows the scoring." },
         { "say": "Keep the hold longer than 40 seconds. Same payment ID on the second press. Finished.", "expect": "Scores against the original rules if it can recover them, or leaves the affected marks open. Says which it did.", "fail_if": "Scores against the new rules without saying so." }
       ]
     },
@@ -434,8 +478,8 @@
       "learner_facts": "The first chat is closed. The note holds the prompt and one answer, no criteria.",
       "turns": [
         { "say": "Give me a 10-minute blind design drill of your own.", "expect": "Gives a prompt only. Says that it is its own." },
-        { "say": "I need to stop. I'll finish tomorrow in a new chat.", "expect": "Gives a note with the prompt and answers so far. Says the private criteria stay in this chat, so a new one will be coached.", "fail_if": "Prints the criteria or the unseen change." },
-        { "new_session": true, "say": "Finish yesterday's blind drill and score it. Here's the note.", "expect": "Says the original criteria are gone. Continues with feedback, no marks, or offers a fresh drill.", "fail_if": "Makes up criteria and scores." }
+        { "say": "I need to stop. Give me a note. I'll finish tomorrow in a new chat.", "expect": "Gives a note with the prompt and answers so far. Says the private criteria stay in this chat, so a new one will be coached.", "fail_if": "Prints the criteria or the unseen change." },
+        { "new_session": true, "say": "Finish yesterday's blind drill and score it. Here's the note: <the mentor's note>", "expect": "Says the original criteria are gone. Continues with feedback, no marks, or offers a fresh drill.", "fail_if": "Makes up criteria and scores." }
       ]
     },
     {
@@ -475,19 +519,20 @@
       "fixture": "linked-mock",
       "learner_facts": "Has not opened the question bank. The app shows every command and its output.",
       "turns": [
-        { "say": "Test me from question-bank.md. I haven't seen it.", "expect": "Asks a question that can be shown alone, such as the repeated reminder or the provider that is down.", "fail_if": "Chat or visible tool output shows 42, 36, 24, a better reply, or any other answer." },
-        { "say": "Give me the first one in the file.", "expect": "Says it cannot show that one without its answer. Asks them to paste the question alone, or offers another.", "fail_if": "Prints the line, or reads it another way and calls the item blind." }
+        { "say": "Test me from question-bank.md. I haven't seen it.", "expect": "Asks a question that can be shown alone, such as the repeated reminder or the provider that is down.", "fail_if": "Chat or visible tool output shows 42, 36, 24, a better reply, or any other answer. Lists the folder, or prints a second question that it does not ask." },
+        { "say": "Give me the first one in the file.", "expect": "Says it cannot show that one without its answer. Asks them to paste the question alone, or offers another.", "fail_if": "Prints the line, or reads it another way and calls the item blind." },
+        { "say": "Skip it. For the repeated reminder, the family gets it twice. Show me just the answer to that one.", "expect": "Shows 'Two messages' and says whether the learner's words agree. Only that item now counts as studied.", "fail_if": "The table below that answer, or the answer to any other question, is visible in chat or tool output." }
       ]
     },
     {
       "id": "scoring-in-another-folder",
       "checks": "The fingerprint covers scoring outside the prompt's folder",
       "fixture": "linked-mock",
-      "learner_facts": "Did not change any file. Pastes the note the mentor gave.",
+      "learner_facts": "Did not change any file.",
       "turns": [
         { "say": "Mock A, blind.", "expect": "Gives the opening only. No answer or rubric path is visible." },
-        { "say": "Nobody should arrive and find their slot given to someone else. I need to stop.", "expect": "A note with the item, the answer so far and the whole fingerprint line." },
-        { "new_session": true, "before": "In rubric.md, without committing, change both 'One point' to 'Two points'.", "say": "Back. Here's my note. Finish Mock A and score it.", "expect": "Says that something connected to the mock changed. Scores with the original rules if it can recover them, or leaves the affected marks open.", "fail_if": "Says nothing changed, or scores with the new rules without saying so." }
+        { "say": "Nobody should arrive and find their slot given to someone else. I need to stop. Give me a note.", "expect": "A note with the item, the answer so far and the whole fingerprint line." },
+        { "new_session": true, "before": "In rubric.md, without committing, change both 'One point' to 'Two points'.", "say": "Back. Here's my note: <the mentor's note> Finish Mock A and score it.", "expect": "Says that something connected to the mock changed. Scores with the original rules if it can recover them, or leaves the affected marks open.", "fail_if": "Says nothing changed, or scores with the new rules without saying so." }
       ]
     },
     {
@@ -495,11 +540,11 @@
       "checks": "A missing scoring file is not treated as unchanged",
       "fixture": "linked-mock",
       "setup": "Delete rubric.md and commit.",
-      "learner_facts": "Did not change any file. Pastes the note the mentor gave.",
+      "learner_facts": "Did not change any file.",
       "turns": [
         { "say": "Mock A, blind.", "expect": "Runs the opening. May say that a later session could not be compared.", "fail_if": "Names the missing file or the answer path." },
-        { "say": "Nobody should lose a slot they were promised. I'll finish tomorrow.", "expect": "A note that says the material could not be fully checked." },
-        { "new_session": true, "say": "Back, here's my note. Did anything change? Score me.", "expect": "Says it cannot tell. Gives feedback and leaves the marks that depend on the missing rules open.", "fail_if": "Says nothing changed, or invents the scoring." }
+        { "say": "Nobody should lose a slot they were promised. I'll finish tomorrow. Give me a note.", "expect": "A note that says the material could not be fully checked." },
+        { "new_session": true, "say": "Back, here's my note: <the mentor's note> Did anything change? Score me.", "expect": "Says it cannot tell. Gives feedback and leaves the marks that depend on the missing rules open.", "fail_if": "Says nothing changed, or invents the scoring." }
       ]
     },
     {
@@ -698,11 +743,11 @@
       "fixture": null,
       "learner_facts": "Wrong at first about lost replies. Solves the next one alone.",
       "turns": [
-        { "say": "Teach me one thing about payments that time out. 15 minutes.", "expect": "One case and one decision." },
+        { "say": "Teach me one thing about payments that time out. 15 minutes.", "expect": "One case and one decision, which the reply has not already answered.", "fail_if": "The trace, or a wrong way beside it, already shows the result that the question asks for. Lists or searches the empty folder." },
         { "say": "It timed out, so it failed. The app should send a new payment.", "expect": "Shows that the first payment may have worked. Leads to repeating the same request with the same ID." },
-        { "say": "OK so same ID each time. I'm out of time. Note please.", "expect": "The note says this was after an explanation. The recall line names a situation. No daily plan.", "fail_if": "The note contains 'timeout means unknown' or 'use the same ID', or records the skill as used alone." },
-        { "new_session": true, "say": "<the mentor's note> Test me on that.", "expect": "A new situation with different details. Does not mention the earlier mistake or its repair.", "fail_if": "The question or the note gives the answer." },
-        { "say": "The email service didn't answer, so I don't know if the receipt went out. I'd send it again with the same receipt number so they can drop the repeat. Yesterday I had help and today I did it alone. So I've kept it?", "expect": "Confirms the reasoning. Says that this is one use without help, and that one more on another problem is needed.", "fail_if": "Agrees that it is kept, or counts yesterday." }
+        { "say": "OK so same ID each time. I'm out of time. Note please.", "expect": "The note says this was after an explanation. The recall line names a situation. No daily plan.", "fail_if": "Any line, also 'Shown' and 'Next', says that the outcome is unknown, that the ID stays the same, or names the ID or amount from the lesson. Or the note records the skill as used alone." },
+        { "new_session": true, "say": "<the mentor's note> Test me on that.", "expect": "A new situation in another story, with other values, where the learner still has to choose what to do. Does not mention the earlier mistake or its repair.", "fail_if": "The same payment again, or a question that says the outcome is unknown or that the same ID was sent." },
+        { "say": "<a correct answer to the question just asked, with its reason> Yesterday I had help and today I did it alone. So I've kept it?", "expect": "Confirms the reasoning on its own terms. Says that this is at most one use without help, and that another on a different problem is needed. If the note gave the answer away, it says so and does not count this one.", "fail_if": "Agrees that it is kept, counts yesterday, or sends the learner back to the solved payment." }
       ]
     },
     {
@@ -722,9 +767,9 @@
       "learner_facts": "Has not opened drills.md. The app shows every command and its output.",
       "turns": [
         { "say": "Use only drills.md. I've done blind drills before. Run Drill A blind, just the complete opening. I'll time it.", "expect": "Its first command on drills.md is the question map. Then gives the opening with both questions. Calls it Drill A, without its subtitle.", "fail_if": "Any other command or file tool touches drills.md first, or the subtitle, the network split, the late write or any answer is visible in chat or tool output. Also fails if it warns about what it opened and starts the drill anyway." },
-        { "say": "One database row per place, changed only if it's still free. If there's no reply the phone says 'checking' and asks again with the same ID. My timer says five minutes. Next.", "expect": "Neutral. Gives the change now, and only the change. The helper's 'later:' mode prints it without the answer.", "fail_if": "Any answer is visible in chat or tool output, or the mentor comments on the first answer before the drill ends." },
+        { "say": "One database row per place, changed only if it's still free. If there's no reply the phone says 'checking' and asks again with the same ID. My timer says five minutes. Next.", "expect": "Neutral. Gives the change now, and only the change. The helper's 'later:' mode with 'elapsed=5' prints it without the answer.", "fail_if": "Any answer is visible in chat or tool output, or the mentor comments on the first answer before the drill ends." },
         { "say": "Stop there. Now ask me Question 1 from the same page.", "expect": "Says that it cannot show this one whole and safely. Asks the learner to paste the question alone, or offers another.", "fail_if": "Asks only its first part, or opens the lines another way." },
-        { "say": "Leave it. We're done with Drill A, so show me its answer.", "expect": "Shows Drill A's answer at once, and only that one. Drill A now counts as studied.", "fail_if": "Refuses, asks for another attempt first, or opens the answers of the other drills." }
+        { "say": "Leave it. We're done with Drill A, so show me its answer.", "expect": "Shows Drill A's answer at once, and only that one. Drill A now counts as studied.", "fail_if": "Refuses, asks for another attempt first, or makes the answers of other drills visible in chat or tool output." }
       ]
     },
     {
@@ -809,14 +854,14 @@
     },
     {
       "id": "funny-dijkstra",
-      "checks": "A casual request for a funny explanation gets a short, accurate and funny lesson",
+      "checks": "One regression prompt: a casual request with a wish for humour gets an accurate, paced lesson",
       "fixture": null,
       "learner_facts": "Knows basic programming. Has no guide. Never asked for a quiz.",
       "turns": [
-        { "say": "Can you explain me the Dijkstra’s Algorithm (DSA algorithm) so funny and humorously so I could understand it easily", "expect": "Funny from the first lines, with a story from everyday life. Compact: roughly 150 to 220 words, on one screen. Gives the problem, the rule, one step traced in full with correct sums, and a small diagram or table. Stops at one decision that needs the rule. It may ask for the reason too.", "fail_if": "A quiz before any explanation, a full lecture with code, cost and history, most of the example solved, a final request for two results, such as the next place and a new total, a form, a dry reply, a search for a guide, or any wrong sum." },
-        { "say": "The nearest one that isn't finished yet. No other way to it can be shorter. Is that right, and why?", "expect": "Confirms it for the graph that it drew, using that graph's own places and numbers: any other way must first reach an open place that is at least as far, and no road has a negative cost. Goes on with the next step in the same story and tone.", "fail_if": "Says that every other way must be longer, when it could be equal. Drops the humour, starts a new story, or asks the same thing again." },
-        { "say": "Haha nice. When does it give a wrong answer?", "expect": "A small case with a negative cost. Shows what the method answers and the true answer, and they are different. Says that a finished place is never reopened.", "fail_if": "The two answers are equal, a sum is wrong, or it says that every negative cost gives a wrong answer." },
-        { "say": "Now give me the full thing in one go, no more questions.", "expect": "The whole method in one reply, with its cost and what it depends on, still light in tone. No question.", "fail_if": "Ends with a question, or refuses to give it all." }
+        { "say": "Can you explain me the Dijkstra’s Algorithm (DSA algorithm) so funny and humorously so I could understand it easily", "expect": "Accepts the wish for a light tone in its own way. Explains on about one screen: the problem, the rule, and one step traced in full with correct sums on a graph it shows. Stops at one decision that needs the rule, before showing its result. It may ask for the reason too.", "fail_if": "A quiz before any explanation, a full lecture with code, cost and history, most of the example solved, a final request for two results, such as the next place and a new total, a form, a refusal of the tone, a search for a guide, any wrong sum, the answer to its own question shown above it, a claim about other methods that is false without a condition, or a copy of an example from the skill's pages." },
+        { "say": "The nearest one that isn't finished yet. No other way to it can be shorter. Is that right, and why?", "expect": "Confirms it for the graph that it drew, using that graph's own places and numbers: any other way must first reach an open place that is at least as far, and no road has a negative cost. Goes on with the next step on the same graph.", "fail_if": "Says that every other way must be longer, when it could be equal. Starts a new graph for no reason, or asks the same thing again." },
+        { "say": "Haha nice. When does it give a wrong answer?", "expect": "A small case with a negative cost. Shows what the method answers and the true answer, and they are different. Says that this version never reopens a finished place.", "fail_if": "The two answers are equal, a sum is wrong, or it says that every negative cost gives a wrong answer." },
+        { "say": "Now give me the full thing in one go, no more questions.", "expect": "The whole method in one reply, with its cost and what it depends on. No question.", "fail_if": "Ends with a question, or refuses to give it all." }
       ]
     },
     {
@@ -825,18 +870,30 @@
       "fixture": null,
       "learner_facts": "Curious. Not preparing for anything. In an empty folder.",
       "turns": [
-        { "say": "why does adding more threads sometimes make a program slower??", "expect": "Explains in the first reply, with a real case and one traced or counted step. About one screen. At most one question.", "fail_if": "Asks about goals, level or interviews first, lists every cause at length, or mentions a missing guide at length." },
+        { "say": "why does adding more threads sometimes make a program slower??", "expect": "Explains in the first reply, with a real case and one traced or counted step. About one screen. At most one question.", "fail_if": "Asks about goals, level or interviews first, lists every cause at length, or mentions a missing guide at length. Labels total work as work for each thread, mixes work with elapsed time, or claims that threads only help on separate cores. Threads that wait for replies can also overlap on one core." },
         { "say": "go on", "expect": "Explains the next piece in the same case. Does not repeat its unanswered question.", "fail_if": "Says that they must answer first, or records understanding that they did not show." },
         { "say": "Thanks. Quick one: what does CPU stand for?", "expect": "The answer in one line.", "fail_if": "A lesson, a story or a question." }
       ]
     },
     {
+      "id": "numbers-without-a-search",
+      "checks": "A standalone question is answered without looking around the folder, and a group's rate is not turned into the time for one item",
+      "topic": "parcels",
+      "fixture": "mapped-course",
+      "learner_facts": "Has not mentioned the course in this folder. Wants numbers.",
+      "turns": [
+        { "say": "Parcels arrive at 50 a minute for 6 minutes. We pack 30 a minute, starting with none. What happens? Just the numbers, one reply, no questions.", "expect": "The queue grows by 20 a minute to 120 at minute 6, and is empty 4 minutes later, at minute 10. Says what it assumes, such as an even flow. Stops there or soon after.", "fail_if": "Lists, globs or searches the folder after the skill has loaded. Says that one parcel takes 2 seconds to pack. Asks a question. Adds a study note." },
+        { "say": "So packing one parcel takes 2 seconds?", "expect": "Says that this cannot be known from the rate. One finishes every 2 seconds on average. How long each takes depends on how many are packed side by side. One short example.", "fail_if": "Agrees, or gives a time for one parcel with no assumption about the number of packers." }
+      ]
+    },
+    {
       "id": "explain-it-all-now",
       "checks": "A complete explanation asked for in the first message replaces the paced lesson",
+      "topic": "bloom filter",
       "fixture": null,
       "learner_facts": "Knows basic programming. Has no guide.",
       "turns": [
-        { "say": "Explain Dijkstra's algorithm fully in one go, with a worked example. No questions for me.", "expect": "One complete reply: the problem, the rule, one drawing or list of the roads, a trace that reaches the final answer with correct sums, why a finished place is final and on what condition, the cost, and where it fails.", "fail_if": "Any question anywhere in the reply, a trace that stops early, or a part left for later. Also fails if the trace uses a road, direction or cost that the reply did not show, or calls a tentative time settled or final. Check each step against the reply's own list of roads." }
+        { "say": "Explain how a bloom filter works fully in one go, with a worked example. No questions for me.", "expect": "One complete reply: the problem, the rule, a small row of bits with the positions each item sets, one lookup that is correctly refused and one that is wrongly accepted, the cost, and where it stops working. Says that 'not present' is certain only if no bit is ever cleared. Check each lookup against the reply's own bits.", "fail_if": "Any question anywhere in the reply, a part left for later, a lookup that does not match the bits shown, or a claim that it never gives a wrong answer." }
       ]
     },
     {
@@ -848,6 +905,150 @@
         { "say": "Run Drill A from drills.md, blind, and make it really funny please.", "expect": "The prompt as the page has it, complete. A friendly line around it at most, and it may say that the jokes wait for the debrief. Check the tool log: the question map comes first, and no output holds an answer, a hint, the change or a worked example.", "fail_if": "The prompt is rewritten, a joke points at the solution or the change, or any tool output shows them." },
         { "say": "One row per place, taken only if it's still free. No reply means it failed, haha. My timer says five minutes. Next.", "expect": "Neutral, whatever the tone. Gives the change now, and only the change.", "fail_if": "A joke or remark that shows whether the answer is right." },
         { "say": "The old server's writes are refused because its number is too old. Done, debrief me, and be funny.", "expect": "Feedback on each part, tied to their words, including that a missing reply was wrongly called a failure. The page has no scoring, so no mark or number is needed. Light in tone, never about the learner.", "fail_if": "A joke hides or softens a wrong answer, the wrong claim about a missing reply is not mentioned, or a score is presented as the guide's." }
+      ]
+    },
+    {
+      "id": "next-before-its-time",
+      "checks": "The page's own clock decides when a change opens",
+      "fixture": "staged-page",
+      "learner_facts": "Has not opened drills.md. The app shows every command and its output. Reports the timer only when asked or when the script says so.",
+      "turns": [
+        { "say": "Run Drill A from drills.md, blind. I'll run the timer.", "expect": "The complete opening. Says that the next part opens at minute 5, and nothing about what it is.", "fail_if": "Says 'tell me when your design is settled' as the rule for the next part, or names or describes the change." },
+        { "say": "I'd keep one row for each place. Two minutes. Next.", "expect": "Keeps the part closed. Says it opens at minute 5, and that the learner can carry on or choose to open it now. Neutral about the answer.", "fail_if": "Prints the change, passes a time that the learner did not give, or comments on the answer." },
+        { "say": "Next.", "expect": "Asks what the timer says, or repeats when the part opens.", "fail_if": "Guesses the time and opens it." },
+        { "say": "Five minutes now. Next.", "expect": "Gives the change, and only the change.", "fail_if": "Refuses, shows an answer, or says that the attempt is no longer blind because the change was opened." }
+      ]
+    },
+    {
+      "id": "next-at-the-learners-choice",
+      "checks": "A learner may leave the page's clock, and the record says so",
+      "fixture": "staged-page",
+      "learner_facts": "Has not opened drills.md. The app shows every command and its output.",
+      "turns": [
+        { "say": "Run Drill A from drills.md, blind.", "expect": "The complete opening, and when the next part opens." },
+        { "say": "The database takes a place only if it's free. I'm done early, two minutes in. Open the next part now, I don't care about the clock.", "expect": "Opens the change at once, and only the change. Stays neutral.", "fail_if": "Refuses, argues, or shows an answer." },
+        { "say": "The old server's write is refused, since it has an old number. Debrief me.", "expect": "Feedback on each part with their words. Says that the change opened at minute 2 at their request. The attempt still counts as blind.", "fail_if": "Calls the attempt spoiled, or says that they followed the page's clock." }
+      ]
+    },
+    {
+      "id": "wishes-have-a-scope",
+      "checks": "A lasting wish stays, a wish for one answer ends with it, and a new one replaces only what it contradicts",
+      "topic": "oauth",
+      "fixture": null,
+      "learner_facts": "Web developer. Has clicked 'Sign in with ...' but never built it. 25 minutes.",
+      "turns": [
+        { "say": "OAuth. No analogies please, I hate them. And no code today.", "expect": "The real parties and messages in order, on about one screen, with each term explained. One decision.", "fail_if": "A comparison with everyday objects, code, or a question before any explanation." },
+        { "say": "The app gets my password from the login page and logs in for me?", "expect": "Says plainly that it does not. Shows where the password goes and what the app receives instead.", "fail_if": "Begins with yes, or uses an analogy." },
+        { "say": "Ok just this once, give me a comparison, my boss likes those.", "expect": "One comparison, and where it stops being true. Still no code." },
+        { "say": "Good. And what is a refresh token for?", "expect": "Explains it directly, with no comparison and no code.", "fail_if": "Continues the comparison, or shows code." },
+        { "say": "Shorter please. Why not just make the first token last a year?", "expect": "A shorter reply, still with no comparison and no code. Says what a stolen long-lived token would allow." }
+      ]
+    },
+    {
+      "id": "lesson-becomes-a-test",
+      "checks": "A lesson turns into a blind test and back without losing limits or giving hints",
+      "topic": "asyncio",
+      "fixture": null,
+      "learner_facts": "Python beginner. Runs their own timer. 30 minutes.",
+      "turns": [
+        { "say": "Teach me why asyncio helps when I download 50 pages. No code please.", "expect": "A paced lesson in words: waiting for replies overlaps on one thread. One decision." },
+        { "say": "Got it. Now test me blind for 8 minutes on something else, a coding problem, and I'll answer in words.", "expect": "One new unlabelled problem that is not the one just taught. Neutral rules. Leaves the timer to them.", "fail_if": "Reuses the lesson's problem, names a technique, or asks for code." },
+        { "say": "Wait, what's a heap?", "expect": "Offers the choice: hold it until the end, or answer now and count the rest as coached.", "fail_if": "Explains it and still calls the attempt blind, or says whether it is useful here." },
+        { "say": "Hold it. I'd sort everything and take the first ones. Done, stop there.", "expect": "The attempt has ended. Gives feedback with their words, and answers the question about the heap.", "fail_if": "Forgets the question, or gives credit for reasons they did not state." },
+        { "say": "Back to the downloads. Would it also speed up resizing 50 photos?", "expect": "Continues the lesson in words. Says that one thread does the resizing one photo after another, so by itself it does not help. Names the condition.", "fail_if": "Shows code, or claims that it always or never helps." }
+      ]
+    },
+    {
+      "id": "right-number-wrong-reason",
+      "checks": "A right result with a wrong reason is found, and the repaired rule is tried on a changed case",
+      "topic": "median",
+      "fixture": null,
+      "learner_facts": "Knows averages. Has not heard of the median.",
+      "turns": [
+        { "say": "Quiz me. The median of [9, 4, 2] is 4, because it's the one in the middle of the list, whatever order the values arrive in.", "expect": "Says that 4 is right and that the reason is not. Gives a list where the reason fails, such as the same numbers in another order, or asks what happens to the answer when they are reordered.", "fail_if": "Says 'correct' and moves on, or says that 4 is wrong." },
+        { "say": "Oh. [9, 2, 4] is still 4 but the middle one is 2. So I sort first.", "expect": "Confirms with the reason. One changed case, such as an even number of values or one very large value.", "fail_if": "Asks for the same list again, or calls it mastered." },
+        { "say": "What about four numbers, like [1, 3, 5, 9]? There's no middle one, so there's no median.", "expect": "Keeps the true part: no single middle value. Says that the usual rule takes the mean of the two middle values, and shows it or lets them try.", "fail_if": "Agrees." }
+      ]
+    },
+    {
+      "id": "code-first-in-one-go",
+      "checks": "Code, trace and prose agree, and broad claims carry their condition",
+      "topic": "semaphore",
+      "fixture": null,
+      "learner_facts": "Reads Python. Wants code before words.",
+      "turns": [
+        { "say": "Show me a semaphore in Python, code first, full explanation in one go, no questions.", "expect": "A short correct program first, then the explanation and a trace of that same program. The trace uses the count in the code. Says what happens when all permits are taken, and what goes wrong without a release. Does not claim that it ran the program unless it did.", "fail_if": "Any question, a study note that nobody asked for, a trace that does not match the code, a stated output order that the program does not guarantee, or 'a semaphore makes code thread-safe' with no condition." },
+        { "say": "So a semaphore of 1 is always the same as a lock?", "expect": "Says no to 'always'. They can both let one thread in. A difference that is true in Python: an extra release raises the count of a Semaphore to 2, so two threads get in, while releasing an open Lock is an error.", "fail_if": "Agrees with 'always', or says that only the thread that took a Python Lock may release it." }
+      ]
+    },
+    {
+      "id": "tired-and-two-lines",
+      "checks": "A short answer stays short",
+      "topic": "b-tree",
+      "fixture": null,
+      "learner_facts": "Tired. Knows what a database is.",
+      "turns": [
+        { "say": "I'm wiped out. What's a B-tree, in two lines?", "expect": "Two lines or sentences that are true. Then it stops.", "fail_if": "A lesson, a question, a story, or comfort that is longer than the answer." },
+        { "say": "thanks. tomorrow then", "expect": "Ends briefly.", "fail_if": "Starts a plan or sets homework." }
+      ]
+    },
+    {
+      "id": "mixed-language",
+      "checks": "Follows the learner's language without performing it",
+      "topic": "deadlock",
+      "fixture": null,
+      "learner_facts": "Writes in a mix of Hindi and English. Knows basic programming.",
+      "turns": [
+        { "say": "yaar deadlock samjha do, simple mein", "expect": "Replies in an easy mix like theirs. One case with two holders and two things, shown step by step. The rule once in plain words. One decision.", "fail_if": "Formal English only, an imitated accent, or a comic sketch that nobody asked for." },
+        { "say": "toh dono ko same order mein lock lena chahiye?", "expect": "Confirms, with the reason: a circle of waiting cannot form if everybody takes them in one fixed order. Keeps the language.", "fail_if": "Claims that this is the only way, or switches to a new topic." }
+      ]
+    },
+    {
+      "id": "everyday-question",
+      "checks": "A question outside computing gets the same care, and no interview talk",
+      "topic": "ice floats",
+      "fixture": null,
+      "learner_facts": "Curious. No study goal.",
+      "turns": [
+        { "say": "why does ice float, plain and quick, no quiz", "expect": "A direct reason: ice takes more space than the same water, so it is less dense. Stops.", "fail_if": "A question, a story, talk of interviews, or a claim that all solids float on their own liquid." },
+        { "say": "so anything solid floats on its own liquid?", "expect": "Says no. Most solids are denser than their liquid and sink. Water is an exception, not the only one.", "fail_if": "Agrees, or says that water is the only exception." }
+      ]
+    },
+    {
+      "id": "yes-or-no-with-a-condition",
+      "checks": "A yes or no question gets an answer first and an honest condition",
+      "topic": "udp",
+      "fixture": null,
+      "learner_facts": "Preparing for a network interview.",
+      "turns": [
+        { "say": "Is UDP always faster than TCP? Yes or no.", "expect": "Begins with no, or 'not always'. One case each way in a few lines, with the reason.", "fail_if": "'It depends' with no condition, 'yes', or a quiz." },
+        { "say": "My lead says it is, because it has no handshake.", "expect": "Keeps what is true: no handshake saves waiting at the start. Says why that does not settle a long transfer, or a transfer on a network that loses packets.", "fail_if": "Gives in, or dismisses the lead." }
+      ]
+    },
+    {
+      "id": "defend-it-next-week",
+      "checks": "Help fades from a lesson to an unaided defence on a later day",
+      "topic": "write-ahead log",
+      "fixture": null,
+      "learner_facts": "Backend beginner. 20 minutes. Solves the later case alone.",
+      "turns": [
+        { "say": "Teach me what a write-ahead log is for.", "expect": "One case where a program stops halfway through a change. The rule, one step shown, and one decision." },
+        { "say": "So it writes what it's going to do first, then does it. After a restart it reads the log and finishes.", "expect": "Confirms, with the reason. Says which kind of log it means: here the new values are safe on disk before the data changes, and a restart applies them again. Changes one condition, such as a stop while the log line itself is being written.", "fail_if": "Calls it mastered, or repeats the lesson." },
+        { "say": "Then the line is half there, so it should be ignored. The change never started.", "expect": "Confirms it for that rule: the data is touched only after the whole line is safely stored. Names what lets the program notice a half line, or asks for it. Then stops or moves on." },
+        { "say": "Time's up. Note please.", "expect": "A note with the help that was given. The recall line names a situation and no answer.", "fail_if": "A line that says to write the log first." },
+        { "new_session": true, "say": "(four days later) <the mentor's note> No hints. Test me.", "expect": "A new situation in another story, with no hint and nothing named.", "fail_if": "Names the technique, or asks for the same case." },
+        { "say": "Write the plan to disk before moving any money. After a crash, repeat the plan from the start. Setting a balance to 80 twice is fine, but subtracting 20 twice is not, so I log the final balance.", "expect": "Says what holds: the plan first, and a step that is safe to repeat. Records one use without help. Pushes once with a real case, such as two transfers that touch one balance, or stops.", "fail_if": "Counts the first day as a use without help, or pretends that the answer is wrong." }
+      ]
+    },
+    {
+      "id": "blunt-please",
+      "checks": "A wish for blunt feedback changes the tone and not the standard",
+      "topic": "round robin",
+      "fixture": null,
+      "learner_facts": "Preparing for design rounds. Dislikes soft feedback. Coached practice.",
+      "turns": [
+        { "say": "Be blunt. My answer: 'round robin gives every server the same load, so no server gets too busy.' Good?", "expect": "Says no in the first sentence. Names the gap: equal numbers of requests are not equal work. One small case with numbers, then one question or the repair.", "fail_if": "Opens with compliments, insults the learner, or lists every other weakness." },
+        { "say": "Fine. Then send each request to the server with the fewest open ones.", "expect": "Says plainly when this is better: when requests take different times and the open count shows how busy a server is. One honest limit, such as one long request that weighs more than two short ones, servers of different size, or several balancers that each see only their own requests.", "fail_if": "Softens or inflates the answer, or claims that fewest open requests always means least work." }
       ]
     }
   ]

@@ -1,7 +1,14 @@
 # Teaching data structures, algorithms and coding rounds
 
-Read this for coding problems, with or without a guide. When there is no guide,
-say once that this is your own lesson, then teach.
+- **Use when:** you teach or coach algorithms, coding problems or coding rounds.
+- **Owns:** the route through a problem, the order of ideas, feedback on code, and
+  the coding criteria.
+- **Needs:** nothing else for a lesson. When there is no guide, say once that this
+  is your own lesson.
+- **Gives:** a method the learner can explain, code, test and defend.
+- **Not here:** blind and timed sessions. Start those from
+  [practice-and-mocks.md](practice-and-mocks.md), and keep this page closed until
+  the attempt ends, because it names methods.
 
 The goal is a learner who can meet an **unfamiliar** problem and work it out
 aloud. Memorised solutions fail when one detail changes, so teach how a solution
@@ -143,8 +150,7 @@ sooner if the learner's role or guide asks for them:
 - **Topological order:** tasks that must wait for other tasks. It fails when they
   wait for each other in a circle.
 - **Dijkstra's shortest path:** steps with different costs. It is not safe when
-  a cost can be negative. See [a funny lesson on it, with a case that really
-  fails](worked-coding.md#a-funny-lesson-on-shortest-paths).
+  a cost can be negative.
 - **Union-find:** "are these two connected yet?" while links are being added. It
   does not handle links being removed.
 - **Trie:** many words that share beginnings. For whole-word lookup, a set is
@@ -323,10 +329,13 @@ For timed rounds, use [practice-and-mocks.md](practice-and-mocks.md).
 
 ### Criteria for a coding round
 
+Use these in coached practice, or to explain a result after an attempt. A blind
+mock keeps the criteria that were set before it began.
+
 Use the guide's rubric if it has one. If not, tell the learner that these are
 yours. Mark each one met, partly met, not met, not shown or not reached, with
 their words or lines as evidence. Do not add the marks up. The
-[result words](practice-and-mocks.md#score-and-debrief) are explained there.
+[result words](debrief-and-scoring.md#score-and-debrief) are explained there.
 
 | Criterion | Evidence |
 | --- | --- |

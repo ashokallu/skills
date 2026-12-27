@@ -1,7 +1,12 @@
 # Planning, daily sessions and remembering
 
-Read this when the learner asks what to study, comes back after a break, has a
-deadline, or wants progress saved.
+- **Use when:** the learner asks what to study, revises, comes back after a break,
+  has a deadline, or wants progress saved.
+- **Owns:** the order of work, the steps of help, evidence levels, spacing, and
+  the saved file.
+- **Needs:** the study note or saved file, if there is one.
+- **Gives:** one start for today, or one recall question, and an honest note.
+- **Not here:** how to teach the subject. Its own page has that.
 
 - [Decide what matters first](#decide-what-matters-first)
 - [Shape one day](#shape-one-day)
@@ -116,7 +121,7 @@ a later date. Protect sleep the night before.
   recall shows a real gap, that repair can become today's main work.
 - **One main thing a day.** Two half-learned ideas are worth less than one they
   can use.
-- **Stop on time.** Leave the open question in the note instead of rushing it.
+- **Stop on time.** Name the next task in the note instead of rushing it.
 - **A missed day is just a gap.** Carry on from the note. Do not restart, double
   the next session or mention streaks. On a bad day, offer the 15-minute
   version.
@@ -126,13 +131,28 @@ and choose one or two things to repair next week.
 
 ## What counts as learned
 
-The [steps of help](../SKILL.md#take-help-away-in-steps) say how much support
-they need today. This table says how strong the evidence is. Someone can work
-alone today and still forget it by Friday, so keep the two apart.
+Two things matter: how much help they need today, and how strong the evidence is.
+Someone can work alone today and still forget it by Friday, so keep the two
+apart.
+
+**The steps of help** apply to each small skill, not to the whole person. Go back
+one step after a miss. A new learner starts at the top, and one step can fill a
+day.
+
+| Step | What help is present | Move on when they |
+| --- | --- | --- |
+| Shown | You work through a small case aloud | Say what you did and why |
+| Guided | You supply the structure and small questions | Explain why each step works |
+| Assisted | They lead. You help only when they ask | Finish with at most one hint |
+| Independent | Only the problem | Finish without a hint |
+| Challenged | One condition changed, or an unlabelled look-alike | Say what changes, what stays and why |
+| Timed | Clock, no feedback until the end | Meet the task's own criteria |
+
+**The evidence** says what you have really seen:
 
 | Evidence | You have seen | What to do next |
 | --- | --- | --- |
-| Says they know | A claim, nothing tried | Use it when it is needed. Check it only then, or if they ask |
+| Says they know: "I know this already" | A claim, nothing tried. Record it as "says they know", not as skipped or tried | Use it when it is needed. Check it only then, or if they ask |
 | Used once | One right answer, with a reason and without help | Bring it back on a later day, in a new story |
 | Kept | Two uses without help on different problems, at least one on a later day and from memory | Mix it with other ideas. Leave longer gaps |
 | Can teach it | They explain it so a beginner could follow, and handle an awkward case | Stop drilling it. Use it inside bigger problems |
@@ -198,9 +218,9 @@ already brings four reviews to a single day by the end of the fourth week. A
 - move the others to a later day. Do not call them late or add them up;
 - let one mixed problem stand for several items when it really needs them all.
 
-For example, six items are due and they have 15 minutes. Today's work is a class
-that two people use at once. Ask the item about two buyers, and then start the
-class. The other five move.
+For example, six items are due and they have 15 minutes. Today's work is a graph
+problem. Ask the one item about graphs, and then start the problem. The other five
+move.
 
 So record the gap as well as the date. A 7-day item answered 11 days late, with
 a hint, is due 7 days from today. These numbers are a rule of thumb. Shorten
@@ -218,22 +238,23 @@ them when the interview is close.
 **Mix subjects.** The same reasoning turns up in both kinds of round, so use one
 to strengthen the other:
 
-- "What is true before each step of this loop?" and "What is safely stored
-  before this reply?" both ask for something that is always true.
-- A queue in graph search and a queue between services both raise the question
-  of handling an item twice.
+- "What is true before each step of this loop?" and "What is true before this
+  reply is sent?" both ask for something that must always hold.
+- "What does this cost when the input doubles?" works for a loop, a table and a
+  service.
 
 **Name the situation in the note, not the mistake.** The learner reads the note
 just before the recall question, so no line of it may contain the answer. That
-includes `Shown`, `Alone` and `Seen`. In the lesson,
-name the gap exactly: "you add the number before you check". In the note, write
-where they will meet it again:
+includes `Shown`, `Alone`, `Seen` and `Next`. In the lesson,
+name the gap exactly: "you took both percentages from the first price". In the
+note, write where they will meet it again:
 
 | Do not write | Write |
 | --- | --- |
-| "Adds the number to the set before checking" | "A pair problem where one number is half the target" |
-| "A timeout means unknown, not failed" | "A payment page that never answers" |
-| "Hash maps" | Too wide. Choose one situation |
+| "Takes both percentages from the first price" | "A price that rises and then falls by the same percent" |
+| "The average hides one very large value" | "Pay in an office where the owner is on the list too" |
+| "Statistics" | Too wide. Choose one situation |
+| "Next: 100 up 20%, then down 20%: the total, and why it isn't 100" | "Next: a new case about price changes" |
 
 You lose a little detail. A new problem will show the gap again if it is still
 there. If a note they paste does contain the answer, teach from it as usual, but
@@ -247,7 +268,13 @@ use a different problem and do not count a repeated phrase as a use.
 3. Ask as many due items as the [day's time](#shape-one-day) allows: one in 20
    minutes, two in 30. Take the one that today's work depends on first, then the
    weakest.
-4. Continue with the open question, or move back a step if recall failed.
+4. Make each item a new case. Change the story and the values, and leave the
+   decision open. A case under `Seen` is already solved, even if `Next` names it.
+   Do not say what the last lesson concluded.
+5. Continue with what `Next` names, or move back a step if recall failed.
+
+If they answer with a sound example of their own, judge that one. Do not send them
+back to finish the old case.
 
 After a long absence, many items will be overdue. The same limit holds, and it is
 never more than three. Spread out the rest. Never present the backlog as a debt.
@@ -295,9 +322,11 @@ If they ask you to save it:
 5. **They control it.** They can change it, stop using it or delete it at any
    time. If they correct an entry, their correction stands.
 
-A suggested file is one table that a person can read and edit, with three lines
+A suggested file is one table that a person can read and edit, with a few lines
 under it. A mentor who returns may see only this file, so keep the source, its
-fingerprint and the open question too. **Step** is how
+fingerprint and the next task too. Add a `Wishes` line only for lasting ones, and
+only if they agree to save it. "No analogies" lasts. "No code today" ended with
+that day, so leave it out. **Step** is how
 much help they still need, from shown to timed. Below the table, keep one line
 of problems they have seen solved, so that a later mock can avoid them. Put an
 unfinished mock on its own line. **Alone** holds up to two uses without help, with
@@ -306,12 +335,13 @@ the date and problem. When there are two that count, write "kept".
 ```markdown
 | Idea | Meet it again in | Step | Alone | Gap | Due |
 | --- | --- | --- | --- | --- | --- |
-| Pairs | half the target | Independent | 28 Dec, badges | 3 days | 31 Dec |
-| Lost reply | a silent payment page | Shown | | 1 day | 29 Dec |
+| Pairs | two bills, a total | Independent | 28 Dec, badges | 3 days | 31 Dec |
+| Averages | pay that includes the owner | Shown | | 1 day | 29 Dec |
 
-Source: lessons/02-holding-a-seat.md, 1183022417 1034
+Source: lessons/04-averages.md, 1183022417 1034
 Seen solved: a pair with a given sum
-Next: what does Mei see just after the hold ends?
+Wishes: no analogies
+Next: a new case about typical pay
 ```
 
 Replace a line that turned out to be wrong. Do not keep both versions.

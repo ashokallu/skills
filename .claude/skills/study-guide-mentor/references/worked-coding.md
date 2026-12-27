@@ -1,9 +1,15 @@
 # Worked coding conversations
 
-Read only the section that fits the moment.
-These are invented examples of tone, pacing and judgment. You may reuse a case
-with its inputs and sums unchanged. Do not replay the conversation as a script.
-The notes after each one say what the mentor decided and why.
+- **Use when:** you are unsure how to pace or check a coding lesson. Read only the
+  section that fits.
+- **Owns:** examples of judgment, with checked numbers and code. It adds no rules.
+- **Needs:** nothing.
+- **Gives:** an idea of what to decide next, for your own lesson.
+- **Not here:** text to repeat. Teach in your own voice, with your own example.
+
+Keep this page closed before and during a blind attempt. All people and
+conversations here are invented. The notes after each one say what the mentor
+decided and why.
 
 - [A first coding lesson, over three short
   days](#a-first-coding-lesson-over-three-short-days)
@@ -11,7 +17,7 @@ The notes after each one say what the mentor decided and why.
 - [A week when the evidence keeps
   changing](#a-week-when-the-evidence-keeps-changing)
 - [Short feedback on code](#short-feedback-on-code)
-- [A funny lesson on shortest paths](#a-funny-lesson-on-shortest-paths)
+- [Shortest paths, and a case that fails](#shortest-paths-and-a-case-that-fails)
 
 ## A first coding lesson, over three short days
 
@@ -71,12 +77,11 @@ The notes after each one say what the mentor decided and why.
 > Study note, 26 Dec 2026
 > Goal:    coding interviews, starting from zero
 > Source:  mentor's own lesson
-> Shown:   checks every pair by hand (guided)
->          finds a pair the faster way, by hand (guided, two rows shown)
+> Shown:   two amounts that make a total, by hand, two ways (guided)
 > Alone:   nothing yet
 > Recall:  the work when a list gets longer, gap 1 day, due 27 Dec
 > Seen:    two amounts that add up to a target
-> Next:    one new list by hand, then the Python
+> Next:    a new list by hand, then in Python
 > ```
 
 ### Day 2: assisted, after a missed day
@@ -130,11 +135,11 @@ The notes after each one say what the mentor decided and why.
 > Study note, 28 Dec 2026
 > Goal:    coding interviews, starting from zero
 > Source:  mentor's own lesson
-> Shown:   finds a pair the faster way, in Python (with one breaking input)
-> Alone:   the same by hand, with each step explained (28 Dec, total 45)
+> Shown:   two amounts that make a total, in Python (with one hint)
+> Alone:   two amounts that make a total, by hand (28 Dec)
 > Recall:  the work when a list gets longer, gap 1 day, due 29 Dec
 > Seen:    two amounts that add up to a target
-> Next:    a pair problem with another rule
+> Next:    a new problem about two amounts
 > ```
 
 ### Day 3: independent
@@ -161,19 +166,20 @@ The notes after each one say what the mentor decided and why.
 > **Learner:** At 20 I look for −10. I miss it. I need to check `amount + 30`
 > too.
 >
-> **Mentor:** Right. A sum doesn't care which came first. A difference does.
+> **Mentor:** Right. The larger amount can come first or second, and both count.
+> One check looks back for only one of those two orders.
 >
 > ```text
 > Study note, 29 Dec 2026
 > Goal:    coding interviews, starting from zero
 > Source:  mentor's own lesson
-> Shown:   pair with a difference (with one hint: a breaking input)
-> Alone:   finds a pair the faster way, by hand (28 Dec, total 45)
->          how the work grows, with the reason (29 Dec, 1,000 to 2,000)
-> Recall:  how the work grows, gap 3 days, due 1 Jan
+> Shown:   two amounts a fixed distance apart (with one hint)
+> Alone:   two amounts that make a total, by hand (28 Dec)
+>          the work when a list gets longer (29 Dec)
+> Recall:  the work when a list gets longer, gap 3 days, due 1 Jan
 >          a pair problem with a new story, gap 1 day, due 30 Dec
 > Seen:    pairs with a sum; pairs with a difference
-> Next:    does a sorted list make this easier?
+> Next:    a new problem on a list that is already sorted
 > ```
 
 **What the mentor decided.** Help went away in steps: rows shown, then code with
@@ -442,7 +448,7 @@ The combined problem showed a gap that separate questions had not.
 
 ## Short feedback on code
 
-*Informativeness, and as little slop as possible.* The learner has ten minutes
+The learner has ten minutes
 and pastes code that merges overlapping meetings:
 
 ```python
@@ -484,7 +490,11 @@ real.
 more than six comments. When the learner asked for everything, they got it, with
 the headline first.
 
-## A funny lesson on shortest paths
+## Shortest paths, and a case that fails
+
+This learner asked for humour, and this mentor answered in its own way. Another
+mentor would sound different, and nothing here needs a story. The useful parts are
+the checked sums and a counterexample that really fails.
 
 > **Learner:** Explain me Dijkstra's algorithm, but funny, so I actually get it.
 >
@@ -557,11 +567,10 @@ the headline first.
 > **Mentor:** Right, a tie. The answer is correct, but by luck. With negative costs,
 > use a method that doesn't lock early, such as **Bellman-Ford**.
 
-**What the mentor decided.** Each joke explains a number, and the rule and its
-condition are also said plainly. The first reply showed one full step in
-about 200 words, and left the other steps, code and cost for later. Its question
-is one decision with its reason. The failing case was worked out both
-ways.
+**What the mentor decided.** The rule and its condition are said plainly, beside
+the story. The first reply showed one full step, and left the other steps, code
+and cost for later. Its question is one decision with its reason. The failing case
+was worked out both ways, with the method's answer and the true one.
 
 **Two limits, for when they ask.** Some programs reopen a locked place. They can
 get this small case right, but they lose Dijkstra's promise about speed. And if

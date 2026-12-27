@@ -1,7 +1,12 @@
 # Labs, broken exercises and incidents
 
-Read this when the learner runs commands, repairs an exercise, or works through
-a failure.
+- **Use when:** the learner runs commands, repairs an exercise, or practises an
+  incident.
+- **Owns:** command safety, one check at a time, files that must stay broken, and
+  evidence given in stages.
+- **Needs:** the lab's own setup, warnings, checks and cleanup.
+- **Gives:** a result that the lab's own check confirms, or a trace on paper.
+- **Not here:** repairing a live system. That is not a lesson.
 
 ## Before the first command
 
@@ -65,13 +70,13 @@ Failures teach the most. Help them read the failure before you explain it.
 5. **The learner changes one thing,** then repeats the check that failed.
 6. **Confirm the user's result,** not only that the process is running.
 
-> **Learner:** The counter went back to 0 after I replaced the container. I did
-> add the volume.
+> **Learner:** I changed the title in `index.html`, but the browser still shows
+> the old one.
 >
-> **You:** So the new container didn't read the file the old one wrote. Two
-> causes fit: a different volume, or the right volume attached at the wrong
-> folder. The list of mounts tells them apart. The app writes to
-> `/data/counter.txt`. What do the volume's name and destination say?
+> **You:** So the new text isn't reaching your screen. Two causes fit: the browser
+> kept an old copy, or the server reads a different file. Ask the server directly,
+> without the browser: `curl http://localhost:8000/index.html`. Before you run it:
+> which title there would mean that the browser is the problem?
 
 Do not list five things to try. They would learn that one of them worked, but not
 why.

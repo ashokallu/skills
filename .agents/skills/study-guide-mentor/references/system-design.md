@@ -1,8 +1,15 @@
 # Teaching system design and low-level design
 
-Read this for architecture, distributed systems, class design and design
-interviews. Use the learner's guide when it covers the topic. Otherwise teach
-from first principles and say that the lesson is yours.
+- **Use when:** you teach or coach architecture, distributed systems, class design
+  or design rounds.
+- **Owns:** the design route, numbers that change a decision, enforcing a rule,
+  and the design criteria.
+- **Needs:** nothing else for a lesson. Use the learner's guide when it covers the
+  topic. Otherwise say that the lesson is yours.
+- **Gives:** a design whose promise, path and weak point the learner can defend.
+- **Not here:** blind and timed sessions. Start those from
+  [practice-and-mocks.md](practice-and-mocks.md), and keep this page closed until
+  the attempt ends, because it shows repairs.
 
 **High-level design (HLD)** decides which parts exist, what each owns, and how a
 request moves between them. **Low-level design (LLD)** decides the exact rules
@@ -55,6 +62,12 @@ A **commit point** is the moment a change is safely stored, so a crash can no
 longer lose it.
 
 For a first design, steps 1, 4, 5 and 6 are enough. Add the rest later.
+
+**When the question is open,** such as "how else could we do this?", put two or
+three really different ways next to each other. For each one, say what it makes
+easy and what it costs. Then choose one, and say what would change the choice. Two
+names for the same idea are one way. In a first meeting with a topic, one way
+that works is enough.
 
 **If they don't know how to begin,** give them three moves that need no
 components: name the person and what they could lose, follow one ordinary request
@@ -299,8 +312,11 @@ and the next repair, without a number.
 
 ### Criteria for a design round
 
+Use these in coached practice, or to explain a result after an attempt. A blind
+mock keeps the criteria that were set before it began.
+
 Tell the learner that these are yours. Mark each one with their words as
-evidence, using the same [result words](practice-and-mocks.md#score-and-debrief)
+evidence, using the same [result words](debrief-and-scoring.md#score-and-debrief)
 as in every mock. Do not add the marks up. Several designs can meet them.
 
 | Criterion | High-level design | Class or low-level design |
