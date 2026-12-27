@@ -4,6 +4,8 @@
 #   awk -v show=29 -f question_map.awk page.md       the question that starts at 29
 #   awk -v show=opening -f question_map.awk page.md  a drill page's opening
 #   awk -v show=drill:18 -f question_map.awk page.md the opening under heading 18
+#   awk -v show=lesson:29 -f question_map.awk page.md
+#                                                    a lesson, then its first question
 #   awk -v show=later:24 -v elapsed=5 -f question_map.awk page.md
 #                                                    the change at line 24, when due
 #   awk -v show=answer:40 -v release=yes -f question_map.awk page.md
@@ -974,6 +976,8 @@ END {
         if (more == 2) title = "[the title at line " n " is a question too, and is not shown]\n"
         else if (title != "" && (more || (plain_name(line[n]) != "" && !is_asked(low[n])))) refuse("the title at line " n " may be the question, or may give the method away. Ask the learner to paste the task")
         part(n + 1, title, level(low[n]), 0)
+    } else if (show ~ /^lesson:[0-9]+$/) {
+        lesson(substr(show, 8) + 0)
     } else if (show ~ /^later:[0-9]+$/) {
         n = substr(show, 7) + 0
         if (n < 1 || n > NR || guard[n] == "answer" || (kind[n] !~ /later part$/ && !rest_of[n])) refuse("no later part starts at line " n)
@@ -996,6 +1000,74 @@ END {
         answer(n)
     } else if (show ~ /^[0-9]+$/ && show + 0 <= NR) question(show + 0, 0)
     else refuse("no question can be shown from line " show)
+}
+# A lesson that is being taught, down to its first question, and then that question.
+# The text is there to be read, so its code and headings are printed. Anything that may
+# hold an answer before the question makes it refuse. The part around the question,
+# from "own" on, gets the stricter rules.
+function lesson(n, i, b, head, first, own, named) {
+    if (n < 1 || n > NR || kind[n] !~ /^question( needs setup)?$/ || !end[n] || guard[n] != "" || stage[n]) refuse("no question of a lesson starts at line " n)
+    # A question in a fold: the lesson ends where that fold starts.
+    for (b = n; b > 1 && in_fold[b] && !(kind[b] ~ /^FOLD/ && in_fold[b] == 1); b--);
+    head = first = named = 0
+    for (i = 1; i <= NR; i++) {
+        if (!is_heading(low[i]) || kind[i] == "code") continue
+        if (new_drill(i)) refuse("this page holds a drill, not only a lesson")
+        if (i >= b) continue
+        if (!first) first = i
+        if (!named && i > first && (plain_name(line[i]) != "" || section_name(i) != "")) named = i
+        head = i
+    }
+    # "Question 1" over the question is its name. Any earlier one starts another task.
+    for (i = first; i && i < b; i++) if (is_heading(low[i]) && kind[i] != "code" && plain_name(line[i]) != "" && (i < head || i == first)) refuse("a task of its own starts at line " i)
+    # A smaller heading over the question does not end the section around it.
+    own = head
+    for (i = head - 1; i > first; i--) if (is_heading(low[i]) && kind[i] != "code" && level(low[i]) < level(low[own])) own = i
+    if (named && named < own) own = named
+    for (i = 1; i < b; i++) {
+        if (guard[i] != "" || stage[i] || kind[i] ~ /^(ANSWER|FOLD|fold ends)|(later|linked) part/) refuse("a closed part starts before the question, at line " i)
+        if (kind[i] ~ /^question/) refuse("an earlier question starts at line " i)
+        if (kind[i] != "hidden" && names_answer(low[i], i > own)) refuse("line " i " may show an answer")
+        if (kind[i] == "code" && (answer_starts(low[i]) || answer_inside(low[i]))) refuse("the code at line " i " may show an answer")
+        if (kind[i] != "code" && low[i] ~ /\]\([^)]*$/) refuse("a link at line " i " does not end there")
+        # "Why? Because ..." is normal in a lesson. Beside the question it may be the answer.
+        if (i > own && (kind[i] ~ /^(UNSAFE|TABLE|image|link)$/ || (kind[i] != "code" && has_link(low[i])))) refuse("line " i " beside the question may show its answer")
+    }
+    # Between the label of the fold and the question there may be only the label.
+    if (b < n) {
+        for (i = b; i < n && low[i] !~ /<\/summary>/; i++);
+        if (low[i] !~ /<\/summary> *$/) refuse("the fold at line " b " has no separate text")
+        for (i++; i < n; i++) if (kind[i] != "hidden" && !blank(low[i])) refuse("more text stands before the question, at line " i)
+    }
+    for (i = 1; i < b; i++) {
+        if (kind[i] == "hidden") continue
+        if (kind[i] == "code") print line[i]
+        # A title near the question can give it away. The other titles belong to the lesson.
+        else if (is_heading(low[i]) && i >= own && i > first && section_name(i) == "")
+            print (plain_name(line[i]) != "" ? substr("######", 1, level(low[i])) plain_name(line[i]) " " : "") "[the title at line " i " is not shown]"
+        else print without_targets(line[i])
+    }
+    print "[the question, line " n "]"
+    for (i = n; i <= end[n]; i++) print line[i]
+    print "[stopped after line " end[n] "]"
+}
+# A line that only names an answer or a solution may go on to give it. "Key:" and
+# "Result:" are normal in a lesson, so they count only near the question.
+function names_answer(t, near) {
+    if (t ~ /(^|[^a-z])(answers?|ans|solutions?|hints?|spoilers?|expected[ _-](outputs?|results?|values?))([^a-z]|$)/) return 1
+    t = item_text(t)
+    return t ~ /^[^a-z0-9]*(the )?explanations?( (of|for|to) [^:]*)?[*_]*:/ ||
+        (near && t ~ /^[^a-z0-9]*(the )?(key|results?|outputs?|outcome|verdict|conclusion|because|reason|why)[*_]*:/)
+}
+# The name of a linked file can give the answer away, and the lesson does not need it.
+function without_targets(s) {
+    if (s ~ /^ *\[[^]]*\]:/) return "[a link target is not shown]"
+    gsub(/\]\([^)]*\)/, "]", s)
+    # In "`rows[0][1]`" the second pair is code, not the name of a link.
+    if (s !~ /`/) gsub(/\]\[[^]]*\]/, "]", s)
+    gsub(/ (href|src|title|alt)=("[^"]*"|'[^']*'|[^ >]*)/, "", s)
+    gsub(/https?:[^ >)]*/, "[link]", s)
+    return s
 }
 # The words on a fold's label, without tags, as the page writes them.
 function fold_title(n, s) {

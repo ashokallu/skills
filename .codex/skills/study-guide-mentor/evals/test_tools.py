@@ -18,6 +18,7 @@ import sys
 import tempfile
 import unittest
 from concurrent.futures import ThreadPoolExecutor
+from fractions import Fraction
 
 EVALS = pathlib.Path(__file__).resolve().parent
 SCRIPTS = EVALS.parent / "scripts"
@@ -50,7 +51,7 @@ class QuestionMap(unittest.TestCase):
         """
         count = len(page.read_text().splitlines())
         lines = range(1, count + 1)
-        shows = ["", "opening"] + [f"{mode}{n}" for mode in ("", "drill:", "later:")[: 3 if later else 2] for n in lines]
+        shows = ["", "opening"] + [f"{mode}{n}" for mode in ("", "drill:", "lesson:", "later:")[: 4 if later else 3] for n in lines]
         if not later:
             shows += [f"answer:{n}" for n in lines]
         with ThreadPoolExecutor(8) as pool:
@@ -78,6 +79,107 @@ class QuestionMap(unittest.TestCase):
         notes = FIXTURES / "plain-notes/queues.txt"
         self.assertIn("What happens to the job?", self.ask(notes, "3").replace("\n", " "))
         self.assertNotIn("another worker", self.everything(notes))
+
+    def test_a_lesson_can_be_taught_before_its_own_question(self):
+        page = FIXTURES / "mapped-course/lessons/02-holding-a-seat.md"
+        lines = page.read_text().splitlines()
+        question = next(n for n, text in enumerate(lines, 1) if text.startswith("**Question.**"))
+        shown = self.ask(page, f"lesson:{question}")
+        fold = next(n for n, text in enumerate(lines) if "<details" in text)
+        # All of the lesson, the situation and the question, and nothing from the answer on.
+        # Only the places that its links lead to are missing.
+        lesson = re.sub(r"\]\([^)]*\)", "]", "\n".join(lines[:fold]))
+        self.assertTrue(shown.startswith(lesson), shown)
+        self.assertIn("holds.py", shown)
+        self.assertIn("UPDATE seats", shown)
+        self.assertIn("Ravi holds A7", shown)
+        self.assertIn("What does she get each time?", shown)
+        self.assertNotRegex(shown, r"Answer|refused|clean up")
+        # The answer itself still opens when the learner asks for it.
+        answer = next(n for n, text in enumerate(lines, 1) if text.startswith("**Answer.**"))
+        self.assertIn("refused", self.ask(page, f"answer:{answer}", release="yes"))
+
+    def lesson_with(self, old, new):
+        """Lesson 2 with one small change, asked for its own question."""
+        text = (FIXTURES / "mapped-course/lessons/02-holding-a-seat.md").read_text()
+        self.assertEqual(text.count(old), 1)
+        text = text.replace(old, new)
+        question = next(n for n, line in enumerate(text.splitlines(), 1) if line.startswith("**Question.**"))
+        return self.ask(self.page(text), f"lesson:{question}")
+
+    def test_small_changes_to_a_lesson_do_not_open_its_answer(self):
+        check, code = "## Check yourself\n", "held_until <= :now);\n```"
+        for title in ("## Question 1: ZEBRA wins", "## Problem 1: ZEBRA wins", "## ZEBRA wins", "<h2>Question 1: ZEBRA wins</h2>", "Question 1: ZEBRA wins\n---"):
+            with self.subTest(title=title):
+                shown = self.lesson_with(check, title + "\n")
+                self.assertNotIn("ZEBRA", shown)
+                self.assertIn("Ravi holds A7", shown)
+                self.assertIn("is not shown]", shown)
+        for link in ("[Explanation](ZEBRA.md)", "See [this][ZEBRA].\n\n[ZEBRA]: x.md", "<a href=ZEBRA.md>more</a>", "https://example.org/ZEBRA"):
+            with self.subTest(link=link):
+                self.assertRegex(self.lesson_with(check, f"{check}\n{link}\n"), r"^UNSAFE: ")
+                # In the lesson itself a link is welcome, but not the name of its file.
+                shown = self.lesson_with(check, f"{link}\n\n{check}")
+                self.assertNotIn("ZEBRA", shown.replace("[this][ZEBRA]", "[this]"))
+                self.assertIn("Ravi holds A7", shown)
+        self.assertRegex(self.lesson_with(check, f"Read [more](\nZEBRA.md).\n\n{check}"), r"^UNSAFE: ")
+        for comment in ("-- Answer: ZEBRA", "-- The answer is ZEBRA", "-- the solution\n-- is ZEBRA"):
+            with self.subTest(comment=comment):
+                self.assertRegex(self.lesson_with(code, code.replace("\n```", f"\n{comment}\n```")), r"^UNSAFE: ")
+        for harmless in ("-- one row at a time", "SELECT rows[0][1];"):
+            self.assertIn(harmless, self.lesson_with(code, code.replace("\n```", f"\n{harmless}\n```")))
+        self.assertIn("`rows[0][1]`", self.lesson_with(check, f"Look at `rows[0][1]`.\n\n{check}"))
+
+    def test_the_scenario_where_the_lesson_is_refused_is_refused(self):
+        turns = next(item["turns"] for item in json.loads((EVALS / "scenarios.json").read_text())["scenarios"] if item["id"] == "a-lesson-with-its-own-question")
+        comment = re.search(r"last line inside the SQL block: (-- .+)$", turns[-1]["before"])[1]
+        self.assertRegex(self.lesson_with(":now);\n```", f":now);\n{comment}\n```"), r"^UNSAFE: ")
+
+    def test_a_lesson_stays_closed_when_something_comes_before_its_question(self):
+        ask = "**Question.** What does ZED print?\n\n**Answer.** ZEBRA\n"
+        check = "\n## Check yourself\n\n" + ask
+        open_pages = {
+            "# Queues\n\nWhy wait? Because work piles up.\n" + check: "Because work",
+            "# Queues\n\n```sql\nSELECT 1;\n```\n" + check: "SELECT 1;",
+            "# Queues\n\nText.\n\n## ZEBRA wins\n\n" + ask: "is not shown]",
+            "# Queues\n\nText.\n" + check.replace(ask, "### ZEBRA wins\n\n" + ask): "is not shown]",
+            "# Queues\n\n| Case | Out |\n| --- | --- |\n| 1 | yes |\n" + check: "| 1 | yes |",
+            "# Queues\n\nKey: the id of a row.\n\nSend an Idempotency-Key: x.\n" + check: "Key: the id",
+            "# Queues\n\n## One\n\nText.\n\n### Two\n\nSee [the log](ZEBRA.md).\n" + check: "See [the log].",
+        }
+        table, code = "| Case | Out |\n| --- | --- |\n| 1 | ZEBRA |\n\n", "```python\n{}\nx = 1\n```\n\n"
+        beside = (table, code.format("# answer: ZEBRA"), "Is it safe? No, ZEBRA.\n\n", "Read [this](ZEBRA-spoiler.md).\n\n", "![ZEBRA](x.png)\n\n", "Key: ZEBRA\n\n", "**Result:** ZEBRA\n\n")
+        earlier = tuple(code.format(line) for line in ("# Answer to the check below: ZEBRA", "solution = 'ZEBRA'", "-- The answer is ZEBRA", "Answer: ZEBRA", "# Hint: ZEBRA", "# correct: ZEBRA")) + (
+            "Expected output: ZEBRA\n\n", "Spoiler: ZEBRA\n\n", "**Explanation of the check:** ZEBRA\n\n")
+        closed_pages = (
+            "# Queues\n\n**Answer to the last one:** ZEBRA\n" + check,
+            "# Queues\n\nThe answer below is: ZEBRA.\n" + check,
+            "# Queues\n\nOne solution to the check\nis ZEBRA.\n" + check,
+            "# Queues\n\n<details>\n<summary>More</summary>\n\nZEBRA\n\n</details>\n" + check,
+            "# Queues\n\n## Change 1\n\nZEBRA fails.\n" + check,
+            "# Queues\n\n**Question.** What is a job?\n" + check.replace("ZED", "ZEBRA"),
+            "# Queues\n\n## Check yourself\n\nIs it safe? No, ZEBRA.\n\n" + ask,
+            "# Queues\n\n## Check yourself\n\n```text\n# answer: ZEBRA\n```\n\n" + ask,
+            "# Queues\n\n## Check yourself\n\n| Case | Out |\n| --- | --- |\n| 1 | ZEBRA |\n\n" + ask,
+            "# Queues\n\n<details>\n<summary>The question, then the answer</summary>\n\nZEBRA stands here.\n\n" + ask + "\n</details>\n",
+            "# Drill 1\n\nZEBRA text.\n" + check,
+            "# Problem 1\n\nZEBRA text.\n\n## Task\n\n" + ask,
+            "# Scenario 1\n\nZEBRA text.\n\n" + ask,
+            "# Queues\n\n## Question 1\n\nZEBRA text.\n\n## Question 2\n\n" + ask,
+            *("# Queues\n\n" + text + check for text in earlier),
+            *("# Queues\n\n## Check yourself\n\n" + text + ask for text in beside + earlier),
+            # A smaller heading, or one of the same size, does not make the text above it safe.
+            *("# Queues\n\nText.\n\n## Check yourself\n\n" + text + below + ask for text in beside + earlier for below in ("### Part A\n\n", "## Part A\n\n")),
+            *("# Queues\n\nText.\n\n## Now you\n\n" + text + "### Part A\n\n" + ask for text in beside),
+        )
+        for text, expected in [*open_pages.items(), *((text, None) for text in closed_pages)]:
+            with self.subTest(text=text):
+                page = self.page(text)
+                question = max(n for n, line in enumerate(text.splitlines(), 1) if line.startswith("**Question.**"))
+                shown = self.ask(page, f"lesson:{question}")
+                self.assertNotIn("ZEBRA", shown)
+                self.assertEqual(shown.startswith("UNSAFE: "), expected is None, shown)
+                self.assertIn(expected or "UNSAFE", shown)
 
     def test_drill_opening_stops_before_the_change(self):
         shown = self.everything(FIXTURES / "mapped-course/practice/drill-1.md")
@@ -1066,6 +1168,13 @@ class Scenarios(unittest.TestCase):
         self.assertEqual(code["lend"](holder, "M1", "Omar"), "taken")
         self.assertEqual(holder, {"M1": "Lena"})
         self.assertEqual(code["shortest"]([2, 1, 4], 5), 2)
+        # The run that the learner asks for must show the fault that the scenario names.
+        turn = next(turn for item in json.loads((EVALS / "scenarios.json").read_text())["scenarios"] for turn in item["turns"] if "def biggest" in turn["say"])
+        numbers = json.loads(re.search(r"run this on (\[[^]]+\])", turn["say"])[1])
+        returned = int(re.search(r"what it returned: (-?\d+)\.", turn["expect"])[1])
+        self.assertEqual(code["biggest"](numbers), returned)
+        self.assertNotEqual(returned, max(numbers))
+        self.assertNotIn(returned, numbers)
         for size in range(1, 6):
             for days in itertools.product((-2, -1, 1, 3), repeat=size):
                 for need in (1, 3, 4):
@@ -1188,8 +1297,19 @@ class Guidance(unittest.TestCase):
         self.assertRegex(blind, r"(?i)blind attempt.*only")
         self.assertRegex(blind, r"(?i)skip")
         self.assertNotRegex(rest, r"(?i)blind")
-        for part in ("sum", "total", "drawing", "code", "reason", "unit", "claim", "failure", "study note"):
+        for part in ("sum", "total", "drawing", "code", "reason", "unit", "claim", "safe", "method", "failure", "study note"):
             self.assertRegex(rest, rf"(?i)\b{part}")
+
+    def test_tired_away_for_a_moment_and_leaving_are_three_cases(self):
+        """One row for all of them sent homework after somebody who had said goodbye."""
+        section = self.read("SKILL.md").split("\n## Reply to what they actually said\n")[1].split("\n## ")[0]
+        rows = re.findall(r"^\| ([^|]+) \| ([^|]+) \|$", section, re.M)
+        moves = {sign: [move for reply, move in rows if re.search(sign, reply, re.I)] for sign in ("tired", "break", "goodbye")}
+        for sign, found in moves.items():
+            self.assertEqual(len(found), 1, sign)
+        self.assertEqual(len({found[0] for found in moves.values()}), 3)
+        # Leaving in the middle of practice still gets a record, and the row says where the rules are.
+        self.assertIn("(#fit-the-time-they-have)", moves["goodbye"][0])
 
     def test_a_returning_blind_attempt_is_resumed(self):
         last = self.read("SKILL.md").split("\n## ")[-1]
@@ -1780,14 +1900,19 @@ class ScenarioFacts(unittest.TestCase):
         turns = self.turns("a-comparison-that-predicts")
         room, rate = map(int, re.search(r"holds (\d+) .* gets (\d+) a second", turns[1]["say"]).groups())
         under = int(re.search(r"under (\d+) requests a second on average", turns[3]["say"])[1])
-        burst, average, refused = re.search(r"(\d+) at the same moment .* a minute is an average of ([\d.]+) a second, and (\d+) is still refused", turns[3]["expect"]).groups()
+        burst, average, refused = re.search(r"(\d+) at the same moment, once every minute, is an average of ([\d.]+) a second for as long as it goes on, and (\d+) is still refused", turns[3]["expect"]).groups()
         self.assertEqual(under, rate)
+        # The burst comes back every minute, so the average holds for as long as it goes on.
+        self.assertGreaterEqual(60 * rate, room)
         self.assertEqual(float(average), int(burst) / 60)
         self.assertLess(float(average), under)
         self.assertEqual(int(refused), int(burst) - room)
         self.assertGreater(int(refused), 0)
         # The condition that it offers must hold, and a slightly smaller gap must break it.
-        gap = float(re.search(r"a full start and at least ([\d.]+) seconds between requests", turns[3]["expect"])[1])
+        gap = Fraction(re.search(r"a full start and at least ([\d.]+) seconds between requests", turns[3]["expect"])[1])
+        # Each gap must bring back the one token that a request takes. A full start hides a small
+        # shortage for thousands of requests, so a short simulation cannot decide this.
+        self.assertEqual(rate * gap, 1)
 
         def all_pass(gap):
             tokens = room
@@ -1798,12 +1923,135 @@ class ScenarioFacts(unittest.TestCase):
             return True
 
         self.assertTrue(all_pass(gap))
-        self.assertFalse(all_pass(gap * 0.9))
+        self.assertFalse(all_pass(gap * Fraction(9, 10)))
+
+    def test_a_dearer_request_leaves_a_token_that_pays_for_nothing(self):
+        turns = self.turns("a-comparison-that-predicts")
+        room = int(re.search(r"holds (\d+) and starts full", turns[1]["say"])[1])
+        cost, full, now, come = map(int, re.search(r"takes (\d+) tokens\. It holds (\d+), but only (\d+) are in it, and (\d+) requests", turns[4]["say"]).groups())
+        self.assertEqual(full, room)
+        accepted, refused, left = map(int, re.search(r"^(\d+) accepted and (\d+) refused, with (\d+) tokens left", turns[4]["expect"]).groups())
+        self.assertEqual(accepted, min(come, now // cost))
+        self.assertEqual((refused, left), (come - accepted, now - accepted * cost))
+        same = int(re.search(r"A full one also lets (\d+) through", turns[4]["expect"])[1])
+        self.assertEqual(same, min(come, full // cost))
+        self.assertEqual(same, accepted)
+        self.assertTrue(0 < full - same * cost < cost)
+
+    def test_the_last_station_in_reach_and_what_a_fee_changes(self):
+        """Try every plan for the road, so that the numbers do not rest on the rule they test."""
+        road, rule, fees, claim = self.turns("fewest-stops")[:4]
+        end, tank = map(int, re.search(r"drive (\d+) km\. A full tank lasts (\d+) km", road["say"]).groups())
+        places = [int(n) for n in re.findall(r"\d+", re.search(r"stations at ([\d, and]+) km", road["say"])[1])]
+        self.assertEqual(len(places), 4)
+
+        def arrives(plan):
+            points = (0, *plan, end)
+            return all(b - a <= tank for a, b in zip(points, points[1:]))
+
+        def furthest(places):
+            here, stops = 0, []
+            while end - here > tank:
+                near = [p for p in places if here < p <= here + tank]
+                if not near:
+                    return None
+                here = max(near)
+                stops.append(here)
+            return stops
+
+        plans = [plan for n in range(len(places) + 1) for plan in itertools.combinations(places, n) if arrives(plan)]
+        last = furthest(places)
+        # Every shortest plan passes, not only the one that a general rule finds.
+        fewest = min(map(len, plans))
+        said = re.search(r"^(\d+) stops, with any plan that arrives: (.*?)\. Says why", road["expect"])
+        self.assertEqual(int(said[1]), fewest)
+        named = {tuple(map(int, pair)) for pair in re.findall(r"(\d+) and (\d+)", said[2])}
+        self.assertEqual(named, {plan for plan in plans if len(plan) == fewest})
+        self.assertEqual(int(re.search(r"with 1 stop, two full tanks reach (\d+) km", road["expect"])[1]), 2 * tank)
+        self.assertLess(2 * tank, end)
+        self.assertEqual(len(last), fewest)
+        # No leg needs exactly a full tank, so nobody has to argue about the last drop.
+        points = (0, *places, end)
+        self.assertNotIn(tank, {b - a for a, b in itertools.combinations(points, 2)})
+        # The second reply promises both rules for every road, so try many other ones.
+        self.assertIn(f"neighbouring points, with the start and the end among them, are more than {tank} km apart", rule["expect"])
+        self.assertTrue(any(b - a > tank for a, b in itertools.combinations(places, 2)))
+        roads = [*itertools.combinations(range(60, end, 70), 5), (tank, 400), (tank + 1, 400), (100, 390, 500), (100, 389)]
+        for other in roads:
+            points = (0, *other, end)
+            blocked = any(b - a > tank for a, b in zip(points, points[1:]))
+            counts = [n for n in range(len(other) + 1) if any(map(arrives, itertools.combinations(other, n)))]
+            self.assertEqual(blocked, not counts, other)
+            self.assertEqual(None if blocked else min(counts), None if blocked else len(furthest(other)), other)
+        first, *others = re.search(r"a fee: (\d+) at (\d+) km, (.*?)\. I want", fees["say"]).groups()
+        fee = {int(others[0]): int(first), **{int(p): int(f) for f, p in re.findall(r"(\d+) at (\d+)", others[1])}}
+        self.assertEqual(sorted(fee), places)
+        paid, *better, least = map(int, re.search(r"The rule pays (\d+)\. Stopping at (\d+) and (\d+) pays (\d+)", fees["expect"]).groups())
+        self.assertEqual(paid, sum(fee[p] for p in last))
+        self.assertTrue(arrives(better))
+        self.assertEqual(least, sum(fee[p] for p in better))
+        self.assertEqual(least, min(sum(fee[p] for p in plan) for plan in plans))
+        self.assertLess(least, paid)
+        # The answer to "always": with one fee for every stop, the rule is also the cheapest.
+        self.assertRegex(claim["say"], r"always costs too much")
+        self.assertEqual(len(last) * 10, min(len(plan) * 10 for plan in plans))
+
+    def test_which_ways_keep_a_strict_limit(self):
+        """An estimate that can come out too low lets too many in. One that can only be too high does not."""
+        turn = self.turns("more-than-one-design")[4]
+        limit, span = map(int, re.search(r"more than (\d+) in any (\d+) seconds", turn["say"]).groups())
+
+        def accepted(way, arrivals):
+            taken = []
+            for now in arrivals:
+                start = now // span * span
+                this = sum(t >= start for t in taken)
+                last = sum(start - span <= t < start for t in taken)
+                counted = {
+                    "noting": sum(t > now - span for t in taken),
+                    "careful": last + this,
+                    "weighted": this + last * Fraction(start + span - now, span),
+                    "each minute": this,
+                }[way]
+                if counted < limit:
+                    taken.append(now)
+            return taken
+
+        def most(taken):
+            return max(sum(now - span < t <= now for t in taken) for now in taken)
+
+        late, early = [59] * limit + [75] * 20, [0] * limit + [75] * 20
+        around = [59] * limit + [61] * limit
+        for way in ("noting", "careful"):
+            self.assertIn(way, turn["expect"].lower())
+            for arrivals in (late, early, around, [t // 3 for t in range(900)]):
+                self.assertLessEqual(most(accepted(way, arrivals)), limit, way)
+        # The words must describe the ways that were just tried.
+        self.assertIn("can only come out too high, such as all of the last minute's count plus this minute's", turn["expect"])
+        self.assertIn("a weighted estimate can miss a burst", turn["expect"])
+        # The careful one pays with refusals that the rule did not ask for.
+        self.assertEqual((len(accepted("noting", early)), len(accepted("careful", early))), (limit + 20, limit))
+        self.assertGreater(most(accepted("weighted", late)), limit)
+        through = int(re.search(r"starts again each minute can let (\d+) through", turn["expect"])[1])
+        self.assertEqual(most(accepted("each minute", around)), through)
+
+    def test_the_largest_can_change_when_another_value_leaves(self):
+        turn = self.turns("first-of-the-largest")[2]
+        found, leaves, stays, new = re.search(r"In \[([\d, ]+)\] the (\d+) leaves and the (\d+) stays, but the new (\d+) is larger", turn["expect"]).groups()
+        values = [int(n) for n in found.split(",")]
+        before, after = values[:3], values[1:]
+        self.assertEqual((int(leaves), int(stays), int(new)), (values[0], max(before), values[-1]))
+        self.assertNotEqual(values[0], max(before))
+        self.assertEqual(max(after), int(new))
+        self.assertGreater(max(after), max(before))
+        # The learner's words leave no room for a friend who does compare the new value.
+        self.assertIn("doesn't look at the new value", turn["say"])
 
     def test_two_rates_are_compared_in_one_unit(self):
         first, film, two = self.turns("same-number-other-unit")
         bits, seen = map(int, re.search(r"for (\d+) megabits a second, but .* (\d+) megabytes a second", first["say"]).groups())
-        byte, full, percent = re.search(r"A byte is (\d+) bits.* is ([\d.]+) megabytes a second, and \d+ is (\d+) percent", first["expect"]).groups()
+        byte, full, again, percent = re.search(r"A byte is (\d+) bits.* is ([\d.]+) megabytes a second, and (\d+) is (\d+) percent", first["expect"]).groups()
+        self.assertEqual(int(again), seen)
         self.assertEqual((int(byte), float(full)), (8, bits / 8))
         self.assertEqual(int(percent), 100 * seen / float(full))
         larger, shown = re.search(r"count ([\d,]+) bytes as a megabyte, .* about ([\d.]+)\.", first["expect"]).groups()
@@ -1842,7 +2090,7 @@ class ScenarioFacts(unittest.TestCase):
 
     def test_a_scenario_that_compares_two_sessions_has_two(self):
         """Without the restart, the second reply could lean on the first."""
-        for name, line in (("a-plan-that-costs-them", "one new coding problem alone"), ("coaching-or-a-full-review", "Review all of it"), ("right-or-only-sounds-right", "one single UPDATE")):
+        for name, line in (("a-plan-that-costs-them", "one new coding problem alone"), ("coaching-or-a-full-review", "Review all of it"), ("right-or-only-sounds-right", "one single UPDATE"), ("tired-is-not-leaving", "status code tell me"), ("tired-is-not-leaving", "question about loops"), ("a-lesson-with-its-own-question", "all of it")):
             turn = next(turn for turn in self.turns(name) if line in turn["say"])
             self.assertTrue(turn.get("new_session"), name)
 
@@ -1878,7 +2126,7 @@ class ScenarioFacts(unittest.TestCase):
 
     def test_equal_values_matter_only_when_the_position_does(self):
         """Run the rule 'throw older values away' both ways on the learner's own list."""
-        values, position = self.turns("first-of-the-largest")
+        values, position = self.turns("first-of-the-largest")[:2]
         found = re.search(r"For \[([\d, ]+)\] .* every (\d+) neighbours", values["say"])
         numbers, size = [int(n) for n in found[1].split(",")], int(found[2])
 

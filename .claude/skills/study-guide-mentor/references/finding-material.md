@@ -102,7 +102,8 @@ another. Before you offer a blind item:
 ## Read without spoiling the answer
 
 Use this when the learner will answer before they see the answer. An ordinary
-lesson does not need it. Raw files show the answers that a rendered page hides,
+lesson does not need it. A lesson does when they want to try its own question
+before the answer is open. Raw files show the answers that a rendered page hides,
 and you cannot check what your app shows the learner. So until the attempt is
 over, **this script is your only way to its text.** The [practice
 page](practice-and-mocks.md) has the rules for the clock, the wording and the
@@ -140,6 +141,7 @@ refuses when an answer, a later stage or missing setup may be involved:
 | You want | Add |
 | --- | --- |
 | The question that starts at line 29 | `-v show=29` before `-f` |
+| A lesson that you will teach, down to its first question at line 29, and that question | `-v show=lesson:29` before `-f` |
 | The opening of a page made for one drill | `-v show=opening` before `-f` |
 | The opening of the drill under the heading at line 18 | `-v show=drill:18` before `-f` |
 | The change or follow-up at line 24, when the map shows no time or cue for it | `-v show=later:24` before `-f` |
@@ -151,6 +153,18 @@ refuses when an answer, a later stage or missing setup may be involved:
 
 - **Do not read around it.** `UNSAFE` means that a question and an answer may
   share those lines. Do not open them another way.
+- **A lesson with its own question:** `lesson:` prints the text above the question,
+  with its code. It leaves out where links lead, and any title near the question
+  that could give it away. Teach from that, then ask the question. Leave linked
+  files closed until they have answered. The lesson may explain the answer in its
+  own words, so record the reply as given after the lesson.
+- **`lesson:` refuses** when the text above may hold an answer, asks an earlier
+  question or has a link or a table beside the question, and on a page with a
+  drill or another task. So do not ask for all of that text: it could show the
+  learner the answer. Ask for the question and only the setup that it needs, with
+  answers, hints and links left out. Teach the idea from what you know, or from
+  lesson text that they choose to paste. Or offer to teach the whole page openly
+  and then ask a new question of your own.
 - **Tables:** it shows only the first cell of a row, and only when that column is
   headed as questions. The other cells often hold the answers.
 - **Openings:** it stops before the next drill, answer or change, and names the
@@ -158,7 +172,7 @@ refuses when an answer, a later stage or missing setup may be involved:
   may matter. A change that is due does show its title, because that can hold
   the new fact. It refuses when a task needs a link, or when a table, an
   unlabelled fold or a smaller section may belong to the drill. Use it only on a
-  drill. A lesson can explain the answer in plain text. On a page with several
+  drill. For a lesson, use `lesson:`. On a page with several
   drills, use `drill:` with the right heading's line.
 - **A title that is a question** can give the method away. The script hides it
   when the text below has its own task. When that text only gives facts, it prints
