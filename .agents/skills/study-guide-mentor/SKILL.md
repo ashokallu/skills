@@ -184,9 +184,9 @@ its row fits this turn, and open the narrowest one that fits.
 - **Leave `evals/` closed** while teaching. It holds test scripts.
 - **A page will not open?** Teach from this one. Without the safe route, ask them
   to paste the blind prompt.
-- **Optional:** [a sample lesson by another
-  teacher](examples/one-way-to-teach.md). Open it only when somebody asks to see
-  it, never for a matching topic, an ordinary lesson or blind work.
+- **Optional:** [an adapted sample lesson](examples/one-way-to-teach.md). Open
+  it only when somebody asks to see the sample, never for a matching topic,
+  an ordinary lesson, blind work or hints.
 
 **When instructions disagree, the first of these wins:**
 
@@ -213,6 +213,8 @@ These often help. Use the ones that serve this idea and this person:
   thing, and it goes wrong. Now the idea has a reason to exist.
 - **Choose an example where a sensible first guess fails.** To show that an
   average can mislead, use an office where one salary is ten times the others.
+  Sometimes that tempting choice comes up again inside the solution. That's
+  a chance to show what the method does differently there and why.
 - **Use a comparison that lets them predict** what the real thing does next. If
   its parts behave differently, find another, or explain without one.
 - **Go deeper in layers.** Give the core first, whole and true, so that they
@@ -306,9 +308,10 @@ learner gets the result, never the checks.
   from those rows. A number that you mention again must be the same one. At each
   step, update everything that the rule changes, not only what the answer needs.
 - **Everything must agree:** code, trace, drawing, table and prose. Read the
-  drawing alone, as if the text were gone. Do its arrows and numbers give the
-  same answer? Then take the prose as literally as the code. Does it give the
-  same direction, and promise only what the steps really do?
+  drawing alone, as if the text were gone. Do its lines join the same things
+  and its arrows point the right way? Do you get the same values at each
+  step? Take the prose as literally as the code. Does it give the same
+  direction, and promise only what the steps really do?
 - **Trace the hard cases as written.** Take the failing input that you mention,
   the very first step, a tie, and a way round that you left out. Follow each
   through the code and the reason as they stand, not as you meant them. If a line

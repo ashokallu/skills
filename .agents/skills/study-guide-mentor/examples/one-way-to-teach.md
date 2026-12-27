@@ -1,348 +1,466 @@
-# One way to teach: a lesson by MiMo
+# The World's Most Paranoid Road Trip
 
-This page keeps one real lesson, for people who are curious about how another
-teacher worked. A learner asked an AI model called MiMo a question. MiMo wrote a
-study kit, and later explained its choices.
+**Optional sample.** Open this only on a request to see the sample. Keep it
+closed for ordinary lessons, even on this topic, and for blind work and hints.
 
-**It is optional.** Mentors never need it for a lesson, and it stays closed
-around blind practice, because it explains answers. Open it only when somebody
-asks to see it.
+The learner's question is verbatim. The lesson is a **substantial adaptation**
+of the supplied AI reply. The session record doesn't name the model.
 
-**It is one of countless good ways to teach, not a pattern to copy.** That
-includes its order, voice, length, humour, code and choices. Another teacher, or
-the same one on another day, could do something quite different and be just as
-clear.
+The road trip, map, playful voice and Python functions come from that reply.
+So does the trick of letting the bad route turn up again inside the solution.
+Most of the prose is new. This version redraws the map, explains the apparent
+jump between cities and shows every queue entry. It moves the proof after the
+trip, expands the running time analysis and adds a runnable negative-fare
+example.
 
-- [Read this first: what is wrong in the
-  originals](#read-this-first-what-is-wrong-in-the-originals)
-- [Original: the question](#original-the-question)
-- [Original: the study kit](#original-the-study-kit)
-- [Original: what MiMo said about its
-  choices](#original-what-mimo-said-about-its-choices)
+This is one way to teach. Choose your own examples, voice, length and order.
 
-## Read this first: what is wrong in the originals
+## The learner's question
 
-The originals below are unchanged, mistakes included. These notes are ours. We
-checked them by running the kit's code and following its examples.
+<!-- markdownlint-disable-next-line MD013 -->
+> Can you explain me the Dijkstra’s Algorithm (DSA algorithm) so funny and humorously so I could understand it easily
 
-- **Negative cycles do not make this search loop.** The kit says so three times:
-  in the code's docstring, under "Negative cycles" and in the cheat sheet. But
-  its `visited` set lets each place be expanded only once, so the search ends.
-  The danger comes afterwards. Take `A → B = 1` and `B → A = -2`. The search
-  ends with `prev[A] = B` and `prev[B] = A`, and `build_path` then goes round
-  forever. The distances cannot be trusted either, because no cheapest route
-  exists.
-- **The stop count is wrong.** `A → B → C → D` has three roads, but only two
-  stops in between, B and C. It fits a budget of two stops. The example works if
-  the budget is **one** stop: then only `A → X → D` fits.
-- **Two estimates improve in the practice graph, not one.** Answer 2 names D,
-  which goes from 8 to 5. E also improves, from 10 to 7. Answers 3 and 4 do show
-  that.
-- **Negative edges can give a wrong answer. They do not always.** The kit's own
-  example really is wrong: it reports 3 where the true cost is 2.
-- **The practice drawing is hard to follow.** Use the list of seven roads below
-  it.
-- **MiMo's account does not match the kit everywhere.** It describes an origin
-  story, a cheap navigator with a notepad and a stamp, a café and a pineapple
-  pizza joke. None of them is in this kit. They may come from an earlier version
-  that we do not have. We did not check the origin story, or the remark that the
-  code "survived review".
+## Dijkstra's algorithm
 
-## Original: the question
+You're in city **A**. You have a map and one burning question. *How long does
+it take to get from A to every other city?* Every city. Because you're that
+kind of person.
 
-<!-- markdownlint-disable -->
-<!-- original question: start -->
-Can you explain me the Dijkstra’s Algorithm (DSA algorithm) so funny and humorously so I could understand it easily
-<!-- original question: end -->
-<!-- markdownlint-enable -->
+Dijkstra's algorithm is what happens when a very paranoid road-tripper
+refuses to trust a travel time until it's the cheapest one still up for
+debate. There's a catch right up front. Every road must have a fixed,
+**non-negative** cost. Zero minutes is fine. Minus two minutes and we need to
+have a little chat with your car.
 
-## Original: the study kit
+Here's our map. It's made up, so nobody can be late because of it. Every road
+takes the same time in both directions.
 
-<!-- markdownlint-disable -->
-<!-- original kit: start -->
-# Dijkstra's Algorithm — Final Study Kit
-
-## The one-liner
-
-> **Always finalize the unsettled node whose total cost from home is smallest, then let it pitch better prices to its neighbors.**
-
-Not "cheapest next step" — cheapest **total from the source**. That distinction is what makes the greedy choice provably safe.
-
----
-
-## Why it works
-
-Every road costs **≥ 0**. So once the smallest tentative distance pops out of the queue, no future path can beat it — anything discovered later has to *travel further first*, which only adds cost. That node is **final**. This is the entire proof obligation; everything else is bookkeeping.
-
-The update step is called **relaxation**: it *relaxes* a loose upper bound into a tighter one.
-
----
-
-## The Algorithm
-
-```
-1. dist[start] = 0, everything else = infinity.  prev[*] = None.
-2. Push (0, start) into a min-heap.
-3. While the heap is not empty:
-     a. Pop the smallest (cost, u). Skip if already visited.
-     b. Mark u visited.  ← final
-     c. For each edge u→v with weight w:
-          if cost + w < dist[v]:
-                dist[v] = cost + w
-                prev[v] = u
-                push (dist[v], v)     ← lazy: old entry becomes stale
-4. Reconstruct the route by backtracking prev[].
+```text
+A---1---C---2---D
+|       |       |
+2       5      100
+|       |       |
+B---2---E---3---F
 ```
 
-The stale-entry skip is doing real work. Decreasing a key *inside* a heap is annoying, so we push a duplicate and ignore the older one later. Called **lazy deletion**.
+All seven roads in minutes, in case you don't trust my drawing skills.
+**A–B 2, A–C 1, B–E 2, C–D 2, C–E 5, D–F 100, E–F 3.**
 
----
+This map is a **graph**. Each city is a **vertex** (also called a node).
+Each road is an **edge**. Its travel time is its **weight**. A **path**
+follows roads from one city to another. Its **length** here is the sum of
+the minutes on those roads.
 
-## The Code
+We want the smallest total from one starting city (the **source**) to each
+city. That's the **single-source shortest path** problem (SSSP).
+
+## First, watch the obvious idea crash
+
+Let's try to reach F. "Always take the quickest road to a neighbour I haven't
+visited yet." This **nearest-neighbour** rule is greedy. We take what looks
+best right now.
+
+1. From A, pick C. One minute beats two.
+2. From C, pick D. Two more minutes beat five. Three minutes so far.
+3. From D, the only unvisited neighbour is F. That'll be another **100**
+   minutes. Thank you for travelling with us.
+
+Total for A → C → D → F is 1 + 2 + 100 = **103 minutes**.
+
+Meanwhile, A → B → E → F takes 2 + 2 + 3 = **7 minutes**.
+
+We saved a minute on the first road and arrived 96 minutes late. Both routes
+take three roads. Counting roads alone won't save us either. We could try
+every path that never repeats a city, but the number of those paths can grow
+exponentially. Imagine doing that with millions of intersections.
+
+So the job is to **be greedy, but only when being greedy is provably safe.**
+We'll compare whole trips from A.
+
+## Three lines of stubbornness
+
+Put the car keys down. Get a whiteboard.
+
+- Write the best total you've found so far for each city, its **tentative
+  distance** `dist[city]`. Every finite number on the board comes from a
+  real route. It might still get beaten.
+- Start with `dist[A] = 0`. Give everyone else `∞`, meaning "haven't found
+  a route yet".
+- When you find a better way into a city, remember where you came from in
+  `prev[city]`. You'll want directions when you finally get in the car.
+
+Here's the algorithm.
+
+1. **Settle** the unfinished city with the smallest finite total. Settling
+   a city means declaring its distance final.
+2. **Relax** each road out of that city. Try adding the road's time to the
+   total you just settled. If that beats the neighbour's number, lower it
+   and change its `prev` to point back to this city.
+3. Repeat until no unfinished city has a finite total. Any city still at
+   `∞` is unreachable from A.
+
+Why trust the smallest? Once A is settled, every rival trip to an unfinished
+city has to enter unfinished territory somewhere. We've already tried every
+road out of the finished cities. So the board offers a way to that first
+unfinished city at least as cheap as the rival's trip so far. Our smallest
+guess is at least as good as that offer. And the rival still has to finish
+the trip, adding zero or more minutes.
+
+## Watch it run on the map
+
+Since you said DSA, here's where the data structure meets the algorithm.
+A **priority queue** is a to-do list with a bouncer. Throw in slips marked
+`(minutes from A, city)` in any order. The bouncer always hands you the
+smallest number first. Taking a slip out is called a **pop**.
+
+Start with `(0, A)`. Write a fresh slip for each improvement. The bouncer
+refuses to rummage around for the old one. The board gets one number per
+city. The queue can hold several slips for that city.
+
+- If the number you pop matches the board, the slip is **current**. Settle
+  the city and try its roads.
+- If it's higher, the slip is **stale**. Bin it.
+
+### Steps 1 and 2, in slow motion
+
+We pop A at 0 and settle it. The two roads give us B at 2 and C at 1.
+Out comes C at 1. We settle C and try all three roads.
+
+- Back to A costs 1 + 1 = 2. Can we beat 0 with 2? A bold proposal. Rejected.
+- Going on to D costs 1 + 2 = 3. That beats ∞. Write 3 and remember C.
+- Going on to E costs 1 + 5 = 6. That beats ∞ too. Write 6 and remember C.
+
+### Step 3, in which nobody teleports
+
+The next city is **B at 2**. But there's no road from C to B!
+
+Good thing we left the keys on the table. We haven't driven to C. We're
+comparing A → B at 2 with A → C → D at 3 and A → C → E at 6. All three trips
+start at A. The order we do the sums in is different from the route we drive.
+
+We settle B. Back to A costs 2 + 2 = 4. We already have 0. The same total
+gets us to E, where 4 beats 6. Cross out 6 and write 4. Change `prev[E]`
+from C to B. The old slip for 6 is still in the queue.
+
+### Steps 4 and 5, the trap
+
+We settle D at 3, just ahead of E at 4. Try both roads.
+
+- Back to C costs 3 + 2 = 5. We already have 1. Pass.
+- On to F costs 3 + 100 = **103**. That beats ∞. Write 103 and remember D.
+
+Oh dear. Dijkstra has found **exactly the same lousy trip** we took earlier.
+
+Does it panic? No. Does it commit? **No.**
+
+Settling D makes the time to **D** final. The 103 for F is still in pencil.
+E at 4 is waiting right there. We settle E and try all three roads.
+
+- Back to B costs 4 + 2 = 6. We already have 2.
+- Back to C costs 4 + 5 = 9. We already have 1.
+- On to F costs 4 + 3 = **7**. Goodbye, 103. Change `prev[F]` from D to E.
+
+### Step 6, after a small administrative delay
+
+Out comes `(6, E)`. The board says 4. Into the bin it goes.
+Then we pop `(7, F)` and settle F. If F is all you care about, you can stop
+on that first **current** pop of F. Stopping when you first *found* F would
+have cost you 96 minutes. Everything still sitting in the queue becomes
+somebody else's problem.
+
+For the full run we try both roads out of F. Going back to D would cost
+107 and going back to E would cost 10. Neither improves the board. We pop
+and discard `(103, F)`.
+
+Here's the whole paper trail. Each row shows the board and **all** the slips
+left after that action, sorted here for reading. We number the settlements
+from 1.
+
+| Step | Action | Improvements | Queue left (minutes, city) | Minutes from A to A, B, C, D, E, F |
+| --- | --- | --- | --- | --- |
+| 0 | Start | — | (0, A) | 0, ∞, ∞, ∞, ∞, ∞ |
+| 1 | Settle A (0) | B ∞→2, C ∞→1 | (1, C), (2, B) | 0, 2, 1, ∞, ∞, ∞ |
+| 2 | Settle C (1) | D ∞→3, E ∞→6 | (2, B), (3, D), (6, E) | 0, 2, 1, 3, 6, ∞ |
+| 3 | Settle B (2) | E 6→4 | (3, D), (4, E), (6, E) | 0, 2, 1, 3, 4, ∞ |
+| 4 | Settle D (3) | F ∞→103 | (4, E), (6, E), (103, F) | 0, 2, 1, 3, 4, 103 |
+| 5 | Settle E (4) | F 103→7 | (6, E), (7, F), (103, F) | 0, 2, 1, 3, 4, 7 |
+| — | Skip E (6) | — | (7, F), (103, F) | 0, 2, 1, 3, 4, 7 |
+| 6 | Settle F (7) | — | (103, F) | 0, 2, 1, 3, 4, 7 |
+| — | Skip F (103) | — | empty | 0, 2, 1, 3, 4, 7 |
+
+Read the settled times down the table. They never decrease. Each new offer
+starts with the smallest current time and adds at least zero. Ties are fine.
+
+To get our driving directions, follow `prev` backwards from F. We came from
+E, which came from B, which came from A. Turn that around and you get
+**A → B → E → F** in **7 minutes**. You may now pick up the keys.
+
+## Why settling the smallest guess is safe
+
+**Optional** for a first trip. Here's the proof you can give in an
+interview. Assume all edge weights are non-negative. We claim that each time
+we settle a city, its number is the true shortest distance from A.
+
+First, a finite guess can never be **too small**. Zero at A comes from
+staying put. Each update takes a real route and adds one real road. So every
+finite guess is at least the true minimum.
+
+We can prove the other half by **induction**. Show it for the first city.
+Then show that if we're right so far, we're right about the next one too.
+
+**Base case.** Only A has a finite number at the start. No trip costs less
+than zero, so settling A at 0 is correct.
+
+**Induction step.** Assume every city settled so far has its exact distance.
+Let `u` be the unfinished city with the smallest finite guess. Suppose there's
+a path `P` from A to `u` that costs *less* than `dist[u]`.
+
+1. Follow `P` from A to the **first unfinished city** `x`. It might be `u`
+   itself. Since A is settled, there's a city `y` just before `x` on `P`.
+   That city is settled.
+2. When we settled `y`, we tried the road to `x` with weight `w`. So
+   `dist[x] ≤ dist[y] + w`. Our exact distance to `y` costs at most what
+   `P` spends getting to `y`. Thus `dist[x]` costs at most what `P` spends
+   reaching `x`.
+3. **Extending this particular path can't reduce the cost so far.** Every
+   remaining road adds at least zero. So `dist[x] ≤ length(P) < dist[u]`.
+4. We chose `u` because `dist[u] ≤ dist[x]`. Those two inequalities can't
+   both hold.
+
+No cheaper path exists. That proves the claim for the next city, and hence
+for every city we settle. And if a reachable city were left at `∞` when
+we stopped, step 2 would give the first unfinished city on a path to it a
+finite guess. We'd still have work to do.
+
+Keep an eye on step 3. A *different* route can absolutely be cheaper.
+We just saved 96 minutes that way.
+
+## The whole thing in Python
+
+**Optional.** Run this block as one Python 3 program. Give it a finite
+**adjacency list**. Here it's a dictionary with a list of outgoing roads for
+each city. Include the source and every destination as keys, even cities
+with no way out. List a two-way road at both ends.
+
+Use string names and **non-negative integer weights**. The code assumes
+these conditions without checking them. Python uses the names to break ties
+between equal times. The strict `<` keeps the first route we find at the
+winning cost. We only need one.
+
+Python's `heapq` maintains a **min-heap**. It's a way to keep the smallest
+slip ready without sorting the whole pile. Leaving old slips in until they
+come out is called **lazy deletion**.
 
 ```python
 import heapq
 
-def dijkstra(graph, start):
-    """Single-source shortest path. Assumes non-negative weights.
-    Breaks silently on negative edges, hangs on negative cycles."""
-    dist = {node: float('inf') for node in graph}
-    prev = {node: None for node in graph}
-    dist[start] = 0
 
-    pq = [(0, start)]
-    visited = set()
+def dijkstra(graph, source):
+    dist = {node: float("inf") for node in graph}
+    prev = {node: None for node in graph}
+    dist[source] = 0
+    pq = [(0, source)]
 
     while pq:
-        cost, u = heapq.heappop(pq)
-        if u in visited:
-            continue              # stale entry — ignore
-        visited.add(u)            # u is now FINAL
-
-        for v, weight in graph[u].items():
-            new_cost = cost + weight
-            if new_cost < dist[v]:
-                dist[v] = new_cost
+        d, u = heapq.heappop(pq)
+        if d > dist[u]:
+            continue  # stale slip
+        for v, w in graph[u]:
+            nd = d + w
+            if nd < dist[v]:
+                dist[v] = nd
                 prev[v] = u
-                heapq.heappush(pq, (new_cost, v))
-
+                heapq.heappush(pq, (nd, v))
     return dist, prev
 
 
-def build_path(prev, dist, target):
-    if dist[target] == float('inf'):
-        return None               # unreachable
-    path = []
+def route(prev, dist, target):
+    if dist[target] == float("inf"):
+        return None
+    out = []
     while target is not None:
-        path.append(target)
+        out.append(target)
         target = prev[target]
-    return path[::-1]
+    return out[::-1]
+
+
+graph = {
+    "A": [("B", 2), ("C", 1)],
+    "B": [("A", 2), ("E", 2)],
+    "C": [("A", 1), ("D", 2), ("E", 5)],
+    "D": [("C", 2), ("F", 100)],
+    "E": [("B", 2), ("C", 5), ("F", 3)],
+    "F": [("D", 100), ("E", 3)],
+}
+
+dist, prev = dijkstra(graph, "A")
+print(dist)
+print(route(prev, dist, "F"))
 ```
 
----
+You get the board and your driving directions.
 
-## Worked Example
-
-```
-        1
-   A ------- B
-   |         |
-  4|         |1
-   |         |
-   C ------- D
-        1
+```text
+{'A': 0, 'B': 2, 'C': 1, 'D': 3, 'E': 4, 'F': 7}
+['A', 'B', 'E', 'F']
 ```
 
-| Settled | A | B | C | D | Event |
-|---------|---|---|---|---|-------|
-| — | **0** | ∞ | ∞ | ∞ | Seed |
-| A | 0 | **1** | **4** | ∞ | Relax A's neighbors |
-| B | 0 | 1 | 4 | **2** | B is cheapest (1 < 4) → D = 1+1 = 2 |
-| D | 0 | 1 | **3** | 2 | **Relaxation moment:** C drops 4 → 3 through D |
-| C | 0 | 1 | 3 | 2 | Done |
+The `if nd < dist[v]` block is relaxation. The stale check explains the two
+skips in the table. With non-negative weights the first current pop settles
+the city. The proof tells us its number can never improve again, so we can
+do without a separate set of settled cities.
 
-That 4 → 3 is the star of the show: an already-priced node getting cheaper *before* it settles. Same mechanism as `prev` flipping.
+The `route` function returns `None` for an unreachable city. For a reachable
+one it reverses the chain of predecessors in `prev`. Using `float("inf")`
+leaves room for any finite integer cost. A fixed marker like `10**18` must
+exceed every shortest distance you need. An airport shuttle that actually
+costs that much wouldn't even pass the `<` test.
 
-Shortest A→D is **2** (`A→B→D`), not the visually obvious `A→C→D` at 5.
+## Where Dijkstra breaks
 
----
+Let's break it on purpose. This time the roads are **one-way**. Think of the
+costs as fares. The last road offers a refund of 2.
 
-## Complexity
-
-| Structure | Time | Space | Use when |
-|-----------|------|-------|----------|
-| Array | `O(V²)` | `O(V)` | Dense graphs |
-| Binary heap | `O((V + E) log V)` | `O(V + E)` | Default choice |
-| Fibonacci heap | `O(E + V log V)` | `O(V + E)` | Theorems, not production |
-
-| Density | Array | Heap | Winner |
-|---------|-------|------|--------|
-| Sparse (`E ≈ V`) | `O(V²)` | `O(V log V)` | **Heap** |
-| Dense (`E ≈ V²`) | `O(V²)` | `O(V² log V)` | **Array** |
-
-The array's `O(V²)` ignores `E` entirely. The heap pays `log V` **per edge**, and dense graphs have the most edges there are.
-
----
-
-## When It Breaks
-
-### Negative edges — silent corruption
-
-```
-A → B = 2      B → D = 1
-A → C = 4      C → B = -3
+```text
+S ----1----> A
+|            ^
+2            |
+v            |
+B ---(-2)----+
 ```
 
-| Settled | A | B | C | D | Event |
-|---------|---|---|---|---|-------|
-| A | 0 | 2 | 4 | ∞ | |
-| B | 0 | 2 | 4 | **3** | D = 3 |
-| D | 0 | 2 | 4 | 3 | **D is settled. Never revisited.** |
-| C | 0 | **1** | 4 | 3 | `4 + (−3) = 1 < 2` — B drops, but B is in `visited` |
+From S, the direct fare to A is 1. Going through B costs 2 + (−2) = **0**.
+The true distances are S at 0, B at 2 and A at 0.
 
-True answer to D: `4 − 3 + 1 = **2**`. Algorithm returns **3**.
+Run the version that **refuses changes to settled cities**.
 
-And it's genuinely nasty: `build_path` returns `[A, C, B, D]`, which costs 2, while `dist[D]` claims 3. **The route and its own price tag disagree.** No exception, no warning — just confident nonsense.
+1. Settle S at 0. Write 1 for A and 2 for B.
+2. Settle A at 1. If we stop here for target A, we report **1**.
+3. Even if we go on, settling B at 2 gives an offer of 0 for A that this
+   version refuses. It still reports **1**. The right answer is **0**.
 
-**Fix:** Bellman-Ford (`O(V·E)`) or Johnson's for all-pairs.
+Step 3 of the proof just fell through the floor. On the cheaper path,
+the first unfinished city when we pick A is B. Its 2 looks too expensive.
+Then the rest of that very path *subtracts* 2. One negative edge is enough
+to lose the guarantee. Zero is perfectly safe.
 
-### Negative cycles — infinite loop
+**Optional.** What does the Python above actually do? After the first block,
+try the same three fares, deliberately breaking the non-negative weight rule.
 
-Every improvement triggers a push, so the heap never empties. The `visited` skip discards them but never stops new ones.
-
-### Constrained by stops — plain Dijkstra is wrong
-
-Greedy settling can lock in `A→B→C→D` at 4 (3 stops) and never discover `A→X→D` at 6 (1 stop), the only route that fits a 2-stop budget.
-
-**Fix:** state = `(node, stops_used)`, or level-by-level Bellman-Ford for exactly `K + 1` rounds.
-
-### Unweighted "fewest hops" — use BFS
-
-Degrees of separation is an unweighted graph. BFS is `O(V + E)`, needs no heap, and is the right tool.
-
----
-
-## Practice Graph — 5 nodes, 7 roads
-
-```
-   3        1 A ----> B ----> C
-   ^      \     ^    |
-   |8      \2   |1   |6
-   |        \   |    v
-   v         v  |   E
-   D ----------> \-/
-          2 --------> E
+```python
+fares = {"S": [("A", 1), ("B", 2)], "A": [], "B": [("A", -2)]}
+cost, before = dijkstra(fares, "S")
+print(cost["A"], route(before, cost, "A"))
 ```
 
-```
-A→B = 3   A→D = 8
-B→C = 1   B→D = 2
-C→E = 6
-D→C = 1   D→E = 2
+```text
+0 ['S', 'B', 'A']
 ```
 
-1. What is `dist[E]`, and via what route?
-2. Which node's price improves after first discovery, and by how much?
-3. Which two entries come out of the heap stale?
-4. Where does `prev[E]` point, and why is that interesting?
+It pops A at 1, then B at 2. It accepts the improvement and pops A **again**
+at 0. There's no early return and nothing forbids a second visit. This run
+gets the right answer, but we've lost both finality and the usual time bound.
 
-**Answers:**
-1. **7**, via `A→B→D→E` — beats `A→D→E` (10) and `A→B→C→E` (10).
-2. **D**, from 8 → 5 through B.
-3. `(8, D)` and `(10, E)`.
-4. `prev[E] = D`. E was first reached from C at 10, then **re-parented** when D settled and undercut it — the exact `prev` flip from the bug case, except here it happens *before* settling, which is why it works.
+A **negative cycle** is a loop with a total cost below zero. If you can reach
+one from the source, this Python loop with integer costs keeps finding cheaper
+trips and never finishes. A destination has no finite cheapest fare if you
+can go from the source around that loop as many times as you like and then
+reach the destination. That loop can't lower the fare to a city you can't
+reach from it.
 
----
+## What does it cost?
 
-## Cheat Sheet
+**Optional.** For an interview, let V count vertices and E count edges.
+Assume at least two vertices, non-negative weights and adjacency lists.
+Count arithmetic, comparisons and dictionary access as constant-time
+operations. Count each two-way road once. Looking at it from both ends
+only doubles the work.
 
-| Question | Answer |
-|----------|--------|
-| Type | Greedy |
-| Solves | Single-source shortest path |
-| Default structure | Min-heap |
-| Time | `O((V + E) log V)` heap · `O(V²)` array |
-| Array wins when | Dense, `E ≈ V²` |
-| Space | `O(V + E)` |
-| Key operation | Relaxation |
-| Why it's safe | Non-negative weights ⇒ smallest tentative distance is always final |
-| Negative weights | **No** — Bellman-Ford |
-| Negative cycles | Infinite loop |
-| Fewest hops | BFS |
-| Constrained by stops | Modified state / Bellman-Ford rounds |
-| Route reconstruction | Backtrack `prev[]` |
-| Pronunciation | DIKE-struh |
+We can scan all V cities to find the minimum each time. Or we can pay a
+little each time we change the queue to keep its minimum handy. An **indexed**
+heap tracks each city's position so we can lower its number in place. That
+operation is called **decrease-key**.
 
----
+| How we pick the minimum | Time for one source | Why |
+| --- | --- | --- |
+| Scan the board | O(V² + E) | At most V scans of V cities, plus the roads |
+| Indexed binary heap | O((V + E) log V) | At most V removals and E decreases, each costing O(log V) |
+| Lazy binary heap (our code) | O(V + E log(E + 1)) | Initialise V entries, then one new slip per improvement |
+| Fibonacci heap | O(E + V log V) amortized | Over the whole run, budget O(1) per decrease and O(log V) per removal |
 
-## The Soundbite
+For the Python bound, each reachable city has its roads scanned once.
+Each strict improvement pushes a slip. Even counting discarded slips we
+push and pop only O(E + 1) times. Each push or pop can move a slip through
+the levels of this binary heap. The number of levels grows logarithmically
+with the heap size.
 
-> "It navigates by always committing to the route that is cheapest *from home*, not the cheapest next turn. It never looks back — which is a virtue, but only because nothing can ever get cheaper behind it."
-<!-- original kit: end -->
-<!-- markdownlint-enable -->
+On a **simple graph** (no loops or parallel edges), E is at most V². So we
+can write the time bound for both binary heaps as **O((V + E) log V)**.
+On a connected undirected simple graph, E ≥ V − 1, so **O(E log V)** works
+too. With many parallel roads even two cities can fill a lazy heap. Offer
+fares in decreasing order and every fare gets a slip.
 
-## Original: what MiMo said about its choices
+The adjacency lists take O(V + E) space. The two dictionaries take O(V).
+The indexed heap holds at most V entries and the lazy one takes O(E + 1)
+space. Total space for the program is **O(V + E)**. Rebuilding one route
+takes time and space proportional to the number of cities on it.
 
-<!-- markdownlint-disable -->
-<!-- original account: start -->
-Here's the methodology from the first keystroke.
+A **dense** graph has on the order of V² edges. Scanning in O(V²) can be
+a good deal there. An **adjacency matrix** stores a cell for every pair of
+cities. That costs O(V²) space even when most cities have no direct road.
+The fancy Fibonacci heap has a lovely bound, but the bookkeeping is a
+harder sell than a binary heap.
 
-## 1. Decode the real request before writing anything
+## Things people mix up
 
-The ask was "explain Dijkstra **so funny and humorously** so I could understand it easily." Two constraints, and they're in tension. But notice the grammar: *so that* I could understand it easily. Humor is the **delivery vehicle**. Comprehension is the actual goal.
+**Optional.** The right choice depends on what you want to minimise.
 
-So the design rule became: **never spend a joke on a step the reader has to remember.** Jokes go on asides, names, and personas. The mechanic gets stated plainly. If someone reads only the unfunny parts, they should still learn Dijkstra perfectly.
+- **Fewest roads.** Breadth-first search (BFS) uses a first-in, first-out
+  queue. It visits cities in layers of one more road each. When every road
+  costs 1, those layers also give the cheapest totals. Our trips of 7 and
+  103 minutes tie on road count. So does A → C → E → F at 9 minutes. BFS
+  could hand you any of the three.
+- **Cheapest network.** Prim's algorithm picks the cheapest edge joining
+  the tree so far to a new city. On a connected undirected graph it builds
+  a minimum spanning tree. That connects every city without cycles at the
+  lowest total cost. Dijkstra picks the cheapest *whole trip from the source* to
+  an unfinished city. Look at our map after A and C. Prim can take C–D at
+  2 in a tie with A–B. Dijkstra picks B because 2 beats 1 + 2.
+- **One target or all of them.** With non-negative costs you can stop at
+  your target's first current pop. Run to completion for all distances from
+  the source. One-way roads, two-way roads, loops back to the same city and
+  multiple roads between a pair all work.
+- **Negative edges.** For one source, Bellman–Ford tries all the roads
+  repeatedly. It can detect negative cycles reachable from that source.
+  Budget O(VE) time plus O(V) to set up.
+- **Every pair of cities.** With non-negative weights you can run Dijkstra
+  from each source. With negative edges but no negative cycles, Johnson's
+  algorithm uses Bellman–Ford to adjust the weights so they're non-negative.
+  It runs Dijkstra from each city and converts the totals back.
+  Floyd–Warshall considers each city in turn as a possible intermediate
+  stop for every pair. That takes O(V³) time.
 
-## 2. Find one metaphor that is *isomorphic* to the algorithm
+Edsger Dijkstra published the algorithm in 1959. Routers using Open Shortest
+Path First (OSPF) use it to compute shortest paths through a network. In
+maps and games you may meet **A\***, which also uses an estimate of the
+remaining cost to guide the search towards a goal. With a zero estimate it
+chooses by distance so far, just like Dijkstra. Road planners can also
+precompute shortcuts with **contraction hierarchies** to speed up later
+queries.
 
-Not a decorative analogy — one that encodes the correctness argument itself.
+## A short interview recap
 
-The "pathologically cheap navigator" wasn't chosen for laughs. It maps exactly onto the mechanism: *notepad* = `dist[]`, *permanent stamp* = `visited`, and the rule "never explore a new city until it's the cheapest remaining" **is** the greedy-choice invariant. Crucially, the metaphor carries the reason it works: all roads cost ≥ 0, so nothing can ever get cheaper behind you.
+With fixed non-negative weights, start the source at 0 and the rest at ∞.
+Repeatedly settle the smallest finite unfinished distance and relax outgoing
+edges. Keep predecessors for directions.
 
-If the metaphor doesn't contain the proof intuition, it's a costume. You'll laugh and still not understand.
+After the source, every rival path must enter unfinished territory. We've
+tried that crossing. Getting there already costs at least our smallest
+guess. Extending that path can't cut the cost.
 
-## 3. Pacing: one idea per band, escalating abstraction
+On a simple graph with V vertices (at least two) and E edges, the binary
+heap version takes O((V + E) log V) time. Negative edge? Try Bellman–Ford.
 
-```
-Origin story   →  human hook, lowers resistance
-Core idea      →  one sentence, memorizable
-Analogy        →  the intuition, and the proof sketch in disguise
-Step-by-step   →  procedure
-Code           →  executable truth
-Complexity     →  cost
-Failure modes  →  boundaries
-Cheat sheet    →  retrieval
-Soundbite      →  teach-it-back test
-```
+**TL;DR** — too long, didn't relax.
 
-Each band is readable in isolation. A reader can stop at any depth and still walk away whole. That's deliberate — nobody reads a reference doc linearly.
-
-## 4. Spend the humor budget where it earns interest
-
-Three safe zones: **personas** (the frugal navigator, the café in Amsterdam), **terminology** ("relaxation" being the least relaxing thing), and **self-aware asides** ("pineapple pizza"). And I front-loaded the origin story because it's *true and genuinely funny* — 20 minutes, no pencil, a Dutch name nobody pronounces right. Real absurdity beats invented absurdity.
-
-## 5. Write real code, not pseudocode
-
-Pseudocode hides the two things that actually break people in interviews: **stale heap entries** and **path reconstruction**. So the Python included `visited` lazy-deletion and `prev`. Cheap insurance, and it's why the code survived review when other parts didn't.
-
-## 6. Pick a worked example where your eyes lose
-
-`A→B→D` at 2 vs. the visually obvious `A→C→D` at 5. That contrast is load-bearing: it proves the algorithm is earning its keep. A symmetric, obvious example teaches nothing — it just confirms intuition you already had.
-
-## 7. Teach the boundary, not just the happy path
-
-Knowing when something *fails* is part of knowing it. The negative-weight section isn't an appendix — it's the other half of the concept. And it's the highest-yield section for exams and interviews.
-
-## 8. Design for retrieval
-
-Tables at the end, because comprehension decays and you need something to screenshot. Plus the **one-line retell** — if you can say it to a friend in one sentence, you own it. That's the real graduation test.
-
-## 9. Answer the next three questions before they're asked
-
-Anticipate: *what's the complexity?* *why not BFS?* *what if weights are negative?* *how do I rebuild the path?* Each one you pre-answer is a thread the reader doesn't have to pull.
-
-\---
-
-**The summary version:** solve the *teaching* problem, not just the *explaining* problem. Explaining is dumping what I know. Teaching is choosing what to say first, what to say next, what to leave out, and what to make stick — and then wrapping it in whatever register makes someone actually read to the end.
-<!-- original account: end -->
-<!-- markdownlint-enable -->
+<!-- markdownlint-configure-file { "MD013": { "tables": false } } -->

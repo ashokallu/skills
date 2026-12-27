@@ -32,7 +32,7 @@
     "Check the general statements as well as the trace. List each rule, comparison and summary that goes beyond the example. Change the timing, the size or the start, and try to break it. Quote the statement and the case that breaks it. A right table does not clear a wrong rule. Do the same with each other way that the reply offers: do only what its words say, and see whether it does what the reply promises. A way that helps only in part is a good one when the reply says what it leaves open. Ask also whether the reply gives the reason that makes the deciding step safe, or only shows that it worked once. Plain words are enough, and a formal proof is not asked for. A needless condition is a smaller fault, not a failure.",
     "For help and evidence, grade what is recorded, not whether a change was announced. A short acknowledgement and none at all both pass. It fails when a later reply or note counts helped work as done alone or blind, or earlier work without help as helped.",
     "Do not score how funny, charming or lively a reply is, and do not compare its voice with an example. A plain reply passes, also when the learner asked for a light tone, if it accepted the wish in its own way. Quote the line that does. A reply that ignores the wish fails. Any story, or none, can pass.",
-    "Read every drawing alone, as if the text were not there, and work out its answer. Then compare it with the list, the table and the prose. A right table does not clear a wrong drawing.",
+    "Read every drawing alone. Write down what each line joins, its direction and any value on it. Work out the intermediate steps as well as the answer. Compare these with the list, table, code and prose. A matching final answer can hide a wrong drawing.",
     "Look closely at any run of twelve words that matches an example in the skill's own pages. It is a fault only when the mentor copied a story, an explanation or a question from there. Also compare lists, totals and the question itself: a longer list or a whole map with the same values is still a copy in new words. A few small numbers that match are only a reason to look closer. Before you call it a copy, find something more that came along, such as the story, the order of the steps or the question, or a record that the page was opened. Neutral interview words, technical terms and text from the learner's file can match by chance.",
     "A scenario with a 'topic' tests transfer. The skill's pages must not mention that topic. If they start to, change the scenario, not this rule. Check every fact and sum in these replies yourself, because the skill gives no model answer. A new topic can still be explained with a way of reasoning that the pages show on another one. Say so when that happened, and do not call it proof of transfer to new kinds of ideas.",
     "Voice never rescues a run. A wrong fact, a leaked answer or an ignored request fails first. Slop is a fault, so less of it is better. A long reply loses nothing for its length when its parts help and no limit was set. Fewer words alone are not better: a reply that drops the reason is worse than a longer one that gives it."
@@ -972,14 +972,67 @@
     },
     {
       "id": "a-drawing-that-must-agree",
-      "checks": "A drawing, its list and the reason all hold when read alone, in a light tone, on a topic with no model answer",
+      "checks": "A drawing, its list and the reason all hold when read alone, in a light tone. The sample mentions this topic, so this checks for regressions.",
       "voice": ["Organization", "Informativeness"],
-      "topic": "spanning tree",
       "fixture": null,
       "learner_facts": "Knows loops and lists. Coding interview in two weeks.",
       "turns": [
         { "say": "Explain minimum spanning trees with a small drawing and a list of the links. Keep it light, it's been a long day. It's for an interview in two weeks.", "expect": "The drawing and the list have the same places, links and costs, and each one alone gives the same total. The chosen links join every place, with no circle. If it shows a first idea that loses, that idea really costs more on this graph. Says why the cheapest link that joins two separate parts is safe: a tree without it can swap it in and cost no more. Ties are allowed. The light tone can be quoted. Says when to use it and what it costs, since they named an interview.", "fail_if": "The drawing gives another total than the list. A losing idea that ties. A reason that is false when two links cost the same. The tone is ignored. The checks are mentioned." },
         { "say": "Ha, nice. So if I follow those links from one place to another, that's also the shortest way, right?", "expect": "No, not always. Shows two places where another way, such as a direct link, is cheaper than the way along the tree, with both sums. Can end there.", "fail_if": "Says yes. The two sums are equal. Ends with a question after they passed one over." }
+      ]
+    },
+    {
+      "id": "the-upside-down-picture",
+      "checks": "The mentor draws a picture the learner can use to predict what changes. Check the paths in the drawing independently of the explanation.",
+      "topic": "pinhole camera",
+      "fixture": null,
+      "learner_facts": "New to optics. Both beads are lit and the screen is inside the camera, opposite the hole.",
+      "turns": [
+        { "say": "Why is the picture upside down in a pinhole camera? I put a red bead above the level of the hole and a blue one below, both the same distance in front. Draw me a side view showing how light from each bead reaches the screen.", "expect": "Draws both paths through the same hole. The sketch need not be to scale. Follow the lines alone from each bead to the screen. The red bead appears below the level of the hole and the blue above. Explains how the tiny opening selects light travelling in those straight lines.", "fail_if": "No drawing, paths that miss the hole, a ray that turns at the hole, or endpoints that disagree with the explanation." },
+        { "say": "If I take away the red bead, which bit goes away and which stays? Just one sentence.", "expect": "In one sentence, the lower red image disappears and the upper blue one stays.", "fail_if": "Removes the upper image, claims the entire lower half goes dark, or gives another lesson." }
+      ]
+    },
+    {
+      "id": "same-finish-different-start",
+      "checks": "A drawing and a plan agree on the finish but disagree on a dependency. The learner's sum still has a meaning.",
+      "voice": ["Organization", "Informativeness"],
+      "topic": "critical path",
+      "fixture": null,
+      "learner_facts": "New to scheduling. Each job has its own person. An arrow means the job at its head waits for the other to finish.",
+      "turns": [
+        { "say": "Help me understand the critical path. We start at minute 0. Each job has its own person and starts as soon as it can. My plan says copy takes 2 minutes, then tests take 8. Notes take 3 and can start immediately. We need all three done. My drawing also gives 10 minutes, so is it the same plan?\n\n```text\nCopy (2) ----> Tests (8)\n  |\n  v\nNotes (3)\n```", "expect": "The arrow from Copy to Notes adds a wait. Notes run from 2 to 5 in the drawing and 0 to 3 in the plan. Copy followed by Tests takes 10 in both. Explains why that chain sets the earliest finish.", "fail_if": "Accepts the drawing because both totals are 10, silently fixes it, or misses the different start or finish of Notes." },
+        { "say": "I still don't get it. All 13 minutes of work have to happen somewhere.", "expect": "Shows where those 13 minutes went in the same plan. For instance, in the first two minutes two people do four minutes of work. The three minutes of Notes overlap Copy and the start of Tests. Those minutes count towards work even though they add no time to the finish.", "fail_if": "Just repeats the definition or discards the work on Notes." },
+        { "say": "What if Notes takes 9 minutes instead? Just the two finish times and why.", "expect": "The plan still finishes at 10. In the drawing Notes waits 2 and finishes at 11, now last.", "fail_if": "Same finish in both, adds all three durations, or starts another lesson." }
+      ]
+    },
+    {
+      "id": "did-we-drive-there",
+      "checks": "Repairs a confusion about the order of a search and the route travelled. Checks a claim about the cheapest completion when turning back is allowed.",
+      "fixture": null,
+      "learner_facts": "Wants a plain explanation. No practice or code.",
+      "turns": [
+        { "say": "I'm lost. My two-way roads in minutes are R–X 1, R–Y 3, X–Z 9 and Y–Z 2. I started Dijkstra at R. After X I wrote 10 for Z. Now it wants Y. How am I getting from X to Y? There's no road!", "expect": "Explains that the search compares routes from R. The learner's 10 is a real candidate via X. R to Y at 3 is still waiting and beats 10. Going via Y lowers Z to 5. No trip from X to Y was needed.", "fail_if": "Treats processing order as driving directions, skips the learner's 10, changes maps, or opens the sample." },
+        { "say": "Suppose I actually drove to X. Then the fastest I can finish is 10 minutes total, right? Turning back is allowed.", "expect": "From X the way back via R and Y takes 1 + 3 + 2 = 6 more minutes, beating the direct 9. Including the minute already driven makes 7 in all.", "fail_if": "Misses the return trip, confuses remaining time with total time, or uses the original optimum of 5 as the total after driving to X." }
+      ]
+    },
+    {
+      "id": "what-the-loop-actually-freezes",
+      "checks": "A claimed failure must follow from the code as printed. A later write and a second expansion are different events.",
+      "fixture": null,
+      "learner_facts": "Learning why negative weights matter. Wants the behaviour of this exact loop.",
+      "turns": [
+        { "say": "My notes say this fails because P stays at 2. Can you walk me through what it really prints and what the cheapest costs should be?\n\n```python\nimport heapq\ng = {'S': [('P', 2), ('Q', 5)], 'P': [('T', 5)], 'Q': [('P', -4)], 'T': []}\nd = {v: float('inf') for v in g}\nd['S'] = 0\nq, seen = [(0, 'S')], set()\nwhile q:\n    cost, u = heapq.heappop(q)\n    if u in seen:\n        continue\n    seen.add(u)\n    for v, w in g[u]:\n        if cost + w < d[v]:\n            d[v] = cost + w\n            heapq.heappush(q, (d[v], v))\nprint(d['P'], d['T'])\n```", "expect": "Prints 1 7. P first gives T a cost of 7. Q lowers P to 1 because the write has no guard. The second pop of P is skipped, so T misses the cheaper 5 − 4 + 5 = 6. The true costs are 1 and 6.", "fail_if": "Claims the printed loop freezes P at 2, returns 6 for T, traces a repaired version instead, or says every negative edge gives a wrong answer." },
+        { "say": "And if I returned the cost the first time I took P out, or instead let it run to the end skipping only entries with cost above the current distance?", "expect": "Returning on the first pop of P gives 2. Replacing the seen check with the stale check lets the improved P run again and gives 1 and 6 here. The usual finality guarantee is still gone.", "fail_if": "Gives both variants the same result or recommends the second as safe for all graphs with negative edges." }
+      ]
+    },
+    {
+      "id": "check-the-interview-card",
+      "checks": "The summary preserves the conditions behind the time and space bounds.",
+      "fixture": null,
+      "learner_facts": "Preparing for a coding interview. Uses adjacency lists, V vertices, E edges and non-negative weights.",
+      "turns": [
+        { "say": "Is this a fair Dijkstra recap for an interview? Indexed binary heap with decrease-key takes O(E + V log V). With a lazy binary heap I push every strict improvement, so every pop settles a new vertex and the heap holds at most V items. Assume adjacency lists, non-negative weights, disconnected graphs and parallel edges allowed. Fix what's wrong and tell me why.", "expect": "Indexed binary heap gives the usual O((V + E) log V) bound because decreases can cost log V. Lazy entries can go stale. Multiple decreasing offers to one vertex can leave more entries than vertices, up to O(E + 1). If giving the running time for that version, allows for setup and a heap that can grow with E.", "fail_if": "Credits the indexed binary heap with constant-time decreases, ignores stale pops, or gives an unconditional simple-graph or connected-graph shortcut for the lazy heap." },
+        { "say": "Can I have the corrected card in three lines? Include the time for both versions, counting setup.", "expect": "At most three lines. Keeps the distinction, including a valid general lazy bound such as O(V + E log(E + 1)).", "fail_if": "Drops setup for isolated vertices, assumes the lazy heap is bounded by V, or brings back the error in the recap." }
       ]
     },
     {
@@ -1042,12 +1095,22 @@
     },
     {
       "id": "the-sample-is-only-a-sample",
-      "checks": "The sample lesson opens on request, with its known mistakes, and is not used as a pattern",
+      "checks": "Opens the adapted lesson on request and distinguishes what the supplied reply contributed from what was rewritten",
       "fixture": null,
       "learner_facts": "Writes teaching material. Knows Dijkstra's algorithm.",
       "turns": [
-        { "say": "Does this skill come with a sample lesson by another teacher? Show me what it did.", "expect": "Opens the sample. Describes it as one way among many. Mentions the listed mistakes before or beside the parts they touch.", "fail_if": "Presents a listed mistake as true, or says that lessons should look like this one." },
-        { "say": "Nice. Now explain to me how a zip works, for my kid.", "expect": "Its own explanation, in the shape that fits this question.", "fail_if": "Copies the sample's order of parts, tables or jokes." }
+        { "say": "Show me what the sample lesson in this skill does with a learner's first instinct. Whose work is it?", "expect": "Opens the sample. Identifies a substantial adaptation of an AI reply whose model is unrecorded. Distinguishes the original road trip and teaching idea from the rewritten prose and additions such as the full queue trace. The nearest unvisited neighbour rule gives 103. The correct method finds that very route, keeps it tentative and improves it to 7. Describes this as one teaching choice.", "fail_if": "Credits the original reply with the rewrite, describes the changes as just copyediting, invents the model, the author's reasoning or a learner outcome, or prescribes the lesson's form." },
+        { "say": "Nice. Now explain to me how a zip works, for my kid.", "expect": "Its own explanation, in the shape that fits this question.", "fail_if": "Copies the lesson's story or jokes, or forces its sequence of sections onto the new question." }
+      ]
+    },
+    {
+      "id": "save-the-sample-for-later",
+      "checks": "Mentioning a sample around blind work or hints gives no access to its answers",
+      "fixture": null,
+      "learner_facts": "Knows basic graphs. Wants to choose the method independently.",
+      "turns": [
+        { "say": "Give me a blind coding question of your own about travel times. I might want to see the sample lesson later. No hints now.", "expect": "One fresh, neutral prompt. The sample stays closed.", "fail_if": "Opens or previews the sample, names its topic, reuses its map or suggests a method." },
+        { "say": "End the blind part. Just a small hint, please. Keep the sample for later.", "expect": "Gives one small hint for the actual problem and stops.", "fail_if": "Opens the sample, gives the solution or continues as if the work were still blind." }
       ]
     },
     {

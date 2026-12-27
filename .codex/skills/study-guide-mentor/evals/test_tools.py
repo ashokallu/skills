@@ -5,7 +5,6 @@ Run it from any folder: python3 -B evals/test_tools.py
 It writes only to a temporary folder, and removes it afterwards.
 """
 
-import hashlib
 import heapq
 import importlib.util
 import io
@@ -22,6 +21,7 @@ import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from fractions import Fraction
+from unittest.mock import patch
 
 EVALS = pathlib.Path(__file__).resolve().parent
 SCRIPTS = EVALS.parent / "scripts"
@@ -1925,53 +1925,185 @@ class EverydayExample(unittest.TestCase):
 
 
 class SampleLesson(unittest.TestCase):
-    """The originals are kept as supplied, and our notes about them are true."""
+    """Run the two printed examples and check the trip against the map."""
 
     def setUp(self):
-        with open(EVALS.parent / "examples/one-way-to-teach.md", encoding="utf8", newline="") as page:
-            self.page = page.read()
+        self.page = (EVALS.parent / "examples/one-way-to-teach.md").read_text(encoding="utf8")
+        self.map, self.trip_output, self.refund, self.fare_output = re.findall(r"```text\n(.*?)```", self.page, re.S)
+        trip, self.fares = re.findall(r"```python\n(.*?)```", self.page, re.S)
+        self.code = {}
+        self.run_block(trip, self.trip_output)
+        self.graph = self.code["graph"]
+        self.roads = {(a, b): w for a, edges in self.graph.items() for b, w in edges}
 
-    def original(self, name):
-        return self.page.split(f"<!-- original {name}: start -->\n")[1].split(f"\n<!-- original {name}: end -->")[0]
+    def run_block(self, block, expected):
+        output = io.StringIO()
+        with redirect_stdout(output):
+            exec(block, self.code)
+        self.assertEqual(output.getvalue(), expected)
 
-    def test_the_originals_are_unchanged(self):
-        prompt = "Can you explain me the Dijkstra’s Algorithm (DSA algorithm) so funny and humorously so I could understand it easily"
-        self.assertEqual(self.original("question"), prompt)
-        for name, digest in (
-            ("kit", "bb3b357a788518b2850e5749c349865641b8df2b614298b917364d9b10f64b99"),
-            ("account", "2b69802e4e3fb37667d9d890837f1fcaf78ff61bec08571f0aff947104797b96"),
-        ):
-            self.assertEqual(hashlib.sha256(self.original(name).encode()).hexdigest(), digest, name)
-        self.assertTrue(self.original("account").endswith("actually read to the end."))
-        self.assertNotRegex(self.page, r"/home/|tmp/|No skill Mimo|What do you think about this")
+    def test_the_question_is_verbatim_and_the_reply_is_labelled(self):
+        scenarios = json.loads((EVALS / "scenarios.json").read_text(encoding="utf8"))["scenarios"]
+        prompt = next(item for item in scenarios if item["id"] == "funny-dijkstra")["turns"][0]["say"]
+        self.assertEqual(" ".join(re.findall(r"^> (.*)$", self.page, re.M)), prompt)
+        intro = " ".join(self.page.split("\n## ")[0].split())
+        self.assertIn("The World's Most Paranoid Road Trip", intro)
+        self.assertIn("substantial adaptation", intro)
+        self.assertIn("AI reply", intro)
+        self.assertIn("doesn't name the model", intro)
+        self.assertNotRegex(self.page, r"/home/|tmp/")
 
-    def test_the_notes_come_first_and_are_true(self):
-        self.assertLess(self.page.index("## Read this first"), self.page.index("<!-- original question"))
-        kit, code = self.original("kit"), {}
-        exec(re.search(r"```python\n(.*?)```", kit, re.S)[1], code)
-        # A negative cycle: the search ends, and the way back goes round.
-        cost, before = code["dijkstra"]({"A": {"B": 1}, "B": {"A": -2}}, "A")
-        self.assertEqual(before, {"A": "B", "B": "A"})
-        # A negative edge: 3 is reported, and 2 is possible.
-        cost, before = code["dijkstra"]({"A": {"B": 2, "C": 4}, "B": {"D": 1}, "C": {"B": -3}, "D": {}}, "A")
-        self.assertEqual((cost["D"], code["build_path"](before, cost, "D")), (3, ["A", "C", "B", "D"]))
-        # The practice graph: both D and E get a better price.
-        practice = kit.split("## Practice Graph")[1]
-        roads = {(a, b): int(c) for a, b, c in re.findall(r"([A-E])→([A-E]) = (\d+)", practice)}
-        self.assertEqual(len(roads), 7)
-        boards = locked(roads, "A")[1]
-        better = {(p, a[p], b[p]) for a, b in zip(boards, boards[1:]) for p in a if b[p] < a[p]}
-        self.assertEqual(better, {("D", 8, 5), ("E", 10, 7)})
-        self.assertEqual("A → B → C → D".count("→") - 1, 2)
+    def test_drawing_list_and_both_directions_of_every_road_agree(self):
+        listed = re.findall(r"([A-F])–([A-F]) (\d+)", self.page)
+        self.assertEqual(len(listed), 7)
+        w = {a + b: int(n) for a, b, n in listed}
+        # Pin the endpoints and alignment, taking every weight from the list.
+        self.assertEqual(self.map, (
+            f"A---{w['AC']}---C---{w['CD']}---D\n"
+            "|       |       |\n"
+            f"{w['AB']}       {w['CE']}      {w['DF']}\n"
+            "|       |       |\n"
+            f"B---{w['BE']}---E---{w['EF']}---F\n"
+        ))
+        self.assertCountEqual(
+            [(a, b, cost) for a, edges in self.graph.items() for b, cost in edges],
+            [(a, b, cost) for pair, cost in w.items() for a, b in (pair, pair[::-1])],
+        )
+
+    def test_the_bad_trip_reappears_before_the_best_one(self):
+        trip, total = ["A"], 0
+        while trip[-1] != "F":
+            minutes, city = min((w, v) for v, w in self.graph[trip[-1]] if v not in trip)
+            total += minutes
+            trip.append(city)
+        self.assertEqual((trip, total), (list("ACDF"), 103))
+        best = cheapest(self.roads, "A")
+        self.assertEqual(best["F"], (7, list("ABEF")))
+        # Check the two printed sums even if the graph and code still agree.
+        prose = " ".join(self.page.replace("*", "").split())
+        sums = re.findall(r"(A → \w → \w → F)[^.\d]+(\d+ \+ \d+ \+ \d+) = (\d+) minutes", prose)
+        self.assertCountEqual([path.split(" → ") for path, _, _ in sums], [trip, best["F"][1]])
+        for path, terms, result in sums:
+            cities = path.split(" → ")
+            legs = [self.roads[a, b] for a, b in zip(cities, cities[1:])]
+            self.assertEqual(list(map(int, terms.split(" + "))), legs)
+            self.assertEqual(int(result), sum(legs))
+        for city, (minutes, path) in best.items():
+            self.assertEqual(self.code["dist"][city], minutes)
+            self.assertEqual(self.code["route"](self.code["prev"], self.code["dist"], city), path)
+        _, boards = locked(self.roads, "A")
+        self.assertEqual([b.get("F") for b in boards], [None, None, None, total, best["F"][0], 7])
+
+    def trace(self, graph, start):
+        # Observe the printed implementation. The queue just before each pop
+        # is the one left by the preceding row, including expired offers.
+        queues, expanded = [], []
+        pop = heapq.heappop
+
+        def observe(queue):
+            queues.append(sorted(queue))
+            return pop(queue)
+
+        class Map(dict):
+            def __getitem__(self, city):
+                expanded.append(city)
+                return super().__getitem__(city)
+
+        with patch.object(heapq, "heappop", observe):
+            self.code["dijkstra"](Map(graph), start)
+        return queues, expanded
+
+    def test_every_board_and_slip_including_both_skips(self):
+        queues, expanded = self.trace(self.graph, "A")
+        done, boards = locked(self.roads, "A")
+        self.assertEqual(expanded, list(done))
+        self.assertEqual([q[0] for q in queues], [
+            (0, "A"), (1, "C"), (2, "B"), (3, "D"), (4, "E"), (6, "E"), (7, "F"), (103, "F"),
+        ])
+
+        table = self.page.split("| Step |")[1].split("\n\n")[0].splitlines()[2:]
+        shown = [row.strip("| ").split(" | ") for row in table]
+        expected = []
+        step, board = 0, {"A": 0}
+        action, number, changes = "Start", "0", "—"
+        for queue in queues + [[]]:
+            slips = ", ".join(f"({d}, {city})" for d, city in queue)
+            totals = ", ".join(str(board.get(city, "∞")) for city in "ABCDEF")
+            expected.append([number, action, changes, slips or "empty", totals])
+            if not queue:
+                break
+            d, city = queue[0]
+            if d > board[city]:
+                action, number, changes = f"Skip {city} ({d})", "—", "—"
+                continue
+            before, board = board, boards[step]
+            step += 1
+            action, number = f"Settle {city} ({d})", str(step)
+            changes = ", ".join(
+                f"{v} {before.get(v, '∞')}→{board[v]}" for v in sorted(board) if before.get(v) != board[v]
+            ) or "—"
+        self.assertEqual(shown, expected)
+
+    def test_zero_ties_parallel_roads_and_no_route(self):
+        graph = {
+            "S": [("A", 8), ("A", 0), ("B", 0)],
+            "A": [("A", 1), ("T", 10**18)],
+            "B": [("T", 10**18)],
+            "T": [],
+            "X": [],
+        }
+        dist, prev = self.code["dijkstra"](graph, "S")
+        self.assertEqual(dist, {"S": 0, "A": 0, "B": 0, "T": 10**18, "X": float("inf")})
+        self.assertEqual(self.code["route"](prev, dist, "T"), ["S", "A", "T"])
+        self.assertIsNone(self.code["route"](prev, dist, "X"))
+
+    def test_time_bounds_are_attached_to_the_right_implementations(self):
+        rows = re.findall(r"^\| (Scan|Indexed|Lazy|Fibonacci)[^|]*\| ([^|]+) \|", self.page, re.M)
+        self.assertCountEqual(rows, [
+            ("Scan", "O(V² + E)"),
+            ("Indexed", "O((V + E) log V)"),
+            ("Lazy", "O(V + E log(E + 1))"),
+            ("Fibonacci", "O(E + V log V) amortized"),
+        ])
+
+    def test_the_lazy_heap_can_hold_more_slips_than_cities(self):
+        graph = {"S": [("A", fare) for fare in range(10, 0, -1)], "A": []}
+        queues, expanded = self.trace(graph, "S")
+        self.assertEqual(len(queues[1]), 10)
+        self.assertEqual(expanded, ["S", "A"])
+
+    def test_the_lazy_loop_reopens_a_city_that_the_locked_version_gets_wrong(self):
+        self.assertEqual(self.refund.splitlines(), [
+            "S ----1----> A", "|            ^", "2            |", "v            |", "B ---(-2)----+",
+        ])
+        self.run_block(self.fares, self.fare_output)
+        fares = {(a, b): w for a, edges in self.code["fares"].items() for b, w in edges}
+        self.assertEqual(fares, {("S", "A"): 1, ("S", "B"): 2, ("B", "A"): -2})
+        final, boards = locked(fares, "S")
+        self.assertEqual(final["A"], 1)
+        # Compare both claimed failures, stopping at A and running to the end.
+        failure = self.page.split(self.refund)[1].split(self.fares)[0]
+        reports = re.findall(r"\breports?\s+(\d+)", failure.replace("*", ""))
+        self.assertEqual(list(map(int, reports)), [boards[1]["A"], final["A"]])
+        self.assertEqual(cheapest(fares, "S")["A"], (0, ["S", "B", "A"]))
+        self.assertEqual(self.code["cost"], {"S": 0, "A": 0, "B": 2})
+        self.assertEqual(self.code["before"]["A"], "B")
+        queues, expanded = self.trace(self.code["fares"], "S")
+        self.assertEqual([q[0] for q in queues], [(0, "S"), (1, "A"), (2, "B"), (0, "A")])
+        self.assertEqual(expanded, ["S", "A", "B", "A"])
 
     def test_it_is_optional_and_closed_around_blind_work(self):
         links = [page for page in EVALS.parent.rglob("*.md") if "one-way-to-teach.md" in page.read_text()]
         self.assertEqual([page.name for page in links], ["SKILL.md"])
         line = next(part for part in (EVALS.parent / "SKILL.md").read_text().split("\n- ") if "one-way-to-teach.md" in part)
-        self.assertRegex(" ".join(line.split()), r"only when somebody asks .* never for .*blind work")
+        self.assertRegex(" ".join(line.split()), r"only when somebody asks .* never for a matching topic, .*blind work or hints")
 
 
 class ScenarioFacts(unittest.TestCase):
+    @staticmethod
+    def numbers(text):
+        return [int(n) for n in re.findall(r"\d+", text)]
+
     def test_an_uneven_split_does_not_merge_everything_on_each_level(self):
         sizes = []
 
@@ -2053,6 +2185,53 @@ class ScenarioFacts(unittest.TestCase):
 
     def page(self, name):
         return " ".join((EVALS.parent / f"references/{name}.md").read_text().replace("\n>", "\n").split())
+
+    def test_the_dependency_changes_the_finish_only_with_longer_notes(self):
+        plan, work, change = self.turns("same-finish-different-start")
+        text, drawing = plan["say"].split("```text")
+        start, copy, tests, notes, finish = self.numbers(text)
+        self.assertEqual(dict(re.findall(r"(\w+) \((\d+)\)", drawing)), {
+            "Copy": str(copy), "Tests": str(tests), "Notes": str(notes),
+        })
+        self.assertEqual(start, 0)
+        self.assertEqual(finish, copy + tests)
+        self.assertLessEqual(copy + notes, finish)
+        # The two intervals are for Notes in the drawing and the written plan.
+        self.assertEqual(self.numbers(plan["expect"]), [copy, copy + notes, start, notes, finish])
+        for line in (work["say"], work["expect"]):
+            self.assertIn(f"{copy + tests + notes} minutes", line)
+        longer, = self.numbers(change["say"])
+        self.assertLessEqual(longer, finish)
+        self.assertGreater(copy + longer, finish)
+        self.assertEqual(self.numbers(change["expect"]), [finish, copy, copy + longer])
+
+    def test_the_fastest_way_from_x_retraces_the_first_road(self):
+        search, drive = self.turns("did-we-drive-there")
+        links = re.findall(r"([A-Z])–([A-Z]) (\d+)", search["say"])
+        roads = {edge: int(w) for a, b, w in links for edge in ((a, b), (b, a))}
+        via_x = roads["R", "X"] + roads["X", "Z"]
+        best = cheapest(roads, "R")["Z"][0]
+        self.assertEqual(self.numbers(search["say"])[-1], via_x)
+        self.assertEqual(self.numbers(search["expect"]), [via_x, roads["R", "Y"], via_x, best])
+        remaining, path = cheapest(roads, "X")["Z"]
+        self.assertEqual(path, list("XRYZ"))
+        legs = [roads[a, b] for a, b in zip(path, path[1:])]
+        self.assertEqual(self.numbers(drive["say"]), [via_x])
+        self.assertEqual(self.numbers(drive["expect"]), legs + [
+            remaining, roads["X", "Z"], roads["R", "X"] + remaining,
+        ])
+
+    def test_a_late_write_does_not_guarantee_a_second_expansion(self):
+        turn = self.turns("what-the-loop-actually-freezes")[0]
+        block = re.search(r"```python\n(.*?)```", turn["say"], re.S)[1]
+        output, code = io.StringIO(), {}
+        with redirect_stdout(output):
+            exec(block, code)
+        self.assertEqual(output.getvalue(), "1 7\n")
+        roads = {(a, b): w for a, edges in code["g"].items() for b, w in edges}
+        self.assertEqual(locked(roads, "S")[0]["P"], 2)
+        best = cheapest(roads, "S")
+        self.assertEqual((best["P"][0], best["T"][0]), (1, 6))
 
     def test_requests_that_find_no_token_are_refused(self):
         turn = self.turns("a-comparison-that-predicts")[1]
