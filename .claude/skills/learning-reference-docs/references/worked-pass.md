@@ -1,9 +1,11 @@
 # Worked pass: repair one lesson excerpt
 
 This example shows the diagnosis and repair stages of
-[SKILL.md](../SKILL.md). It then revises a small collection and traces
-an upload across its commit boundary. To build a lesson from scratch,
-use the [storytelling guide](problem-driven-storytelling.md) and its
+[SKILL.md](../SKILL.md). It then revises a small collection, traces
+an upload across its commit boundary and turns a true page into one that
+[someone can teach from](#can-someone-teach-from-this-page). To build a
+lesson from scratch, use the
+[storytelling guide](problem-driven-storytelling.md) and its
 [worked examples](storytelling-examples.md).
 
 The exchanges and retry policy are synthetic. RFC 9110 (*HTTP Semantics*,
@@ -256,3 +258,112 @@ The dashboard counts attempts, the client log groups them by job and
 the store settles the number of files. Change the exercise by removing
 the job IDs. A reader should now refuse to infer a job completion rate
 from the dashboard alone.
+
+## Can someone teach from this page?
+
+The mechanism in this draft is right.
+
+> `rm` unlinks a file. Space is released when the link count and the number
+> of open descriptors both reach zero. If `df` still shows the space as used,
+> restart the process.
+>
+> **Quiz.** Does deleting an open file free its space? (No.)
+
+A teacher who picks it up must invent the rest. What does a learner expect
+to happen? Why would Linux keep a deleted file? When does a restart not
+help? The quiz repeats the text, so “no” shows only that the reader saw it.
+The answer stands beside the question, so nobody can try it first.
+
+The finished pages are a [lesson](../examples/full-disk/lesson.md) and its
+[practice](../examples/full-disk/practice.md). Read both in full. They are
+learner pages, with no author's notes in them.
+
+<!-- markdownlint-disable MD013 -->
+| What a teacher would have to invent | Where the pages now give it |
+| --- | --- |
+| Why anyone needs the rule | The same `rm` freed the space last week. |
+| Why the space stays | A name and an open file both lead to the contents. |
+| A sensible wrong idea and where it fails | “`df` is slow” predicts that waiting helps. |
+| A cause that looks the same | Something else fills the disk. A list of deleted files that are still open separates the two. |
+| A changed case | The archive has a second name, and no program has it open. |
+<!-- markdownlint-enable MD013 -->
+
+### Four replies to one question
+
+The self-check asks whether the archive's space comes back, what decides it
+and which action would change the result.
+
+<!-- markdownlint-disable MD013 -->
+| Reply | What it shows | What the feedback offers |
+| --- | --- | --- |
+| “No. `keep.tar` still leads to it. Remove that too.” | The rule, used on a new case | Agreement, with the reason |
+| “No. Some program has it open.” | The right result by luck | The prompt says that nothing has it open. |
+| “Yes. Nothing has it open.” | Half of the rule | The names count too. |
+| “No, one name is left. A `cp` copy would have its own contents, so then yes.” | The rule, tested on another case | It is accepted, and the action for this archive is added. |
+<!-- markdownlint-enable MD013 -->
+
+Ask only “does the space come back?” and the first two replies look the
+same. The words “what decides it” separate them.
+
+### How the parts stay apart
+
+- **Explanation.** The lesson answers its own questions at once. A reader
+  with a full disk can go straight to “How do you get the space back?”
+- **Self-check.** It is on the lesson page. The hint says that there are
+  two things to count, and leaves the counting to the reader.
+- **Staged challenge.** Drill A can be finished without its change. The
+  change has its minute in its label. An earlier draft had a colleague find
+  `app.log` empty in question 3. That gave away question 1, so the colleague
+  now only plans to read the file.
+- **Independent practice.** Drill B repeats its own setup and changes how the
+  job works. The new lines are in the file that kept its name, and `rm` does
+  free the space. Repeating the results of Drill A fails. Its feedback uses only
+  its own case, so either drill can come first.
+- **Instructions.** Each drill asks for reasons in its own opening. A line at
+  the top of the page would be missing when somebody shows one drill alone.
+
+### Try to break the sample answer
+
+Drill A's change has more than one good answer, so its feedback names three
+conditions: enough space on the log's own disk until 06:00, no lost order line,
+and a program that keeps running. The sample answer has to pass them too.
+
+An earlier sample answer copied the log and then emptied it, which looked
+complete. Let one order arrive between the two steps, and its
+line is gone. That plan is now the colleague's suggestion, where a learner can
+find the fault.
+
+The new sample moves another file and shows how long the space lasts. Change the
+growth from 2 GB to 3 GB an hour, and the same plan ends at 05:10, too early.
+The feedback says so. A learner who only writes “10 GB is a lot” can now see
+what is missing.
+
+### Follow the shortcut without the story
+
+The lesson sends a reader with a full disk straight to the recovery steps. That
+reader has not seen the rest, so the steps must stand alone. They begin with
+which disk is full. They say what to do when the list is empty, and warn before
+a restart or the loss of contents. Try them with a large deleted file on another
+disk, and with two programs that hold one file.
+
+### Name the parts on a map
+
+A map entry can say what each page is for without a spoiler:
+
+```markdown
+- [Why is the disk still full after you delete the log?](full-disk/lesson.md)
+  Lesson, about 12 minutes. You need to run commands in a Linux shell.
+- [Full disk: practice](full-disk/practice.md)
+  After the lesson. Drill A has a timed change, 20 minutes. Drill B stands
+  alone, 8 minutes, and is better on another day.
+```
+
+**What was checked.** On Linux 7.0 with Bash 5.2, coreutils 9.4 and `lsof`
+4.95, the lesson's commands printed the values shown. They also stopped without
+touching another `app.log` when the directory could not be made or entered, or
+when writing failed. Small programs stood in for the shop and the bakery, with
+files of a few megabytes. They confirmed when the space came back. A log held
+open by a second program kept every line that was written until the restart.
+The hours in Drill A are arithmetic, not a measurement. The `lsof` and `du`
+commands were tried without `sudo`, on small files of one user. No learner has
+tried these pages yet, so the times are estimates.

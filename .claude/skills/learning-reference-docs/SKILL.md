@@ -51,7 +51,8 @@ assignment stays read-only.
 | [problem-driven-storytelling.md](references/problem-driven-storytelling.md) | Required reading. Planning, craft, reader level, trade-offs, replay and critic rubric, with a table that routes each need to its section and example |
 | [storytelling-examples.md](references/storytelling-examples.md) | The payment and cake openings, Bash `pipefail`, Kubernetes to GitOps, Service selectors, contrasting drafts, locking, retry storm and the sixth copy |
 | [binding-note.md](references/binding-note.md) | Source-binding fields, reuse limits and filled notes by source mode |
-| [worked-pass.md](references/worked-pass.md) | Line-by-line audit, lesson repair (`Retry-After`), collection revision and commit-boundary trace |
+| [worked-pass.md](references/worked-pass.md) | Line-by-line audit, lesson repair (`Retry-After`), collection revision, commit-boundary trace and making a true page teachable |
+| [Full-disk lesson](examples/full-disk/lesson.md) and [practice](examples/full-disk/practice.md) | Finished learner pages: explanation, self-check, a staged drill, an independent drill and feedback |
 | [verification.md](references/verification.md) | Verification checklist, timed practice, answer visibility, format mechanics and proof scope |
 <!-- markdownlint-enable MD013 -->
 
@@ -404,6 +405,16 @@ a near miss that changes the decision and an observable check. Tell the
 [causal story](#let-the-problem-lead-the-lesson) before introducing
 taxonomies or exceptions.
 
+Finish the explanation in the lesson itself. A teacher should be able to
+pick up the page and teach from it without inventing a missing fact, and a
+learner should be able to use it alone. Both need the whole idea and its
+reason. Where people often hold a sensible wrong idea, show the case where
+it works and the case where it fails. Put the complete explanation that
+serves the reader's goal first, with its reasons, at the length it needs.
+Depth that only some readers want follows under its own heading, where it
+is easy to find. See
+[the full-disk lesson](references/worked-pass.md#can-someone-teach-from-this-page).
+
 A standalone primer needs no repository setup, credentials or live
 services. Keep project-specific work on a separate route. Use identical
 track or level names across maps, lessons and exercises, with a check
@@ -449,6 +460,11 @@ or symptom, without duplicating the lessons. Match counts, labels and
 routes to the pages. Explain any numbering differences that affect
 navigation.
 
+Say what each destination is for: a lesson, practice or a timed attempt.
+Then a reader or teacher can choose without opening the practice. When a
+lesson works through the same case as a drill elsewhere, say that they
+overlap, without saying what the drill tests.
+
 Warn before linking a preserved source with a known error and point to
 the corrected lesson. Keep diagnoses and answers off blind practice
 routes, including their map summaries.
@@ -461,6 +477,39 @@ and hide the worked explanation until the attempt. Require evidence
 that distinguishes the alternatives. For spoken practice, change one
 constraint and ask what would change or hold.
 
+Decide what the attempt is for. The purpose settles what the reader sees
+and when.
+
+<!-- markdownlint-disable MD013 -->
+| Purpose | What the page gives |
+| --- | --- |
+| **Prediction inside an explanation** | A pause to think. The result follows at once, so a right guess is not evidence of skill. |
+| **Self-check** after teaching | One changed case on the lesson page, with a hint and the answer kept separate. |
+| **Independent practice** | A new case that does not name the rule to use. Everything needed is in the prompt, or in a stated prerequisite. |
+| **Staged challenge** | An opening that is complete by itself. The new fact stays closed until a stated moment. |
+| **Feedback** | It opens after the attempt, for that item only. |
+<!-- markdownlint-enable MD013 -->
+
+Write feedback to the learner, so that someone studying alone and a teacher
+can use the same text:
+
+- **Give the result and what decides it.** Then give the reply that reaches
+  the right result for a wrong reason, and a case where that reason fails.
+  For example, “no, because a program still has the file open” is a lucky
+  answer when nothing has the file open. If no realistic wrong reason
+  reaches the result, leave this out. Ask for the reason, or for the one
+  fact that would reverse the result, in the question itself. A bare yes or
+  no cannot show which rule the reader used.
+- **Say what makes another answer right.** Name the conditions that any good
+  answer meets, and one different approach that meets them. For an open
+  question, a full sample answer helps the reader compare. It is not a list
+  of required words.
+- **Give a hint that moves one step.** It points to what to inspect next. It
+  gives neither the result nor the deciding fact.
+
+Use only the parts that this question needs. A small lookup check may need
+one sentence of feedback.
+
 ### Choosing how to reveal an answer
 
 A short lesson can pause for a prediction and show the result in the
@@ -469,6 +518,24 @@ and decision tables visible and directly linkable even when a practice
 answer uses a fold. If an optional hint gives away the decision, rewrite
 it as a question about what to inspect. Reveal it separately so readers
 can try again before seeing the solution.
+
+Make each part usable by itself. A reader, a teacher or a study tool should
+be able to show the question without showing what comes after it.
+
+- **Keep the setup with its question.** That includes an instruction such as
+  “give a reason each time”. Put each question, later change, hint and
+  answer in its own block, with a plain label such as “Hint” or “Answer”.
+  Put a fact that the reader needs before the question, not after it. Never
+  answer in the paragraph that asks.
+- **Keep titles and labels neutral.** “Drill A” is safe. “Drill A: the
+  renamed log” may give the method away.
+- **State the moment in the label of a later part,** such as “Change at
+  minute 5”. Without a clock, “Change” is enough if the opening says to
+  settle the first answer before going on. Check that the opening can be
+  finished without the change. Check too that no question reveals the
+  answer to an earlier one.
+- **Give each item its own answer** when readers try the items separately. One
+  shared answer block spoils the questions that they have not reached.
 
 An incident lookup needs an immediate next check.
 Give a diagnostic drill its own route past the lookup so it stays blind.
@@ -543,11 +610,18 @@ finding with these fields (illustrated in
 - **Closes when:** a concrete check — positional or searchable where
   possible — showing the defect is resolved.
 
-When a prior audit of the same target exists, read it first, re-verify
-each finding against the pinned snapshot, and classify each as `adopted`,
-`modified`, or `disputed` with discriminating evidence; correct your own
-earlier findings the same way. On a read-only audit, report proposed
-repairs and closure checks without applying them.
+For a fresh, in-depth technical audit, record independent findings before
+opening prior reports or the [regression checks](references/technical-audit.md).
+Then compare both sets of findings, reproduce consequential failures where
+permitted and check the whole reading path. If you already know the earlier
+findings, disclose that limit on independence.
+
+For repairs or a requested recheck, start with the supplied findings.
+Re-verify each against the pinned snapshot. Classify it as `adopted`,
+`modified` or `disputed` with evidence, including your own earlier findings.
+Use the [technical audit guide](references/technical-audit.md) for relevant
+failure cases and the final check of the repair. On a read-only audit,
+report proposed repairs and closure checks without applying them.
 
 When applying review findings, verify every claimed gap against primary
 sources or code before editing. Apply only substantiated findings, and

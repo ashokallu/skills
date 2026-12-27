@@ -23,10 +23,12 @@ to the evidence even when reusing a reading.
 | Every page | [Follow both routes](#close-the-pages-setups) after formatting. |
 | Terminology | [Check names and roles](#check-terminology). |
 | Technical claim | [Match the claim to its evidence](#proof-scope). |
+| Technical audit or repair | After independent discovery, [challenge the implementation](technical-audit.md). For supplied repairs, go straight to the applicable checks. |
 | Calculation or metric | [Check the numbers](#challenge-the-example). |
 | Lesson or drill | [Try to fool the check](#challenge-the-example). |
 | Every page or path | [Replay the sequence](problem-driven-storytelling.md#replay-the-sequence) and [apply the critic rubric](problem-driven-storytelling.md#critic-rubric) for its page shape. |
 | Solution or interacting controls | [Test the guarantee](problem-driven-storytelling.md#when-a-solution-contributes-to-the-failure) with questions 14–20 and change one control. Compare the local result with the end-to-end outcome. |
+| Lesson, or practice with feedback | [Teach from the page](#teach-from-the-page). |
 | Reference or playbook | [Enter at the symptom](#close-the-pages-setups). |
 | Architecture or diagram | [Trace a decision](#trace-a-decision). |
 | Executable example | Check status, output and side effects. |
@@ -59,6 +61,35 @@ right number by coincidence, change an input or make the coincidence
 part of the exercise. For an aggregate decision, trace one case through
 the counts to the verdict. Can a passing score hide a failure?
 Compare the actual decision value with the displayed rounding.
+
+## Teach from the page
+
+Read as a teacher who knows only this page and its prerequisites. Work with
+the printed text, not with what you remember from writing it.
+
+1. **Find it.** Start at the reader's map or a search. Can you choose the
+   lesson or the practice without opening an answer?
+2. **Explain it back.** Say the idea, its reason and its limit. Mark each
+   fact that you had to add. Put it on the page, or narrow the claim.
+3. **Answer as four learners.** Write one reply for each: right with the
+   right reason, right for a wrong reason, wrong in a sensible way, and right
+   by another route. Does the page tell them apart, and does it accept the
+   last one? If no such reply exists for this question, skip it.
+4. **Change one input.** Work out the new result from the page alone. Then
+   check it independently, by running it where permitted. For a plan or a
+   repair, let a step fail, or let someone else act between two steps. Does
+   the sample answer still meet every condition that the page judges by?
+5. **Give only the hint.** Can a stuck reader take one step, with the
+   decision still theirs?
+6. **Take each part out alone.** Copy the opening, a later change and one
+   answer into separate empty pages. Each opening must be complete. Nothing in
+   it may answer itself, and one answer must not give away another item. If
+   the items can be done in any order, check that both ways round. When the
+   project has a tool that shows items one at a time, run it too. A tool's
+   refusal is a reason to look, not proof of a fault.
+
+This is a simulated read. It can find a missing fact or a leak. It does not
+show that a person learned something. Only a real learner's attempt can.
 
 ## Check terminology
 

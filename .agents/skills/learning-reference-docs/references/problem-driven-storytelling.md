@@ -35,6 +35,7 @@ live in [worked-pass.md](worked-pass.md). Two rules apply to every row:
 | Trace interacting controls | [Misunderstood solutions](#when-a-solution-contributes-to-the-failure) | [Retry storm](storytelling-examples.md#worked-example--the-retry-storm) |
 | Start the repair from the failure | [Turning points](#shape-the-three-turning-points), [what each actor sees](#follow-what-each-actor-can-see) | [The sixth copy](storytelling-examples.md#worked-example--the-sixth-copy) |
 | Write a reference, playbook or architecture page | [Shape contracts](../SKILL.md#shape-specific-contracts) | [Header format lookup](worked-pass.md#how-to-read-retry-after-as-seconds-or-a-date) · [upload failure triage](worked-pass.md#when-the-same-symptom-has-two-causes) · [upload trace](worked-pass.md#did-the-upload-finish) |
+| Make a page that someone can teach from | [Lesson contract](../SKILL.md#lesson-or-primer), [exercise contract](../SKILL.md#exercise-or-drill) | [Full-disk lesson and practice](worked-pass.md#can-someone-teach-from-this-page) |
 | Judge a draft | [Replay](#replay-the-sequence), [retell without the name](#retell-the-chain-without-the-name), [critic rubric](#critic-rubric) | [Service drafts](storytelling-examples.md#three-ways-to-teach-the-same-decision) |
 | Audit an existing page | [Revise or audit](../SKILL.md#revise-or-audit-an-existing-page), [critic rubric](#critic-rubric), [verification guide](verification.md) | [Retry-After audit](worked-pass.md#line-by-line-read) · [collection revision](worked-pass.md#revising-a-lesson-a-map-and-a-drill-together) |
 
@@ -496,6 +497,8 @@ identical findings and identify the pages actually checked.
 - **Transfer and economy.** Change one input and ask for a prediction
   within the time budget. Cut prose that adds no decision. Check that
   exercises let the reader attempt the task before seeing the answer.
+  [Teach from the page](verification.md#teach-from-the-page) to see
+  whether a lucky answer passes or a sound alternative fails.
 
 For each gap, use the
 [audit finding fields](../SKILL.md#revise-or-audit-an-existing-page).
