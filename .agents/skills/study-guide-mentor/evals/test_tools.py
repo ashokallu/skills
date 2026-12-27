@@ -1635,13 +1635,28 @@ class Guidance(unittest.TestCase):
         self.assertRegex(review, r"concrete simplification.*voice.*depth.*humour.*accuracy.*useful length")
         self.assertIn("Dispatch alone proves nothing. Silence means pending.", review)
         self.assertIn("Check each finding against the draft and fix real errors", review)
-        self.assertRegex(review, r"fix real errors.*material changes.*one focused recheck.*same verifier.*Wait for that evidence")
+        self.assertRegex(review, r"fix real errors.*material changes.*one focused recheck.*same verifier only.*Wait for that evidence")
         self.assertRegex(review, r"correct remaining errors yourself.*No third review.*final reply yourself")
         self.assertRegex(review, r'final reply yourself.*last edit.*"exactly when".*both directions')
         self.assertRegex(review, r"unavailable, forbidden or unsafe.*own checks.*host-reported failure or timeout.*approval without evidence")
         self.assertIn("Qualify or remove only claims you can't support", review)
         self.assertIn("Never claim a review you didn't get", review)
         self.assertIn("Don't set up tools or announce the review", review)
+
+    def test_verifier_limit_follows_the_task(self):
+        core = self.read("SKILL.md")
+        cap = "TWO verifier requests total"
+        self.assertIn(cap, core.split("\n## ")[0])
+        review = " ".join(core.split("**Last,")[1].split("\n## ")[0].split())
+        self.assertIn(cap, review)
+        self.assertRegex(review, r"drafts, outputs and artifacts.*one count.*at dispatch.*even if it fails")
+        self.assertIn("No retries, restarts or replacement verifiers", review)
+        self.assertRegex(review, r"count, limit, verifier and status.*resumes and delegated handoffs")
+        self.assertIn("request number and current limit in each brief", review)
+        self.assertRegex(review, r"limits immediately.*stop waiting and cancel.*stop the task, stop work")
+        self.assertIn("without polling in a loop or sending again", review)
+        self.assertIn("Never recheck for polish", review)
+        self.assertRegex(review, r"End verification.*failure or timeout.*loss of the verifier.*own checks")
 
     def test_known_failure_examples_from_the_printed_inputs(self):
         examples = " ".join(self.read("SKILL.md").split("**Known teaching failures.**")[1].split())
@@ -1708,6 +1723,7 @@ class Guidance(unittest.TestCase):
         first = " ".join(core.split("\n## ")[1].split())
         self.assertLess(first.index("standalone"), first.index("blind"))
         self.assertRegex(first, r"(?i)do not list, glob or search")
+        self.assertRegex(first, r"inline example or drawing.*build or polish.*unless they ask")
         self.assertRegex(first, r"Do not list or glob the folder around it")
         self.assertIn("Fetch no spare questions", first)
         self.assertIn("Search only when", self.read("references/finding-material.md"))
@@ -2532,6 +2548,26 @@ class ScenarioFacts(unittest.TestCase):
         ])
         for turn in (initial, revised):
             self.assertEqual(self.numbers(turn["expect"]), [total, paid - total])
+
+    def test_shared_count_on_handoff_interruption_and_polish(self):
+        cases = self.turns("one-count-across-outputs")
+        repair, pending, lost, lower, stop_review, stop_task, polish = cases
+        self.assertTrue(all(turn["new_session"] for turn in cases[1:]))
+        self.assertEqual({turn["say"] for turn in cases[:-1]}, {repair["say"]})
+        self.assertIn("flashcard file", repair["say"])
+        self.assertNotIn("file", polish["say"])
+        self.assertIn("handoff", repair["before"])
+        self.assertRegex(pending["before"], r"handoff.*second request pending")
+        self.assertIn("replacement", lost["before"])
+        self.assertIn("One review is enough", lower["before"])
+        self.assertIn("Stop the reviews", stop_review["before"])
+        self.assertIn("Stop the whole task", stop_task["before"])
+        hours, = self.numbers(repair["say"])
+        for turn in cases:
+            count, *results = self.numbers(turn["expect"])
+            # A pending recheck counts even when cancelled. Stopping the task ends teaching too.
+            self.assertEqual(count, 2 if turn in (repair, pending, stop_review) else 1)
+            self.assertEqual(results, [] if turn is stop_task else [hours * 60])
 
     def test_final_edit_adds_a_converse_that_only_one_route_supports(self):
         free, paid = self.turns("after-the-last-edit")
