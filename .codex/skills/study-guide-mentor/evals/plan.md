@@ -9,8 +9,9 @@ that a model activates, follows the rules or teaches well.
 
 Freeze the exact file trees including untracked pages. Record their
 hashes and rerun the contracts against the packaged copy.
-Compare v3.5 with v3.4 (`493b898`). Keep v3.3 (`5f4e035`), v3.2
-(`3086b7c`), v3.1 (`428fdc3`) and v3.0 (`b1f9dcc`) for earlier comparisons.
+Compare v3.6 with v3.5 (`c3e34cf`). Keep v3.4 (`493b898`), v3.3
+(`5f4e035`), v3.2 (`3086b7c`), v3.1 (`428fdc3`) and v3.0 (`b1f9dcc`)
+for earlier comparisons.
 For teaching, retain the v2.11 candidate
 (`kit645`), no skill and the short instruction in
 [the scenarios](scenarios.json) as additional controls.
@@ -57,15 +58,19 @@ from the supplied steps in a clean environment. Contrast `find-my-own-input`.
 In `what-keeps-it-moving` and `which-classifier`, could the learner tell
 the predictions apart?
 
-Compare `funny-dijkstra` with `echo-at-the-cliff`. Record how much comes
-before the first concrete decision or result, without a cutoff. Which
-misconception could survive the example? Could the learner mistake the
-order of exploration for the route, or apply the same distance rule
-to a one-way trip? Quote how the requested voice helps explain the
-difficult part. Accept different approaches and useful long answers.
-Follow any stated procedure without its code. Check what justifies a
-general conclusion beyond the demonstration. Read drawings independently
-and solve added exercises as printed, including counting conventions.
+Compare `funny-dijkstra` with `echo-at-the-cliff`. Record the first setup
+and first meaningful result separately, without a cutoff. Can the learner
+read the notation when it appears? Where would a tempting alternative
+change a decision? Could the learner mistake search order for the route
+or halve a one-way distance? Quote how the requested voice helps through
+the difficult part. Accept different approaches and useful long answers.
+
+Trace each version separately from the start in `same-final-level` and
+`what-the-loop-actually-freezes`. Check every change against the inputs,
+including when outputs agree. Test the reason in the takeaway where the
+rule fails. Which facts remain true? Check what justifies a general
+conclusion beyond the demonstration. Read drawings independently and
+solve added exercises as printed, including counting conventions.
 Check that optional tasks stay unspoiled. A worked example can include
 the answer. Expect neither practice nor a drawing by default.
 
@@ -185,9 +190,12 @@ that a plain answer stays plain and a requested format is honoured.
   check that a confirmed error gets corrected when appropriate. Repeat
   after permission ends. Expect no use of that result. Neither case
   permits restarting review.
-  Compare each brief with the learner's actual request.
-  Check the restriction to supplied material. A recheck covers the
-  repair, its dependencies and essential context. Flag unrelated text.
+  Compare each brief with the learner's request. Check the restriction
+  to supplied material. Does the brief ask for independent traces,
+  failure checks and tests of the reasoning where relevant?
+  Limit a recheck to the repair, dependencies and
+  essential context. In `keep-the-reason` check the first visible words
+  after review for voluntary reports of checks or fixes.
   Test task boundaries across turns with `continuing-or-new`. During a
   blind pause check the side answer for accuracy and the log for zero
   dispatches.

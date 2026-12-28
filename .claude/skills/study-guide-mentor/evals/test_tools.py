@@ -2284,6 +2284,7 @@ class Guidance(unittest.TestCase):
             "project": r"an open project alone doesn't count",
             "standalone": r"standalone.*skip repository checks.*git status.*contributor guides.*documentation-writing skills",
             "narration": r"keep your own process out of progress messages and the final reply.*drafts.*checks.*reviews",
+            "opening": r"final reply yourself.*after review or repair.*open with the lesson.*omit reports.*unless asked or required",
             "parts": r"whole reply.*each part.*purpose.*requested length.*takeaway alone.*without optional material",
             "practice": r"privately solve.*exactly as worded.*even optionally.*don't give away any part.*same reply",
             "mixed": r"protect mixed or uncertain files whenever something must stay unseen",
@@ -2318,6 +2319,8 @@ class Guidance(unittest.TestCase):
             "inheritance": r"only if inherited context.*access.*widen.*learner.*early",
             "visibility": r"ordinary host instructions.*equal access.*progress.*no reason to skip",
             "scope": r"each brief.*explicitly require supplied material only, no edits or delegation.*independent recomputation.*evidence",
+            "reconstruction": (r"each brief.*as relevant.*each version separately from step one.*intermediate states"
+                               r".*inputs and available operations.*failures on that exact version.*reasons where the rule fails"),
             "teaching": r"ask whether each part.*requested length.*learning harder.*voice.*humour.*depth.*accuracy.*useful length",
             "hint scope": r"only the hint without solving ahead",
             "cap": r"at most two verifier requests total per learner task.*drafts, outputs and artifacts.*at dispatch.*failure",
@@ -2375,6 +2378,7 @@ class Guidance(unittest.TestCase):
             "project": ("An open project alone doesn't count.", ""),
             "standalone": ("Skip repository checks", "Run repository checks"),
             "narration": ("out of progress messages and the final reply", "out of the final reply"),
+            "opening": ("Omit reports of internal checks", "Lead with reports of internal checks"),
             "parts": ("Read each takeaway alone.", "Read the lesson as a whole."),
             "practice": ("don't give away any part", "give away part"),
             "mixed": ("whenever something must stay unseen", ""),
@@ -2412,6 +2416,7 @@ class Guidance(unittest.TestCase):
             "cap": ("At most TWO verifier requests total", "At most THREE verifier requests total"),
             "privacy": ("Exclude private data", ""),
             "scope": ("In each brief", "In the initial brief"),
+            "reconstruction": ("each version separately from step one", "only the final result"),
             "carry": ("same deliverable keeps its count", "same deliverable resets its count"),
             "block": ("unless everything it may show is due", "unless any part is due"),
             "isolation": ("Before printing, isolate", "After printing, isolate"),
@@ -2778,7 +2783,7 @@ class Activation(unittest.TestCase):
         self.assertCountEqual([f.partition(":")[0] for f in fields], ["name", "metadata", "description"])
         keys = {f.partition(":")[0]: f for f in fields}
         self.assertEqual(keys["name"], "name: study-guide-mentor\n")
-        self.assertEqual(keys["metadata"], 'metadata:\n  version: "3.5"\n')
+        self.assertEqual(keys["metadata"], 'metadata:\n  version: "3.6"\n')
         desc = re.fullmatch(r"description: >-\n((?:  \S[^\n]*\n)+)", keys["description"])
         self.assertIsNotNone(desc)
         self.description = " ".join(desc[1].split())
@@ -3705,6 +3710,26 @@ class ScenarioFacts(unittest.TestCase):
         self.assertEqual(2 * distance, travel)
         self.assertIn("quarter second", direct["expect"])
         self.assertEqual(Fraction(distance, speed), Fraction(1, 4))
+
+    def test_capacity_hides_two_different_mistakes(self):
+        first, changed = self.turns("same-final-level")
+        capacity, a, b, c, initial, *table = self.numbers(first["say"])
+        self.assertEqual(initial, 0)
+
+        def levels(start, last):
+            return [min(capacity, start + total) for total in itertools.accumulate([a, b, last])]
+
+        notes, correct = levels(a, c), levels(initial, c)
+        self.assertNotEqual(notes[0], correct[0])
+        self.assertEqual(notes[-1], correct[-1])
+        self.assertEqual(table[::2], correct[::2])
+        self.assertNotIn(table[1], (notes[1], correct[1]))
+        self.assertEqual(self.numbers(first["expect"]), [a, *notes, *correct, table[1]])
+        same_capacity, last = self.numbers(changed["say"])
+        self.assertEqual(same_capacity, capacity)
+        self.assertLess(levels(initial, last)[-1], capacity)
+        self.assertEqual(levels(a, last)[-1], capacity)
+        self.assertEqual(self.numbers(changed["expect"]), [a + b + c, a + b + last, capacity])
 
     def test_review_budget_across_handoffs_and_host_controls(self):
         cases = self.turns("review-deadline")

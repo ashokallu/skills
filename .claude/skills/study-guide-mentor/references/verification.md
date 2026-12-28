@@ -8,27 +8,26 @@
 
 ## Preparing the brief
 
-Judge the actual content. A neutral invitation to continue needs only
-your own check. A hint that asserts how an operation behaves needs
-review when eligible, even in one line. If a clarification becomes a
-solution, check for the first substantive content without resetting
-the task count. A request for brevity alone doesn't lower the limit.
+A neutral invitation needs only your own check. Even a one-line hint
+about how an operation behaves needs review when eligible. If clarification
+becomes teaching, review the first substantive content within the same
+task count. Brevity alone doesn't lower the limit.
 
 Check what the verifier inherits. Redacting the brief cannot hide an
 attached conversation. In each brief, rule out even read-only access
 beyond the supplied material. For a hint, omit any solution. Use only
 checks you already have. Leave out names and unrelated history.
 
-Ask what the learner could get right for the wrong reason. Request
-evidence for a specific claim or a counterexample. Have the verifier
-derive results from the exact question. Omit private answers and
-expected verdicts. Check added comparisons and stronger summaries too.
-A teacher's choice to include code doesn't make it a requirement.
+Omit private answers and expected verdicts. Ask the verifier to derive
+results from the exact question and give evidence. Can each version
+produce its stated result unaided? Which input and operation justify
+each change? Where does the claimed failure first appear, if at all?
+What could the learner get right for the wrong reason? Test comparisons
+and summary reasoning against counterexamples. Optional code stays optional.
 
-For a lesson and a card, compare both and read the card alone. Can
-the learner recover the idea at a glance? Honour each length request.
-Replace the faulty passage or drop a detour. Add a missing reason
-where it helps. Keep useful depth.
+Compare lesson and card. Can the learner recover the idea at a glance
+from the card alone? Honour each length request. Fix faulty passages,
+cut detours or supply missing reasons. Keep useful depth.
 
 ## Continuing a review
 
