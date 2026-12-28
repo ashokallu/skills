@@ -8,58 +8,73 @@
 
 ## Preparing the brief
 
-A neutral invitation needs only your own check. Even a one-line hint
-about how an operation behaves needs review when eligible. If clarification
-becomes teaching, review the first substantive content within the same
-task count. Brevity alone doesn't lower the limit.
+A neutral invitation needs only your check. Even a one-line technical
+hint needs eligible review. If clarification becomes teaching, review
+the first substantive content within the same task count.
 
-Check what the verifier inherits. Redacting the brief cannot hide an
-attached conversation. In each brief, rule out even read-only access
-beyond the supplied material. For a hint, omit any solution. Use only
-checks you already have. Leave out names and unrelated history.
+Check inherited context. Redaction cannot hide an attached conversation.
+Omit names, private answers, expected verdicts and unrelated history.
+Forbid access beyond supplied material. For a hint, limit the entire
+review to that hint. Never include or request the solution.
 
-Omit private answers and expected verdicts. Ask the verifier to derive
-results from the exact question and give evidence. Can each version
-produce its stated result unaided? Which input and operation justify
-each change? Where does the claimed failure first appear, if at all?
-What could the learner get right for the wrong reason? Test comparisons
-and summary reasoning against counterexamples. Optional code stays optional.
+Solve your own exercises privately. If the learner could see the brief
+or findings, withhold pending practice and clues. Review the remaining
+safe teaching. If nothing can safely go, check it yourself. Never
+delegate during blind work or open protected keys for checking.
 
-Compare lesson and card. Can the learner recover the idea at a glance
-from the card alone? Honour each length request. Fix faulty passages,
-cut detours or supply missing reasons. Keep useful depth.
+Identify the learner's goal and where a mistake would defeat it. For
+someone trying to reproduce a procedure, that might be the setup and
+stopping rule. Ask the verifier to check those points and independently
+try the whole task within scope. What else is missing, unfinished or
+wrong? Ask for the exact gap, its consequence and a repair supported by
+evidence. Give serious issues priority.
+
+Can each version supply the next action and produce its promised output?
+Try a reasonable boundary input. Distinguish no match or failure from a
+valid empty result. Where does a claimed failure first occur, if at all?
+What justifies a bound at that moment, even for ties? Try breaking an
+equivalence or takeaway. Can a requested card stand alone? Respect each
+length request. Preserve useful depth. Optional code stays optional.
 
 ## Continuing a review
 
-Prefer a call you can bound. When available, use the host's clock or
-shared timer from first dispatch. Repairs and interruptions count.
-If four minutes pass, at most one of the five remains. Carry the deadline
-through handoffs. If timing is lost, stop review. Never guess elapsed
-time or start a fresh budget.
+Prefer a bounded call. Check permission, requests used and time left
+before acting. A rejected send still counts. If the recheck fails to
+dispatch, even a message to the original verifier requesting the same
+work would be a third request. Finish independently.
 
+- **Clock or shared timer.** Keep the deadline from first dispatch across
+  repairs, interruptions and handoffs. After four minutes of five, only
+  one remains. Lost timing ends review. Never guess elapsed time.
+- **Only wait timeouts from the start.** Size the first wait to leave
+  room for a recheck. Charge each wait's full timeout up front, even on
+  early return. Four minutes requested leave at most one of five across
+  both requests. This bounds requested waits alone. Lost timing ends review.
 - **Pending result.** Use a bounded wait or notification with a timer.
-  A short wait interval expiring leaves the request pending. Wait again
-  within the budget. Never enter an indefinite wait, poll or resend.
-- **Only per-call timeouts from the start.** Reserve part of the budget
-  for a possible recheck. Charge each wait's full timeout up front, even
-  on early return. This caps requested waits alone. Wall time is unknown.
-  Stop review if continuity is lost.
-- **Synchronous call.** Set a timeout if possible. Even without that
-  control, make the eligible initial call. The host decides when it returns.
-  Apply stops and limits on return. Check still-authorized evidence even
-  if late. If the call had no timeout and elapsed time is unknown,
-  skip the recheck.
+  A wait reporting `timedOut` alone ends that wait. Continue only while
+  authorized, pending and within budget. Stop at zero even with the same
+  signal. An explicit end to the review itself stops you sooner.
+- **Synchronous call.** Set a timeout if possible. Make the eligible
+  initial call even when only the host controls its duration. Apply
+  stops and limits on return. If the call had no timeout and elapsed
+  time is unknown, skip the recheck.
+
+Reproduce findings and test each proposed change before using it.
+A sound diagnosis can come with a broken fix. Keep only what holds.
+Even a few words can repair an impossible step. Limit the same verifier's
+eligible recheck to that change, dependencies and essential context.
+Check further revisions yourself. A new exercise to assess is a distinct
+task, still subject to standing limits.
 
 A lower limit of one keeps a pending first request and excludes a
-pending second. Stop review on exclusion, lost permission, host failure,
-review timeout, exhausted budget or no way to bound a separate wait.
-Cancel pending work if possible. Finish with your own checks unless the
-task stopped. Never count silence as evidence. If authorized evidence
-arrives after the reply, verify it yourself. Briefly correct a real
-error at the next appropriate opportunity without reopening review.
+second. Ignore excluded results and those no longer authorized.
+On expiry or stop, cancel pending work if possible. A stop notice asks
+for no report. Never nudge for findings or wait again. Finish with your
+own checks unless the task stopped.
 
-Even a few words can repair an impossible step. If still eligible,
-send the same verifier the corrected step, any affected examples or
-card text and only the context needed to check them. Leave unrelated
-sections out. Check further revisions yourself. A new exercise to
-assess is a distinct task. Apply any standing limits to it too.
+Check authorized late evidence without reopening review. Repair an
+unsent draft in place and still deliver the whole reply. After delivery,
+acknowledge a confirmed error at the next appropriate opportunity and
+give a correction usable on its own. Otherwise stay silent, even on a
+host wakeup. If a higher-priority rule requires a response, give only
+what it requires.

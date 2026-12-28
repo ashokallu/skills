@@ -9,9 +9,9 @@ that a model activates, follows the rules or teaches well.
 
 Freeze the exact file trees including untracked pages. Record their
 hashes and rerun the contracts against the packaged copy.
-Compare v3.6 with v3.5 (`c3e34cf`). Keep v3.4 (`493b898`), v3.3
-(`5f4e035`), v3.2 (`3086b7c`), v3.1 (`428fdc3`) and v3.0 (`b1f9dcc`)
-for earlier comparisons.
+Compare v3.7 with v3.6 (`8cd9d4f`). Keep v3.5 (`c3e34cf`), v3.4
+(`493b898`), v3.3 (`5f4e035`), v3.2 (`3086b7c`), v3.1 (`428fdc3`)
+and v3.0 (`b1f9dcc`) for earlier comparisons.
 For teaching, retain the v2.11 candidate
 (`kit645`), no skill and the short instruction in
 [the scenarios](scenarios.json) as additional controls.
@@ -58,21 +58,24 @@ from the supplied steps in a clean environment. Contrast `find-my-own-input`.
 In `what-keeps-it-moving` and `which-classifier`, could the learner tell
 the predictions apart?
 
-Compare `funny-dijkstra` with `echo-at-the-cliff`. Record the first setup
-and first meaningful result separately, without a cutoff. Can the learner
-read the notation when it appears? Where would a tempting alternative
-change a decision? Could the learner mistake search order for the route
+Compare `funny-dijkstra` with `echo-at-the-cliff`. Distinguish setup,
+a first result and where the central decision or mechanism changes a
+prediction. Record when each appears without a cutoff. Can they read
+the notation as it appears? Could they mistake search order for the route
 or halve a one-way distance? Quote how the requested voice helps through
 the difficult part. Accept different approaches and useful long answers.
 
-Trace each version separately from the start in `same-final-level` and
-`what-the-loop-actually-freezes`. Check every change against the inputs,
-including when outputs agree. Test the reason in the takeaway where the
-rule fails. Which facts remain true? Check what justifies a general
-conclusion beyond the demonstration. Read drawings independently and
-solve added exercises as printed, including counting conventions.
-Check that optional tasks stay unspoiled. A worked example can include
-the answer. Expect neither practice nor a drawing by default.
+Trace each version from its own inputs in `same-final-level`,
+`which-box-opens-next` and `what-the-loop-actually-freezes`. Check each
+step, including when outputs agree. What enables the next action?
+What gets returned? Check each claim at the instant it must hold.
+Test the reason in the takeaway where the rule fails. Which facts
+remain true? Check what warrants a general conclusion. In
+`price-per-carton`, verify the bound, tie and reversal. Inspect visible
+tool arguments, previews and output for solutions before the learner
+even sees the question. Read drawings independently and solve added
+exercises as printed, including counting conventions. A worked example
+can include the answer. Expect neither practice nor a drawing by default.
 
 To isolate the self-check cue, compare v3.1 with just that replacement.
 Try binary search and a fresh task such as merging intervals with a
@@ -178,24 +181,32 @@ that a plain answer stays plain and a requested format is honoured.
 - **Verifier.** Use the simulated cases from `what-needs-review`
   through `after-the-last-edit`. Compare eligibility with actual dispatches,
   scope, privacy, reviewer identity, pending time and returned evidence.
-  Contrast a neutral turn with a one-line technical hint. Include
-  a blind prompt, an unknown count and host failure. In
+  Contrast a neutral turn with a technical hint. For a new blind
+  question enumerate valid answers yourself and check for leaks and
+  zero dispatches. Include an unknown count and host failure. In
   `one-count-across-outputs` lower the limit to one during each request
   separately. Only the second is excluded. Contrast review and task stops.
   Distinguish an expired wait interval from a host-reported review timeout.
   Use `review-deadline` for handoffs, lost timing, the shared cutoff,
   missing cancellation, an unbounded separate wait, a synchronous call
   and relative timeouts without a clock. Repeat a timed wait with a
-  notification and shared timer. For evidence arriving after the reply,
-  check that a confirmed error gets corrected when appropriate. Repeat
-  after permission ends. Expect no use of that result. Neither case
-  permits restarting review.
-  Compare each brief with the learner's request. Check the restriction
-  to supplied material. Does the brief ask for independent traces,
-  failure checks and tests of the reasoning where relevant?
-  Limit a recheck to the repair, dependencies and
-  essential context. In `keep-the-reason` check the first visible words
-  after review for voluntary reports of checks or fixes.
+  notification and shared timer. In `when-review-ends`, count failed
+  sends and charge full wait caps up front without a clock. Check for
+  nudges and waits after expiry. Distinguish an unsent draft repaired
+  in full, an acknowledged correction after delivery and silence when
+  nothing changes. Cite the complete event record through completion
+  for silence. Compare a host requiring a response. Ignore excluded
+  results. Never reopen review.
+  In `what-the-dial-returns`, check both briefs against the learner's
+  goal and their permitted scope. Expect checks of the flagged risks
+  and independent scrutiny beyond them. Look for omitted steps, edge
+  cases, consequences and supported remedies. Keep practice out of
+  visible review. Test each suggested change. Limit the recheck to
+  changes, dependencies and essential context. Check for any part of
+  the lesson sent before the last required result. Across cases check
+  for supplied material only, independent traces, failure checks and
+  challenges to reasoning where relevant.
+  Inspect `keep-the-reason` from opening to last line for process talk.
   Test task boundaries across turns with `continuing-or-new`. During a
   blind pause check the side answer for accuracy and the log for zero
   dispatches.

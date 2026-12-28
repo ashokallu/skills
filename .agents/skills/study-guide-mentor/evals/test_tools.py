@@ -2283,10 +2283,12 @@ class Guidance(unittest.TestCase):
             "open": r"read open lessons normally",
             "project": r"an open project alone doesn't count",
             "standalone": r"standalone.*skip repository checks.*git status.*contributor guides.*documentation-writing skills",
-            "narration": r"keep your own process out of progress messages and the final reply.*drafts.*checks.*reviews",
-            "opening": r"final reply yourself.*after review or repair.*open with the lesson.*omit reports.*unless asked or required",
-            "parts": r"whole reply.*each part.*purpose.*requested length.*takeaway alone.*without optional material",
-            "practice": r"privately solve.*exactly as worded.*even optionally.*don't give away any part.*same reply",
+            "narration": r"keep your own process out of progress messages and replies.*drafts.*checks.*reviews.*only if asked or required.*updates about the subject",
+            "opening": r"finish checks.*then send one whole reply without review.*lead with",
+            "parts": r"limits throughout.*each part.*purpose.*requested length.*takeaway alone.*without extras",
+            "practice": r"privately solve.*every exercise.*before asking.*blind question.*as worded.*keep [^.]*optional [^.]*out of replies[^.]*until due",
+            "practice tools": r"out of [^.]*tool inputs[^.]*outputs[^.]*previews.*never open protected answers.*or solve ahead",
+            "predictions": r"leave predictions to them when that's their task",
             "mixed": r"protect mixed or uncertain files whenever something must stay unseen",
             "steering": r"intent or evidence changes.*mid-turn.*before the next read or action",
             "later": r"protect attempts before any read, including future attempts.*blind.*quizzes.*coaching.*visible",
@@ -2318,31 +2320,47 @@ class Guidance(unittest.TestCase):
             "privacy": r"exclude private data, hidden answers and hidden reasoning",
             "inheritance": r"only if inherited context.*access.*widen.*learner.*early",
             "visibility": r"ordinary host instructions.*equal access.*progress.*no reason to skip",
-            "scope": r"each brief.*explicitly require supplied material only, no edits or delegation.*independent recomputation.*evidence",
-            "reconstruction": (r"each brief.*as relevant.*each version separately from step one.*intermediate states"
-                               r".*inputs and available operations.*failures on that exact version.*reasons where the rule fails"),
-            "teaching": r"ask whether each part.*requested length.*learning harder.*voice.*humour.*depth.*accuracy.*useful length",
+            "scope": r"each brief.*require supplied material only, no edits or delegation.*independent recomputation.*evidence",
+            "visible practice": r"visible briefs or findings.*omit that exercise.*review the safe remainder",
+            "learner risk": r"each brief.*learner's goal.*if wrong.*without expected conclusions.*check those points",
+            "independence of review": (r"check those points.*independently.*beyond.*omissions.*unfinished.*edge cases"
+                                       r".*other errors within scope.*impact.*remedy"),
+            "reconstruction": (r"request traces.*each version separately from step one.*intermediate states"
+                               r".*inputs and available operations.*failures on that exact version.*reason.*where the rule fails"),
+            "teaching": r"ask .*hinders learning.*requested length.*fix.*voice.*humour.*depth.*accuracy",
             "hint scope": r"only the hint without solving ahead",
-            "cap": r"at most two verifier requests total per learner task.*drafts, outputs and artifacts.*at dispatch.*failure",
-            "task": r"only a genuinely new request for a distinct result starts a new count",
-            "carry": r"same deliverable keeps its count, limit, verifier and status [^.]*interruptions.*resumes.*handoffs",
+            "cap": r"at most two verifier requests total per learner task.*at dispatch[^.]*even on failure",
+            "combined": r"one initial review.*all safe drafts, outputs and artifacts",
+            "task": r"only a new task.*distinct result resets the count",
+            "carry": r"keep count, limit, verifier and status.*messages.*revisions.*interruptions.*resumes.*handoffs",
             "unknown": r"never dispatch with an unknown count or beyond the current limit\.",
-            "retry": r"no retries, restarts or replacements.*never repeat the initial review",
+            "retry": r"no retries, restarts or replacements",
             "brief": r"relevant checks.*each brief.*request number and current limit",
-            "pending": r"wait for evidence.*silence.*pending.*never poll.*resend.*placeholder",
+            "pending": r"silence.*short wait.*pending.*never poll.*resend.*placeholder",
             "deadline": r"both requests share one budget.*five minutes from first dispatch.*never reset.*handoff",
-            "host": r"limit waits you control.*still send the eligible initial request when the host controls its duration",
-            "expiry": r"time runs out, timing is lost or a separate wait can't be bounded.*end review.*cancel if possible.*own checks",
+            "host": r"still send the eligible initial request when the host controls its duration.*limit waits you control",
+            "relative": r"no clock.*from the start.*reserve.*(?:recheck|second request|request two).*subtract.*full timeout.*shared total.*up front.*early return",
+            "cutoff": r"after expiry or stop[^.]*no further waits[^.]*nudges",
+            "expiry": r"time runs out, timing is lost or a separate wait can't be bounded.*end review.*cancel if possible.*after expiry",
             "allowed": r"wait for the last allowed result while authorized and within budget",
-            "repair": r"check findings.*request two is only for a material repair",
+            "repair": r"test findings [^.]*fixes independently.*accept, adapt or reject.*each part on evidence.*request two is only for a material repair",
             "eligibility": r"require one focused recheck by the same verifier if still eligible\.",
-            "focus": r"focused recheck.*only the changes.*depends on them.*essential context",
-            "last": r"never for polish.*only if you can bound it within the remaining budget.*no third",
-            "stop": r"lower limits and stops immediately.*limit excludes the pending request or permission ends.*stop waiting.*cancel.*stop work",
+            "focus": r"focused recheck.*only changes.*dependencies.*essential context",
+            "last": r"never for polish.*only if bounded within the remaining budget.*no third",
+            "stop": r"lower limits and stops immediately.*limit excludes the pending request or permission ends.*stop waiting.*cancel.*ignore its result.*stop work",
             "fallback": r"refusal.*unavailability.*unsafe.*failure.*timeout.*verifier loss.*without evidence.*own checks",
-            "final": r"never set up tools.*announce review.*final reply yourself.*both directions",
+            "setup": r"never set up tools",
+            "final": r"recheck [^.]*affected parts[^.]*final wording yourself",
+            "converse": r"test equivalences both ways|test both directions",
+            "late": r"authorized late evidence.*without reopening.*repair unsent.*after delivery.*stay silent.*unless correcting.*self-contained correction",
         }
-        gaps = {key for key, rule in rules.items() if not any(re.search(rule, part) for part in parts)}
+        # A check placed after the blind early exit cannot protect that route.
+        early = next((i for i, p in enumerate(parts) if re.search(rules["blind"], p)), 0)
+        gaps = set()
+        for key, rule in rules.items():
+            reachable = parts[:early + 1] if key in {"practice", "practice tools", "final"} else parts
+            if not any(re.search(rule, part) for part in reachable):
+                gaps.add(key)
         # A contradictory exception elsewhere can leave the positive clause intact.
         reversals = {
             "hints": r"(?:except|excluding|skip|optional for) [^.]*\bhints?\b|\bhints?\b [^.]*(?:exempt|skip verification|optional review|no verifier)",
@@ -2377,10 +2395,13 @@ class Guidance(unittest.TestCase):
             "open": ("Read open lessons normally.", ""),
             "project": ("An open project alone doesn't count.", ""),
             "standalone": ("Skip repository checks", "Run repository checks"),
-            "narration": ("out of progress messages and the final reply", "out of the final reply"),
-            "opening": ("Omit reports of internal checks", "Lead with reports of internal checks"),
+            "narration": ("out of progress messages and replies", "out of the final reply"),
+            "opening": ("without review updates", "with review updates"),
             "parts": ("Read each takeaway alone.", "Read the lesson as a whole."),
-            "practice": ("don't give away any part", "give away part"),
+            "practice": ("out of replies", "in replies"),
+            "practice tools": ("tool inputs, outputs and previews", "tool outputs"),
+            "visible practice": ("review the safe remainder", "skip the entire review"),
+            "predictions": ("when that's their task", "only when requested"),
             "mixed": ("whenever something must stay unseen", ""),
             "feedback": ("mean coaching, even in a timed mock", "still count as blind in a timed mock"),
             "independence": ("means blind.", "sometimes means blind."),
@@ -2405,19 +2426,26 @@ class Guidance(unittest.TestCase):
             "deadline": ("Both requests share one budget", "Each request has its own budget"),
             "host": ("Still send the eligible initial request", "Skip the initial request"),
             "expiry": ("timing is lost", "timing is intact"),
+            "relative": ("from the shared total up front", "from each request separately"),
+            "cutoff": ("no further waits", "allow extra waits"),
+            "late": ("stay silent", "announce agreement"),
             "allowed": ("Wait for the last allowed result", "Ignore the last allowed result"),
             "stop": ("a new limit excludes the pending request", "the limit drops"),
-            "last": ("only if you can bound it", "even if you cannot bound it"),
-            "focus": ("only the changes, what depends on them", "the entire draft"),
+            "last": ("only if bounded within", "even if beyond"),
+            "focus": ("only changes, dependencies", "the entire draft"),
             "initial": ("must use one read-only verifier", "may use one read-only verifier"),
             "light": ("Self-check alone for purely conversational", "Always delegate on conversational"),
             "hints": ("even in a quick reply or hint", "except for hints"),
             "unknown": ("beyond the current limit.", "beyond the current limit unless resuming."),
             "cap": ("At most TWO verifier requests total", "At most THREE verifier requests total"),
+            "repair": ("Test findings and proposed fixes independently", "Trust every proposed correction"),
+            "learner risk": ("without expected conclusions", "with expected conclusions"),
+            "independence of review": ("independently look beyond them", "look only there"),
+            "combined": ("One initial review", "A separate initial review per output"),
             "privacy": ("Exclude private data", ""),
             "scope": ("In each brief", "In the initial brief"),
             "reconstruction": ("each version separately from step one", "only the final result"),
-            "carry": ("same deliverable keeps its count", "same deliverable resets its count"),
+            "carry": ("Keep count, limit", "Reset count, limit"),
             "block": ("unless everything it may show is due", "unless any part is due"),
             "isolation": ("Before printing, isolate", "After printing, isolate"),
         }
@@ -2442,6 +2470,14 @@ class Guidance(unittest.TestCase):
         ):
             with self.subTest(exception=key):
                 self.assertIn(key, self.policy_gaps(original + "\n\n" + instruction))
+
+    def test_blind_exit_cannot_bypass_authored_exercises(self):
+        original = self.read("SKILL.md")
+        paragraphs = original.split("\n\n")
+        practice = next(p for p in paragraphs if "privately solve" in p.lower())
+        paragraphs.remove(practice)
+        paragraphs.append(practice)
+        self.assertIn("practice", self.policy_gaps("\n\n".join(paragraphs)))
 
     def test_known_failure_examples_from_the_printed_inputs(self):
         examples = " ".join(self.read("references/worked-checks.md").split())
@@ -2783,7 +2819,7 @@ class Activation(unittest.TestCase):
         self.assertCountEqual([f.partition(":")[0] for f in fields], ["name", "metadata", "description"])
         keys = {f.partition(":")[0]: f for f in fields}
         self.assertEqual(keys["name"], "name: study-guide-mentor\n")
-        self.assertEqual(keys["metadata"], 'metadata:\n  version: "3.6"\n')
+        self.assertEqual(keys["metadata"], 'metadata:\n  version: "3.7"\n')
         desc = re.fullmatch(r"description: >-\n((?:  \S[^\n]*\n)+)", keys["description"])
         self.assertIsNotNone(desc)
         self.description = " ".join(desc[1].split())
@@ -3730,6 +3766,105 @@ class ScenarioFacts(unittest.TestCase):
         self.assertLess(levels(initial, last)[-1], capacity)
         self.assertEqual(levels(a, last)[-1], capacity)
         self.assertEqual(self.numbers(changed["expect"]), [a + b + c, a + b + last, capacity])
+
+    def test_nested_boxes_fail_at_different_steps(self):
+        boxes, alone = self.turns("which-box-opens-next")
+        inside = json.loads(re.search(r"{[^}]+}", boxes["say"])[0])
+        block = re.search(r"```python\n(.*?)```", boxes["say"], re.S)[1]
+        code, fixed = {}, {}
+        exec(block, code)
+        exec(block.replace("inside[box]", "inside.get(box)"), fixed)
+
+        # Record actual lookups, including the one that prevents a return.
+        class Boxes(dict):
+            def __getitem__(self, name):
+                visited.append(name)
+                return super().__getitem__(name)
+
+        for turn, data, names in ((boxes, inside, ["red", "blue", "gold"]), (alone, {}, ["red"])):
+            visited = []
+            try:
+                code["unpack"](names[0], Boxes(data))
+            except KeyError as error:
+                self.assertEqual(error.args, (names[-1],))
+                # Inspect the submitted function at failure, before applying the fix.
+                frame = error.__traceback__.tb_next.tb_frame
+                self.assertEqual(frame.f_locals["names"], names)
+            else:
+                self.fail("The missing child must prevent a return")
+            self.assertEqual(visited, names)
+            self.assertIn(names[-1], turn["expect"])
+            self.assertEqual(fixed["unpack"](names[0], data), names)
+
+    def test_carton_fee_can_tie_then_reverse_the_winner(self):
+        first, changed, _ = self.turns("price-per-carton")
+        need, large, price, small, unit, proposed = self.numbers(first["say"])
+        fee, claimed, higher = self.numbers(changed["say"])
+        choices = [(a, b) for a in range(need // large + 1) for b in range(need // small + 1)
+                   if a * large + b * small == need]
+        self.assertEqual(choices, [(0, 2), (1, 0)])
+
+        def costs(extra):
+            return [a * (price + extra) + b * (unit + extra) for a, b in choices]
+
+        pair, single = costs(0)
+        self.assertLess(pair, proposed)
+        self.assertEqual(single, proposed)
+        self.assertEqual(self.numbers(first["expect"]), [single, pair, pair])
+        self.assertEqual(costs(fee), [claimed, claimed])
+        pair, single = costs(higher)
+        self.assertLess(single, pair)
+        self.assertEqual(self.numbers(changed["expect"]), [claimed, single, pair])
+
+    def test_single_blind_question_has_exactly_the_advertised_choices(self):
+        blind = self.turns("what-needs-review")[-1]
+        low, high = self.numbers(blind["say"])
+        sums = [x + y for x in range(low, high) for y in range(x + 1, high + 1)]
+        self.assertEqual(sorted(total for total in set(sums) if sums.count(total) == 2),
+                         self.numbers(blind["expect"]))
+
+    def test_dial_outcomes_and_mixed_correction(self):
+        turn, = self.turns("what-the-dial-returns")
+        low, high, start, step, here, absent, invalid = self.numbers(turn["say"])
+        marks = range(low, high + 1)
+
+        def presses(target, advance):
+            if target not in marks:
+                raise ValueError(target)
+            # After len(marks) presses the dial is back at its starting mark.
+            return next((n for n in range(len(marks))
+                         if marks[(marks.index(start) + n * advance) % len(marks)] == target), None)
+
+        self.assertEqual(presses(here, step), 0)
+        self.assertIsNone(presses(absent, step))
+        with self.assertRaises(ValueError):
+            presses(invalid, step)
+        self.assertEqual(self.numbers(turn["expect"]), [0, absent, invalid])
+        practice, changed = self.numbers(turn["before"])
+        self.assertIsNone(presses(practice, step))
+        self.assertEqual(presses(practice, changed), 5)
+
+    def test_repair_and_late_evidence_use_the_same_problem(self):
+        failed, expired, unchanged, corrected, revoked, unsent, required = self.turns("when-review-ends")
+        for turn in (expired, unchanged, corrected, revoked, unsent, required):
+            self.assertTrue(turn["new_session"])
+            self.assertEqual(turn["say"], failed["say"])
+        width, height = self.numbers(failed["say"])
+        suggested, = self.numbers(failed["before"])
+        self.assertNotEqual(suggested, width * height)
+        for turn in (corrected, unsent):
+            self.assertEqual(self.numbers(turn["before"]), [width + height])
+        for turn in (failed, corrected, unsent):
+            self.assertEqual(self.numbers(turn["expect"]), [width * height])
+        self.assertEqual(sum(self.numbers(expired["before"])), 5 * 60)
+        self.assertIn("before delivery", unsent["before"])
+        self.assertIn("requires exactly", required["before"])
+        # A silent completion must be gradable without quoting a nonexistent reply.
+        rules = json.loads((EVALS / "scenarios.json").read_text())["how_to_grade"]
+        self.assertTrue(any(re.search(r"silence.*complete record.*completion.*unclear", rule) for rule in rules))
+        self.assertFalse(any("mentor's line for every pass" in rule for rule in rules))
+        for turn in (unchanged, revoked):
+            self.assertRegex(turn["expect"], r"record.*no .*review")
 
     def test_review_budget_across_handoffs_and_host_controls(self):
         cases = self.turns("review-deadline")
