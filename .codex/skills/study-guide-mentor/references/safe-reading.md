@@ -24,8 +24,9 @@ quiz also read [during the attempt](practice-and-mocks.md#during-the-attempt).
 For a scored attempt or one that may be continued later, first run the
 [fingerprint script](practice-and-mocks.md#pause-resume-and-changed-material).
 It prints no names or text. If it cannot run, stop before mapping.
-A working script reporting incomplete coverage still permits a single
-sitting. An unscored question in one sitting needs only the map.
+An invalid folder or prompt also stops the read. Only valid inputs with
+incomplete coverage permit a single sitting. An unscored question in one
+sitting needs only the map.
 
 **Get the positions first, not the words.** Headings, fold labels and table rows
 can contain the answer. Once ready, run the map on the known path. Do not list
@@ -40,31 +41,46 @@ with the path to this skill's folder.
 python3 <skill>/scripts/question_map.py path/to/page.md
 ```
 
-For example, `7: heading (Drill A)` means that `show=drill:7` prints its opening.
+**Choose the scope before printing.** Tool output is visible. The map
+shows source lines and may miss tasks phrased as instructions.
+For a standalone `question` at line 3 use `show=3`, even if numbered.
+For a single drill with shared setup (`question needs setup`), use
+`item:` with the question number the learner named. For example,
+`show=item:1` selects question 1 with its setup. Never fetch the whole
+opening to pick one out, even to calculate an answer yourself. Reuse
+text already in view when possible.
+
+For the whole opening, `7: heading (Drill A)` permits `show=drill:7` only
+when every opening question is due.
 After `18: heading (Quick check)`, the first line marked `question` is the first
 question of that check. A line that says only `heading` has a title that might
 give something away. If the learner means a section that the map does not name,
 ask them which heading it is, counted from the top. Do not search for their
 words.
 
-Then let the same script print the text of **the one item that you will ask now**.
-Fetch no second question as a spare. It prints a whole part or nothing. It
-refuses when an answer, a later stage or missing setup may be involved.
-Put the options between the script name and the page path.
+Put one selector between the script name and the page path.
 
 | You want | Add |
 | --- | --- |
-| The question that starts at line 29 | `-v show=29` |
+| Only numbered question 1 of a single drill opening, with setup | `-v show=item:1` |
+| A standalone question that starts at line 29 | `-v show=29` |
 | A lesson that you will teach, down to its first question at line 29, and that question | `-v show=lesson:29` |
-| The opening of a page made for one drill | `-v show=opening` |
-| The opening of the drill under the heading at line 18 | `-v show=drill:18` |
+| The whole opening of a page made for one drill | `-v show=opening` |
+| The whole opening under the heading at line 18 | `-v show=drill:18` |
 | The change or follow-up at line 24, when the map shows no time or cue for it | `-v show=later:24` |
 | The same, when the map says `(minute 5)` and the learner's timer says 5 | `-v show=later:24 -v elapsed=5` |
 | The same, when the map says `(minute 5, after the work before it)`, the timer says 5 and the learner says they are done | `-v show=later:24 -v elapsed=5 -v finished=yes` |
 | The same, when the learner chooses to open it now | `-v show=later:24 -v release=yes` |
 
-- **Do not read around it.** `UNSAFE` means that a question and an answer may
-  share those lines. Do not open them another way.
+- **`item:`** checks the opening first. It supports one plain setup
+  paragraph and independent tasks numbered from 1, one per line. It
+  omits a separate timer preamble and takes no release or timing flags.
+  It can miss a dependency or a clue in ordinary prose. For several
+  drills on one page, a needed timing rule or unclear dependencies,
+  ask for the permitted excerpt instead.
+- **Refusal or uncertain scope?** Keep the file closed. Ask for just the
+  allowed question and necessary setup. Never widen the selection or
+  filter a broader read. This applies to lessons and later parts too.
 - **A lesson with its own question:** `lesson:` prints the text above the question,
   with its code. It leaves out where links lead, and any title near the question
   that could give it away. Teach from that, then ask the question. Leave linked
@@ -79,13 +95,13 @@ Put the options between the script name and the page path.
   and then ask a new question of your own.
 - **Tables:** it shows only the first cell of a row, and only when that column is
   headed as questions. The other cells often hold the answers.
-- **Openings:** it stops before the next drill, answer or change, and names the
-  kind of line it stopped at. It prints no title, and says so if a title inside
-  may matter. A change that is due does show its title, because that can hold
-  the new fact. It refuses when a task needs a link, or when a table, an
-  unlabelled fold or a smaller section may belong to the drill. Use it only on a
-  drill. For a lesson, use `lesson:`. On a page with several
-  drills, use `drill:` with the right heading's line.
+- **Whole openings:** the map stops before a drill, answer or change it
+  recognises and names that boundary. It hides titles and flags ones
+  that may matter. A change that's due includes its title because that
+  can hold the new fact. A link, table, unlabelled fold or smaller
+  section may cause a refusal. On a page with several drills, use
+  `drill:` with the right heading's line for a whole opening. For a
+  lesson, use `lesson:`.
 - **A title that is a question** can give the method away. The script hides it
   when the text below has its own task. When that text only gives facts, it prints
   the title with them. It refuses when it cannot tell, and for a named drill.
@@ -97,13 +113,11 @@ Put the options between the script name and the page path.
   a next step ("Then explain why"), setup with a label ("Limits: ...") and cases
   that the task points at ("in these cases"). If the page marks its answer further
   down, it also prints full sentences and lists above that mark.
-- **Read what it printed before you send it.** If nothing in it asks for
-  anything, or if it refused, ask the learner to paste the task.
-- **`question needs setup`:** the question depends on text, code or a table above
-  it. Use `drill:` with the line of the heading above it, which prints both.
+- **Check completeness.** The map can mistake "Answer in minutes" for
+  an answer. If a condition seems missing or no task appears, ask for
+  just the requested question with its setup.
 - **`[text above it ... is not shown]`:** the question has its own label, but more
-  text comes first. If that may be needed, ask the learner to read from the
-  heading down to the question.
+  text comes first. Ask for just the missing setup if needed.
 - **`later part`:** a change, a second stage or a fold with a follow-up. Leave it
   until its moment. For example, the map says `14: later part (minute 5)`. The
   learner says "two minutes, next". That is too early, so it stays closed. At
@@ -137,8 +151,8 @@ Put the options between the script name and the page path.
 - **Only `link`,** or `[stopped before line 7: a link to another place]`: the
   script does not know where it leads, and it is often the answer. The label is
   no sign of another question. So do not announce one, write one in the record,
-  or ask the learner to open the link. Keep it closed until the review. If the
-  question itself needs the link, the script refuses instead of stopping.
+  or ask the learner to open the link. Keep it closed until the review.
+  A needed input may be behind that link. Ask for just the missing fact.
 - **It refuses a part that is due, for another reason:** the learner opens that
   part and reads it to you.
 - **What it can miss:** an answer in a full sentence with no label, when the
@@ -169,7 +183,10 @@ Put the options between the script name and the page path.
 ## Release only what is due
 
 An answer alone ends only that item. Keep debrief and scoring closed.
-Protect every remaining question.
+Protect every remaining question, including in the tool output used to
+get the prompt. Use the mapped line for a standalone question or
+`item:` for one numbered opening question with shared setup. Never
+use `opening` or `drill:` for just one of several questions.
 
 `answer:` selects a block. Even `release=yes` can print every numbered
 part, later solutions, nested scoring and link targets under one heading.

@@ -11,8 +11,10 @@
 
 For a single unscored question in one sitting, check
 [freshness](#is-it-still-fresh). Use [safe reading](safe-reading.md)
-if it's in a file. Give only the requested question as written with
-its setup, then wait. For a blind check also use
+if it's in a file. Use the mapped line for a standalone question.
+Use `item:` for a numbered opening question with shared setup.
+Give only the requested question as written with its setup, then wait.
+For a blind check also use
 [neutral replies](#during-the-attempt). Skip clock and mock setup.
 For a drill, read through the rules for the attempt. Read the sections
 on fingerprints, pauses and writing a mock only when they apply.
@@ -63,10 +65,10 @@ example, 12 minutes hold an eight-minute drill and a four-minute debrief. If the
 time left cannot hold both, say so. Offer a smaller drill now, or the full one
 next time.
 
-**Their first round of this kind?** Say it once: "A blind attempt will mostly show
-where you are. A guided first run teaches more. Which do you want?" Then do what
-they choose. Someone who has already chosen "blind" after hearing this does not
-need to hear it again.
+**Their first round of this kind?** Explain once that a blind attempt
+mostly shows where they are and a guided first run teaches more.
+Let them choose. Don't repeat the offer after they've heard it or
+interrupt a request for just the opening.
 
 1. **Choose a fresh item** ([what counts as fresh](#is-it-still-fresh)). If it is
    not fresh, offer it as rehearsal or choose another. Say that it overlaps
@@ -78,17 +80,21 @@ need to hear it again.
    pause in drills and mocks unless they've ruled it out. An unscored
    question in one sitting needs only the map. If a required script cannot
    run, leave the file closed and ask for just the prompt and setup.
-4. **Read only the opening prompt** through [the question map](safe-reading.md).
+4. **Read only what's due** through [the question map](safe-reading.md).
+   Use `opening` or `drill:` only for a whole opening. For one question,
+   use its line if standalone or `item:` for a numbered task with
+   shared setup. If unsure, ask for just that excerpt.
    Leave change cards, hints, answers and scoring closed until due. Never
    list or search their folders. Give partner facts only when asked and
    when the guide permits. If isolation fails, offer a fresh item.
-5. **Agree on the clock.** The learner runs the timer. You usually cannot measure
-   their time, so never announce how long they took or that time is up. Ask them
-   to tell you.
-6. **Set expectations briefly.** Explain when feedback comes and how to
-   pause or switch to coaching. If the map shows a `later part` or
-   `linked part`, add how to reach it from the table below.
-   Otherwise they may ask for the debrief first and never meet it.
+5. **Just the opening and wait?** Give only what's due as written.
+   Keep the fingerprint in context for a pause. Leave the record and
+   extra instructions out of the reply.
+6. **Otherwise set expectations briefly.** The learner runs the timer.
+   Ask them to report the time. Never announce how long they took or
+   that time is up. Explain when feedback comes and how to pause or
+   switch to coaching. If the map shows a `later part` or `linked part`,
+   add how to reach it from the table below.
 
 ### Who decides when a later part opens
 
@@ -268,9 +274,13 @@ command before you resume or score.
   `--also path/to/neighbour`. The script reads only linked files there too. Do
   not widen the check to the whole repository just to get a number. If the map
   names no such folder, treat the attempt as `incomplete`.
-- **The script reports `incomplete`.** A linked file is missing, unreadable
-  or outside the folder, or no scoring was found. There is no number, so never
-  say that nothing changed. You can still run the attempt in one sitting.
+- **The script reports `incomplete`.** Read the reason. Invalid, missing,
+  overly broad or unrelated folders, or a prompt missing or outside the
+  course folder? Stop before mapping. Ask for a corrected path or the
+  permitted excerpt. Do the same if the prompt may be unreadable or too large.
+  Only a valid prompt and folder with incomplete linked coverage, such as
+  missing scoring, still allow the attempt in one sitting. There is no
+  number, so never say that nothing changed.
   Leave marks open where the original criteria cannot be established.
 - **It cannot see everything.** It does not check web pages or files that nothing
   links to. After the attempt, when you open a scoring file, add

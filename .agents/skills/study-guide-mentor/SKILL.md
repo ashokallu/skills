@@ -1,7 +1,7 @@
 ---
 name: study-guide-mentor
 metadata:
-  version: "3.1"
+  version: "3.2"
 description: >-
   Explain and teach any subject so someone understands it and can use it
   independently. Use for standalone how and why questions, however casual
@@ -51,10 +51,11 @@ safe. Protect mixed or uncertain files whenever something must stay unseen.
 - Before touching the file, read both [safe reading](references/safe-reading.md)
   and [practice rules](references/practice-and-mocks.md) separately from
   the material. For scored or pausable attempts, run the fingerprint
-  script first. Incomplete coverage allows a single sitting. Skip the
-  fingerprint for unscored questions in one sitting. Use only the question
-  map for text. Show the complete part due now, no spares. Never release
-  an answer block unless everything it may show is due.
+  script first. Only valid inputs with incomplete coverage allow a
+  single-sitting fallback. Skip the fingerprint for unscored questions
+  in one sitting. Use only the question map for text. Before printing,
+  isolate the complete part due now, no spares. Never release a prompt
+  or answer block unless everything it may show is due.
 - Missing instructions or a needed script, refusal or doubt? Leave
   it closed. Ask for just the prompt and necessary setup, or offer a fresh
   item. Never work around a refusal.
@@ -185,8 +186,9 @@ When several outcomes matter, show what decides between them. A deeper
 branch can earn its place by making the main question easier to answer.
 Keep that connection visible.
 
-Could they reconstruct the hard part if they forgot your example?
-Help them reason from what must be true and spot mistakes themselves.
+Could they rebuild the hard part from what must be true? When they
+want to do it themselves, help them spot a likely mistake and check
+the repair independently.
 Try changing one fact. Would they still know what to do? If two cases
 look alike but need different answers, show which detail they must keep.
 
@@ -232,13 +234,14 @@ Suggest only harmless trials. Explain a danger without inviting it.
 
 Focus on the mistake that would mislead them most. Replay worked
 examples exactly. Recompute intermediate values, losing choices, units
-and totals. Carry changes forward unless the example resets. Check
-drawings, prose, tables and code against each other. Trace a failure to
-the first step that actually fails. An allowed move may lead nowhere.
-Does this exact version actually produce the claimed symptom?
-Try promised demos from setup through output and optional edits as
-written, tracing by hand where necessary. Check costs against the actual
-work and peak storage. Does every result have a source?
+and totals. Carry changes forward unless the example resets. Do the
+words, drawings, tables and code match what's true at that exact step?
+Find the first step that fails. An allowed move may lead nowhere.
+Does this version produce the claimed symptom? Could the mistake pass
+the check meant to expose it? Trace promised demos and optional edits
+as written from setup through output, by hand if needed. When a condition
+fails, what actually stops the action? Check beyond the comments. Check
+costs against actual work and peak storage. Does every result have a source?
 
 A right result can hide a false reason. Check why each decision holds,
 including why a discarded choice can stay discarded. Which earlier fact

@@ -2,6 +2,7 @@
 
     python3 question_map.py page.md
     python3 question_map.py -v show=29 page.md
+    python3 question_map.py -v show=item:1 page.md
     python3 question_map.py -v show=opening page.md
     python3 question_map.py -v show=drill:18 page.md
     python3 question_map.py -v show=lesson:29 page.md
@@ -12,6 +13,9 @@ The map gives positions, neutral names and release conditions. Use elapsed
 only with the learner's timer, finished=yes when earlier work is done, and
 release=yes only on request or when the learner confirms a stage is due.
 Use release=all only for a requested whole answer section.
+Use the mapped line for a standalone question. For a numbered opening
+question with shared setup use item:NUMBER with the requested question
+number. Never widen a refusal to a whole opening.
 
 Pass one UTF-8 page, or - for standard input. All selectors use the same
 page guards. A refused selection prints only UNSAFE and its reason and
@@ -577,6 +581,62 @@ def ends_with_result(t):
             and not search(r"(minutes?|mins?|seconds?|points?|marks?|hours?)[^a-z0-9]*$", t))
 
 
+def timer_intro(t):
+    """Only discard a time budget and directions for using the timer or files."""
+    if not t:
+        return True
+    allocation = rf"({NUMBER}) (for (the )?(opening|change|review)|to (compare|review))"
+    return re.fullmatch(
+        rf"({NUMBER}) (minutes?|seconds?)(: {allocation}(, {allocation})*)?\."
+        r"( (run|start|use) (a|your|your own) timer\.)?"
+        r"( (answer|finish) each (question|part) before you open the next (file|part)\.)?", t)
+
+
+WH = r"how|what|when|who|which|why|where"
+QUESTION_START = rf"{WH}|is|are|can|will|do|does|did|was|were|could|would|should"
+
+
+def item_prose(t):
+    """Recognize simple emphasis and decimals without changing the printed text."""
+    t = re.sub(r"\*\*([a-z]{2,})\*\*", r"\1", t.replace("’", "'"))
+    t = re.sub(r"\b[0-9]+\.[0-9]+\b", "0", t)
+    return re.sub(" +", " ", t)
+
+
+def plain_item_text(t):
+    """Reject possible labels, choices, dependencies and embedded markup."""
+    t = re.sub(r"\b[0-9]{1,2}:[0-9]{2}\b", "clock", t)
+    return (not search(r"[^a-z0-9 ,.'?%$£-]| -|- |\.[^ ]|\b[b-h]\b|\b[0-9]+\. |(?<![a-z])'|'(?![a-z])", t)
+            and not names_answer(t, True)
+            and not search(r"\b((q|questions?|items?|tasks?|parts?|steps?|stages?)[0-9]*|scor(?:e|ing)|rubric|key|"
+                           r"bonus|clues?|marking|marks?|points?|correct|results?|options?|choices?|"
+                           r"following|above|below|previous|earlier|"
+                           r"next|then|later|follow-?up|change|open|reveal|release|wait|until|minute [0-9]+)\b", t))
+
+
+def shared_facts(setup):
+    """Check each sentence before treating the paragraph as common to every item."""
+    if not setup.endswith(".") or search(r"\n\n|^ | $|(?:^|\. +)\*\*", setup, re.M):
+        return False
+    facts = item_prose(lower(setup.replace("\n", " ")))
+    if not plain_item_text(facts):
+        return False
+    for sentence in facts[:-1].split(". "):
+        s = re.sub(r"\balso ", "", sentence)
+        if (not search(r"^[a-z]", s) or search(rf"^({QUESTION_START}|count|use)\b", s)
+                or answer_starts(s + ".") or is_task(s) or opening_rule(s) != NO_TIME
+                or holds_back(words(s), False)):
+            return False
+    return True
+
+
+def needs_other_item(task):
+    """Treat possible references to an omitted task or result as ambiguous."""
+    return search(r"\b(it|its|this|that|these|those|they|them|their|such|same|otherwise|both|the two|"
+                  r"former|latter|first|second|third|last|your (calculation|estimate|choice)|"
+                  r"(from|in|using|based on) ([0-9]+|one|two|three))\b", task)
+
+
 def no_task_after(rest):
     rest = re.sub(r"^\]?(\([^)]*\)|\[[^]]*\])?", "", rest)
     if not search("[a-z0-9]", rest):
@@ -663,6 +723,7 @@ class Line:
     text: str = ""
     low: str = ""
     kind: str = ""
+    had_comment: bool = False
     guard: str = ""
     fence_end: bool = False
     depth: int = 0
@@ -729,6 +790,7 @@ class Page:
                 continue
             text, comment = visible(line.text, comment)
             if text != line.text:
+                line.had_comment = True
                 line.text = text.lstrip(" ")
                 if not line.text.strip(" \t"):
                     line.kind = "hidden"
@@ -1322,7 +1384,7 @@ class Page:
                     or (is_short(body) and not search(r"[.!][^a-z0-9]*$", body)))
         return is_task(t) or (is_short(body) and not search(r"^ ((drills?|practice|exercises?|mock|page|questions?|quiz)( [0-9a-z])? )?$", words(t)))
 
-    def part(self, start, title="", top=1, own=0):
+    def part(self, start, title="", top=1, own=0, *, item=None):
         """Validate a complete opening or stage before returning any text."""
         lines = self.lines
         out = [title]
@@ -1440,6 +1502,8 @@ class Page:
             raise Unsafe(f"an unlabelled fold at line {i} may belong to it")
         if title and not own and after.kind not in ("ANSWER", "FOLD, answer"):
             raise Unsafe("the text under this heading may be its answer")
+        if item is not None:
+            return self._opening_item(i, item)
         reason = ", the end"
         if i <= self.size:
             reason = ": " + (stop or after.kind)
@@ -1448,6 +1512,99 @@ class Page:
             if after.follows:
                 reason += f". More of it starts at line {after.follows}"
         return "".join(out) + f"[stopped before line {i}{reason}]\n"
+
+    def _item_boundary(self, stop):
+        """An opening can stop at a link or apparent answer that the question needs."""
+        if stop > self.size:
+            return True
+        boundary = self.lines[stop]
+        if boundary.kind in ("link", "linked part"):
+            # Only post-attempt navigation. A link "for the initial height"
+            # may supply an input even when the opening treats it as navigation.
+            block, end = self.block(stop)
+            if not finished_first(words(block.partition("[")[0])):
+                return False
+            for instruction in re.split(r"\. +", block):
+                if not only_navigates(instruction) or not re.fullmatch(r"[^][.?]*\[[^]]+\]\([^)]+\)\.?", instruction):
+                    return False
+            stop = end + 1
+        elif boundary.kind in ("ANSWER", "FOLD, answer"):
+            # "Answer in minutes" can be a continuation. An inline answer
+            # can also leave a second drill inside the same answer zone.
+            label = self.fold_label(stop) if boundary.depth else plain_title(boundary.low)
+            if not answer_label(label.strip().replace("**", "")):
+                return False
+            if not boundary.depth and not boundary.heading() and self.next_text(stop + 1) <= self.size:
+                return False
+        # Even guarded text can contain a new drill without a heading. A
+        # malformed fold must not hide a restarted list or a continuation.
+        for row in self.lines[stop:self.size + 1]:
+            if row.space():
+                continue
+            if (not row.guard or new_drill(row) or search(r"^ (drill|mock|round|exercise) [a-z0-9]+ ", words(row.low))
+                    or search(r"</details> *\S", row.low)):
+                return False
+        last = self.lines[self.size]
+        return last.depth == last.low.count("</details>")
+
+    def _opening_item(self, stop, number):
+        """Narrow an already validated opening. Never emit the whole part first."""
+        refuse = Unsafe("cannot isolate one opening question with its setup")
+        if not self._item_boundary(stop):
+            raise refuse
+        rows = self.lines[1:stop]
+        if any(row.guard or row.stage or row.depth or row.had_comment or lower(row.text) != row.low
+               or row.kind not in ("", "heading", "question", "question needs setup") for row in rows):
+            raise refuse
+
+        # Only a neutral drill title and a single opening/setup heading.
+        # Timing instructions above an explicit opening are not problem facts.
+        first = next((i for i, row in enumerate(rows) if is_item(row.low)), len(rows))
+        prefix = rows[:first]
+        if prefix and re.fullmatch(r"#+ (drill|mock|exercise|round)( [a-z]| [0-9]+)?", prefix[0].low):
+            prefix = prefix[1:]
+        headings = [i for i, row in enumerate(prefix) if row.heading()]
+        if headings:
+            header = headings[0]
+            if (len(headings) != 1 or not re.fullmatch(r"#+ (opening|prompt|setup|scenario|context|situation)",
+                                                       prefix[header].low)
+                    or not timer_intro(" ".join(row.low for row in prefix[:header]).strip())):
+                raise refuse
+            prefix = prefix[header + 1:]
+
+        # One paragraph of ordinary facts. No earlier task, embedded labels,
+        # disguised list markers, formatting that can carry a link, or options.
+        setup = "\n".join(row.text for row in prefix).strip("\n")
+        if (not shared_facts(setup)
+                or any(row.kind or is_letter_item(row.low) or maybe_later(row.low) for row in prefix)):
+            raise refuse
+
+        selected = None
+        marker = None
+        count = 0
+        for row in rows[first:]:
+            if not row.text:
+                continue
+            match = re.fullmatch(r"([1-9][0-9]*)([.)]) +([a-z].*)", row.low)
+            count += 1
+            if not match or match[1] != str(count) or (marker and match[2] != marker):
+                raise refuse
+            marker, task = match[2], item_prose(match[3])
+            # A single question or a simple imperative. Wrapped, nested or
+            # dependent tasks need an excerpt from the learner.
+            question = row.end and re.fullmatch(rf"(?:{QUESTION_START}) ([^.?]+)\?", task)
+            instruction = re.fullmatch(rf"(?:{SAY}) (?:{WH}|the|an?|your|one) ([^.?]+)\.", task)
+            prompt = question or instruction
+            if (not prompt or not plain_item_text(task) or opening_rule(task) != NO_TIME
+                    or holds_back(words(task), False) or search(rf"\b(and|or|{WH}|{SAY})\b", prompt[1])):
+                raise refuse
+            if match[1] == number:
+                if count > 1 and needs_other_item(task):
+                    raise refuse
+                selected = row.text
+        if not selected:
+            raise refuse
+        return setup + "\n\n" + selected + "\n"
 
     def question(self, n, own=0):
         line = self.lines[n]
@@ -1721,6 +1878,10 @@ class Page:
             return self.positions()
         if show == "opening":
             return self.part(1)
+        if show.startswith("item:"):
+            if release or elapsed or finished or not re.fullmatch(r"item:[1-9][0-9]*", show):
+                raise Unsafe("use item:NUMBER alone for one numbered opening question")
+            return self.part(1, item=show[5:])
         selector = re.fullmatch(r"(?:(drill|lesson|later|answer):)?([0-9]+)", show)
         if selector:
             mode, digits = selector.groups()
@@ -1782,6 +1943,9 @@ def arguments(args):
             # Reject them before a refusal could echo them to UTF-8 stdout.
             if search(r"[\ud800-\udfff]", value):
                 raise Unsafe("option values must be valid UTF-8")
+            if ((name == "show" and value.startswith("item:") and settings)
+                    or settings.get("show", "").startswith("item:")):
+                raise Unsafe("use item:NUMBER alone for one numbered opening question")
             settings[name] = value
             continue
         if arg is not None and next(args, None) is None:

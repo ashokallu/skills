@@ -18,7 +18,7 @@ answer alone triggers no debrief.
 
 ## Score and debrief
 
-If a block may also reveal another answer or unwanted scoring, leave
+If a block may reveal another question, answer or unwanted scoring, leave
 it closed. Give your own feedback or ask for the isolated excerpt.
 Follow [the release rules](safe-reading.md#release-only-what-is-due)
 even at review.
@@ -26,7 +26,8 @@ even at review.
 For full grading, [verify the original material](practice-and-mocks.md#pause-resume-and-changed-material)
 and check coverage of each linked rubric. Use an independently known
 path or ask for the path alone. Map each file before releasing the
-authorized blocks. Leave marks open where the original rules are unknown.
+authorized blocks. Leave original marks open where the rules are unknown.
+If asked to grade against today's rubric, label that assessment separately.
 Score what they did before help. List the coached part separately.
 
 **Stay with the item they asked about.** Feedback on the first
@@ -36,6 +37,9 @@ choose when it starts.
 **Score each criterion on evidence.**
 
 - Quote the learner's words, number, line or arrow for each mark.
+  If a mark depends on judgment, explain your reading and what another
+  defensible reading would change. Keep advice separate. Never invent
+  requirements or partial credit.
 - **Use these words exactly.** They are easy to mix up:
 
   | Word | When |

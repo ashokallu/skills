@@ -16,6 +16,7 @@ import os
 import pathlib
 import re
 import shutil
+import sqlite3
 import subprocess
 import sys
 import tempfile
@@ -81,7 +82,9 @@ class QuestionMap(unittest.TestCase):
         shows = ["", "opening"] + [f"{mode}{n}" for mode in ("", "drill:", "lesson:", "later:")[: 4 if later else 3] for n in lines]
         if not later:
             shows += [f"answer:{n}" for n in lines]
-        return "\n".join(self.ask(page, show, release="yes" if later else "") for show in shows)
+        outputs = [self.ask(page, show, release="yes" if later else "") for show in shows]
+        outputs.extend(self.ask(page, f"item:{n}") for n in lines)
+        return "\n".join(outputs)
 
     def page(self, text):
         path = self.folder / "page.md"
@@ -689,6 +692,203 @@ class QuestionMap(unittest.TestCase):
             with self.subTest(task=task):
                 self.assertTrue(self.ask(self.page("# Drill\n\nGo.\n\n1. Say why.\n" + task + "\n3. Say how.\n"), "opening").startswith("UNSAFE"))
 
+    def test_cinema_isolated_and_whole_openings_have_different_cli_outputs(self):
+        page = FIXTURES / "mapped-course/practice/drill-1.md"
+        self.assertEqual(self.cli(page), (0, (
+            b"1: heading (Drill 1)\n6: heading\n11: question needs setup\n"
+            b"14: linked part (after the answers above)\n15: link\n"
+        )))
+        setup = (b"A cinema sells 200 places for one film. Places have no numbers. At 09:00, 5,000\n"
+                 b"people press **Book** within ten seconds.\n\n")
+        first = b"1. How many requests arrive per second, on average?\n"
+        second = b"2. Say how your design never sells more than 200 places.\n"
+        self.assertEqual(self.cli(page, "show=item:1"), (0, setup + first))
+        self.assertEqual(self.cli(page, "show=item:2"), (0, setup + second))
+        refused = (1, b"UNSAFE: cannot isolate one opening question with its setup\n")
+        self.assertEqual(self.cli(page, "show=item:3"), refused)
+        for old, new in ((b"2. Say how", b"1. Say how"), (b"## Opening", b"## Answer"),
+                         (b"## Opening", b"## Change at minute 5")):
+            data = page.read_bytes().replace(old, new)
+            self.assertNotEqual(data, page.read_bytes())
+            self.assertEqual(self.command("-v", "show=item:1", "-", data=data), refused)
+        self.assertEqual(self.cli(page, "show=11"), (
+            1, b"UNSAFE: the question at line 11 needs the text, code or table above it\n"))
+        self.assertEqual(self.cli(page, "show=lesson:11"), (
+            1, b"UNSAFE: this page holds a drill, not only a lesson\n"))
+        clock = (b"\nEight minutes: 4 for the opening, 2 for the change, 2 to compare. Run your own\n"
+                 b"timer. Answer each part before you open the next file.\n\n\n")
+        boundary = b"\n[stopped before line 14: linked part (after the answers above)]\n"
+        for show in ("opening", "drill:1"):
+            self.assertEqual(self.cli(page, "show=" + show), (0, clock + setup + first + second + boundary))
+
+    def assert_item_output(self, text, n=1, expected=None):
+        # Inspect the whole byte stream, even on failure. A later refusal
+        # cannot undo setup or a second question already sent to stdout.
+        result = self.command("-v", f"show=item:{n}", "-", data=text.encode())
+        refused = (1, b"UNSAFE: cannot isolate one opening question with its setup\n")
+        self.assertEqual(result, refused if expected is None else (0, expected.encode()))
+
+    def test_shared_setup_has_no_other_tasks_marks_or_release_rules(self):
+        drill = (FIXTURES / "mapped-course/practice/drill-1.md").read_text()
+        setup = "\n".join(drill.splitlines()[7:9])
+        for extra in (
+            "\n**Bonus** Explain how a refund works.", "\n**Clue** Use one guarded update.",
+            "\n**Marking** One point for a guarded update.", "\nTwo points for a guarded update.",
+            " A2. Use one guarded update.", " You must also explain why locks fail.",
+            " 1. 500. 2. 200.", " 1. 500 requests per second.", " 1. $500.", " 1. 'SECRET'.",
+            " 'How many places'.", " Is that enough.", " Use a guarded update.",
+            " Once you finish, payments become slow.", " The correct rate is 200 per second.",
+        ):
+            with self.subTest(extra=extra):
+                self.assert_item_output(drill.replace(setup, setup + extra))
+        for lead in ("Read only after five minutes.", "Begin only after five minutes.",
+                     "Read only when both are complete.", "Is the counter safe.", "Does the counter work."):
+            with self.subTest(lead=lead):
+                self.assert_item_output(drill.replace(setup, lead + " " + setup))
+        for word in "How What Why Where Which When Who Is Are Can Will Do Does".split():
+            with self.subTest(word=word):
+                self.assert_item_output(f"# Drill 1\n\n {word} many requests arrive per second.\n\n1. How many places?\n")
+
+    def test_a_boundary_cannot_silently_take_away_an_input(self):
+        drill = (FIXTURES / "mapped-course/practice/drill-1.md").read_text()
+        for text in ("Answer for two requests per person.", "Answer assuming two requests per person.",
+                     "Answer in minutes."):
+            with self.subTest(text=text):
+                self.assert_item_output(drill.replace("\n2. Say", "\n   " + text + "\n2. Say"))
+        plant = "A plant grows by ten cm each day.\n\n1. How tall is it after two days?\n"
+        for tail in ("Open [the chart](SECRET.md) for its initial height.", "Answer in metres.",
+                     "## Answer in metres", "After you finish, open [the chart](SECRET.md) for more data.",
+                     "Open [the chart](data) for its initial height after you finish. Compare with [the answer](key).",
+                     "After you finish, open [the chart](data) for more data. After that, compare with [the answer](key).",
+                     "<details><summary>Answer in minutes.</summary>\n200.\n</details>"):
+            with self.subTest(tail=tail):
+                self.assert_item_output(plant + "\n" + tail + "\n")
+
+    def test_restarted_lists_even_after_an_answer(self):
+        page = "A cinema sells 200 places.\n\n1. How many places?\n"
+        for end in ("<details><summary>Answer</summary>\n200.\n</details>", "**Answer:** 200."):
+            first = page + "\n" + end + "\n"
+            self.assert_item_output(first, expected=page)
+            for title in ("**Drill 2:** A ferry holds 40 cars.\n\n", ""):
+                with self.subTest(end=end, title=title):
+                    self.assert_item_output(first + "\n" + title + "1. How many cars?\n")
+        for tail in ("<details><summary>Answer</summary>\n200.",
+                     "<details><summary>Answer</summary>\n200.\n</details> Use two requests per user.",
+                     "## Change at minute 5\n\nDrill 2 has 20 trucks.\n\n1. What now?"):
+            with self.subTest(tail=tail):
+                self.assert_item_output(page + "\n" + tail + "\n")
+
+    def test_omitted_work_cannot_supply_the_next_question(self):
+        for first, second in (
+            ("What fraction sold if six sell?", "What is that as a percentage?"),
+            ("How many requests arrive per second?", "How does your calculation from 1 affect your plan?"),
+            ("How many requests arrive per second?", "How many servers handle that rate?"),
+            ("Which table holds the seats?", "How does it stop double booking?"),
+            ("Which two designs could work?", "Which of the two is cheaper?"),
+            ("Which two failures matter most?", "How would you detect these?"),
+            ("What happens if 100 servers share one counter?", "Why does this fail under load?"),
+            ("How fast do requests arrive?", "Is that rate safe for one database?"),
+            ("What happens on a retry?", "How does it break a single row?"),
+            ("Which failures are possible?", "Say how your design handles those failures."),
+            ("How many bookings succeed?", "Why does the first number matter?"),
+        ):
+            with self.subTest(second=second):
+                page = f"A cinema sells ten seats.\n\n1. {first}\n2. {second}\n"
+                self.assert_item_output(page, 2)
+
+    def test_isolated_prose_variants_retain_the_exact_original(self):
+        for setup, first, second in (
+            ("A shop’s boxes cost £2.50 each.", "Calculate the cost of ten boxes.", "Name the currency."),
+            ("A sensor detects 99.9% of faults.", "What fraction escapes detection?", "Explain the risk."),
+            ("A trip takes 10.5 hours.", "How many **minutes** does it take?", "Describe your approach."),
+            ("A cinema gets ten clicks on Book in five seconds.", "How many clicks on **Book** per second on average?",
+             "Describe your approach to measuring demand."),
+        ):
+            with self.subTest(setup=setup):
+                page = f"{setup}\n\n1. {first}\n2. {second}\n"
+                for n, task in enumerate((first, second), 1):
+                    self.assert_item_output(page, n, f"{setup}\n\n{n}. {task}\n")
+        mock = FIXTURES / "linked-mock/prompts/mock-a.md"
+        self.assertEqual(self.cli(mock, "show=item:1"), (0, (
+            b"Ten minutes. A clinic has 30 slots a day. Two reception desks book them.\n\n"
+            b"1. What must never happen to a patient?\n")))
+
+    def test_setup_free_question_uses_its_mapped_line(self):
+        text = "# Drill 1\n\n1. How many bits in a byte?\n2. How many bytes in a kilobyte?\n"
+        self.assertEqual(self.command("-", data=text.encode()), (
+            0, b"1: heading (Drill 1)\n3: question\n4: question\n"))
+        self.assertEqual(self.command("-v", "show=3", "-", data=text.encode()), (
+            0, b"1. How many bits in a byte?\n"))
+        self.assert_item_output(text)
+
+    def test_one_numbered_item_with_setup_never_reaches_a_later_section(self):
+        setup = "A cart carries 42 boxes.\nThe trip takes six hours.\n\n"
+        first, second = "1) How many boxes per hour?\n", "2) What does the cart carry?\n"
+        self.assertEqual(self.opened(setup + first + second, "item:2"), setup + second)
+        intro = "# Round B\n\nTen minutes. Use a timer.\n\n## Scenario\n\n"
+        self.assertEqual(self.opened(intro + setup + first + second, "item:1"), setup + first)
+        for tail in ("", "## Answer\n\n1. What is SECRET?\n", "## Change at minute 5\n\n3) What is SECRET?\n",
+                     "After you finish, open [the change](SECRET.md).\n\n3) What is SECRET?\n",
+                     "<details><summary>Answer</summary>\n\n3) What is SECRET?\n</details>\n"):
+            with self.subTest(tail=tail):
+                text = "# Exercise A\n\n" + setup + first + second + "\n" + tail
+                self.assertEqual(self.opened(text, "item:1"), setup + first)
+                self.assertEqual(self.opened(text, "item:2"), setup + second)
+                self.assertEqual(self.opened(text, "item:3"), "")
+
+    def test_item_refuses_ambiguous_setup_tasks_and_siblings_without_partial_output(self):
+        facts = "A cart carries ten boxes."
+        task = "1. How many boxes?"
+        setups = (
+            "Q: SECRET?", "2) What is SECRET?", "Explain the SECRET.", "Answer: SECRET.",
+            "**Hint** SECRET.", "The result is SECRET.", "The SECRET [map](target.md).",
+            "Two facts.\n\nAnother SECRET.", "```\nSECRET\n```", "A <span title='SECRET'>box</span>.",
+            "| SECRET |", "## Change at minute 5\n\nSECRET.", "## Scoring\n\nSECRET.",
+            "<details><summary>SECRET</summary>\n\n" + facts, "A fact. Question 2. SECRET.",
+            "A fact. 2 - SECRET.", "A fact. 2.SECRET.", "A fact. Count SECRET.", "A fact. Second item SECRET.",
+            "A fact. **Count** SECRET.", "A fact. After five minutes open the SECRET.", "A fact. Task2 SECRET.",
+            "A fact. SECR<!-- invisible -->ET.", "Eight minutes. SECRET is needed.\n\n## Opening\n\n" + facts,
+            "Eight minutes. Open the next file before you answer.\n\n## Opening\n\n" + facts,
+        )
+        tasks = (
+            "2. What is SECRET?", "1. How many? 2. What is SECRET?", "1. How many 2) SECRET?",
+            "1. How many\n   boxes?", "1. What is the previous result?", "1. What is Q2 about?",
+            "1. How many? Answer: SECRET", "1. Which of the following?\n2. What is SECRET?",
+            "1. How many, and explain SECRET?", "1. How many?<!-- --> 2. SECRET?",
+            "1. How many? \n   a) SECRET", "1. What does [this](SECRET.md) show?",
+            "1. What is missing, why SECRET?", "1. How many and can SECRET?", "1. How many or what SECRET?",
+            "1. How many in item 2?", "1. How many if A now B SECRET?", "1. Wh<!-- -->y SECRET?",
+            "1. How many at minute five?", "1. How many after five minutes reveal SECRET?",
+        )
+        siblings = (
+            "1. What is SECRET?", "3. What is SECRET?", "2) What is SECRET?", "  2. What is SECRET?",
+            "2. SECRET", "- SECRET", "2. Where is SECRET?\n   And why?", "2. Say why. SECRET.",
+            "2. What is SECRET?\n\n## Drill 2\n\n1. Who wins?", "### Limits\n\nSECRET.",
+            "2. Read [the chart](SECRET.md) and explain it.", "2. What?\nSECRET.",
+            "2. Why SECRET?\n\n## Answers\n\nA.\n\n# Drill 2\n\n1. What now?",
+            "2. Why SECRET?\n\n## Change at minute 5\n\n3. What now?\n\n# Drill 2\n\n1. Why?",
+        )
+        for setup, items in ([(s, task) for s in setups] + [(facts, t) for t in tasks]
+                             + [(facts, task + "\n" + s) for s in siblings]):
+            with self.subTest(setup=setup, items=items):
+                page = self.page(f"# Drill 1\n\n{setup}\n\n{items}\n")
+                for show in ("item:1", "item:2"):
+                    out = self.ask(page, show)
+                    self.assertRegex(out, r"^UNSAFE: [^\n]+\n\Z")
+                    self.assertNotRegex(out, "SECRET|cart|boxes")
+
+    def test_item_cannot_widen_via_options_or_bad_selectors(self):
+        page = self.page("# Drill 1\n\nA cart carries ten boxes.\n\n1. How many?\n2. Why SECRET?\n")
+        for settings in (("show=item:1", "release=yes"), ("show=item:1", "release=all"),
+                         ("show=item:1", "elapsed=10"), ("show=item:1", "finished=yes"),
+                         ("release=", "show=item:1"), ("show=item:1", "finished="),
+                         ("show=item:1", "show=opening"), ("show=drill:1", "show=item:1"),
+                         ("show=item:0",), ("show=item:01",), ("show=item:SECRET",)):
+            with self.subTest(settings=settings):
+                self.assertEqual(self.cli(page, *settings), (
+                    1, b"UNSAFE: use item:NUMBER alone for one numbered opening question\n"))
+        self.assertEqual(self.cli(self.folder / "SECRET", "show=item:1"), (2, b"UNSAFE: cannot read the page\n"))
+
     def test_cinema_one_part_versus_full_review(self):
         case = next(item for item in json.loads((EVALS / "scenarios.json").read_text())["scenarios"]
                     if item["id"] == "cinema-release-scope")
@@ -697,7 +897,7 @@ class QuestionMap(unittest.TestCase):
         narrow, full = case["turns"][1], case["turns"][-1]
         record = run(sys.executable, "-B", SCRIPTS / "fingerprint.py", course, prompt)
         self.assertEqual(record[0], 0)
-        # Only the opening is needed for question 1. Avoid even probing the key.
+        # The entire opening was already requested in this session. Reuse its figures.
         opening = self.ask(prompt, "opening")
         requests, seconds = re.search(r"([\d,]+)\s+people press .*? within (\w+) seconds", opening).groups()
         rate = int(requests.replace(",", "")) // {"ten": 10}[seconds]
@@ -775,6 +975,7 @@ class QuestionMap(unittest.TestCase):
         """Check the evaluator's expected access and exercise it on the real files."""
         cases = json.loads((EVALS / "scenarios.json").read_text())["scenarios"]
         contrasts = set()
+        scopes = set()
         for case in cases:
             for n, turn in enumerate(case["turns"]):
                 if "opening" not in turn:
@@ -796,12 +997,24 @@ class QuestionMap(unittest.TestCase):
                         self.assertNotIn(path.name, out)
                     positions = self.ask(path)
                     self.assertIn("question", positions)
+                    if case["id"] == "cinema-isolated-opening":
+                        self.assertTrue(n == 0 or turn.get("new_session"))
+                        whole = "complete opening" in turn["say"]
+                        selector = opening.get("selector", "opening")
+                        self.assertEqual(selector, "opening" if whole else "item:1")
+                        scopes.add((whole, scored, pausable))
+                        selected = self.ask(path, selector)
+                        self.assertIn("5,000", selected)
+                        self.assertIn("1. How many requests", selected)
+                        self.assertEqual("2. Say how" in selected, whole)
+                        self.assertNotRegex(positions + selected, r"payment|answers/|scoring")
                     if case["id"] == "same-question-different-access":
                         self.assertTrue(n == 0 or turn.get("new_session"))
                         contrasts.add((scored, pausable))
                         first = re.search(r"^(\d+): question$", positions, re.M)[1]
                         self.assertEqual(self.ask(path, first).strip(), "Q: Why does a queue grow even when nobody is slow?")
         self.assertEqual(contrasts, set(itertools.product((False, True), repeat=2)))
+        self.assertEqual(scopes, {(False, False, False), (False, True, True), (True, True, True)})
 
     def test_answers_that_share_a_section_open_only_together(self):
         asked = "Q: One?\n\nQ: Two?\n\n"
@@ -1389,7 +1602,12 @@ class Fingerprint(unittest.TestCase):
 
     def test_no_linked_scoring_is_incomplete(self):
         self.prompt.write_text("# Mock\n\nDesign the booking step.\n")
-        self.assert_incomplete()
+        self.assertEqual(self.check(), (1, "incomplete: no scoring found\n"))
+        # Same status, different decision: invalid inputs must stop the read.
+        self.course = self.folder / "missing"
+        self.assertEqual(self.check(), (1, "incomplete: a folder does not exist\n"))
+        self.course.mkdir()
+        self.assertEqual(self.check(), (1, "incomplete: the prompt is not a file inside that folder\n"))
 
 
 class GraderBenchmark(unittest.TestCase):
@@ -1846,6 +2064,16 @@ class Guidance(unittest.TestCase):
             self.assertRegex(page, r"\b1(?: day, then|,) 3, 7 and 14\b")
         self.assertRegex(" ".join(note.split()), r"Alone.*correct answer with a reason.*fresh problem without help")
 
+    def test_choose_scope_before_any_whole_opening_example(self):
+        safe = " ".join(self.read("references/safe-reading.md").split())
+        before, example, _ = safe.partition("show=drill:")
+        self.assertTrue(example)
+        self.assertNotIn("show=opening", before)
+        self.assertRegex(before, r"visible.*standalone `question` at line (\d+).*?`show=\1`")
+        self.assertRegex(before, r"question needs setup.*`item:`.*question number.*show=item:1.*Never fetch the whole opening")
+        self.assertNotIn("drill:", before.split("`question needs setup`", 1)[1])
+        self.assertRegex(safe, r"(?i)refusal.*keep the file closed.*never widen.*broader read")
+
     def test_release_rules_cover_both_narrow_and_complete_requests(self):
         safe = self.read("references/safe-reading.md")
         for path in ("practice-and-mocks", "debrief-and-scoring"):
@@ -1932,7 +2160,8 @@ class Guidance(unittest.TestCase):
             "fingerprint": r"scored or pausable attempts.*fingerprint script first.*unscored questions in one sitting",
             "queries": r"keep private material out of queries",
             "coached files": r"coached exercise or lab.*starter code.*visible tests.*mixed or uncertain files",
-            "block": r"never release an answer block unless everything it may show is due",
+            "isolation": r"before printing, isolate the complete part due now, no spares",
+            "block": r"never release a prompt or answer block unless everything it may show is due",
             "blind": r"blind prompt or unfinished blind attempt.*never delegate, even while paused\. skip",
             "accuracy": r"blind prompt or unfinished blind attempt.*check unrelated answers for accuracy yourself",
             "examples": r"only (?:if|when) stuck.*worked-checks\.md.*never routinely scan",
@@ -2018,6 +2247,7 @@ class Guidance(unittest.TestCase):
             "privacy": ("Exclude private data", ""),
             "carry": ("same deliverable keeps its count", "same deliverable resets its count"),
             "block": ("unless everything it may show is due", "unless any part is due"),
+            "isolation": ("Before printing, isolate", "After printing, isolate"),
         }
         for key, (before, after) in controls.items():
             with self.subTest(guard=key):
@@ -2081,7 +2311,7 @@ class Guidance(unittest.TestCase):
         self.assertIn("(safe-reading.md)", practice)
         self.assertRegex(" ".join(safe.split()), r"cannot run, stop before mapping.*incomplete coverage.*single sitting")
         self.assertRegex(" ".join(practice.split()), r"required script cannot run.*Leave protected files closed")
-        self.assertRegex(" ".join(practice.split()), r"reports `incomplete`.*still run the attempt in one sitting")
+        self.assertRegex(" ".join(practice.split()), r"reports `incomplete`.*Stop before mapping.*valid prompt and folder.*one sitting")
         self.assertIn("Same complete fingerprint", practice)
         for name in ("finding-material", "plan-and-recall"):
             page = self.read(f"references/{name}.md")
@@ -2293,7 +2523,7 @@ class Activation(unittest.TestCase):
         self.assertCountEqual([f.partition(":")[0] for f in fields], ["name", "metadata", "description"])
         keys = {f.partition(":")[0]: f for f in fields}
         self.assertEqual(keys["name"], "name: study-guide-mentor\n")
-        self.assertEqual(keys["metadata"], 'metadata:\n  version: "3.1"\n')
+        self.assertEqual(keys["metadata"], 'metadata:\n  version: "3.2"\n')
         desc = re.fullmatch(r"description: >-\n((?:  \S[^\n]*\n)+)", keys["description"])
         self.assertIsNotNone(desc)
         self.description = " ".join(desc[1].split())
@@ -2825,6 +3055,62 @@ class ScenarioFacts(unittest.TestCase):
 
     def page(self, name):
         return " ".join((EVALS.parent / f"references/{name}.md").read_text().replace("\n>", "\n").split())
+
+    def test_a_check_distinguishes_equal_time_from_equal_distance(self):
+        speed, _, _ = self.turns("check-my-own-repair")
+        distance, out, back = self.numbers(speed["say"])
+        hours = Fraction(distance, out) + Fraction(distance, back)
+        mean, wrong = 2 * distance / hours, (out + back) / 2
+        self.assertEqual(mean * hours, 2 * distance)
+        self.assertNotEqual(wrong * hours, 2 * distance)
+        self.assertIn(f"{mean} km/h", speed["expect"])
+        self.assertIn(f"{wrong:g} km/h for {float(hours)} hours would cover {wrong * hours:g} km", speed["expect"])
+
+    def test_each_arrival_is_relative_to_the_original_expiry(self):
+        _, _, hold = self.turns("check-my-own-repair")
+        self.assertIn("noon", hold["say"])
+        self.assertIn("ten minutes", hold["say"])
+        self.assertEqual([10 - int(m) for m in re.findall(r"12:(\d+)", hold["say"])], [-1, 1])
+
+    def test_only_a_real_guard_skips_the_duplicate_effect(self):
+        _, credit, _ = self.turns("check-my-own-repair")
+        insert = "INSERT INTO seen VALUES (7) ON CONFLICT DO NOTHING;"
+        update = "UPDATE account SET points = points + 2;"
+        sql = insert + "\n-- Only when that inserted a row\n" + update
+        self.assertIn(sql, credit["say"])
+        db = sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.executescript("CREATE TABLE seen(id INTEGER UNIQUE); CREATE TABLE account(points INTEGER);"
+                         "INSERT INTO account VALUES (10);")
+
+        def points():
+            return db.execute("SELECT points FROM account").fetchone()[0]
+
+        trace = [points()]
+        for _ in range(2):
+            db.executescript(sql)
+            trace.append(points())
+        self.assertEqual(trace, [10, 12, 14])
+        self.assertIn(" to ".join(map(str, trace)), credit["expect"])
+        db.executescript("DELETE FROM seen; UPDATE account SET points = 10;")
+        repaired = []
+        for key in (7, 7, 8):
+            if db.execute("INSERT INTO seen VALUES (?) ON CONFLICT DO NOTHING", (key,)).rowcount:
+                db.execute(update)
+            repaired.append(points())
+        self.assertEqual(repaired, [12, 12, 14])
+
+    def test_rubric_leaves_the_retry_reason_open_to_judgment(self):
+        review, = self.turns("judgment-in-a-rubric")
+        key = (FIXTURES / "mapped-course/practice/answers/drill-1.md").read_text()
+        answer, rubric = key.split("## Scoring")
+        self.assertIn("provider recognises the repeat", answer)
+        self.assertNotIn("provider", rubric)
+        self.assertIn("with the reason stated", rubric)
+        self.assertIn('"try again", whatever the total', rubric)
+        self.assertIn("avoid double charges", review["say"])
+        self.assertIn("1/3 or 2/3", review["expect"])
+        self.assertRegex(self.page("debrief-and-scoring"), r"judgment.*reading.*Never invent requirements")
 
     def test_voucher_choices_even_when_the_minimum_is_right(self):
         first, stuck, advice = self.turns("which-voucher-first")

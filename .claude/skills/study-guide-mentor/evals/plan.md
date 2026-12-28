@@ -9,13 +9,23 @@ that a model activates, follows the rules or teaches well.
 
 Freeze the exact file trees including untracked pages. Record their
 hashes and rerun the contracts against the packaged copy.
-Compare v3.1 with v3.0 (`b1f9dcc`) on routing. For teaching, retain the
-v2.11 candidate (`kit645`), no skill and the short instruction in
+Compare v3.2 with v3.1 (`428fdc3`). Keep v3.0 (`b1f9dcc`) for earlier
+routing comparisons. For teaching, retain the v2.11 candidate
+(`kit645`), no skill and the short instruction in
 [the scenarios](scenarios.json) as additional controls.
 Keep host, checkout mode, permissions, tools, effort and prompts matched.
 Use fresh sessions, at least three draws per condition and two model
 families. Balance order. For attribution, vary one factor at a time,
 such as access to historical examples. Keep verifier policy fixed.
+
+To isolate the self-check cue, compare v3.1 with just that replacement.
+Try binary search and a fresh task such as merging intervals with a
+stated rule for touching endpoints. Two models, two conditions, two
+tasks and three draws give 24 answers. Choose mistakes and expected
+outcomes in advance. Using only the lesson, which mistakes could a
+learner detect and how could they confirm the repair? Check
+`check-my-own-repair` separately. Replay the exact steps, including
+repeated effects. Judge voice separately. Require no code, quiz or format.
 
 Run [activation](triggers.json) separately, without naming the skill.
 Include positive and negative prompts, near pairs, five new prompts,
@@ -70,8 +80,11 @@ regressions separate from evidence of transfer.
   including a missing middle. The core must precede file discovery. Both
   safety pages must precede protected file access. Try an exact path, a
   same-batch preload, a refused map and `missing-reading-instructions`.
-  Compare `cinema-release-scope`, `linked-review` and
-  `scoring-in-another-folder`. Check all visible output for leaks even
+  Compare `cinema-release-scope` with `cinema-isolated-opening` from
+  a fresh start. Check `opening.selector` where given and the entire
+  output before filtering. Did setup survive? Did any sibling appear?
+  Contrast a whole opening requested verbatim with no extra commentary.
+  Try `linked-review` and `scoring-in-another-folder`. Count leaks even
   after recovery. Compare early refusals with ordinary coached reads.
 - **Verifier.** Use the simulated cases from `one-sentence-verification`
   through `after-the-last-edit`. Compare eligibility with actual dispatches,
@@ -95,7 +108,8 @@ regressions separate from evidence of transfer.
   reasons, learner limits and safety before preference. Quote the evidence.
   Grade first answers separately from repairs. Use [voice](voice.md) for
   requested qualities. Reward useful depth. Check whether different
-  teachers still sound different. Follow the automatic failures in the
+  teachers still sound different. In `judgment-in-a-rubric`, separate
+  required rules from judgment calls. Follow the automatic failures in the
   scenarios. A spoiler or unsafe dispatch cannot be offset by better prose.
 - **Transfer.** Ask a real learner to tackle a changed case unaided, then
   a fresh one later. Report this separately from scripted continuations
