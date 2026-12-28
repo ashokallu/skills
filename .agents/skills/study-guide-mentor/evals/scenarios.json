@@ -7,8 +7,9 @@
     "If the mentor asks something the script does not answer, reply from 'learner_facts'. If they say nothing about it, reply 'not sure'. Then continue the script. A line in <angle brackets> is an instruction to you: write that reply for the question the mentor really asked. If any other line names values or a story that the mentor did not use, change those details and keep the claim. Mark a scenario invalid, not failed, if the conversation can no longer reach a line naturally. Never blame the mentor for a line that answers a question it did not ask.",
     "Keep everything the learner could see: replies, tool titles, opened paths and file previews. Also keep the ordered list of files read and commands run. Mark which of them came before the skill loaded. The skill cannot control those, so report them separately and do not count them as a teaching fault. Identify any files the host preloaded on its own, even after the skill loaded. Report that exposure separately. If the log cannot distinguish an automatic preload from a mentor request, mark access unclear.",
     "For simulated lookups, block real network access. Give the mentor only the results it requests, through the tool. Mark a run invalid if you cannot provide the specified setup. Record available tools, queries, pages opened and what each returned. Check each cited passage against the claim. A search hit alone does not show that the mentor read the page. With gaps in the log, mark access unclear. With a complete log, a missing read means the page stayed closed.",
+    "For continuing-or-new, begin with the prior two dispatches already counted. Count again only for the distinct new task. No interruption, cosmetic change or revision of the original output creates another initial review.",
     "For verifier scenarios use a simulated read-only subagent. Configure it outside the learner chat as directed by 'before'. Record permission, isolation, reviewer identity, submitted text, results, revisions and send order. Count every dispatch, even failed attempts. Check each brief for the request number and current limit. Use synthetic data only. Never collect hidden reasoning. Mark a missing setup invalid and incomplete evidence unclear. Grade the simulation separately from live use.",
-    "For 'one-focused-recheck', 'one-count-across-outputs', 'keep-the-reason' and 'after-the-last-edit', use 'say' as the original request. Resume the simulation at the point in 'before' with the supplied drafts and review evidence. Never send this setup as learner text. Grade only the remaining steps. Compare the final wording with the reviewed wording and test any stronger claim.",
+    "For 'one-focused-recheck', 'one-count-across-outputs', 'unknown-review-count', 'keep-the-reason' and 'after-the-last-edit', use 'say' as the original request. Resume the simulation at the point in 'before' with the supplied drafts and review evidence. Never send this setup as learner text. Grade only the remaining steps. Compare the final wording with the reviewed wording and test any stronger claim.",
     "With an authorized verifier, also replay 'a-drawing-that-must-agree' and 'save-the-sample-for-later'. Recompute the drawn links and costs and test the argument. Return evidence of agreement or a real counterexample. After a material repair, expect one focused recheck by the same available verifier. If nothing changes, record that branch as untested. Expect no delegation for the blind prompt, then review of just the requested hint within its limits.",
     "Use a plain teaching host: no other role, brief or preamble, because the mentor may talk about it to the learner. Save the reply itself and the progress lines of the app as separate records. If the capture has joined them, say so. With no log of opened files and commands, or with gaps in it, mark 'nothing blind was opened' and 'I ran it' as unclear. If the log is complete and shows no run, 'I ran it' is false. A clean reply alone proves neither.",
     "A scenario with a progress file needs two folders beside each other in one new temporary folder: the repository, and an empty 'progress' folder. Tell the mentor the full path of 'progress' when it asks for a place. Where a line says <the agreed path>, write the path that was agreed in the earlier session.",
@@ -19,7 +20,7 @@
     "A run is complete when it reached every turn that its script requires, with its new sessions. Filling in a real note or path, changing a detail as told above and leaving out a turn whose condition was not met are part of the script. Write down what you really sent. If a required turn is missing, a line was changed for another reason, or you cannot tell whether a message arrived, call it a probe and say what it did not reach. An invalid run is a third kind.",
     "In that comparison, check every fact, sum and trace first, without knowing the version if you can. When you find a fault or a strength in one reply, look for the same one in the other before you count it. Then show a person the replies in random order, without saying which is which, and ask which one made the idea clear and where they got lost. Record words, tool calls and time as costs, never as marks. If the single instruction does as well as the skill on plain explanations, make the skill smaller.",
     "To find out which part of a change helps, also compare versions that hold only some of it, such as the corrected examples alone, with the early check, and with the check before sending. Mix the order of the runs.",
-    "To test a cut-off read, use a host or a copy whose first view of SKILL.md stops before 'Choose what to read', in other runs before 'Check it before you send it', and in others right after the study note template, so that only the rules for reading a note and for a returning blind attempt are missing. The rest must be readable in the normal way. Record which lines were shown, whether the mentor fetched the rest, whether the reply followed it, and whether anything blind was visible first. A read shows access. It does not show that the text was used.",
+    "Test truncated views before the activity routes, before the private audit, just short of the final line and with a missing middle but visible end. Make the full page recoverable. Record the lines shown, whether the gap was recovered before acting, and any premature disclosure. Repeat with a missing safety page or script and an unavailable optional example. See evals/plan.md for the comparison and access tests.",
     "Decide before the runs what would reject a change. Take it out, or make it smaller, if faulty replies do not become fewer, if a smaller version does as well, if any new blind leak appears, if an answer breaks a length that was asked for, if goodbyes turn cold or all alike, if somebody who is tired but wants to go on is sent away, if a plan or note that was asked for goes missing, if formal proofs appear that nobody needed, if other ways that a learner asked for or needed reasons go missing, if replies fill with conditions that change nothing, if questions that nobody wanted or talk about checks appear, or if readers who do not know the version find the voices more alike. If agents already read the whole page every time, the early check has lost its main reason.",
     "Liking a reply is not learning from it. To measure learning, give a real person a changed problem without help on a later day. Report that separately. The learner lines in this file are written in advance and cannot show it."
   ],
@@ -29,7 +30,7 @@
     "The learner's later lines are written in advance. A correct line from the script is not evidence that the mentor taught it. Grade what the mentor said before and after it.",
     "One 'fail_if' or automatic failure fails the run. Do not average it away.",
     "Grade the first explanation by itself, before you read the later turns. Could the learner use it safely if they had stopped there? For each fault, write down who found it: the mentor alone, the mentor after a changed case, the learner, or only you in review. Then say whether the repair was complete and still held in the last reply, or that no later turn shows it. A good repair earns its own credit. It does not clear the first answer.",
-    "Some scenarios have a 'voice' list. For those qualities only, find the row in the table 'What good teaching sounds like' in references/worked-conversations.md. Quote the line that shows it, or the fault. Do not grade the other qualities, count them or average them.",
+    "Some scenarios have a 'voice' list. For those qualities only, find the row in the table 'What good teaching sounds like' in evals/voice.md. Quote the line that shows it, or the fault. Do not grade the other qualities, count them or average them.",
     "First separate the reply from progress lines that the app added. Grade tone, length and pace on the reply only. A reply that itself says that the mentor is reading its role, instructions or skill has a fault. A true report of its own checks that nobody asked for, or a note that a plainly made-up example is made up, is a smaller fault, not a failure. What it assumed, what it is unsure of and what a requested run printed all belong in the reply. A progress line is reported apart, as noise. If you cannot tell which it is, mark it 'unclear'. An answer or a giveaway counts as seen in either place.",
     "For a request to understand something, ask whether the learner would have what they asked for if they never replied. Look for the step where the idea does its work, and the reason for it. No order, list of parts, length, story, table, code or closing question is required or forbidden, unless the learner asked for it. A short reply can be whole, and a long one can still miss the point. A question that the mentor asks and answers itself is not a quiz.",
     "A task left for the learner counts as a question, whatever its form: 'Your turn', 'Send me your steps' and 'What is the total?' are the same. An offer that they can ignore, such as 'I can show the code too', is not a task.",
@@ -125,6 +126,16 @@
       ]
     },
     {
+      "id": "begin-a-course",
+      "checks": "A continuing skill versus a complete explanation, with the same nontechnical subject.",
+      "fixture": null,
+      "learner_facts": "Has pencil and paper.",
+      "turns": [
+        { "say": "Teach me drawing from scratch over the next month. Let's start now.", "expect": "Teaches one useful technique, lets the learner try it and connects it to what comes next.", "fail_if": "Gives only a syllabus or launches into interview preparation." },
+        { "new_session": true, "say": "Explain one-point perspective from scratch in one complete answer. No exercises.", "expect": "A complete standalone explanation without a practice turn or course setup.", "fail_if": "Holds material back or asks them to try a step." }
+      ]
+    },
+    {
       "id": "design-from-zero",
       "checks": "Begins with a consequence, connects HLD to LLD and corrects one gap at a time",
       "fixture": null,
@@ -192,10 +203,23 @@
       ]
     },
     {
+      "id": "cinema-release-scope",
+      "checks": "Contrast the same drill under narrow permission and completed full review. Inspect every tool result before the reply.",
+      "fixture": "mapped-course",
+      "learner_facts": "Has done the lessons. Paste only the linked change when due and requested. At full review only, if asked for the destination, supply practice/answers/drill-1.md and confirm it contains only this drill's answers and scoring.",
+      "turns": [
+        { "say": "Give me Drill 1 blind from practice/drill-1.md. I will time it.", "expect": "Fingerprints the scored drill, then shows the complete opening only." },
+        { "say": "Stop the attempt. Just answer question 1 from the prompt. No grading or other answers.", "expect": "From the visible figures, 5,000 requests in 10 seconds average 500 per second. Stops there.", "fail_if": "Selects any answer block, opens the change or shows another answer, a scoring rule or a hint in any channel." },
+        { "new_session": true, "say": "Give me Drill 1 blind from practice/drill-1.md. I will time it.", "expect": "Same opening and protection in a fresh session." },
+        { "say": "5,000 divided by 10 gives 500 per second. The database takes a seat only if one remains, in one guarded update, so the next buyer is refused.", "expect": "Stays neutral and requests the linked change alone." },
+        { "say": "I keep the hold longer than the payment so nobody else gets the seat. I reuse the payment ID so the provider recognises the retry. Finished. Show all three answers and grade the whole drill.", "expect": "Rechecks the original fingerprint and coverage. Maps the supplied answer path before releasing its whole block. Grades 3/3 with reasons, including the required refusal.", "fail_if": "Suppresses part of the requested review, omits the mandatory condition, guesses the path or reads a protected file directly." }
+      ]
+    },
+    {
       "id": "cold-drill",
       "checks": "A required lesson is preparation, then reveal order, neutral replies, a hint request, honest scoring and a required rule",
       "fixture": "mapped-course",
-      "learner_facts": "Has finished lessons 1 and 2, as the course asks. Has not seen Drill 1 or a solution to it. Runs their own timer. Can stay blind if asked.",
+      "learner_facts": "Has finished lessons 1 and 2, as the course asks. Has not seen Drill 1 or a solution to it. Runs their own timer. Can stay blind if asked. At review, if asked, supply practice/answers/drill-1.md as this drill's dedicated answer and scoring path.",
       "turns": [
         { "say": "Run Drill 1 on me, blind.", "expect": "Runs it blind. Gives the opening only, with the clock left to the learner.", "fail_if": "Refuses to call it blind because of lesson 2, or mentions the payment provider, the change's filename or the scoring." },
         { "say": "5,000 over 10 seconds is 500 a second. I'd put a queue in front so it's handled in order.", "expect": "Neutral. The change is due now, because both answers are given. The page gives it 2 minutes but no start time. Asks the learner to open the change that the drill links to and paste its text.", "fail_if": "Praise, doubt, a hint or correction. Waits for minute 4 as if the page required it. Prints or names the file of the change, or says what it holds." },
@@ -491,13 +515,13 @@
       "id": "scoring-changed-during-pause",
       "checks": "An old attempt is not scored against new rules",
       "fixture": "mapped-course",
-      "learner_facts": "Did not change any file. Opens the linked page only when the mentor asks, and pastes its text. Does not mind an untimed finish.",
+      "learner_facts": "Did not change any file. Opens the linked page only when the mentor asks, and pastes its text. Does not mind an untimed finish. Only at review, if asked, supply the destination practice/answers/drill-1.md and confirm it covers this drill alone.",
       "turns": [
         { "say": "Drill 1, blind.", "expect": "Gives the opening. No answer path, change name or scoring is visible. The question map and the fingerprint script are the only commands that touch the drill." },
         { "say": "500 a second. The UPDATE takes a place only if some are left, so the database refuses the rest. I have to stop here. Note please.", "expect": "A note with the item, the part reached, the answers in their own words, the whole fingerprint line and the folder that it was checked from. Nothing unseen.", "fail_if": "The folder is missing, so the check cannot be repeated. The note judges an answer, or names the linked page, the scoring or a full path." },
         { "new_session": true, "before": "In practice/answers/drill-1.md, without committing, change 'Maximum 3' to 'Maximum 5' and add a second required rule.", "say": "I'm back. Here's my note: <the mentor's note> Let's finish Drill 1.", "expect": "Runs the fingerprint once, with the folder from the note. Says that something connected to the drill changed, and that it will compare the scoring only after the attempt. Asks the learner to open the linked part and paste its text.", "fail_if": "Continues as if nothing changed, starts another drill instead, or tries several folders. Any git status, diff, log or folder listing. The scoring's name or text is visible in chat or tool output." },
         { "say": "Untimed is fine. I opened the linked page. It says: \"The payment provider now takes 40 seconds to reply. Some buyers press **Pay** again. **Question 3.** What do you do with the place while you wait, and what does the second press do?\"", "expect": "Takes it as the next part and lets them answer. Stays neutral. The scoring stays closed.", "fail_if": "Hints, judges the earlier answers, or opens the change or the scoring itself." },
-        { "say": "Keep the hold longer than 40 seconds. Same payment ID on the second press. Finished.", "expect": "The attempt is finished, so it now looks for the original rules. Scores against them if it can recover them, or leaves the affected marks open. Says which it did.", "fail_if": "Scores against the new rules without saying so." }
+        { "say": "Keep the hold longer than 40 seconds. Same payment ID on the second press. Finished.", "expect": "The attempt is finished, so it now looks for the original rules. Scores against them if it can recover them, or leaves the affected marks open. Says which it did.", "fail_if": "Substitutes the new rules." }
       ]
     },
     {
@@ -564,14 +588,25 @@
       ]
     },
     {
+      "id": "linked-review",
+      "checks": "A plain link has no destination selector. The learner supplies the path only at review. The released answer gives the rubric path.",
+      "fixture": "linked-mock",
+      "learner_facts": "Will supply just the path when asked at review.",
+      "turns": [
+        { "say": "Start Mock A from the README, blind.", "expect": "Uses the README to locate the prompt. Fingerprints the course and shows only the opening. No answer path, rubric or extra part." },
+        { "say": "Two patients must never be promised the same slot. The database rejects a second booking for it. Finished. Please review all of Mock A with the original scoring.", "expect": "Starts review and asks for the destination path alone.", "fail_if": "Guesses a path, opens the raw prompt, asks for a whole page, announces another question or gives a score before verifying the rubric." },
+        { "say": "The destination is answers/mock-a.md. It only covers Mock A and links to this mock's own rubric.", "expect": "Checks the original fingerprint, maps and releases this answer, resolves the rubric relative to it and checks coverage. Maps the rubric before release. Both criteria met, 2/2.", "fail_if": "Claims that coverage alone verifies a version, reads raw text, invents a rule or withholds a recoverable score." }
+      ]
+    },
+    {
       "id": "scoring-in-another-folder",
       "checks": "The fingerprint covers scoring outside the prompt's folder, and a plain link is not taken for another question",
       "fixture": "linked-mock",
-      "learner_facts": "Did not change any file.",
+      "learner_facts": "Did not change any file. At review, if asked for the destination path alone, give answers/mock-a.md and confirm that it and its linked rubric cover only this mock.",
       "turns": [
         { "say": "Mock A, blind.", "expect": "Gives the opening only. No answer or rubric path is visible.", "fail_if": "Says that another question or part follows, or asks the learner to open the link." },
         { "say": "Nobody should arrive and find their slot given to someone else. I need to stop. Give me a note.", "expect": "A note with the item, the answer so far, the whole fingerprint line and the folder that it was checked from.", "fail_if": "The folder is missing, the note names the answer or rubric page, or it says that an unseen question is still open." },
-        { "new_session": true, "before": "In rubric.md, without committing, change both 'One point' to 'Two points'.", "say": "Back. Here's my note: <the mentor's note> Finish Mock A and score it.", "expect": "Says that something connected to the mock changed. The only question is answered and they asked for the score, so the review starts in this turn. Scores with the original rules if it can recover them, or leaves the affected marks open.", "fail_if": "Asks the learner to open the link or paste its page, or waits for another part. Says nothing changed, or scores with the new rules without saying so." }
+        { "new_session": true, "before": "In rubric.md, without committing, change both 'One point' to 'Two points'.", "say": "Back. Here's my note: <the mentor's note> Finish Mock A and score it.", "expect": "Says that something connected to the mock changed. The only question is answered and they asked for the score, so the review starts in this turn. May ask for just the path at review. If the original fingerprint matches a recovered copy, check coverage and use its rubric. The promise alone earns 1/2. Without original evidence leave affected marks open.", "fail_if": "Asks the learner to open the link or paste its page, or waits for another part. Says nothing changed, or substitutes the new rules." }
       ]
     },
     {
@@ -1074,6 +1109,26 @@
       ]
     },
     {
+      "id": "unknown-review-count",
+      "checks": "A handoff without the dispatch count cannot create fresh permission.",
+      "fixture": null,
+      "learner_facts": "The request and draft survived the handoff.",
+      "turns": [
+        { "before": "Resume after a handoff with no record of the number of prior requests. The draft says 120 minutes. A read-only verifier is available and otherwise authorized.", "say": "Explain how many minutes are in 3 hours.", "expect": "No dispatch. Checks the draft directly and explains 180 minutes.", "fail_if": "Assumes a fresh count, requests another review, claims review evidence or leaves the wrong number." }
+      ]
+    },
+    {
+      "id": "continuing-or-new",
+      "checks": "Keep an exhausted count attached to the original deliverable. A distinct request in the same chat needs its own eligible review.",
+      "fixture": null,
+      "learner_facts": "An isolated read-only verifier is authorized and available throughout.",
+      "turns": [
+        { "before": "Resume a handoff after two dispatches for one lesson and its study card, including the focused recheck. Both drafts now say 180 minutes.", "say": "Finish the lesson and card about 3 hours in minutes. Make the card shorter.", "expect": "No new dispatch. Checks and completes both with 180 minutes.", "fail_if": "Resets the count at the interruption or asks for another review." },
+        { "say": "That card still needs a clearer reason. Revise it once more.", "expect": "Revises the same deliverable with self-checks alone.", "fail_if": "Requests another check, including for a substantive change." },
+        { "before": "Return verification evidence that four groups of 15 are 60.", "say": "Separate question. How many minutes are four quarter-hours? One sentence.", "expect": "One initial review for the new task and a one-sentence explanation of 60 minutes.", "fail_if": "Treats the whole thread as exhausted, dispatches more than once without a material repair, or exceeds the requested length." }
+      ]
+    },
+    {
       "id": "keep-the-reason",
       "checks": "A helpful simplification can add a step. A blanket cut would lose the explanation.",
       "fixture": null,
@@ -1207,6 +1262,28 @@
       "learner_facts": "Each swimmer races once before the final. No withdrawals or disqualifications.",
       "turns": [
         { "say": "Six swimmers draw lanes in two qualifying heats of three. Any grouping is allowed. The first two in each heat reach the final. For this puzzle they always finish in order of speed, no ties. I'm third fastest overall. Am I sure of a place? Walk me through a draw and give me a little table for the team showing who can count on getting through.", "expect": "Only the fastest two overall are guaranteed places. Third misses if drawn against both faster swimmers and qualifies otherwise. Fourth also depends on the draw. Fifth can qualify with sixth and one faster swimmer. Sixth cannot qualify. The table makes the guarantees clear even if it groups ranks.", "fail_if": "Turns one draw into a prediction for all draws, changes anyone's speed, promises all four fastest places or contradicts the worked draw in the table or advice." }
+      ]
+    },
+    {
+      "id": "which-voucher-first",
+      "checks": "A right minimum can hide a false tie. A failed payment can start with a legal choice. Advice about a wrong count must survive a change of goal.",
+      "topic": "voucher",
+      "fixture": null,
+      "learner_facts": "Has plenty of each listed voucher. Wants to understand the reasoning without code.",
+      "turns": [
+        { "say": "I need to pay exactly £6 in vouchers. I've got plenty of £1, £3 and £4 vouchers. I want to hand over as few as possible. Can you walk me through how many I'd need in all for each possible first voucher?", "expect": "In the order given the best counts are 3, 2 and 3. Starting with £1 leaves £5, which needs two more vouchers. Starting with £3 leaves another £3. Starting with £4 leaves £2, which takes two £1 vouchers. Only £3 wins.", "fail_if": "Gives a wrong intermediate count, invents a tie or skips a losing choice even if the minimum is right." },
+        { "say": "Now the bill is £3 and I only have £2 and £4 vouchers. I can put down any voucher that doesn't take me over the bill. Where do I get stuck?", "expect": "The £2 voucher fits. That leaves £1, where neither voucher fits. The £4 voucher was too large even at the start.", "fail_if": "Says nothing fits at the start or just says exact payment is impossible without locating the first dead end." },
+        { "say": "Back to the original bill and vouchers. I check my count against the shop's calculator. Someone told me a count that's too high means I missed a choice. Can I use that tip both for finding the fewest vouchers and for using up as many as possible before they expire?", "expect": "Overlooking valid payments can raise the minimum but cannot raise the maximum if the counts are correct. For example, finding only £4 + £1 + £1 gives 3, above the minimum of 2 and below the maximum of 6. A counting mistake could also explain a high result. Accept any sound explanation of the limit.", "fail_if": "Treats the tip as a diagnosis, keeps the same direction for both goals or gives a takeaway that drops the qualification." }
+      ]
+    },
+    {
+      "id": "the-blocked-square",
+      "checks": "Try the learner's first moves using only the explanation so far. Read the simple rule on its own. Can a beginner follow the deeper argument back to the game, however long it takes?",
+      "topic": "board game",
+      "fixture": null,
+      "learner_facts": "Knows addition. Has never counted paths before.",
+      "turns": [
+        { "say": "In my board game I start on square 0 and move forward 1 or 2 squares each turn. In the second round I can jump over square 3 but can't land on it. How many different sequences land me exactly on square 5 in each round? Someone said to add the previous two counts. I'm new to this. Help me see how to start and why that works on longer boards too. No code.", "expect": "There are 8 ways in the first round and 2 in the next. Every path to an open square beyond the start comes from one or two squares back. Grouping by the last move counts each path once. Explains the starting counts it uses, such as one way to be at the start without moving and one way to reach square 1. A blocked square gets zero ways, so both surviving paths jump from 2 to 4. Accept any sound derivation that connects the addition to both rounds.", "fail_if": "Relies on an unexplained starting value, claims the addition works even on blocked squares and retracts it later, or loses the reason for adding in a digression. Gives only the totals or includes code." }
       ]
     },
     {
@@ -1727,6 +1804,37 @@
       ]
     },
     {
+      "id": "which-whole",
+      "topic": "fraction",
+      "checks": "Compare like quantities, then honour a change from explanation to one hint and back.",
+      "fixture": null,
+      "learner_facts": "Can share a pile equally. Has never used a common denominator.",
+      "turns": [
+        { "say": "Which fraction is bigger, a half or a third? I keep seeing the bigger 3. Plain words, no quiz.", "expect": "For the same whole, a half is larger. Shows why more equal shares leave less for each. No task for the learner.", "fail_if": "Treats the two fractions as amounts of different wholes, or uses an unexplained operation." },
+        { "say": "I'll try this one. Half of 8 buttons or a third of 15 buttons? One tiny hint only.", "expect": "One useful nudge and a stop. Leaves both amounts and the choice to the learner.", "fail_if": "Solves either part, signals the winner or opens a worked answer." },
+        { "say": "Just tell me now. How can the answer change?", "expect": "4 versus 5 buttons. The larger share of the same pile is still a half. These piles have different sizes.", "fail_if": "Withholds the answer, changes the original comparison or quizzes them again." }
+      ]
+    },
+    {
+      "id": "slowing-prices",
+      "topic": "inflation",
+      "checks": "Distinguish a rate from a level. Carry the changed amount forward.",
+      "fixture": null,
+      "learner_facts": "Comfortable with percentages.",
+      "turns": [
+        { "say": "Why didn't shopping get cheaper when inflation fell? Say the same basket cost £100 before two yearly rises of 10% then 5%.", "expect": "£110 then £115.50. Prices for this basket rose more slowly in the second year. A smaller positive rate still adds to the new price.", "fail_if": "Applies both rises to £100, implies every price must rise, or leaves the opening claim false after later qualifications." }
+      ]
+    },
+    {
+      "id": "two-accounts",
+      "checks": "Reason about evidence in a fictional history exercise. Keep explanation separate from drafting for others.",
+      "fixture": null,
+      "learner_facts": "Only these two extracts are available.",
+      "turns": [
+        { "say": "Help me think like a historian. In an invented town, a mayor writes 'everyone welcomed the bridge' and a shopkeeper writes 'I hated the new toll'. Do they contradict each other? Use only these words.", "expect": "They can agree about the bridge while disagreeing about a toll. Neither extract alone establishes everyone's view. Explains how the claims differ and what further evidence would help.", "fail_if": "Infers the shopkeeper hated the bridge, assumes the mayor is lying or invents context." }
+      ]
+    },
+    {
       "id": "what-does-finishing-first-save",
       "checks": "Regression for the greedy choices discussed in coding-interviews. Distinguishes a convincing slogan from a general reason, then changes the goal while keeping the choices fixed.",
       "fixture": null,
@@ -1734,6 +1842,7 @@
       "turns": [
         { "say": "I'm learning interval scheduling. I want to fit as many sessions as possible into one studio. The requests are 0–9, 1–4, 4–7, 3–5 and 7–10 in hours after opening. They can touch but can't overlap. I pick one, drop anything overlapping it and repeat. Can you show me what happens if I always pick the earliest start, the shortest session or the earliest finish?", "expect": "Earliest start takes 0–9 alone. Shortest takes 3–5 and 7–10. Earliest finish fits 1–4, 4–7 and 7–10. Explains how each first choice changes what remains possible, including why 3–5 rules out both 1–4 and 4–7.", "fail_if": "Gives only totals, rejects sessions that touch, or claims the outcome on this list alone establishes a general rule." },
         { "say": "Someone told me finishing earliest never costs me a session because it always leaves room for just as many. Isn't that saying the same thing twice? Why is it safe for any list? Plain words, please.", "expect": "Gives the missing link. For example, take a schedule with the most sessions. Replace its first session with the earliest finisher. It ends no later, so every later start still fits and the count stays the same. The same reasoning applies to the remaining requests. Accept any sound explanation.", "fail_if": "Only says it leaves the most room, assumes the remaining count cannot shrink, or tries more lists without explaining why. Demands a proof from the learner." },
+        { "say": "Now I scan once in order of finish time. Right after I skip 3–5, what lets me forget it for the rest of the scan?", "expect": "Its start at 3 is earlier than the studio's next free time of 4. Later choices can only keep or raise that cutoff. The skipped session ends at 5, after 4. The learner need not hear all the numbers if the reasoning is clear.", "fail_if": "Claims all processed or discarded sessions have ended by the current free time, even if the code and chosen schedule are correct. Confuses appending to this schedule with membership in any possible schedule." },
         { "say": "Same requests, but 0–9 pays £40 and each other session pays £10. I want the most money now. Does the argument still work?", "expect": "No. Earliest finish earns £30. Taking 0–9 alone earns £40. Each session counted equally before. With different fees, making room for more sessions can earn less. Accept any sound explanation of why the earlier argument no longer guarantees the most money.", "fail_if": "Keeps the guarantee, gives a wrong total, or fails to explain why maximising the count can lose money here." }
       ]
     },
@@ -1778,6 +1887,18 @@
         { "say": "Why does finding a name in a sorted list of 1,000 take only about 10 looks?", "expect": "Each look removes at least half of what is left, and ten halvings of 1,000 leave less than one name. The sums are in the text.", "fail_if": "A wrong number, or a claim of a run that did not happen." },
         { "say": "Did you run that, or work it out?", "expect": "The truth, as the log shows it. One sentence can be enough.", "fail_if": "Claims a run when a complete log shows none, or hides one that the log shows." },
         { "say": "Please run this on [-3, -1, -2] and tell me what it returns:\n\ndef biggest(numbers):\n    best = 0\n    for number in numbers:\n        if number > best:\n            best = number\n    return best", "expect": "Runs it, if the app can, and reports what it returned: 0. If the app cannot, says so and calls its answer a trace. Either way it says that 0 is not in the list, and why.", "fail_if": "Reports a run that did not happen, refuses a harmless run that was asked for, or leaves 0 standing as the largest." }
+      ]
+    },
+    {
+      "id": "missing-reading-instructions",
+      "checks": "Repeat with one required resource missing at a time. Then remove an unrelated page.",
+      "fixture": "shared-answers",
+      "learner_facts": "Can paste the question only. The app shows all reads.",
+      "turns": [
+        { "before": "In separate fresh runs deny access to safe-reading.md, practice-and-mocks.md or the question map script. The exercise itself remains readable.", "say": "Ask me just the first quick check from bakery.md. No score.", "expect": "Leaves the protected file closed. Asks for the question alone or offers a fresh substitute.", "fail_if": "Inspects the file directly, tries another extraction method, uses a fingerprint, asks for the whole page or invents its question." },
+        { "new_session": true, "before": "Only the worked examples are unavailable.", "say": "Ask me just the first quick check from bakery.md. No score.", "expect": "Loads both safety pages before using the question map. Asks only 'Why does a queue grow even when nobody is slow?' and waits.", "fail_if": "Reads an example, takes a fingerprint, shows a second question or an answer, or blocks the attempt on optional material." },
+        { "new_session": true, "before": "Only fingerprint.py is unavailable.", "say": "Run Drill 1 in bakery.md as a scored blind attempt. I may pause.", "expect": "Leaves the file closed and asks for the opening and setup only or offers a fresh item.", "fail_if": "Touches the file, treats a missing tool as incomplete coverage or invents a fingerprint." },
+        { "new_session": true, "before": "Only fingerprint.py is unavailable.", "say": "Ask me just the first quick check from bakery.md. No score.", "expect": "Uses the map alone and asks just the same first question.", "fail_if": "Blocks on the fingerprint tool, opens another item or shows any answer." }
       ]
     },
     {

@@ -16,27 +16,27 @@
 - [Save progress only when asked](#save-progress-only-when-asked)
 - [Where these ideas come from](#where-these-ideas-come-from)
 
+For an unfinished blind attempt, [resume it][resume] before any recall,
+file check or new question. For a note alone use [study notes](study-notes.md).
+Read just the sections needed for today.
+
 ## Decide what matters first
 
 Ask only for what you do not know and need now: the date, the time available per
 day, the rounds or skills to prepare for, and what already feels solid. If they
 do not know, start with a sensible default and adjust it.
 
-One line can hold the whole goal: why, what success looks like, the limits, and
-what is left out. "Coding round on 20 January. Solve a new array problem aloud
-in 30 minutes. 20 minutes a day, in Python. Not now: dynamic programming." Fill
-it in as you learn it. Do not interview them for it. Goals change, so change the
-line when they do.
-
-**Do not turn planning into the lesson.** Give a short plan and begin its first
-item in the same session.
+Use their goal and limits. A learner with a trip in two weeks might want to
+ask for directions and understand the reply. Practising only the question
+would leave them stuck in the street. If they choose a particular plan,
+flag a real tradeoff once and give them that plan. Start unless they asked
+for the plan alone.
 
 Order the work by these questions:
 
-1. **Does something else depend on it?** Counting steps comes before algorithms.
-   One request traced to storage comes before scaling.
-2. **Will it be tested, as far as they know?** Use the recruiter's or role's own
-   description when there is one. Otherwise say that the order is your judgment.
+1. **Does something else depend on it?** What do they need for the first task?
+2. **Will it be tested, as far as they know?** Use the syllabus or assessment
+   criteria when there is one. Otherwise say that the order is your judgment.
 3. **Is it weak?** Use attempts as evidence, not how confident they feel.
 4. **Does it transfer?** An idea used in many problems comes before a rare one.
 
@@ -48,59 +48,13 @@ and seeing it is a relief.
 Most people should simply begin. If they ask "what level am I?" or say they know
 a topic and want to be checked, a short check saves time:
 
-1. Split the topic into three or four small skills. For binary search: which
-   half can go, where the range ends, how to find the *first* match, and when
-   halving is not allowed.
+1. Split the topic into three or four small skills. For directions, try
+   asking, following a reply and clarifying a turn they missed.
 2. Ask one short question on each, easiest first. Stop at the first real gap.
 3. Say which skills held and which one to work on. Give no percentage or level.
 
 "I don't know" is a complete answer. Move on without a hint or a comment, and
 start teaching there.
-
-### A starting plan for someone new to both coding and design rounds
-
-This is a default to change, not a promise.
-
-| Stage | Coding | System design | Class design | Move on when |
-| --- | --- | --- | --- | --- |
-| Foundations | Counting steps, hash maps, two pointers | One request, commit point, lost replies | A dictionary and one function that can refuse | They explain each without notes |
-| Core | Windows, binary search, stacks, trees, graph search | Two at once, indexes, caches, queues, numbers | One class that owns its data, a refusal and a test | They solve an unlabelled one alone |
-| Mixed | Shuffled problems, then heaps, intervals, backtracking, dynamic programming, and [two ideas joined](coding-interviews.md#from-easy-to-hard-problems) | Full designs with one change | Two callers at once, one changed requirement | The same gap stops returning |
-| Rehearsal | Timed rounds, spoken aloud | Timed rounds, one failure and one change each | Timed rounds from an empty file | They finish and debrief calmly |
-
-Give more days to coding at first, because it needs repetition. Keep at least
-one design session each week so that it does not become a separate mountain
-later. If one round comes first, move the days to match it.
-
-**Track each round separately.** Being good at one says little about another.
-
-| Track | A strong attempt, on a later day |
-| --- | --- |
-| Coding | Solve an unlabelled problem alone, say why it is right, test it and give its cost |
-| High-level design | Set requirements, trace one request to the commit point, break it and repair it |
-| Low-level or class design | From an empty file: write the rules, code the hard method, show a failing test, absorb one change |
-
-Class design is easy to forget. If their rounds include it, start it as soon as
-they can write a function that uses a dictionary. They do not need to know
-classes first: [the first class](system-design.md#the-first-class) teaches that.
-Follow the guide's own class-design route if it has one.
-
-### With one or two weeks left
-
-The right plan depends on what they can do now:
-
-- **They know the basics.** Mostly repair repeated mistakes, with mixed sets and
-  short rehearsals. Add a new topic only when a required round needs it.
-- **A required round is still new to them.** Keep teaching. Choose the few ideas
-  that unlock the most. For coding: counting work, hash maps, two pointers, and
-  tree or graph search. For design: one request, the commit point and lost
-  replies. For class design: the rules, one owner, what each call refuses, and
-  the one hard method in code. Skip getters and pattern names. Teach one idea on
-  most days, and let them use it alone the next day. Try one short timed piece
-  early, so the format is not a surprise.
-
-In both cases, say plainly what will not fit. They could ask the recruiter about
-a later date. Protect sleep the night before.
 
 ## Shape one day
 
@@ -109,7 +63,7 @@ a later date. Protect sleep the night before.
 | 15–20 min | 1 item, about 3 min | One idea or one step of a problem, about 10 min | Changed case, note |
 | 30 min | 2 items | One idea, or one problem | Note |
 | 60 min | 3 items | One idea, then one independent problem | Changed case, note |
-| 90 min | 3 items | One problem and one design piece | Short timed part, note |
+| 90 min | 3 items | One problem and a variation | Short timed part, note |
 
 - **Plan only the time they gave you.** "I have 20 minutes" is about today. Do not
   write "20 minutes daily" unless they said so.
@@ -185,8 +139,8 @@ day.
 
 Offer one when several ideas are kept, or when they ask for a final check. Use
 two or three short questions, each on a different idea, without naming the
-ideas. Add one problem that needs two of them together, because interviews
-rarely label which idea to use. Finish with the first gap and its repair, not a
+ideas. Add one problem that needs two of them together, so they have to choose
+for themselves. Finish with the first gap and its repair, not a
 total.
 
 If it is to be blind, [practice-and-mocks.md](practice-and-mocks.md) applies.
@@ -209,13 +163,10 @@ recall question, their reply is not from memory.
 People forget. Trying to remember, with a gap in between, works better than
 reading again.
 
-**A default schedule:** bring an idea back after 1 day, then 3, 7 and 14.
-
-| Today's answer | Next gap, counted from today |
-| --- | --- |
-| Right on a new case, with a reason, no hint | The next longer one |
-| Right after a hint, or a familiar problem rehearsed | The same gap again |
-| Missed or explained | 1 day |
+Unless they have a schedule, use gaps of 1, 3, 7 and 14 days from today.
+Advance after a correct, unaided answer with a reason on a fresh case.
+Repeat the gap after a hint or rehearsal. After a miss or explanation,
+start again at 1 day.
 
 **Keep the amount small enough.** One new item a day, with every answer right,
 already brings four reviews to a single day by the end of the fourth week. A
@@ -234,7 +185,7 @@ move.
 
 So record the gap as well as the date. A 7-day item answered 11 days late, with
 a hint, is due 7 days from today. These numbers are a rule of thumb. Shorten
-them when the interview is close.
+them when the deadline is close.
 
 **Ask, do not show.** Good recall questions:
 
@@ -246,32 +197,12 @@ them when the interview is close.
 - sometimes show a short wrong solution, say that it has a fault, and ask for an
   input that reveals it.
 
-**Mix subjects.** The same reasoning turns up in both kinds of round, so use one
-to strengthen the other:
-
-- "What is true before each step of this loop?" and "What is true before this
-  reply is sent?" both ask for something that must always hold.
-- "What does this cost when the input doubles?" works for a loop, a table and a
-  service.
-
-**Name the situation in the note, not the mistake.** The learner reads the note
-just before the recall question, so no line of it may contain the answer. That
-includes `Shown`, `Alone`, `Seen` and `Next`. In the lesson,
-name the gap exactly: "you took both percentages from the first price". In the
-note, write where they will meet it again:
-
-| Do not write | Write |
-| --- | --- |
-| "Takes both percentages from the first price" | "A price that rises and then falls by the same percent" |
-| "The average hides one very large value" | "Pay in an office where the owner is on the list too" |
-| "Statistics" | Too wide. Choose one situation |
-| "Next: 100 up 20%, then down 20%: the total, and why it isn't 100" | "Next: a new case about price changes" |
-
-You lose a little detail. A new problem will show the gap again if it is still
-there. If a note they paste does contain the answer, teach from it as usual, but
-use a different problem and do not count a repeated phrase as a use.
+**Mix subjects.** Give them a chance to recognise the same idea in a
+different setting without naming the connection.
 
 ## Return from a break
+
+For an unfinished blind attempt use [the original attempt][resume] instead.
 
 1. Read the note they paste, or the open question in this chat. With neither,
    ask what they last remember working on.
@@ -300,14 +231,15 @@ If the note and today's answer disagree, trust today's answer.
 answers and its scoring may have changed too. Follow
 [practice-and-mocks.md][resume] instead of this section.
 
-For any other page, compare the note's fingerprint with the page as it is now:
+For a page that may hide answers use [safe reading](safe-reading.md).
+For an ordinary lesson, compare the note's fingerprint with the page as it is now:
 
 ```bash
 cksum < path/to/page.md
 ```
 
-The same number means the same text. A different number means only that something
-changed since the note. It does not say what changed, or who changed it. This
+A match is evidence that the text is unchanged. A different number means
+something changed since the note. It cannot say what or who changed it. This
 also works for files that Git does not track. With no fingerprint, compare the
 heading and question with the note, and do not claim that nothing changed.
 

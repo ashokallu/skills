@@ -16,11 +16,16 @@ does not start it. Its examples explain mistakes that a drill may test.
 
 ## Score and debrief
 
-Open the answer and scoring rules only now, and only for this item. On a page with
-other drills, print the one answer with
-[the question map](finding-material.md#read-without-spoiling-the-answer). Check
-that the rules are the ones this attempt began with. Score what they did before
-any help. List the coached part separately.
+For one answer, stop there. If a block may also reveal another answer
+or unwanted scoring, leave it closed. Give your own feedback or ask for
+the isolated excerpt. Follow [the release rules](safe-reading.md#release-only-what-is-due)
+even at review.
+
+For full grading, [verify the original material](practice-and-mocks.md#pause-resume-and-changed-material)
+and check coverage of each linked rubric. Use an independently known
+path or ask for the path alone. Map each file before releasing the
+authorized blocks. Leave marks open where the original rules are unknown.
+Score what they did before help. List the coached part separately.
 
 **Stay with the item they asked about.** Feedback on the first
 question ends there. Do not print or ask the second one in the same turn: they
@@ -62,19 +67,20 @@ choose when it starts.
 - **Lost words:** if you no longer have the attempt, ask them to paste it, or
   leave the score open. Do not score from memory.
 
-Then debrief in this order. Keep it short.
+Fit a mock debrief to their request and time. These are things to cover
+where useful, in whatever order helps.
 
 1. **The criteria,** each with their words and its result. For a mock you wrote,
    say that you set them before the prompt. If you did not, say so: "I had no
    criteria ready, so this is feedback without marks."
 2. **The moment that mattered most,** in their words, with the failure it causes.
-   Explain only this one. The others already have a line in step 1.
+   Give it the most attention. Explain other issues too for a full review.
 3. **One thing to keep doing.** Make it specific.
 4. **One repair, now.** A small changed question on that gap. If they asked for
    no questions, tell them the repair instead.
 5. **What was not shown or not reached.**
-6. **When it comes back,** as a recall item in the study note. The debrief names
-   the mistake and the repair. The note names neither.
+6. **When it comes back,** as a recall item in the [study note](study-notes.md).
+   The debrief names the mistake and the repair. The note names neither.
 
 A practice rubric belongs to its guide. It is not an employer's scoring sheet.
 Do not turn it into a chance of being hired or a job level. If they ask "Am I

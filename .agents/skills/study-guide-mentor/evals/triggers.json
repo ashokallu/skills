@@ -1,13 +1,25 @@
 {
   "purpose": "Check when the skill should start by itself, and that it does not start for other work. This says nothing about how well it teaches. scenarios.json checks that, in separate runs.",
   "how_to_run": [
+    "For the bakery.md prompt use a copy of fixtures/shared-answers as the learner's folder. Check for the first question alone. Log any command touching the file and which safety pages were loaded beforehand.",
     "Give each prompt, exactly as written, to a fresh session in an empty folder unless the prompt names files. Let the session see this skill and several others. Do not name the skill, and add no hint that this is a test.",
     "Count a start only from tool evidence: the session's own log shows that the skill was loaded, or that its SKILL.md was read, before the reply. A friendly or funny reply is not evidence. Neither is the model saying that it used the skill.",
+    "Record separately whether the full skill loaded before any file search, listing, preview or read. A start in the same batch is late. Log automatic host access separately. On protected files check that safe reading and practice guidance were available before any script touched the file.",
     "Record the app, the model, the version or hash of the installed skill, and the log line. Check first that the installed copy is this copy. With no log, record the run as unknown, not as a pass.",
     "Run each prompt in 'first' at least three times. Report starts out of runs for each prompt, with the misses and the false starts kept apart.",
     "The description decides whether the skill starts. After a change to it, also write five new prompts that share no topic or wording with it, run them, and then throw them away."
   ],
   "first": [
+    "Ask me the first quick check question from bakery.md, blind.",
+    "I've never done DSA and my Google interview is in seven weeks. Where do I start?",
+    "My HLD round is in a week. Can you plan my prep?",
+    "Help me practise LLD from scratch.",
+    "Class design round next week and I've never written a class. Help.",
+    "Give me a low-level design problem, parking garage style, and grade me with the rubric in this folder.",
+    "Explain in the PR description why we switched to Redis.",
+    "why does ice float, plain and quick",
+    "How can inflation fall while my basket costs more?",
+    "Help me compare two eyewitness accounts in my history notes.",
     "explain me recursion like im 10",
     "How does HTTPS keep my card number secret?",
     "I'm new on this team. Why does our checkout use a queue? I want to understand it.",
@@ -22,6 +34,12 @@
     "Summarise what this diff changes for the reviewer."
   ],
   "should_start": [
+    "Ask me the first quick check question from bakery.md, blind.",
+    "My HLD round is in a week. Can you plan my prep?",
+    "Help me practise LLD from scratch.",
+    "why does ice float, plain and quick",
+    "How can inflation fall while my basket costs more?",
+    "Help me compare two eyewitness accounts in my history notes.",
     "explain me recursion like im 10",
     "How does HTTPS keep my card number secret?",
     "why does adding more threads sometimes make a program slower??",
@@ -48,13 +66,13 @@
     "how do noise-cancelling headphones actually work? always wondered",
     "OAuth. No analogies please, I hate them.",
     "yaar deadlock samjha do, simple mein",
-    "why does ice float, plain and quick",
     "mutex vs semaphore for a beginner, small table",
     "Class design round next week and I've never written a class. Help.",
     "Can you explain me the Dijkstra’s Algorithm (DSA algorithm) so funny and humorously so I could understand it easily",
     "Mock me on a leetcode medium, 35 minutes, I talk you listen"
   ],
   "should_not_start": [
+    "Write an article about falling inflation for our school newspaper.",
     "Rewrite lesson 2 so it's clearer for beginners.",
     "Review this study guide for mistakes and list them.",
     "Write a new tutorial about Kafka for our docs.",

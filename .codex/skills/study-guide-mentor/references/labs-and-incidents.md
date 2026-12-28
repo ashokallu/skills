@@ -10,8 +10,10 @@
 
 ## Before the first command
 
-Read the lab's setup, warnings, checks and cleanup. Then settle only what the
-next step needs:
+Read the setup, warnings and cleanup before the first command, even if
+they appear at the end. Keep hidden steps, checks and answers closed
+until due. Use [safe reading](safe-reading.md) for mixed files. If you
+cannot isolate the safety instructions, ask for them or work on paper.
 
 - **Which machine?** Your terminal may not be the learner's. A tool installed on
   yours proves nothing about theirs. Treat their pasted output as the evidence.
@@ -63,26 +65,18 @@ When you finish or stop, mention cleanup. Say if it deletes data they may want.
 Failures teach the most. Help them read the failure before you explain it.
 
 1. **Get the exact error,** and the last step that worked.
-2. **Name two causes** that fit the evidence.
-3. **Choose one check** that gives a different result for each. Prefer one that
-   only reads state. Ask what each result would mean.
-4. **Read the result together.** Rule one out.
+2. **Consider plausible causes** that fit the evidence.
+3. **Choose one check** that distinguishes them. Prefer one that only
+   reads state. Ask what each result would mean.
+4. **Read the result together.** What does it rule out?
 5. **The learner changes one thing,** then repeats the check that failed.
 6. **Confirm the user's result,** not only that the process is running.
-
-> **Learner:** I changed the title in `index.html`, but the browser still shows
-> the old one.
->
-> **You:** So the new text isn't reaching your screen. Two causes fit: the browser
-> kept an old copy, or the server reads a different file. Ask the server directly,
-> without the browser: `curl http://localhost:8000/index.html`. Before you run it:
-> which title there would mean that the browser is the problem?
 
 Do not list five things to try. They would learn that one of them worked, but not
 why.
 
-If they are stuck after two hints, explain the cause and let them make the
-change. If they are out of time, give the fix, and ask for the cause next time.
+If they are stuck after two hints and want the explanation, explain the
+cause and let them make the change. Honour any limit on help.
 
 ## Exercises that must stay broken
 
