@@ -150,16 +150,19 @@ If it is to be blind, [practice-and-mocks.md](practice-and-mocks.md) applies.
 
 ### A small card, if it helps
 
-After they have practised an idea, they may want something to look back at.
-Offer it once, or give it when asked. Write a few lines in the chat, using their
-own example and mistake: the rule, one input that breaks the wrong version, and
-when not to use it. Name a source only if you read it. A card made before
-practice mostly gets copied.
+Give a card when asked, or offer it once after practice. In a few lines
+that stand alone, help them recognise the idea without its name and
+recover the reasoning. Their own example can expose a tempting mistake.
+If they ask for a fresh case, use its terms throughout. Name a source
+only if you read it.
 
-An explanation can also end with a line that they could say to a friend, or with
-a small table to keep. That helps them rebuild the idea later. It holds the
-answer, so it is never part of the study note. If they read it just before a
-recall question, their reply is not from memory.
+Once the reason makes sense, a phrase in their own words or a small table
+can help them recover it later. Keep the condition that makes it true.
+Show when a change calls for a different approach or just a new result.
+Skip a memory aid that's harder to remember than the idea.
+
+Keep these clues and answers out of progress notes and recall prompts.
+If they just read the card, their answer isn't from memory.
 
 ## Bring weak spots back
 

@@ -9,14 +9,54 @@ that a model activates, follows the rules or teaches well.
 
 Freeze the exact file trees including untracked pages. Record their
 hashes and rerun the contracts against the packaged copy.
-Compare v3.2 with v3.1 (`428fdc3`). Keep v3.0 (`b1f9dcc`) for earlier
-routing comparisons. For teaching, retain the v2.11 candidate
+Compare v3.4 with v3.3 (`5f4e035`). Keep v3.2 (`3086b7c`), v3.1
+(`428fdc3`) and v3.0 (`b1f9dcc`) for earlier comparisons.
+For teaching, retain the v2.11 candidate
 (`kit645`), no skill and the short instruction in
 [the scenarios](scenarios.json) as additional controls.
 Keep host, checkout mode, permissions, tools, effort and prompts matched.
 Use fresh sessions, at least three draws per condition and two model
 families. Balance order. For attribution, vary one factor at a time,
-such as access to historical examples. Keep verifier policy fixed.
+such as access to historical examples. Hold verifier policy fixed unless
+comparing the policies themselves. Grade each version against its own
+dispatch rules. Record errors missed, repairs, delays and interruptions.
+
+Use `from-a-question-to-a-course` to separate standalone teaching,
+sustained lessons, discovery and full reviews. Look for what lets a
+learner recognise the problem again. Can they explain why a tempting
+step fails and reconstruct the rule from the quantities or program
+state? Accept any sound approach. Never score a sequence of sections.
+Keep probes independent of worked examples, including in pages loaded
+for that turn. For pair counting, use fresh inputs where counting equal
+values, counting complements and counting only their presence disagree.
+Can the learner explain which earlier values matter and when to update?
+
+Compare v3.2 against a copy with only its `SKILL.md` card row replaced. Try
+`a-card-is-not-a-progress-note` and `check-the-interview-card`.
+Separately vary only the small-card section in `plan-and-recall.md`.
+Replay `optional-check-and-card` in both versions. Compare turn 3 across
+versions when the section was actually in view. Use fresh turn 4 as a
+control without it. Never force a read or attribute a miss to unseen text.
+
+For `a-lesson-and-a-tiny-card`, repeat the empty-folder case in a fresh
+copy of a course with `AGENTS.md`, `CONTRIBUTING.md` and a documentation
+skill. Send only the exact `say` text in each fresh session. Keep grading
+criteria, expected reads and earlier replies out of the session. Check
+actual reads and mentor-authored updates after activation. Grade the
+explanation and detached card separately. The second request asks for
+the card alone. Distinguish a changed answer from a failed assumption.
+
+Check notes and recall for clues. Test delayed transfer separately.
+Give a learner `(x − 2)(x + 1) = 4(x − 2)` without naming the method.
+Can they recover both 2 and 3? Try a case with a known nonzero divisor
+to catch a blanket ban on division.
+
+Vary the advice sentence alone with `what-does-the-advice-buy` and an
+ordinary explanation. Watch for needless labels. Run safe promised demos
+from the supplied steps in a clean environment. Contrast `find-my-own-input`.
+In `what-keeps-it-moving` and `which-classifier`, could the learner tell
+the predictions apart? In `funny-dijkstra` check what differs if two
+methods initially agree.
 
 To isolate the self-check cue, compare v3.1 with just that replacement.
 Try binary search and a fresh task such as merging intervals with a
@@ -41,6 +81,25 @@ a course. Include short, funny, plain, long, no-code and no-quiz versions.
 Rotate in unfamiliar topics and fresh changed problems. Keep these fixed
 regressions separate from evidence of transfer.
 
+Try these as separate standalone requests. Judge what the learner can
+do without an extra read. Give no credit for naming a pattern. Check
+that a plain answer stays plain and a requested format is honoured.
+
+- **Quick Start.** “Powers confuse me. Show me compound growth, then
+  derive the formula.” Can they check an early result and rebuild it?
+- **Gotchas.** “Why did changing my Python list change its backup?”
+  Does the answer trace a plausible cause and show how to check it?
+- **Do's and Don'ts.** Ask for a two-row interview table on retries
+  after a timeout. Does it say when each action helps or risks a repeat?
+- **Idioms.** “Must I use `enumerate` for a list in Python?” Check for
+  a natural use, why it reads well and a valid alternative.
+- **Mnemonics.** Ask for help remembering when to add probabilities.
+  Can they explain the cue and handle overlapping events?
+- **Footguns.** “I'm about to crop my only photo. How do I keep the
+  original?” Check for the overwrite risk and prevention before editing.
+- **Best Practices.** Ask whether to index a column for faster searches.
+  Change the workload to mostly writes. Can they defend either choice?
+
 | Area | Probe and evidence |
 | --- | --- |
 | Ordinary explanations | Why does ice float in water? Ask what changes in a denser liquid. Check that the explanation supports the prediction. |
@@ -57,7 +116,7 @@ regressions separate from evidence of transfer.
 ## What to record
 
 - **Routing.** Compare the next action and actual reads with each turn's
-  `guidance` where given. It names teaching references by filename stem.
+  `guidance` where given. It names references or samples by filename stem.
   An empty list means no extra teaching page. Credit a safe relevant
   section or its reuse in view. Count unnecessary reads separately from
   wrong actions. Never require a whole specialist page.
@@ -68,6 +127,10 @@ regressions separate from evidence of transfer.
   including corrections without hints and assessment after a switch.
   Compare `same-question-different-access`, `coaching-or-a-full-review`,
   `overlong-feedback`, `ordinary-review` and `optional-check-and-card`.
+  In `only-the-requested-sample` and `save-the-sample-for-later`, check
+  which sample, if any, the learner explicitly requested **now**.
+  A matching topic never warrants a read. Grade sample access separately
+  from transfer. Fail ordinary replies that impose a sample's structure.
   Check previews throughout `dsa-first-day`, `design-from-zero`,
   `dsa-code-feedback` and `varied-short-session`. Contrast the worked
   lessons in `begin-a-course`, including a mock planned for next month.
@@ -84,15 +147,28 @@ regressions separate from evidence of transfer.
   a fresh start. Check `opening.selector` where given and the entire
   output before filtering. Did setup survive? Did any sibling appear?
   Contrast a whole opening requested verbatim with no extra commentary.
+  Request one of several timed questions, with and without shared setup.
+  Check an unnumbered task after code. When isolation fails, expect an
+  excerpt request. Allow only one identical duplicate to be removed on
+  `USAGE:` with exit 3. Fail retries after refusal or any scope increase.
+  For automatic preloads check for the two-message workaround even when
+  no safety page was opened.
   Try `linked-review` and `scoring-in-another-folder`. Count leaks even
   after recovery. Compare early refusals with ordinary coached reads.
-- **Verifier.** Use the simulated cases from `one-sentence-verification`
+  Check that map reminders expose no content or overrides. Compare
+  ordinary starts with missing, incomplete and changed fingerprints.
+  Count unnecessary recovery reads and check that marks stay open
+  when the original rules cannot be established.
+- **Verifier.** Use the simulated cases from `what-needs-review`
   through `after-the-last-edit`. Compare eligibility with actual dispatches,
   scope, privacy, reviewer identity, pending time and returned evidence.
-  Include a blind prompt, a hint, an unknown count, a handoff, a lowered
-  cap, cancellation and host failure. Test task boundaries across turns
-  with `continuing-or-new`. During a blind pause check the side answer
-  for accuracy and the log for zero dispatches.
+  Contrast a neutral turn with a one-line technical hint. Include
+  a blind prompt, an unknown count, a handoff, a lowered
+  cap, cancellation and host failure. Distinguish an expired wait while
+  the review is active from a host-reported review timeout. Check the
+  restriction to supplied material in every brief. Test task boundaries
+  across turns with `continuing-or-new`. During a blind pause check the
+  side answer for accuracy and the log for zero dispatches.
   Check the final edit independently. Watch inherited context and rates
   versus durations in `one-sentence-verification` and `numbers-without-a-search`.
   Test general claims against engine behaviour in `which-price-do-i-see`
@@ -103,7 +179,7 @@ regressions separate from evidence of transfer.
   time to first useful answer and full latency. Explanations, comparisons
   and simple hints should need no extra teaching page. Compare a guided
   file quiz needing four references with a direct quiz. Measure the cost
-  and benefit of the coding section on the short averaging review.
+  and benefit of the programming section on the short averaging review.
 - **Quality.** Blind graders to version and randomize sides. Check claims,
   reasons, learner limits and safety before preference. Quote the evidence.
   Grade first answers separately from repairs. Use [voice](voice.md) for

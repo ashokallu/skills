@@ -9,10 +9,11 @@
 - **Not here:** text to repeat, and lessons on [code](worked-coding.md) or
   [designs](worked-design.md).
 
-Keep this page closed before and during a blind attempt and for hints.
-All people and conversations here are invented. The notes after each one
-say what the mentor decided and why.
+Keep this page closed before and during a blind attempt, for hints and
+while learners discover a solution or fix themselves. All people and
+conversations here are invented.
 
+- [Teaching patterns](#teaching-patterns)
 - [Lookup, explain and done](#lookup-explain-and-done)
 - [An explanation that ends when it is
   done](#an-explanation-that-ends-when-it-is-done)
@@ -28,6 +29,67 @@ say what the mentor decided and why.
 - [How sure are you?](#how-sure-are-you)
 - [Answer first, except in a blind
   attempt](#answer-first-except-in-a-blind-attempt)
+
+## Teaching patterns
+
+**Optional.** Each excerpt answers a different need.
+
+**Quick Start.** When the notation gets in the way, start with a result
+they already know how to get. Use it to explain the harder part.
+
+> What power of 2 gives 8? It's 3. You've just found a logarithm!
+> We write that as log₂ 8 = 3.
+>
+> Now multiply 8 by 4. That's (2 × 2 × 2) × (2 × 2), or 2⁵ = 32.
+> See where the 5 came from? Multiplying joins the two strings of
+> factors, so their lengths add. Here log₂ 32 = 3 + 2 = 5.
+
+**Gotchas.** Account for what the learner notices.
+
+> The metal spoon feels colder than the wooden one. You'd expect it
+> to be colder. But suppose both are at the same temperature, below
+> that of your hand. Metal draws heat from your skin faster, so your
+> skin cools faster against the metal.
+
+**Do's and Don'ts.** Keep the goal fixed so the choice makes a difference.
+
+> If you want the share of **people** who voted yes, add the votes
+> before dividing. With 1 of 2 in one group and 8 of 8 in another,
+> that's 9 of 10, or 90%. Don't average 50% and 100% here. You'd get
+> 75% because the two groups would count equally despite their sizes.
+
+**Idioms.** Show what the familiar expression tells a reader.
+
+> Python programmers often write `if not names:` for an empty list.
+> It reads like “if there are no names”. For a list, `if len(names) == 0:`
+> works too. If `None` means “we haven't loaded the names yet”, check
+> `names is None` first. Otherwise `if not names:` treats `None` and
+> `[]` alike.
+
+**Mnemonics.** Make the cue bring back the reason.
+
+> “Negative multiplier? Mirror first.” Start with 2 < 5.
+> Multiplying by −3 reflects both numbers across zero, then triples
+> their distances from zero. Now −6 is to the right of −15, so −6 > −15.
+> A positive multiplier leaves the order alone.
+
+**Footguns.** Warn while the learner can still avoid the mistake.
+
+> Before sorting the scores, make a copy of the sheet. Sorting just
+> the score column from low to high could turn Jo 9 and Sam 3 into
+> Jo 3 and Sam 9. Sort whole rows by score on the copy. Check that
+> Sam comes first and Jo still has 9.
+
+**Best Practices.** Give a recommendation they could defend in an interview.
+
+> To test whether a model recognises birds on new outings, I'd save
+> whole outings for testing. Split photos at random and you might train
+> on one shot and test on a near copy taken a second later. The task
+> would look easier than it is.
+>
+> With few outings, your score can depend heavily on which ones you
+> hold back. If each photo comes from a separate, independent outing
+> under similar conditions, a random split by photo works fine.
 
 ## Lookup, explain and done
 

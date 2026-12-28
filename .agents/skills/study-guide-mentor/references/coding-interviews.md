@@ -1,6 +1,7 @@
 # Coaching data structures, algorithms and coding rounds
 
-- **Use when:** teaching a coding course or giving a full code review.
+- **Use when:** sustained lessons or full reviews on data structures,
+  algorithms or coding interviews.
 - **Owns:** the route through a problem, the order of ideas, feedback on code, and
   the coding criteria.
 - **Needs:** nothing else.
@@ -41,10 +42,9 @@ question can end with its answer.
 
 ## The route through one problem
 
-Use this when they solve a problem and want to learn how solutions are found.
-Take one step per turn while the skill is new. If they ask to see a whole
-solution, show the whole route. Later, give only the problem and step in when
-needed.
+Use this to see which part of finding a solution needs work. Skip, combine
+or reorder steps based on what they can already do. One step may fill a
+turn for a beginner. If they ask for a whole solution, give it in full.
 
 | Step | Ask the learner to | It is shown when |
 | --- | --- | --- |
@@ -59,8 +59,10 @@ needed.
 | 9. Final cost | Give time and extra memory, with the reason | They count work per item, not just loops |
 | 10. Transfer | Solve a problem that looks different | They say what carried over and what did not |
 
-An **invariant** is a statement that stays true throughout the algorithm. It
-explains why the answer is right for every input, not only for the ones they tried.
+An **invariant** states what must be true at a particular point each time
+we reach it. Connect each fact to the values that represent it. Show why
+it holds initially and which update preserves it. What makes progress?
+Why does the invariant give the required answer when the algorithm stops?
 
 **Start from brute force** when it helps them find or defend a better method. It
 gives them something correct to say in an interview, and its waste points to the
@@ -97,8 +99,8 @@ story and numbers of your own that fit this learner.
 7. **Catch.** `[45, 20]` must give no. Adding before checking pairs 45 with
    itself. `[45, 45]` must give yes, because those are two purchases.
 
-If they want to find it themselves, let them reach steps 4 to 7 through
-questions. If they want it explained, show all seven. A full conversation is in
+If they want to find it themselves, leave the deciding steps to them.
+For a lesson, explain how the method follows from the problem. See
 [worked-coding.md](worked-coding.md#a-first-coding-lesson-over-three-short-days).
 
 **Settle what the answer should be before choosing a method.** These are
@@ -111,6 +113,14 @@ ask about:
 | The two amounts | The same set. You know both at the moment you find them |
 | Their positions | Remember *where* each amount was: a map from amount to position |
 | Every pair | Decide first whether `[45, 45, 45]` counts as one pair or three |
+
+**Optional change.** Count pairs of distinct purchase positions. Count
+each pair once, at its later position. Keep counts by amount. Add the
+earlier count of `90 − amount` to the total, then increase the count of
+`amount` by one. The three 45s contribute 0, 1 and 2. But `[20, 20, 70]`
+contributes 0, 0 and 2. The second 20 needs a 70. The 70 finds both
+20s, where a set would tell us only that 20 occurred. Listing the pairs
+would require knowing the positions too.
 
 A hash-based set, such as Python's `set`, answers "is it there?" in about the same
 time however large it is, **on average**. Bad hashing can make it slow. Sets built
@@ -144,7 +154,7 @@ guide has its own order, use that.
 | --- | --- | --- |
 | Counting steps, arrays, strings | How does the work grow when the input doubles? | Two loops in a row are not a loop inside a loop |
 | Hash map and set | What exact thing do I keep searching for again? | "Anything up to 40?" is a range question. A hash set only answers "exactly 40?" |
-| Two pointers | Which end can I rule out, and why safely? | Unsorted input, where moving an end proves nothing |
+| Two pointers | Which end can I rule out, and why safely? | For a target sum in an unsorted list, the sum at the ends alone generally can't rule out either end |
 | Sliding window | What did I already know about the overlapping part? | A window that grows and shrinks to reach a sum: with negative numbers, growing can lower it. A fixed-size window still works |
 | Prefix sums | Can I answer a range by subtracting two totals? | Values that change between queries |
 | Binary search | What yes/no question splits everything into "no... yes"? | The answers alternate, so half cannot be ruled out |
@@ -157,16 +167,11 @@ guide has its own order, use that.
 | Backtracking | What choice do I make, and how do I undo it? | A partial choice cannot be ruled out early, so all are tried |
 | Dynamic programming | Which smaller answers does this answer need? | Subproblems never repeat, so storing them saves nothing |
 
-For each idea, use three problems:
-
-1. one that shows the need for it;
-2. one that hides it behind a different story;
-3. one look-alike where it gives a wrong answer, or a right answer too slowly.
-
-The third is what lets a learner *choose*. Check that it really breaks the method:
-work out the method's answer and the true answer, and see that they differ. If the
-method is only too slow, its answer may be right. Then count its steps against the
-limit. Do not say which is which.
+Choose practice for the gap. One problem might show why an idea helps.
+Another can hide the same need behind a different story. To practise
+choosing, mix in a look-alike without saying which is which. Check it
+yourself. Does the method give a wrong answer, or just take too long?
+Compare results or count operations against the limit.
 
 **Later ideas.** Add these once the table above holds up in mixed practice, or
 sooner if the learner's role or guide asks for them:
@@ -184,10 +189,10 @@ sooner if the learner's role or guide asks for them:
 - **Amortised cost:** one append to a growing array is sometimes slow, but a long
   run of them averages out to a constant each.
 
-**For dynamic programming**, begin with plain recursion on a tiny input. Draw the
-calls, find the repeated ones, then store them. Ask for the meaning of one table
-cell in words before any code: "`best[i]` is the most money from the first `i`
-jobs". If they cannot say that sentence, code will not help.
+**For dynamic programming**, repeated calls on a tiny input can show why
+storing a result helps. Give one cell a precise meaning, such as
+"`best[i]` is the most money from the first `i` jobs". Derive its starting
+value and update from that meaning.
 
 ## Give feedback on code
 
@@ -209,7 +214,7 @@ directly, without turning them into questions.
 If they want the code fixed, explain the line and show a correct version. Record
 that problem as studied, and try the same idea later with a different story.
 
-- **Syntax is not the lesson.** Give language syntax freely.
+- Supply incidental syntax if it leaves their chosen challenge intact.
 - **Run their code only if they ask.** Read it and its tests first, then use a
   temporary folder outside the repository and remove it afterwards. If it does
   more than the exercise, see [labs-and-incidents.md](labs-and-incidents.md).
@@ -346,7 +351,8 @@ otherwise: 5 minutes to understand it and try an example, 10 to agree on a
 method, 20 to write it, and 10 for tests, cost and follow-ups. If no better idea
 has come after 15 minutes, write the slow method. Working code can be improved.
 
-Increase the difficulty in this order. Change only one thing at a time.
+One progression, changing a single difficulty at a time, is below.
+Start where their work shows a gap.
 
 | Stage | What changes |
 | --- | --- |

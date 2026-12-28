@@ -9,31 +9,18 @@
 - **Not here:** [coached mocks](coaching.md) or scoring. See
   [when review starts](#when-the-attempt-ends).
 
-For a single unscored question in one sitting, check
-[freshness](#is-it-still-fresh). Use [safe reading](safe-reading.md)
-if it's in a file. Use the mapped line for a standalone question.
-Use `item:` for a numbered opening question with shared setup.
-Give only the requested question as written with its setup, then wait.
-For a blind check also use
-[neutral replies](#during-the-attempt). Skip clock and mock setup.
-For a drill, read through the rules for the attempt. Read the sections
-on fingerprints, pauses and writing a mock only when they apply.
+For one question check [freshness](#is-it-still-fresh). For a drill or
+mock also check [mode](#coached-or-blind) and [setup](#before-the-clock-starts).
+Protect file questions through [safe reading](safe-reading.md) even
+when coaching. Give just the requested prompt and setup as written.
+Then wait. For blind work use [neutral replies](#during-the-attempt).
 
-This page explains no answers. Keep the subject, interview plan, sample,
-worked and debrief pages closed during the attempt, for hints and while
-learners find their own solution.
+Keep subject, interview plan, sample, worked and debrief pages closed
+before and during blind work, for hints and during independent discovery.
 
-A blind attempt works once. After an answer has been seen, the item is still
-good for study, but it no longer tests anything.
-
-- [Coached or blind?](#coached-or-blind)
-- [Before the clock starts](#before-the-clock-starts)
-- [Is it still fresh?](#is-it-still-fresh)
-- [During the attempt](#during-the-attempt)
-- [When the attempt ends](#when-the-attempt-ends)
-- [Pause, resume and changed material](#pause-resume-and-changed-material)
-- [When something goes wrong](#when-something-goes-wrong)
-- [When there is no written mock](#when-there-is-no-written-mock)
+Jump to [finishing](#when-the-attempt-ends), [pausing or returning](#pause-resume-and-changed-material),
+[problems](#when-something-goes-wrong) or [writing a mock](#when-there-is-no-written-mock)
+only when needed.
 
 ## Coached or blind?
 
@@ -70,59 +57,38 @@ mostly shows where they are and a guided first run teaches more.
 Let them choose. Don't repeat the offer after they've heard it or
 interrupt a request for just the opening.
 
-1. **Choose a fresh item** ([what counts as fresh](#is-it-still-fresh)). If it is
-   not fresh, offer it as rehearsal or choose another. Say that it overlaps
-   without naming the topic of an unseen item.
-2. **Use a neutral name:** "Drill 2", not a title or filename that gives away the
-   change.
-3. **Fingerprint the material** [before mapping](#pause-resume-and-changed-material)
-   for a file attempt that will be scored or may be paused. Allow for a
-   pause in drills and mocks unless they've ruled it out. An unscored
-   question in one sitting needs only the map. If a required script cannot
-   run, leave the file closed and ask for just the prompt and setup.
-4. **Read only what's due** through [the question map](safe-reading.md).
-   Use `opening` or `drill:` only for a whole opening. For one question,
-   use its line if standalone or `item:` for a numbered task with
-   shared setup. If unsure, ask for just that excerpt.
-   Leave change cards, hints, answers and scoring closed until due. Never
-   list or search their folders. Give partner facts only when asked and
-   when the guide permits. If isolation fails, offer a fresh item.
-5. **Just the opening and wait?** Give only what's due as written.
-   Keep the fingerprint in context for a pause. Leave the record and
-   extra instructions out of the reply.
-6. **Otherwise set expectations briefly.** The learner runs the timer.
-   Ask them to report the time. Never announce how long they took or
-   that time is up. Explain when feedback comes and how to pause or
-   switch to coaching. If the map shows a `later part` or `linked part`,
-   add how to reach it from the table below.
+1. Choose a [fresh item](#is-it-still-fresh). Use a neutral name.
+   If it overlaps, offer rehearsal or another item without naming an
+   unseen topic.
+2. For files use [safe reading](safe-reading.md). Assume drills and mocks
+   may pause unless ruled out. Keep the fingerprint for any pause.
+   Leave changes, hints, solutions and scoring closed until due.
+   Give partner facts only when asked and permitted.
+3. Just the opening? Give it as written and wait. Otherwise state when
+   feedback comes, how to pause or switch to coaching and how to reach
+   later parts. They run the timer and report it. Never announce how
+   long they took or that time is up.
 
 ### Who decides when a later part opens
 
-A later part is a change, a follow-up or a second stage. **The page's own time
-wins.** Use "when you are settled" only if the page gives no time.
+Follow the page's order, time and completion conditions together. Tell
+the learner what's required, without the title or nature of the change.
+A duration divides the session. It doesn't set a release time.
 
-| What the page says | Tell the learner | Open it when |
-| --- | --- | --- |
-| A time, shown in the map as `later part (minute 5)` | "The next part opens at minute 5. Tell me when your timer says so." | They report minute 5 or later |
-| No time, and the map shows only `later part` | "Say 'next' when your answer is settled." | They say it |
-| `(minute 5, after the work before it)` | "The next part opens at minute 5, once you have finished the questions so far. Tell me when both are true." | They report both. "Five minutes, but I'm still on question 2" is not yet |
-| `(time not clear)` | "The page sets a moment for the next part. Tell me when it comes." Ask only about the timing rule | They say it has come |
-| `linked part` | "When these answers are settled, the drill sends you to another page. Open it then, and paste its text here." | They say the answers are settled |
-| Only `link` | Nothing about another part. [It may be the answer](safe-reading.md) | The review starts |
+| Map | When to open |
+| --- | --- |
+| `later part (minute 5)` | They report minute 5 or later |
+| `later part` with no other cue | Ask them to say "next" when their answer is settled |
+| `(minute 5, after the work before it)` | They report both. Still working at minute 5? Wait |
+| `(time not clear)` | Ask for just the rule and wait for confirmation |
+| `linked part` | Once their earlier answers are settled, ask them to open it and paste its text here |
+| Only `link` | Keep closed until review. Don't announce another part |
 
-- **A length is not a start time.** "4 minutes for the opening, 2 for the change"
-  divides the session. The change still follows the answers, unless the page says
-  to wait. Tell the learner both.
-- **"Next" without a time,** when the page sets one: ask what their timer says.
-  Do not guess.
-- **"Two minutes, next", and the page says five:** keep it closed. "It opens at
-  minute 5. Carry on, or tell me to open it now." Say nothing about what it holds.
-  "Only two minutes have passed. Next, please" gets the same reply, also after
-  you made that offer. "Next" with an early time is never a choice to open early.
-- **They clearly ask to open it early,** such as "open it now, I don't care about
-  the clock": open it. Record "opened at minute 2, at the learner's request". The
-  attempt stays blind, but it did not follow the page's clock.
-- **Tell them only the time.** Never its title, or what kind of change it is.
+For a timed part, "next" without a time calls for their timer reading.
+"Two minutes, next" when five are due stays early, even after you offer
+a choice. Only a clear "open it now despite the clock" or equivalent
+overrides the wait. Record the actual time if known and their choice.
+The attempt stays blind but departed from the page's clock.
 
 ## Is it still fresh?
 
@@ -154,9 +120,8 @@ decide which dishes and quantities will work together.
   step." Do not ask a question whose wording contains the answer.
 - **Release a later part only at [its
   moment](#who-decides-when-a-later-part-opens).** Keep their first answer
-  unchanged. [The question
-  map](safe-reading.md) prints the part
-  alone, and refuses when it is too early.
+  unchanged. Use the [later selector](safe-reading.md#later-parts).
+  The map cannot establish that the learner's conditions are met.
 - **An unrelated question** can be answered if it gives nothing away.
   Keep their place unless they drop the attempt.
 - **A request for help on this attempt**, however small, is their choice to make.
@@ -242,77 +207,22 @@ as seen. Choose a fresh item.
 
 ## Pause, resume and changed material
 
-An attempt belongs to the exact prompt and scoring rules it began with. This
-section decides what happens when either one changes.
+Keep the original prompt, their words, help and place unjudged.
+For a mock you wrote, private criteria exist only here. Warn on pause
+that a new chat means coaching. Lost criteria allow feedback only.
 
-**At the start** of a file attempt that will be scored or may be paused,
-take a fingerprint of the prompt and the linked material it covers.
-Scoring rules often sit in another folder, and can change while the prompt stays
-the same. The script `scripts/fingerprint.py`, in this skill's folder, follows the
-prompt's links for you:
+For a file, record the whole fingerprint line, course-relative folder,
+any `--also` folder by role and short commit if available. Omit absolute
+paths and unseen names. Repeat the [original fingerprint](safe-reading.md#before-mapping)
+before resuming or scoring. Compare the whole line from the same roots.
+Missing, incomplete or different? Stop for [recovery](attempt-recovery.md).
+If they saw the answer, continue as review. Otherwise on resuming,
+offer to restart the clock or finish untimed and record their choice.
 
-```bash
-python3 <skill>/scripts/fingerprint.py path/to/course path/to/prompt.md
-```
-
-It reads only linked files inside the course folder, up to two links from the
-prompt. It prints one number and counts, never a name. The counts also say what
-it did *not* check, such as web links. Choose the smallest folder that holds the
-prompt, its changes, its answer and its scoring.
-
-**Record what repeats the check:** the whole line, the folder you gave, and the
-short commit from `git rev-parse --short HEAD` if there is one. Another folder
-gives another number for the same files. Write the folder as seen from the top
-of the course, such as "checked from `week-2`". Never write a full path from
-their computer, or the name of a file that the attempt has not reached. If you
-used `--also`, write "plus the neighbour folder on the course map". Run the same
-command before you resume or score.
-
-- **It says that a link leaves the folder?** A link in the prompt or on a scoring
-  page leads outside, so a rule may be there. Look at the course's own map. If it
-  names or links a neighbour folder, add only that folder:
-  `--also path/to/neighbour`. The script reads only linked files there too. Do
-  not widen the check to the whole repository just to get a number. If the map
-  names no such folder, treat the attempt as `incomplete`.
-- **The script reports `incomplete`.** Read the reason. Invalid, missing,
-  overly broad or unrelated folders, or a prompt missing or outside the
-  course folder? Stop before mapping. Ask for a corrected path or the
-  permitted excerpt. Do the same if the prompt may be unreadable or too large.
-  Only a valid prompt and folder with incomplete linked coverage, such as
-  missing scoring, still allow the attempt in one sitting. There is no
-  number, so never say that nothing changed.
-  Leave marks open where the original criteria cannot be established.
-- **It cannot see everything.** It does not check web pages or files that nothing
-  links to. After the attempt, when you open a scoring file, add
-  `--covers path/to/file` to the same command. If it says `not covered`, or the
-  rule is on a web page, leave the marks from that rule open after a pause.
-- **A required script cannot run?** Leave protected files closed.
-  Ask for the due excerpt alone. If the record lacks the original folder,
-  you cannot compare. Never try folders until a number fits.
-- **The number differs?** Say only that something connected to the item changed.
-  Do not look for what it was while the attempt is open. `git status`, `git
-  diff`, `git log` and a folder listing can all print the name or text of an
-  answer.
-
-| On return | What you do |
-| --- | --- |
-| Same complete fingerprint | Resume. Ask whether to restart the clock or finish untimed, and record which |
-| Different, and the original prompt and rules can be recovered | Finish and score against the originals |
-| Different or `incomplete`, and you cannot recover the originals | Keep the attempt. Leave the marks it affects open. Offer a fresh item |
-| They saw an answer in between | Continue as review |
-| A mock you wrote, and its criteria are lost | Give feedback, but no marks. Do not invent new criteria |
-
-**Finish first, then recover.** At review look for the original scoring
-in the chat or an authorized copy of the recorded commit. A commit may
-lack local edits. Repeat the fingerprint on that copy and compare the
-whole line. Check each scoring file separately with `--covers` on the
-matching copy. Coverage alone cannot establish a version. Use the
-[same release rules](safe-reading.md#release-only-what-is-due) there.
-If you cannot establish the original criteria, leave affected marks open.
-Never substitute new rules.
-
-**For a mock you wrote,** the private criteria exist only in this chat. Say so when
-they pause: "If we continue in a new chat, it will be coached."
+At review check each scoring file with `--covers path/to/file` added to
+the same command. Coverage alone cannot establish a version. Follow the
+[release rules](safe-reading.md#release-only-what-is-due). For uncovered
+or changed rules use [recovery](attempt-recovery.md) before marking.
 
 ## When something goes wrong
 
@@ -328,44 +238,31 @@ they pause: "If we continue in a new chat, it will be coached."
 
 ## When there is no written mock
 
-Write one yourself and tell the learner it is yours. Before you show the prompt,
-settle these privately:
+Say it's yours. Privately settle a task that fits their goal. Decide
+which facts to give only on request and when to introduce any change.
+Check the answer or acceptable range and recompute any figures. Fix
+criteria and evidence in advance, including one specific to this task.
+Never adjust them after hearing the answer. Keep criteria until review,
+unless feedback is declined. Keep planned changes and answers hidden.
+Never open subject pages to write a mock. If the app reveals your plans,
+say so and offer fresh or coached work.
 
-- A task that fits the assessment and any facts to hold until asked.
-- The criteria and what evidence would satisfy each. At least one must
-  test what makes this particular prompt different.
-- A checked answer or range of acceptable responses. Recompute any figures.
-- A change or failure and when to introduce it, if the skill calls for one.
+For language practice, could a stranger follow their directions?
+Can they clarify a misunderstanding? For technical interviews, adapt
+these criteria to the task. Give the problem a concrete purpose, such
+as notifying 800 families before school opens at 07:00.
 
-Choose criteria for what the learner wants to practise. In a language
-exam, for instance, listen for whether a stranger could follow the
-directions and whether the learner can clarify a misunderstanding.
-
-**For technical interviews**, adapt these examples to your own prompt.
-Give the task a concrete purpose. A school must notify 800 families
-of a closure before 07:00. That deadline gives the design a real test.
-
-| Kind | Coding | Design |
+| Check | Coding | Design |
 | --- | --- | --- |
-| Need | What must be returned | What the person must be able to rely on |
-| Method | It works for every allowed input, with a reason | One request can be followed from start to finish |
-| Main point | The fact that makes this prompt special | The fact that makes this prompt special |
-| Check | An input chosen to test it | One thing that goes wrong, and what the person sees |
-| Cost | Time and memory | What the main choice costs |
+| Need | What to return | What someone can rely on |
+| Method | Works on all allowed inputs, with a reason | Trace one request |
+| Main point | What makes this problem different | The specific constraint |
+| Check | A revealing input | A failure and what someone sees |
+| Cost | Time and memory | Cost of the main choice |
 
-Do not print your criteria, facts, change or worked answer. Do not open the
-subject pages to write them.
-
-**Make it small enough.** For a technical drill of five to ten minutes,
-use one decision and two criteria, with no change. "Limit one customer
-to 100 calls a minute" fits. A limiter for many regions does not.
-
-Do not adjust the criteria after hearing the answer. Show them at review,
-unless feedback was declined. If your app shows your planning to the
-learner, say so and offer a fresh or coached attempt.
-
-A shorter practice session trains a part of a round. Do not report it as the
-whole one.
+For a short drill choose one decision and two criteria. Limiting one
+customer to 100 calls per minute fits better than a global service.
+Keep a short drill distinct from a full round.
 
 For technical interviews, use these times if no lengths are given.
 

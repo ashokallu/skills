@@ -1,6 +1,7 @@
 """Find questions in a study page without printing their answers.
 
     python3 question_map.py page.md
+    python3 question_map.py --guide page.md
     python3 question_map.py -v show=29 page.md
     python3 question_map.py -v show=item:1 page.md
     python3 question_map.py -v show=opening page.md
@@ -9,24 +10,31 @@
     python3 question_map.py -v show=later:24 -v elapsed=5 -v finished=yes page.md
     python3 question_map.py -v show=answer:40 -v release=yes page.md
 
-The map gives positions, neutral names and release conditions. Use elapsed
+The map gives positions, neutral names and release conditions. --guide
+adds selector reminders to the map only. Check scope before selecting.
+Give each setting once. For later parts, use either a confirmed release
+or the actual timing and completion facts, never both. Use elapsed
 only with the learner's timer, finished=yes when earlier work is done, and
 release=yes only on request or when the learner confirms a stage is due.
 Use release=all only for a requested whole answer section.
 Use the mapped line for a standalone question. For a numbered opening
 question with shared setup use item:NUMBER with the requested question
-number. Never widen a refusal to a whole opening.
+number. A later heading opens a whole stage. For one standalone later
+question use its own later:LINE when due. Never widen a refusal.
 
 Pass one UTF-8 page, or - for standard input. All selectors use the same
 page guards. A refused selection prints only UNSAFE and its reason and
 exits with status 1. Read and encoding errors give status 2 without
-showing the path or page. Only English labels and task words are known.
+showing the path or page. USAGE with status 3 means one identical option
+was repeated before any read. Only then, and never after a refusal,
+remove just that duplicate once. Only English labels and task words are known.
 Position and length cannot identify every unlabelled answer.
 """
 
 import re
 import sys
 from dataclasses import dataclass
+from decimal import Decimal
 from re import search
 
 
@@ -502,7 +510,8 @@ class Timing:
             raise Unsafe(f"this part comes {self.cue}. Use release=yes only when the learner has reached it")
         if self.vague:
             raise Unsafe("the start time of this part is not clear. Use release=yes only when the learner says that its moment has come")
-        if self.due >= 0 and (not elapsed or float(elapsed) < self.due):
+        # Rounding a value just below the deadline up to it opens the part early.
+        if self.due >= 0 and (not elapsed or Decimal(elapsed) < self.due):
             raise Unsafe(f"not due before minute {number_text(self.due)}. Use elapsed= with the minutes on the learner's timer, "
                          "or release=yes if the learner chooses to open it now")
         if self.work and lower(finished) != "yes":
@@ -1194,8 +1203,40 @@ class Page:
                 above = i
             skip_to = j
 
-    def positions(self):
+    @staticmethod
+    def selector_hint(i, kind, line, items):
+        """Only annotate existing map entries. Never quote text or suggest overrides."""
+        if line.guard == "answer":
+            return ""
+        if line.rest:
+            return " [whole continuation: check scope and prerequisites first]"
+        if kind == "question":
+            return f" [standalone: -v show={i}]"
+        if kind == "question needs setup":
+            if i in items:
+                return f" [with setup: -v show=item:{items[i]}]"
+            return " [ask for this question and its setup]"
+        if kind.startswith("question") and kind.endswith(", later part"):
+            if kind != "question, later part" or line.before:
+                return " [when due, ask for this question and its setup]"
+            scope = "one question if standalone and due"
+        elif kind in ("later part", "FOLD, later part"):
+            scope = "whole stage only if all due"
+        else:
+            return " [wait for the preceding work]" if kind == "linked part" else ""
+        timing = line.timing
+        if timing.vague or timing.cue or timing.due == float("inf"):
+            return f" [{scope}: confirm the rule first]"
+        args = f"-v show=later:{i}"
+        if timing.due >= 0:
+            args += " -v elapsed=MINUTES"
+        if timing.work:
+            args += " -v finished=yes"
+        return f" [{scope}: {args}]"
+
+    def positions(self, guide=False):
         out = []
+        items = None
         for i in self.indices:
             line = self.lines[i]
             k = line.kind
@@ -1213,7 +1254,16 @@ class Page:
             name = ""
             if not line.guard and k.startswith(("heading", "question", "UNSAFE")):
                 name = plain_name(line.text) or (section_name(line) if k == "heading" else "")
-            out.append(f"{span}: {k}{timing}{name}\n")
+            if guide and k == "question needs setup" and items is None:
+                # Validate once for the page. An unsupported opening still maps.
+                try:
+                    stop, _, _ = self._validated_part(1)
+                    _, numbers = self._opening_items(stop)
+                    items = {index: number for number, index in numbers.items()}
+                except Unsafe:
+                    items = {}
+            hint = self.selector_hint(i, k, line, items) if guide else ""
+            out.append(f"{span}: {k}{timing}{name}{hint}\n")
         return "".join(out)
 
     def asks_more(self, n):
@@ -1384,7 +1434,7 @@ class Page:
                     or (is_short(body) and not search(r"[.!][^a-z0-9]*$", body)))
         return is_task(t) or (is_short(body) and not search(r"^ ((drills?|practice|exercises?|mock|page|questions?|quiz)( [0-9a-z])? )?$", words(t)))
 
-    def part(self, start, title="", top=1, own=0, *, item=None):
+    def _validated_part(self, start, title="", top=1, own=0):
         """Validate a complete opening or stage before returning any text."""
         lines = self.lines
         out = [title]
@@ -1502,8 +1552,16 @@ class Page:
             raise Unsafe(f"an unlabelled fold at line {i} may belong to it")
         if title and not own and after.kind not in ("ANSWER", "FOLD, answer"):
             raise Unsafe("the text under this heading may be its answer")
+        return i, out, stop
+
+    def part(self, start, title="", top=1, own=0, *, item=None):
+        i, out, stop = self._validated_part(start, title, top, own)
         if item is not None:
-            return self._opening_item(i, item)
+            setup, numbers = self._opening_items(i)
+            if item not in numbers:
+                raise Unsafe("cannot isolate one opening question with its setup")
+            return setup + "\n\n" + self.lines[numbers[item]].text + "\n"
+        after = self.lines[i]
         reason = ", the end"
         if i <= self.size:
             reason = ": " + (stop or after.kind)
@@ -1547,8 +1605,8 @@ class Page:
         last = self.lines[self.size]
         return last.depth == last.low.count("</details>")
 
-    def _opening_item(self, stop, number):
-        """Narrow an already validated opening. Never emit the whole part first."""
+    def _opening_items(self, stop):
+        """Map selectable numbers to lines only after validating the whole opening."""
         refuse = Unsafe("cannot isolate one opening question with its setup")
         if not self._item_boundary(stop):
             raise refuse
@@ -1579,10 +1637,10 @@ class Page:
                 or any(row.kind or is_letter_item(row.low) or maybe_later(row.low) for row in prefix)):
             raise refuse
 
-        selected = None
+        numbers = {}
         marker = None
         count = 0
-        for row in rows[first:]:
+        for index, row in enumerate(rows[first:], first + 1):
             if not row.text:
                 continue
             match = re.fullmatch(r"([1-9][0-9]*)([.)]) +([a-z].*)", row.low)
@@ -1598,13 +1656,9 @@ class Page:
             if (not prompt or not plain_item_text(task) or opening_rule(task) != NO_TIME
                     or holds_back(words(task), False) or search(rf"\b(and|or|{WH}|{SAY})\b", prompt[1])):
                 raise refuse
-            if match[1] == number:
-                if count > 1 and needs_other_item(task):
-                    raise refuse
-                selected = row.text
-        if not selected:
-            raise refuse
-        return setup + "\n\n" + selected + "\n"
+            if count == 1 or not needs_other_item(task):
+                numbers[match[1]] = index
+        return setup, numbers
 
     def question(self, n, own=0):
         line = self.lines[n]
@@ -1927,13 +1981,47 @@ def without_targets(s):
     return re.sub(r"https?:[^ >)]*", "[link]", s)
 
 
+def check_settings(settings):
+    """Refuse ambiguous scope before opening a file or consuming stdin."""
+    show = settings.get("show", "")
+    if show.startswith("item:") and not re.fullmatch(r"item:[1-9][0-9]*", show):
+        raise Unsafe("use item:NUMBER alone for one numbered opening question")
+    if not all(settings.values()):
+        raise Unsafe("empty setting")
+    if not show or show == "opening" or re.fullmatch(r"(?:(drill|lesson|item):)?[0-9]+", show):
+        if settings.keys() - {"show"}:
+            raise Unsafe("timing and release do not apply to this selection")
+        return
+    release = lower(settings.get("release", ""))
+    if re.fullmatch(r"answer:[0-9]+", show):
+        if settings.keys() - {"show", "release"} or release not in ("", "yes", "all"):
+            raise Unsafe("invalid answer settings")
+        return
+    if not re.fullmatch(r"later:[0-9]+", show):
+        raise Unsafe("invalid selector")
+    if release and (release != "yes" or "elapsed" in settings or "finished" in settings):
+        raise Unsafe("invalid or conflicting later release")
+    if "finished" in settings and lower(settings["finished"]) != "yes":
+        raise Unsafe("invalid completion setting")
+    if "elapsed" in settings and not re.fullmatch(r"[0-9]+(\.[0-9]+)?", settings["elapsed"]):
+        raise Unsafe("elapsed must be a number of minutes")
+
+
 def arguments(args):
-    """Read repeated -v name=value settings and one page path."""
+    """Read a map request or distinct -v settings and one page path."""
     settings = {}
+    guide = repeated = False
     args = iter(args)
     for arg in args:
         if arg == "--":
             arg = next(args, None)
+        elif arg == "--guide":
+            if guide:
+                if repeated:
+                    raise Unsafe("duplicate option")
+                repeated = True
+            guide = True
+            continue
         elif arg.startswith("-v"):
             assignment = arg[2:] or next(args, "")
             name, sep, value = assignment.partition("=")
@@ -1943,13 +2031,24 @@ def arguments(args):
             # Reject them before a refusal could echo them to UTF-8 stdout.
             if search(r"[\ud800-\udfff]", value):
                 raise Unsafe("option values must be valid UTF-8")
+            if settings.get(name) == value and not repeated:
+                # A second error anywhere still closes the route.
+                repeated = True
+                continue
             if ((name == "show" and value.startswith("item:") and settings)
                     or settings.get("show", "").startswith("item:")):
                 raise Unsafe("use item:NUMBER alone for one numbered opening question")
+            if name in settings:
+                raise Unsafe("duplicate option")
             settings[name] = value
             continue
+        elif arg.startswith("-") and arg != "-":
+            raise Unsafe("unknown option")
         if arg is not None and next(args, None) is None:
-            return arg, settings
+            if guide and settings:
+                raise Unsafe("--guide is for the map alone")
+            check_settings(settings)
+            return arg, settings, guide, repeated
         break
     raise Unsafe("expected one page")
 
@@ -1959,13 +2058,17 @@ def main(args):
         print(__doc__)
         return 2
     try:
-        path, settings = arguments(args)
+        path, settings, guide, repeated = arguments(args)
+        if repeated:
+            print("USAGE: identical option repeated. No page read. Remove only that duplicate once, never after a refusal.")
+            return 3
         if path == "-":
             data = sys.stdin.buffer.read()
         else:
             with open(path, "rb") as source:
                 data = source.read()
-        output = Page(data.decode("utf-8")).select(**settings)
+        page = Page(data.decode("utf-8"))
+        output = page.positions(guide=True) if guide else page.select(**settings)
     except Unsafe as exc:
         print(f"UNSAFE: {exc}")
         return 1
