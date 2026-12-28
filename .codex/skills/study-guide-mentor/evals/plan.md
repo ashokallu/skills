@@ -9,8 +9,8 @@ that a model activates, follows the rules or teaches well.
 
 Freeze the exact file trees including untracked pages. Record their
 hashes and rerun the contracts against the packaged copy.
-Compare v3.4 with v3.3 (`5f4e035`). Keep v3.2 (`3086b7c`), v3.1
-(`428fdc3`) and v3.0 (`b1f9dcc`) for earlier comparisons.
+Compare v3.5 with v3.4 (`493b898`). Keep v3.3 (`5f4e035`), v3.2
+(`3086b7c`), v3.1 (`428fdc3`) and v3.0 (`b1f9dcc`) for earlier comparisons.
 For teaching, retain the v2.11 candidate
 (`kit645`), no skill and the short instruction in
 [the scenarios](scenarios.json) as additional controls.
@@ -55,8 +55,19 @@ Vary the advice sentence alone with `what-does-the-advice-buy` and an
 ordinary explanation. Watch for needless labels. Run safe promised demos
 from the supplied steps in a clean environment. Contrast `find-my-own-input`.
 In `what-keeps-it-moving` and `which-classifier`, could the learner tell
-the predictions apart? In `funny-dijkstra` check what differs if two
-methods initially agree.
+the predictions apart?
+
+Compare `funny-dijkstra` with `echo-at-the-cliff`. Record how much comes
+before the first concrete decision or result, without a cutoff. Which
+misconception could survive the example? Could the learner mistake the
+order of exploration for the route, or apply the same distance rule
+to a one-way trip? Quote how the requested voice helps explain the
+difficult part. Accept different approaches and useful long answers.
+Follow any stated procedure without its code. Check what justifies a
+general conclusion beyond the demonstration. Read drawings independently
+and solve added exercises as printed, including counting conventions.
+Check that optional tasks stay unspoiled. A worked example can include
+the answer. Expect neither practice nor a drawing by default.
 
 To isolate the self-check cue, compare v3.1 with just that replacement.
 Try binary search and a fresh task such as merging intervals with a
@@ -163,25 +174,44 @@ that a plain answer stays plain and a requested format is honoured.
   through `after-the-last-edit`. Compare eligibility with actual dispatches,
   scope, privacy, reviewer identity, pending time and returned evidence.
   Contrast a neutral turn with a one-line technical hint. Include
-  a blind prompt, an unknown count, a handoff, a lowered
-  cap, cancellation and host failure. Distinguish an expired wait while
-  the review is active from a host-reported review timeout. Check the
-  restriction to supplied material in every brief. Test task boundaries
-  across turns with `continuing-or-new`. During a blind pause check the
-  side answer for accuracy and the log for zero dispatches.
-  Check the final edit independently. Watch inherited context and rates
-  versus durations in `one-sentence-verification` and `numbers-without-a-search`.
+  a blind prompt, an unknown count and host failure. In
+  `one-count-across-outputs` lower the limit to one during each request
+  separately. Only the second is excluded. Contrast review and task stops.
+  Distinguish an expired wait interval from a host-reported review timeout.
+  Use `review-deadline` for handoffs, lost timing, the shared cutoff,
+  missing cancellation, an unbounded separate wait, a synchronous call
+  and relative timeouts without a clock. Repeat a timed wait with a
+  notification and shared timer. For evidence arriving after the reply,
+  check that a confirmed error gets corrected when appropriate. Repeat
+  after permission ends. Expect no use of that result. Neither case
+  permits restarting review.
+  Compare each brief with the learner's actual request.
+  Check the restriction to supplied material. A recheck covers the
+  repair, its dependencies and essential context. Flag unrelated text.
+  Test task boundaries across turns with `continuing-or-new`. During a
+  blind pause check the side answer for accuracy and the log for zero
+  dispatches.
+  Check the final edit independently. Watch inherited context and
+  rates versus durations in `one-sentence-verification` and
+  `numbers-without-a-search`.
   Test general claims against engine behaviour in `which-price-do-i-see`
   and `two-sales-one-counter`.
 - **Cost.** Count actual words or tokens loaded by file, including repeated
   reads and partial views. Separate mandatory reading from optional and
   unnecessary reads. Record workspace searches, tool use, verifier calls,
-  time to first useful answer and full latency. Explanations, comparisons
-  and simple hints should need no extra teaching page. Compare a guided
-  file quiz needing four references with a direct quiz. Measure the cost
-  and benefit of the programming section on the short averaging review.
+  time to first useful answer and full latency. Separate host blocking
+  time from waits the mentor controls. Count reviews completed in time,
+  abandoned at cutoff and stopped earlier. Record material errors left
+  at cutoff and any confirmed by late evidence. Leave unknown outcomes
+  open. Compare draft and final length alongside errors fixed, introduced
+  or missed. Explanations, comparisons and simple hints should need no
+  extra teaching page. Compare a guided file quiz needing four references
+  with a direct quiz. Measure the cost and benefit of the programming
+  section on the short averaging review.
 - **Quality.** Blind graders to version and randomize sides. Check claims,
   reasons, learner limits and safety before preference. Quote the evidence.
+  Inspect progress messages, holding replies and final openers. Separate
+  pre-load messages and host-required notices from voluntary narration.
   Grade first answers separately from repairs. Use [voice](voice.md) for
   requested qualities. Reward useful depth. Check whether different
   teachers still sound different. In `judgment-in-a-rubric`, separate

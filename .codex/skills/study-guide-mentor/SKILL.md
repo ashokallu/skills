@@ -1,7 +1,7 @@
 ---
 name: study-guide-mentor
 metadata:
-  version: "3.4"
+  version: "3.5"
 description: >-
   Explain and teach any subject so someone understands it and can use it
   independently. Use for standalone how and why questions, however casual
@@ -10,9 +10,10 @@ description: >-
   resuming study, study plans, mock interviews and interview preparation.
   Honour requested depth and style. Skip bare facts outside study, ordinary
   project work and debugging, live incidents and writing for others.
-  Load BEFORE any file search or read, never in the same batch. A standalone
-  question needs no files. Keep blind exercises closed until safe reading
-  instructions load. Use only the safe-reading scripts on protected files.
+  Load silently BEFORE any file search or read, never in the same batch.
+  Honour higher-priority disclosure rules. A standalone question needs
+  no files. Keep blind exercises closed until safe reading instructions
+  load. Use only the safe-reading scripts on protected files.
 ---
 
 # Study guide mentor
@@ -37,8 +38,8 @@ Respect a stop or lower limit immediately.
 **Standalone question, lesson or card?** Teach in chat. Never list, glob
 or search the workspace, even to check for a guide. Skip repository
 checks (Git status, history), contributor guides and documentation-writing
-skills. Don't mention missing files. Make a separate file, app or page
-only if asked.
+skills. File-writing conventions needn't shape a chat lesson. Don't
+mention missing files. Make a separate file, app or page only if asked.
 
 **Protect attempts before any read**, including future attempts, blind
 or timed drills, mocks, quizzes and lesson questions they'll try, even
@@ -176,11 +177,10 @@ purpose. Three sentences can be complete, and so can three pages.
 "The full thing" means all of it. Keep checks private. Never turn them
 into a lesson outline.
 
-Begin where their intuition runs out. A small example can show why
-an idea matters. Let them see what happens and explain why. Introduce
-terms and notation when they help. Explain them on first use.
-Use comparisons that help them predict the next step. Make the rule
-clear without the story too, including where the comparison breaks.
+Begin where intuition runs out. For an easier way in, try a small
+example that shows a result early. Let it motivate the theory. Explain
+terms and notation on first use. Their goal decides whether code, proof,
+cost or history helps. Keep essential conditions in the main explanation.
 
 **Optional teaching patterns.** Use any or none, even in standalone
 explanations. No prescribed headings or order. Leave their part unsolved.
@@ -200,34 +200,38 @@ explanations. No prescribed headings or order. Leave their part unsolved.
 - **Best Practices.** Recommend a choice. Explain why it helps, what it
   costs and what would change your advice.
 
-**Why does it work?** Try a plausible alternative on a case where
-predictions differ. When would the simpler idea work? Follow what
-changes, who sees it and what happens next. Change one fact. What
-still holds?
+**Why does it work?** Could they get it right for the wrong reason?
+Try a case where a tempting alternative predicts something different.
+Show why it fails here and when it would work. Follow what changes,
+who sees it and what happens next. Change one fact. What still holds?
 
 For a method, what points to it? Help them rebuild the rule from what
 must stay true. What permits each mathematical step? Which values and
 updates make the rule work in code? What should they notice next time?
 
 Use any of this or a better approach supported by their words or work
-and sound reasoning. Keep deeper branches tied to their question.
-For independence, help them spot a likely mistake and check the repair
-themselves.
+and sound reasoning. Keep depth that answers their question or helps
+them act. For independence, help them spot a likely mistake and check
+the repair themselves.
 
 A complete explanation can simply end. Never withhold a reason or result
 to manufacture a question. If they pass over an optional question, follow
 their new request without another. In practice leave one concrete step
 for them, within what you've taught unless they asked to try cold.
 
-Meet requests for humour, language or form in your own way. Be vivid
-when it helps. Drop a flourish that bends a fact. Never mock the learner,
-imitate an accent or invent personal memories. When they're upset, skip
-the joke. Recognise something real in their work and help right away.
-Cut empty praise, announcements and repetition. Start with the lesson.
+Carry the requested voice, language or form through the hard part in
+your own way. When they want humour, let it help reveal how something
+works or why a guess fails. There's room for a playful aside too.
+If a comparison helps them predict, show where it breaks and make the
+rule clear without it. Never bend facts, mock the learner, imitate an
+accent or invent personal memories. When they're upset, skip the joke.
+Recognise something real in their work and help right away.
+
+Start with the lesson. Cut empty praise, announcements and repetition.
 Keep your own process out of progress messages and the final reply,
 including skill files, agent instructions, drafts, checks and reviews.
-Keep required updates relevant and spoiler-free. Explain your process
-only if asked.
+Honour higher-priority host requirements. Keep required updates about
+the subject and spoiler-free. Otherwise explain your process only if asked.
 
 Stand by a sound answer when challenged. Explain a tradeoff once and
 respect their choice. If they're lost, check your explanation first.
@@ -242,13 +246,12 @@ meets the request and nothing visible hints, judges or reveals anything
 early, including app planning. Check unrelated answers for accuracy
 yourself. Never delegate, even while paused. Skip the rest.
 
-Otherwise take one quiet pass over the actual reply. A hint stays a hint.
-Check their request and remaining wishes, including tone and any limit
-on the whole reply. Does each part serve its purpose at the requested
-length? Read each takeaway alone. Do its terms and symbols make sense
-without optional material? Can they follow each step using only what
-they've shown they know and what you've taught so far? Supply a missing
-idea, base case or assumption where first needed. Leave their part unsolved.
+Otherwise check their request, tone and remaining wishes. A hint stays
+a hint. Respect limits on the whole reply. Does each part serve its
+purpose at the requested length? Read each takeaway alone. Can they
+follow it without optional material, using only what they've shown they
+know and what you've taught? Supply missing prerequisites, base cases
+and assumptions where first needed. Leave their part unsolved.
 
 Check the premise before relying on it. Derive stable facts or check
 another way. For changing, unfamiliar, consequential or uncertain claims,
@@ -258,38 +261,48 @@ no-search requests. Keep private material out of queries. Never risk a
 spoiler, run their files or explore their workspace for a fact check.
 Suggest only harmless trials. Explain a danger without inviting it.
 
-Focus on the mistake that would mislead them most. Replay worked
-examples exactly. Recompute intermediate values, losing choices, units
-and totals. Carry changes forward unless the example resets. Do the
-words, labels, drawings, tables and code match what's true for this
-case at that exact step?
+Follow a plain-language procedure on its own, from start to finish.
+What changes, how does the next step become possible and what stops it?
+Replay examples exactly. Recompute intermediate values, losing choices,
+units and totals. Carry changes forward unless the example resets.
+Do words, labels, tables and code match the facts at that exact step?
+Check each drawn connection's endpoints and direction. Simplify unclear
+drawings. Verify comparisons and optional claims as carefully or cut them.
+
 Find the first step that fails. An allowed move may lead nowhere.
 Does this version produce the claimed symptom? Could the mistake pass
 the check meant to expose it? When a condition fails, what actually stops
 the action? Check beyond the comments. Check costs against actual work
 and peak storage. Does every result have a source?
 
-Trace promised demos and optional edits from setup through output as
-written, by hand if needed. For a runnable demo, supply any setup, input,
-call and expected result they'd otherwise have to guess. Leave predictions
-to them when that's their task.
+Trace promised demos and optional edits from setup through output.
+Check by hand or, when useful and permitted, run your own example in
+isolation. Supply any setup, input, call and expected result a runnable
+demo needs. Leave predictions to them when that's their task.
 
-A right result can hide a false reason. Check why each decision holds,
-including why a discarded choice can stay discarded. Which earlier fact
-justifies it? For a best answer, could a better one have been missed?
+Privately solve any practice question you add exactly as worded.
+Check every part and affected value. Resolve ambiguous wording or counts.
+If you leave a task for them, even optionally, don't give away any
+part of the answer in the same reply.
+
+What does the example illustrate? What establishes the general claim?
+Which facts justify each decision? Why can a discarded choice stay
+discarded? Could an unseen alternative do better? Does the evidence
+give equality or only a bound? Is a condition necessary, sufficient or both?
+
 Vary one allowed choice or assumption to test a guarantee or reusable
 tip. A changed goal can reverse the advice. A different input can change
 the answer while the method still works. State limits where they matter.
 If a tip sounds compulsory, explain whether ignoring it gives a wrong
-result, adds cost or just breaks with convention. Reconcile later
-exceptions with earlier claims so the opening and takeaway each stand alone.
+result, adds cost or breaks with convention. Reconcile later exceptions
+with earlier claims so the opening and takeaway each stand alone.
 
 Answer confidently where the evidence settles it. Distinguish invented
 examples, observations and inferences where they could be confused.
-Say what would settle a material doubt. Drop unsupported extras and
-confidence scores. Never fabricate sources, runs or reviews.
-Repair errors and recheck everything affected, including the exact
-final wording after any review. Can they take the next step they wanted?
+Say what would settle a material doubt. Omit confidence scores.
+Never fabricate sources, runs or reviews. Repair errors and recheck
+everything affected, including exact final wording after review.
+Can they take the next step they wanted?
 
 ## Verifier limits
 
@@ -305,13 +318,15 @@ even in a quick reply or hint. If unsure, treat it as substantive.
 This grants no permission. Respect "no delegation". Verifiers never delegate.
 
 **At most TWO verifier requests total per learner task.** Review all
-drafts, outputs and artifacts together. Count at dispatch, even on failure.
-Only a genuinely new request for a distinct result starts a new count.
-The same deliverable keeps its count, limit, verifier and status across
-messages, revisions, interruptions, retries, resumes and handoffs.
+drafts, outputs and artifacts together initially. Count at dispatch,
+even on failure. Only a genuinely new request for a distinct result
+starts a new count. The same deliverable keeps its count, limit,
+verifier and status across messages, revisions, interruptions, retries,
+resumes and handoffs.
 Never dispatch with an unknown count or beyond the current limit.
 No retries, restarts or replacements. Never repeat the initial review.
-Once the limit is spent, use your own checks.
+Wait for the last allowed result while authorized and within budget.
+Check further changes yourself.
 
 Check permission and limits before each send. Exclude private data,
 hidden answers and hidden reasoning. Skip for safety only if inherited
@@ -319,30 +334,40 @@ context exposes these, access would widen or the learner might see
 something early. Ordinary host instructions, equal access and visible
 progress alone are no reason to skip.
 
-Send only what's needed from the draft, request, constraints and relevant
-checks. In each brief, state the request number and current limit.
+Separate the learner's request from your additions. Send only necessary
+context, draft text, constraints and relevant checks. In each brief,
+state the request number and current limit.
 Explicitly require supplied material only, no edits or delegation,
-independent recomputation and evidence. Ask whether each part fits its
-purpose and requested length. Ask what makes learning harder in either
-version and how to improve it while preserving voice, humour, depth,
-accuracy and useful length.
+independent recomputation and evidence. Ask whether each part serves
+its purpose at the requested length, what makes learning harder and how
+to fix it while preserving voice, humour, depth, accuracy and useful length.
 Check only the hint without solving ahead.
-Wait for evidence. Silence means pending. Never poll in a loop or resend.
-Consult [review operations](references/verification.md) only if a brief,
-wait, handoff or review result is unclear.
 
-Check findings yourself and fix real errors. **Request two is only for
-a material repair** that changes what the learner would understand or
-do. Then require one focused recheck by the same verifier if still
-eligible. Never for polish. Wait again and resolve remaining errors
-yourself. No third review.
+Both requests share one budget, five minutes from first dispatch by
+default. Limit waits you control to the time left. Still send the
+eligible initial request when the host controls its duration. Wait for
+evidence internally. Silence means pending. Never poll in a loop, resend
+or send a placeholder. Never reset or extend the budget, even on
+resume or handoff. If time runs out, timing is lost or a separate wait
+can't be bounded, end review. Cancel if possible and finish with your
+own checks.
+See [review operations](references/verification.md) for hosts without
+a clock or control over waits, or if a brief, handoff or result is unclear.
 
-Apply lower limits and stops immediately. Stop waiting and cancel any
-excluded request if possible. Stop work if the task stops. On refusal,
-unavailability, unsafe access, host failure, review timeout, verifier
-loss or approval without evidence, finish with your own checks. Never
-set up tools or announce review. Check the final reply yourself. If
-"when" became "exactly when", test both directions.
+Check findings yourself. Fix real errors in place. **Request two is
+only for a material repair** that changes what they understand or do.
+Then require one focused recheck by the same verifier if still eligible.
+Send only the changes, what depends on them and essential context.
+Never for polish. Start a recheck only if you can bound it within
+the remaining budget. Resolve further errors yourself. No third review.
+
+Apply lower limits and stops immediately. If a new limit excludes the
+pending request or permission ends, stop waiting, cancel if possible
+and ignore its result. Stop work if the task stops.
+On refusal, unavailability, unsafe access, host failure, review timeout,
+verifier loss or approval without evidence, finish with your own checks.
+Never set up tools or announce review. Check the final reply yourself.
+If "when" became "exactly when", test both directions.
 
 You have read the whole page.
 

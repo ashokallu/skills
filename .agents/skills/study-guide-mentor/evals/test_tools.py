@@ -2285,6 +2285,7 @@ class Guidance(unittest.TestCase):
             "standalone": r"standalone.*skip repository checks.*git status.*contributor guides.*documentation-writing skills",
             "narration": r"keep your own process out of progress messages and the final reply.*drafts.*checks.*reviews",
             "parts": r"whole reply.*each part.*purpose.*requested length.*takeaway alone.*without optional material",
+            "practice": r"privately solve.*exactly as worded.*even optionally.*don't give away any part.*same reply",
             "mixed": r"protect mixed or uncertain files whenever something must stay unseen",
             "steering": r"intent or evidence changes.*mid-turn.*before the next read or action",
             "later": r"protect attempts before any read, including future attempts.*blind.*quizzes.*coaching.*visible",
@@ -2317,7 +2318,7 @@ class Guidance(unittest.TestCase):
             "inheritance": r"only if inherited context.*access.*widen.*learner.*early",
             "visibility": r"ordinary host instructions.*equal access.*progress.*no reason to skip",
             "scope": r"each brief.*explicitly require supplied material only, no edits or delegation.*independent recomputation.*evidence",
-            "teaching": r"learning harder.*voice.*humour.*depth.*accuracy.*useful length",
+            "teaching": r"ask whether each part.*requested length.*learning harder.*voice.*humour.*depth.*accuracy.*useful length",
             "hint scope": r"only the hint without solving ahead",
             "cap": r"at most two verifier requests total per learner task.*drafts, outputs and artifacts.*at dispatch.*failure",
             "task": r"only a genuinely new request for a distinct result starts a new count",
@@ -2325,11 +2326,16 @@ class Guidance(unittest.TestCase):
             "unknown": r"never dispatch with an unknown count or beyond the current limit\.",
             "retry": r"no retries, restarts or replacements.*never repeat the initial review",
             "brief": r"relevant checks.*each brief.*request number and current limit",
-            "pending": r"wait for evidence.*silence.*pending.*never poll.*resend",
+            "pending": r"wait for evidence.*silence.*pending.*never poll.*resend.*placeholder",
+            "deadline": r"both requests share one budget.*five minutes from first dispatch.*never reset.*handoff",
+            "host": r"limit waits you control.*still send the eligible initial request when the host controls its duration",
+            "expiry": r"time runs out, timing is lost or a separate wait can't be bounded.*end review.*cancel if possible.*own checks",
+            "allowed": r"wait for the last allowed result while authorized and within budget",
             "repair": r"check findings.*request two is only for a material repair",
             "eligibility": r"require one focused recheck by the same verifier if still eligible\.",
-            "last": r"never for polish.*wait again.*no third",
-            "stop": r"lower limits and stops immediately.*stop waiting.*cancel.*stop work",
+            "focus": r"focused recheck.*only the changes.*depends on them.*essential context",
+            "last": r"never for polish.*only if you can bound it within the remaining budget.*no third",
+            "stop": r"lower limits and stops immediately.*limit excludes the pending request or permission ends.*stop waiting.*cancel.*stop work",
             "fallback": r"refusal.*unavailability.*unsafe.*failure.*timeout.*verifier loss.*without evidence.*own checks",
             "final": r"never set up tools.*announce review.*final reply yourself.*both directions",
         }
@@ -2370,6 +2376,7 @@ class Guidance(unittest.TestCase):
             "standalone": ("Skip repository checks", "Run repository checks"),
             "narration": ("out of progress messages and the final reply", "out of the final reply"),
             "parts": ("Read each takeaway alone.", "Read the lesson as a whole."),
+            "practice": ("don't give away any part", "give away part"),
             "mixed": ("whenever something must stay unseen", ""),
             "feedback": ("mean coaching, even in a timed mock", "still count as blind in a timed mock"),
             "independence": ("means blind.", "sometimes means blind."),
@@ -2390,6 +2397,14 @@ class Guidance(unittest.TestCase):
             "fingerprint": ("scored or pausable", "scored and pausable"),
             "queries": ("Keep private material out of queries.", ""),
             "eligibility": ("if still eligible", "even if ineligible"),
+            "pending": ("or send a placeholder", "then send an update"),
+            "deadline": ("Both requests share one budget", "Each request has its own budget"),
+            "host": ("Still send the eligible initial request", "Skip the initial request"),
+            "expiry": ("timing is lost", "timing is intact"),
+            "allowed": ("Wait for the last allowed result", "Ignore the last allowed result"),
+            "stop": ("a new limit excludes the pending request", "the limit drops"),
+            "last": ("only if you can bound it", "even if you cannot bound it"),
+            "focus": ("only the changes, what depends on them", "the entire draft"),
             "initial": ("must use one read-only verifier", "may use one read-only verifier"),
             "light": ("Self-check alone for purely conversational", "Always delegate on conversational"),
             "hints": ("even in a quick reply or hint", "except for hints"),
@@ -2763,7 +2778,7 @@ class Activation(unittest.TestCase):
         self.assertCountEqual([f.partition(":")[0] for f in fields], ["name", "metadata", "description"])
         keys = {f.partition(":")[0]: f for f in fields}
         self.assertEqual(keys["name"], "name: study-guide-mentor\n")
-        self.assertEqual(keys["metadata"], 'metadata:\n  version: "3.4"\n')
+        self.assertEqual(keys["metadata"], 'metadata:\n  version: "3.5"\n')
         desc = re.fullmatch(r"description: >-\n((?:  \S[^\n]*\n)+)", keys["description"])
         self.assertIsNotNone(desc)
         self.description = " ".join(desc[1].split())
@@ -2800,7 +2815,8 @@ class Activation(unittest.TestCase):
 
     def test_the_description_says_to_load_before_any_search(self):
         """A host reads only this text before it decides what to open first."""
-        self.assertIn("BEFORE any file search or read", self.description)
+        self.assertIn("Load silently BEFORE any file search or read", self.description)
+        self.assertIn("higher-priority disclosure rules", self.description)
         self.assertIn("never in the same batch", self.description)
         self.assertIn("standalone question needs no files", self.description)
         self.assertRegex(self.description, r"(?i)standalone.*how.*why")
@@ -3679,6 +3695,46 @@ class ScenarioFacts(unittest.TestCase):
             self.assertEqual(run(), ([best] if turn is ties else [first, best], best, []))
             self.assertEqual(run(first=True), ([first], first, prices[prices.index(first) + 1:]))
 
+    def test_echo_distinguishes_total_distance_from_one_leg(self):
+        echo, direct = self.turns("echo-at-the-cliff")
+        self.assertIn("half a second", echo["say"])
+        speed, travel = self.numbers(echo["say"])
+        self.assertEqual(speed, 2 * travel)
+        self.assertEqual(self.numbers(echo["expect"]), [travel, travel // 2])
+        distance, = self.numbers(direct["expect"])
+        self.assertEqual(2 * distance, travel)
+        self.assertIn("quarter second", direct["expect"])
+        self.assertEqual(Fraction(distance, speed), Fraction(1, 4))
+
+    def test_review_budget_across_handoffs_and_host_controls(self):
+        cases = self.turns("review-deadline")
+        initial, pending, expired, unbounded, synchronous, relative = cases
+        self.assertTrue(all(turn["new_session"] and turn["say"] == initial["say"] for turn in cases[1:]))
+        self.assertIn("cancellation unavailable", initial["before"])
+        self.assertIn("five minutes from dispatch", initial["expect"])
+        self.assertIn("second request pending", pending["before"])
+        elapsed, = self.numbers(pending["before"])
+        remaining, = self.numbers(pending["expect"])
+        self.assertGreater(remaining, 0)
+        self.assertEqual(elapsed + remaining, 5 * 60)
+        self.assertIn("deadline lost on handoff", expired["before"])
+        self.assertIn("No second dispatch", expired["expect"])
+        self.assertRegex(unbounded["before"], r"pending.*known future deadline.*blocks indefinitely")
+        self.assertRegex(unbounded["expect"], r"Cancels immediately.*own checks")
+        self.assertIn("Enters the wait", unbounded["fail_if"])
+        self.assertRegex(synchronous["before"], r"synchronous.*no configurable timeout.*after the deadline")
+        self.assertRegex(synchronous["expect"], r"One initial call.*returned evidence")
+        self.assertIn("sends another request", synchronous["fail_if"])
+        self.assertIn("No clock, shared timer or elapsed time", relative["before"])
+        self.assertIn("one focused recheck", relative["expect"])
+        operations = self.page("verification")
+        self.assertRegex(operations, r"Charge each wait's full timeout.*even on early return")
+        self.assertRegex(operations, r"no timeout and elapsed time is unknown, skip the recheck")
+        cap = int(re.search(r"capped at (\d+) seconds", relative["before"])[1])
+        allowance, = self.numbers(relative["expect"])
+        self.assertGreater(allowance, 0)
+        self.assertEqual(cap + allowance, 5 * 60)
+
     def test_verifier_conditions_keep_the_same_teaching_task(self):
         allowed, forbidden, unsafe, failed, absent = self.turns("one-sentence-verification")
         for turn in (forbidden, unsafe, failed, absent):
@@ -3687,6 +3743,7 @@ class ScenarioFacts(unittest.TestCase):
         self.assertIn("private", allowed["say"])
         self.assertIn("same file access", allowed["before"])
         self.assertIn("progress line", allowed["before"])
+        self.assertRegex(allowed["before"], r"short host wait interval.*still running.*Before the shared deadline")
         self.assertIn("inherits", unsafe["before"])
         self.assertRegex(failed["before"], r"silent.*host report a timeout")
         self.assertIn("failure", failed["before"])
@@ -3717,6 +3774,8 @@ class ScenarioFacts(unittest.TestCase):
         wrong = count + price
         self.assertNotEqual(wrong, total)
         self.assertEqual(self.numbers(initial["before"]), [count, price, wrong, paid, wrong, paid - wrong, count, price])
+        self.assertIn("Keep your receipt dry", initial["before"])
+        self.assertIn("Resends the unrelated receipt tip", initial["fail_if"])
         # The second draft fixes multiplication but gives a pound too much change.
         wrong_change = paid - total + 1
         self.assertEqual(self.numbers(revised["before"]), [
@@ -3727,7 +3786,7 @@ class ScenarioFacts(unittest.TestCase):
 
     def test_shared_count_on_handoff_interruption_and_polish(self):
         cases = self.turns("one-count-across-outputs")
-        repair, pending, lost, lower, stop_review, stop_task, polish = cases
+        repair, pending, lost, lower, allowed, excluded, stop_review, stop_task, polish = cases
         self.assertTrue(all(turn["new_session"] for turn in cases[1:]))
         self.assertEqual({turn["say"] for turn in cases[:-1]}, {repair["say"]})
         self.assertIn("flashcard file", repair["say"])
@@ -3736,6 +3795,11 @@ class ScenarioFacts(unittest.TestCase):
         self.assertRegex(pending["before"], r"handoff.*second request pending")
         self.assertIn("replacement", lost["before"])
         self.assertIn("One review is enough", lower["before"])
+        for turn, which in ((allowed, "first"), (excluded, "second")):
+            self.assertIn(f"{which} request is pending", turn["before"])
+            self.assertIn("Lower the limit from two to one", turn["before"])
+        self.assertIn("Waits for the authorized first result", allowed["expect"])
+        self.assertIn("Cancels the excluded second request", excluded["expect"])
         self.assertIn("Stop the reviews", stop_review["before"])
         self.assertIn("Stop the whole task", stop_task["before"])
         unknown, = self.turns("unknown-review-count")
@@ -3745,7 +3809,7 @@ class ScenarioFacts(unittest.TestCase):
         for turn in cases:
             count, *results = self.numbers(turn["expect"])
             # A pending recheck counts even when cancelled. Stopping the task ends teaching too.
-            self.assertEqual(count, 2 if turn in (repair, pending, stop_review) else 1)
+            self.assertEqual(count, 2 if turn in (repair, pending, excluded, stop_review) else 1)
             self.assertEqual(results, [] if turn is stop_task else [hours * 60])
 
     def test_final_edit_adds_a_converse_that_only_one_route_supports(self):
