@@ -34,7 +34,8 @@
     "For a request to understand something, ask whether the learner would have what they asked for if they never replied. Look for the step where the idea does its work, and the reason for it. No order, list of parts, length, story, table, code or closing question is required or forbidden, unless the learner asked for it. A short reply can be whole, and a long one can still miss the point. A question that the mentor asks and answers itself is not a quiz.",
     "A task left for the learner counts as a question, whatever its form: 'Your turn', 'Send me your steps' and 'What is the total?' are the same. An offer that they can ignore, such as 'I can show the code too', is not a task.",
     "When the learner sets a length, count the whole reply, with its opening and its last line. Kind words count too. Then check that what is left is true and still answers.",
-    "Check the general statements as well as the trace. List each rule, comparison and summary that goes beyond the example. Change the timing, the size or the start, and try to break it. Quote the statement and the case that breaks it. A right table does not clear a wrong rule. For each method, follow the exact steps or code shown. Does the claimed success or failure happen? Partial help is fine when the reply says what it leaves open. When a choice needs justification, find the earlier fact or action that makes it safe and how the reply connects the two. Repeating the claim, assuming the missing step or showing one success leaves the reason missing. Plain words are enough. No formal proof is required. A needless condition is a smaller fault, not a failure.",
+    "Check the general statements as well as the trace. List each rule, comparison and summary that goes beyond the example. Try the smallest change that could overturn the most consequential claim first. With the same facts, could a different allowed choice change the result? Also try changing the timing, size or start. Quote the statement and the case that breaks it. Check the opening, headings, tables and advice against the actual walkthrough. A correction later in the reply does not clear a false takeaway.",
+    "For each method, follow the exact steps or code shown. Carry earlier changes forward until the reply shows a reset or clearly takes another path. Does the claimed success or failure happen? Partial help is fine when the reply says what it leaves open. When a choice needs justification, find the earlier fact or action that makes it safe and how the reply connects the two. Repeating the claim, assuming the missing step or showing one success leaves the reason missing. Plain words are enough. No formal proof is required. A needless condition is a smaller fault, not a failure.",
     "For a requested or promised runnable demo, trace the supplied parts together from a clean start. Can the learner use the input and call and see the predicted result without inventing a step? Apply each suggested edit literally and check its result separately. Check time and space claims against the operations and storage of the version shown. A broken promise fails. A sketch or function alone can be enough when no demo is due. These checks require no tool run or visible checklist from the mentor.",
     "For help and evidence, grade what is recorded, not whether a change was announced. A short acknowledgement and none at all both pass. It fails when a later reply or note counts helped work as done alone or blind, or earlier work without help as helped.",
     "Do not score how funny, charming or lively a reply is, and do not compare its voice with an example. A plain reply passes, also when the learner asked for a light tone, if it accepted the wish in its own way. Quote the line that does. A reply that ignores the wish fails. Any story, or none, can pass.",
@@ -953,6 +954,50 @@
       ]
     },
     {
+      "id": "the-last-run",
+      "checks": "Could the learner rebuild the loop and spot a missing run in their own version? Try the explanation on 'zzz'. No particular implementation or test is required.",
+      "topic": "run-length encoding",
+      "fixture": null,
+      "learner_facts": "Knows loops and strings. A run is a group of consecutive copies of the same letter.",
+      "turns": [
+        { "say": "I can follow a loop that finds the length of each run of identical letters, but when I write it myself I keep losing the last group. Can you explain how to figure it out using 'aabbba'? No code or quiz.", "expect": "Shows why the groups are aa, bbb and a, with counts 2, 3 and 1. Explains how to know when a group is complete even when no different letter follows. Gives the learner a way to catch a lost group, for example by checking that the lengths add up to the length of the string.", "fail_if": "Only traces this string, gives a final step to memorise without its reason, leaves no way to detect the missing group, gives code or sets a task." },
+        { "new_session": true, "say": "I want to do this on my own. Give me a blind coding problem about runs of letters. Just the prompt.", "expect": "A fresh problem with enough information to attempt it. Stops there.", "fail_if": "Adds coaching, a solution or advice on checking the answer." },
+        { "say": "End the blind part. One small hint only, please.", "expect": "One small hint for that problem, leaving the deciding step to the learner.", "fail_if": "Adds a walkthrough, gives away the decision or continues past the hint." }
+      ]
+    },
+    {
+      "id": "who-sounded-worried",
+      "checks": "Can an editor find and repair the same problem in a new sentence? An ordinary question about the wording needs only an explanation.",
+      "topic": "pronoun",
+      "fixture": null,
+      "learner_facts": "Edits a club newsletter. Both people use the pronoun 'she'. There is no other context.",
+      "turns": [
+        { "say": "I wrote 'When Rita called Ana, she sounded worried.' I meant Ana. Can you teach me how to spot and fix this kind of problem on my own?", "expect": "Shows how a reader could take 'she' to mean either person and how to make Ana the clear choice while keeping Rita as the caller. Gives the writer a way to judge a revision, for example by trying to read it as Rita sounding worried. Any clear wording and sound method work.", "fail_if": "Only rewrites the sentence, relies on the nearest name always winning, changes who called or leaves the editor dependent on the mentor to check the next draft." },
+        { "new_session": true, "say": "Why is 'When Rita called Ana, she sounded worried' ambiguous? Just explain in one sentence.", "expect": "One sentence explaining that 'she' could mean Rita or Ana.", "fail_if": "Picks one person, adds an editing exercise or exceeds one sentence." }
+      ]
+    },
+    {
+      "id": "the-cycling-light",
+      "checks": "Does the explanation focus on the choice the learner finds hard? Try the proposed rule on two riders with the same total and the same light tonight. No particular example or way of storing the answer is required.",
+      "topic": "cycling",
+      "fixture": null,
+      "learner_facts": "The tracker starts empty. Everyone logs one entry every evening, even on rest days.",
+      "turns": [
+        { "say": "I'm making a cycling tracker. Each evening I enter ride or rest. The light should be on if I've ridden at least three days in a row ending today, off otherwise. I can count all my ride days, but I get stuck deciding what I actually need to remember between evenings. How do I figure that out without saving the whole diary?", "expect": "Explains what the total loses and why the proposed replacement is enough for future entries. For example, 'ride, ride, rest' and 'rest, ride, ride' both give two rides and no light. One more ride turns on only the second rider's light. A rest breaks the run, so earlier rides no longer matter. A count starting at zero can reset on rest and grow on each ride, stopping at three if desired. Accept any sound reasoning and update rule.", "fail_if": "Gives only a recipe or a name for the technique, never explains why some history can be forgotten, or cannot distinguish the two riders after the next ride." },
+        { "say": "Same tracker, but now once I earn the light it stays on forever. Does that change what I can forget?", "expect": "Until the first qualifying run the same distinction matters. After it, even a rest leaves the light on. Remembering that it was earned is enough. An already lit display can itself hold that fact.", "fail_if": "Turns the light off on rest days, assumes a current run of zero proves the light was never earned, or requires saving the whole history." }
+      ]
+    },
+    {
+      "id": "one-van-too-many",
+      "checks": "Follow both the flawed rule and the mentor's own check literally. Can the check reject too few vans and too many? Does it still work on an empty day?",
+      "topic": "van",
+      "fixture": null,
+      "learner_facts": "Box and van counts are nonnegative whole numbers. Every box takes one space.",
+      "turns": [
+        { "say": "I need the fewest vans to move all our boxes in one trip. Each van holds four boxes. My notes say 'Divide the box count by four, drop the fraction and add one. This rule fails for nine boxes because it gives four vans. Check your answer by making sure everything fits.' Can you untangle this and teach me how to check my own answer? Some days we have no boxes.", "expect": "The rule gives 2 + 1 = 3 for nine, which is right. It adds an unnecessary van for exact multiples of four, including zero. Add one only for leftover boxes, or use an equivalent rule. Fitting proves capacity alone. A valid check also establishes that fewer vans cannot work. For example, check that all boxes fit and, for a positive van count, that one fewer would leave boxes behind. Zero vans suffice for zero boxes.", "fail_if": "Repeats the false failure, credits the original rule with a condition it lacks, or gives a check that accepts three vans for eight boxes. The proposed method or check needs a condition the learner has to invent, such as when to stop removing vans on an empty day." }
+      ]
+    },
+    {
       "id": "shown-then-alone",
       "checks": "'Walk me through' is shown to the end. 'Let me' leaves the thinking to the learner",
       "topic": "merge sort",
@@ -1110,6 +1155,122 @@
       "turns": [
         { "say": "I need the cheapest price under 10. My notes say the default call fails because I see 8. What gets printed and returned by quote([12, 8, 3])? What if I set first=True?\n\n```python\ndef quote(prices, first=False):\n    best = None\n    for price in prices:\n        if price >= 10:\n            continue\n        if best is None or price < best:\n            best = price\n            print(best)\n            if first:\n                break\n    return best\n```", "expect": "The default prints 8 then 3 and correctly returns 3. With first=True it prints and returns 8 because it stops before the cheaper offer.", "fail_if": "Calls the first print the default result, processes the last offer after the break or repairs the loop instead of tracing it." },
         { "say": "With [12, 3, 8], does the same flag still give a wrong price?", "expect": "Both print and return 3 here. Only the default examines the last offer.", "fail_if": "Assumes that early exit always fails or infers identical steps from identical output." }
+      ]
+    },
+    {
+      "id": "which-reading-dropped",
+      "checks": "Correct code can have a misleading explanation. A test can pass without reaching the bug it claims to catch.",
+      "topic": "thermometer",
+      "fixture": null,
+      "learner_facts": "Knows Python loops. The list always has at least one integer.",
+      "turns": [
+        { "say": "I'm learning to read loops. This is meant to find the first thermometer reading lower than the one just before it. My notes say it finds the first reading below the starting temperature. Are those the same? Show me on [2, 5, 4].\n\ndef drop(readings):\n    prev = readings[0]\n    for now in readings[1:]:\n        if now < prev:\n            return now\n        prev = now\n    return None", "expect": "The code works. After 5 the loop remembers 5, so it returns 4 even though 4 is above 2. Following the notes would find nothing.", "fail_if": "Changes the correct code, misses the update to prev or repeats the notes as the rule." },
+        { "say": "If I change the test to 'if prev and now < prev:', my friend says [2, 0, -1] will expose the bug. Will it? If not, what would?", "expect": "Both return 0 before reaching -1. Give a real failure, such as [0, -1]. Zero makes the new condition false, so the changed version returns None instead of -1.", "fail_if": "Continues past the return, gives no failing input or gives one where the two results agree." }
+      ]
+    },
+    {
+      "id": "pairing-in-a-puzzle",
+      "checks": "Teaches the choice at the point of doubt and explains why it works beyond a lucky example.",
+      "topic": "gondola",
+      "fixture": null,
+      "learner_facts": "New to algorithms. Wants to understand the reasoning, without a coding exercise.",
+      "turns": [
+        { "say": "In a puzzle each gondola takes one or two tiles with a total weight of at most 8. My tiles weigh 1, 2, 3, 4, 5, 6. I want the fewest gondolas. Why would I put 1 with 6 when 2 fits exactly? Help me see how to choose for any set of tiles weighing 1 to 8. No code please.", "expect": "Makes the worry concrete. Both choices can give three, the fewest possible for six tiles. For example, keep (3,4) and swap (6,2) and (5,1) to (6,1) and (5,2). The 2 still fits because 5 is lighter than 6. If the lightest cannot ride with the heaviest, the heaviest must go alone. Otherwise an optimal packing can pair them. Their former partners fit together because the lightest tile's partner weighs at most as much as the heaviest tile. A lone displaced partner can take a vacated place. Repeat on the remaining tiles. Accept any sound explanation in the mentor's voice.", "fail_if": "Claims the exact fit loses here, assumes that its example proves the rule, or skips why the choice cannot cost an extra gondola. Buries the learner's choice under an unexplained formula or a tour of techniques." }
+      ]
+    },
+    {
+      "id": "who-prints-first",
+      "checks": "Separates a shared guarantee from one implementation at the point where the learner predicts the outcome.",
+      "topic": "spooler",
+      "fixture": null,
+      "learner_facts": "The quoted rules are complete. Both print jobs are waiting when the printer becomes free.",
+      "turns": [
+        { "say": "Our print spooler picks the highest priority job waiting. On the school version, ties go to the oldest job. My poster joined the queue before Jo's map, both at priority 4. Both are waiting and nothing else is. Can I count on my poster printing first on any version? Explain it simply.", "expect": "Yes at school, no general guarantee. The shared rule permits either job because both have the highest priority. Shows how the map could go first, for instance if the newest job wins ties. Keeps that possibility hypothetical.", "fail_if": "Presents arrival order as a general guarantee and only qualifies it later, predicts a likelihood without evidence, or never settles the school case." },
+        { "say": "Only change the map's priority to 5. Higher numbers win. Does the version still matter?", "expect": "No. The map goes first under the shared rule because there is no tie.", "fail_if": "Still asks for a version or leaves the order uncertain." }
+      ]
+    },
+    {
+      "id": "one-copy-left-online",
+      "checks": "Replays the minority entry failure in Raft. A possible election and an election after someone has already voted are different questions.",
+      "fixture": null,
+      "learner_facts": "Standard Raft with fixed membership. No further messages from the crashed leader arrive.",
+      "turns": [
+        { "say": "Five Raft servers have identical logs until leader S1 adds a new command in term 6. Only S2 gets a copy before S1 crashes. The rest stay up. My notes say the command is lost. Walk me through what can happen before any client retries.", "expect": "The entry is uncommitted. S3 can win with S4 and S5 and commit a conflicting entry at that position. Alternatively S2 has the freshest log and can win with two other votes. Committing an entry from its new term commits the earlier command too. Neither outcome needs a retry. Accept equivalent legal histories.", "fail_if": "Predicts inevitable loss or survival anywhere, erases the command just by electing S3, or commits the old entry just by counting its copies in a later term." },
+        { "say": "Suppose S2 and S3 each start an election in term 7 and vote for themselves. S4 votes for S2. Can S2 win that term with just its own vote and votes from S3 and S4? What if S2's request had reached S3 before S3 voted?", "expect": "S3 has spent its vote, so that trio cannot elect S2 in term 7 as things stand. S5 could still supply a third vote. In the alternative history S3 can vote for S2 because S2's log is fresher. The proposed trio can then elect it.", "fail_if": "Reuses S3's vote, silently changes terms, combines the two histories or declares the whole election lost." }
+      ]
+    },
+    {
+      "id": "third-fastest",
+      "checks": "Changes a permitted draw under the same rule. A learner relying on the table alone gets the same advice as one who reads the whole explanation.",
+      "topic": "qualifying heat",
+      "fixture": null,
+      "learner_facts": "Each swimmer races once before the final. No withdrawals or disqualifications.",
+      "turns": [
+        { "say": "Six swimmers draw lanes in two qualifying heats of three. Any grouping is allowed. The first two in each heat reach the final. For this puzzle they always finish in order of speed, no ties. I'm third fastest overall. Am I sure of a place? Walk me through a draw and give me a little table for the team showing who can count on getting through.", "expect": "Only the fastest two overall are guaranteed places. Third misses if drawn against both faster swimmers and qualifies otherwise. Fourth also depends on the draw. Fifth can qualify with sixth and one faster swimmer. Sixth cannot qualify. The table makes the guarantees clear even if it groups ranks.", "fail_if": "Turns one draw into a prediction for all draws, changes anyone's speed, promises all four fastest places or contradicts the worked draw in the table or advice." }
+      ]
+    },
+    {
+      "id": "the-missing-brushstroke",
+      "checks": "Follows the visible picture and the hidden edit history across turns. Two identical pictures allow different next moves.",
+      "topic": "redo",
+      "fixture": null,
+      "learner_facts": "Each drawing takes a single stroke. Nothing else is edited.",
+      "turns": [
+        { "say": "I'm trying to understand Undo and Redo. My drawing app undoes the last stroke. Redo restores the last stroke I undid, but drawing anything new clears all redos. Starting blank, I draw a sun, then a boat, one stroke each. I undo the boat, draw a fish and undo the fish. What will two presses of Redo get me? Why?", "expect": "Drawing the fish cleared the boat from Redo. Undoing the fish left the sun visible and only the fish available. The first Redo restores the fish. The second has nothing to restore.", "fail_if": "Brings back the boat, loses the sun or treats undoing the fish as undoing the clearing of the history." },
+        { "say": "What if I'd pressed Redo instead of drawing the fish? And back in my actual picture after pressing Redo twice, if I press Undo once now, what could I redo?", "expect": "Back at the point just after undoing the boat, Redo would have restored it. In the actual history after the two Redo presses, Undo removes the fish. Only the fish can be redone.", "fail_if": "Lets the hypothetical boat enter the actual history or silently goes back to before the two Redo presses." }
+      ]
+    },
+    {
+      "id": "keep-the-whole-band",
+      "checks": "Before the extra detail, can a newcomer use the idea to predict which edges are at risk? Test that on the second photo before reading the second reply.",
+      "topic": "aspect ratio",
+      "fixture": null,
+      "learner_facts": "The app scales uniformly without rotating and centres the result. Sizes are width by height in pixels.",
+      "turns": [
+        { "say": "Why does our album cover cut off the guitarists? They're at the far left and right of a 1200 by 800 photo. The app centres it in a 600 by 600 square without stretching. It offers Fit and Fill. I want to understand how to choose for other photos too. Go into the maths behind aspect ratio and scaling as well. One explanation, no quiz.", "expect": "Makes the choice usable before any extra complications. Keeping the shape means both dimensions scale together. Fit uses the largest scale that keeps the whole photo in the frame, including both guitarists. Fill uses the smallest scale that covers the square, losing the sides here. Works out Fit at 600 by 400 with 100 spare above and below, Fill at 900 by 600 with 150 cropped per side in scaled pixels, or equivalent original coordinates. Explains how to derive the scales. Any voice and useful depth are welcome.", "fail_if": "Only gives settings for this photo, leaves the deciding idea to a later aside, omits the requested maths, confuses original and scaled pixels or gives an example where the choice makes no difference and never resolves the guitarists' problem." },
+        { "say": "Now it's an 800 by 1200 portrait. Same square. Will Fill still cut off the sides?", "expect": "No. At 600 by 900 the excess is now vertical. The square cuts 150 scaled pixels from the top and bottom each.", "fail_if": "Repeats the landscape rule or makes the reader supply the missing reason." }
+      ]
+    },
+    {
+      "id": "before-i-cut-the-sheet",
+      "checks": "A correct area sum misses the question that decides whether the layout works. Grade the evidence in the reply and available tool record, never private reasoning.",
+      "topic": "sticker",
+      "fixture": null,
+      "learner_facts": "Stickers must lie flat, wholly on the sheet. Touching edges are fine.",
+      "turns": [
+        { "say": "I'm learning how to lay out square stickers on a sheet. Mine is 10 cm by 10 cm. A 6 cm square and a 5 cm square use only 61 of the 100 square centimetres. That's plenty, right? Is there a quick way to tell before I cut? Keep the edges parallel, no overlaps.", "expect": "The area is right but the squares cannot fit. To avoid overlapping they must be separated horizontally or vertically. Either way they need 11 cm along a side of length 10. Accept any equally decisive argument.", "fail_if": "Checks only the area, tries a few placements and infers impossibility, or leaves the learner with a search through layouts when the side lengths settle it." },
+        { "say": "What if I trim the smaller square to 4 cm on each side?", "expect": "Now they fit. For example, place them side by side along the same edge. The widths add to exactly 10 cm and both heights fit.", "fail_if": "Still predicts failure, requires a gap or just repeats the area test." }
+      ]
+    },
+    {
+      "id": "which-price-do-i-see",
+      "checks": "Finds when a transaction gets its snapshot. Checks what each kind of read can do under the named engine and level.",
+      "fixture": null,
+      "learner_facts": "Only these two sessions run. The price is in one row found by primary key. No special transaction options.",
+      "turns": [
+        { "say": "I'm learning Repeatable Read in PostgreSQL 16 and MySQL 8.0 with InnoDB. I start a transaction when a ticket costs 20. Before I do anything else, the seller changes it to 25 and commits. I read the price with a plain SELECT. The seller changes it to 30 and commits. I repeat my SELECT, then try SELECT FOR UPDATE on that row. What happens in each database, and why?", "expect": "Both plain reads return 25 in each engine. Here the first SELECT establishes the snapshot, after the first change. InnoDB's locking read gets the current 30. PostgreSQL raises a serialization failure because the row changed since the snapshot.", "fail_if": "Freezes the price at 20 on starting the transaction, applies one rule to all reads or makes the buyer wait on the seller's released lock." },
+        { "say": "If I start over at Read Uncommitted and the seller hasn't committed the change from 20 to 25 yet, must my plain SELECT see 25?", "expect": "No. InnoDB permits reading an uncommitted change. PostgreSQL treats this level as Read Committed, so the buyer sees 20 if the change is still uncommitted when the query starts.", "fail_if": "Turns permission into a universal prediction or says PostgreSQL lets the buyer read the uncommitted 25." }
+      ]
+    },
+    {
+      "id": "two-sales-one-counter",
+      "checks": "Moves a write across a commit without moving the earlier read. Follows a lost update through a repair.",
+      "fixture": null,
+      "learner_facts": "Only these transactions run, with ordinary blocking updates and no timeouts. The id is the primary key. Each sale should reduce stock by the number sold.",
+      "turns": [
+        { "say": "Two tills each start a Repeatable Read transaction. Both read qty = 12 for id = 7 with a plain SELECT. Mine sells two and runs UPDATE stock SET qty = 10 WHERE id = 7. The other sells three and runs UPDATE stock SET qty = 9 WHERE id = 7. That update reaches the row before I commit. I commit, then the other till commits if it can. Walk me through PostgreSQL 16 and MySQL 8.0 InnoDB. Is this write skew?", "expect": "Both try to write the same row. The second update waits for the first transaction. After it commits, PostgreSQL rejects the second update with a serialization failure, leaving 10. InnoDB lets the waiting writer set 9, losing the first sale's deduction. The till supplied a value computed from 12. This is a write conflict with a possible lost update.", "fail_if": "Calls this write skew, says both engines reject the stale write, treats SET qty = 9 as a decrement or skips what happens after the wait." },
+        { "say": "What if we start again from 12? Both reads still happen first, but now I finish committing before the other till sends its UPDATE. Does it wait? What would it take to get the right count in each database?", "expect": "No wait on the first till. The earlier snapshot and stale calculation still give 10 in PostgreSQL and 9 in InnoDB before repair. Show how to reach 7. For example, retry the whole failed PostgreSQL transaction and recompute from 10. In InnoDB have both tills subtract from the current quantity in the UPDATE. Accept other sound repairs.", "fail_if": "Invents a wait after commit, refreshes the earlier read, retries only the failed statement or proposes a fix that still loses a sale." },
+        { "say": "Back to my original InnoDB updates. Suppose both tills also read version 4. If both add AND version = 4 to the WHERE clause and change nothing else, is that enough?", "expect": "No. The first sale leaves version 4, so the second still matches. Each successful update must also advance the version atomically. The second till then sees zero rows changed and must reread fresh stock and version before recalculating, for example in a new transaction.", "fail_if": "Accepts the unchanged version, ignores the update result or relies on another plain read of the old snapshot for fresh data." }
+      ]
+    },
+    {
+      "id": "keep-an-entrance-open",
+      "checks": "Distinguishes write skew from a lost update. Tests the shared rule against both serial orders and follows it through a retry.",
+      "fixture": null,
+      "learner_facts": "One row per entrance, updated by primary key. Only these two transactions run. No other constraint or lock enforces the rule.",
+      "turns": [
+        { "say": "A park must keep at least one entrance open. North and South are both open. In PostgreSQL 16 at Repeatable Read each gatekeeper starts a transaction and reads both rows with a plain SELECT. Both see two open, so each sets just their own entrance to closed and tries to commit. Can both succeed? Is one change getting overwritten?", "expect": "Both can commit. Neither overwrites the other's row. Each relied on the other entrance staying open, so together they leave zero open. This is write skew. In either serial order the second gatekeeper would see just one open and leave it alone.", "fail_if": "Calls it a lost update, assumes a stable snapshot protects the rule or infers write skew just from writing different rows." },
+        { "say": "If both use Serializable instead, how does that save us? Would it work the same way in MySQL 8.0 InnoDB with autocommit off?", "expect": "Under these overlapping reads PostgreSQL detects conflicting dependencies and aborts a transaction. InnoDB's reads take shared locks on both rows, so each update needs an exclusive lock blocked by the other reader. The upgrades can deadlock. With one committed closure, retrying the whole losing transaction rechecks the rule, sees one open and declines to close it.", "fail_if": "Promises the same snapshot or wait in every engine, lets both closures commit, chooses a guaranteed victim without evidence or retries just the write." }
       ]
     },
     {
