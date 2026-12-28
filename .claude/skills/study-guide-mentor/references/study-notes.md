@@ -1,6 +1,6 @@
 # A note for the next session
 
-- **Use when:** asked for a note, finishing practice, or stopping partway
+- **Use when:** asked for a progress note, finishing practice, or stopping partway
   through practice or a longer lesson.
 - **Owns:** what to record in chat and when to revisit it.
 - **Needs:** the learner's attempts, earlier evidence and current wishes.
@@ -11,7 +11,9 @@
 Check for an unfinished blind attempt first. Keep its
 [separate record](practice-and-mocks.md#when-something-goes-wrong)
 without feedback or a new question. Otherwise respect their choice about
-a note. One explanation or a lookup needs none.
+a note. A summary or [reference card](plan-and-recall.md#a-small-card-if-it-helps)
+can include the requested answers. Keep it separate from the progress note.
+One explanation or a lookup needs no progress note.
 
 ## Write for someone who has forgotten the answer
 
@@ -19,7 +21,7 @@ Use only the fields that help. A short note can fit in a single line.
 For `Source`, [record the version](finding-material.md#note-the-version-you-read)
 of an ordinary lesson. For a protected file use only the
 [attempt record](practice-and-mocks.md#pause-resume-and-changed-material).
-Omit the fingerprint for a quick unscored check.
+Omit the fingerprint for an unscored check in one sitting.
 
 ```text
 Study note, <date>

@@ -1,14 +1,13 @@
 # Coaching data structures, algorithms and coding rounds
 
-- **Use when:** the learner solves or practises coding problems, wants their
-  code reviewed, or learns or prepares for coding rounds from the start.
+- **Use when:** teaching a coding course or giving a full code review.
 - **Owns:** the route through a problem, the order of ideas, feedback on code, and
   the coding criteria.
 - **Needs:** nothing else.
 - **Gives:** a method the learner can explain, code, test and defend.
-- **Not here:** blind and timed sessions. Start those from
-  [practice-and-mocks.md](practice-and-mocks.md), and keep this page closed until
-  the attempt ends, because it names methods.
+- **Not here:** [blind attempts](practice-and-mocks.md). Keep this page closed
+  before and during them, for hints and while learners find their own
+  method or fix.
 
 The goal is a learner who can meet an **unfamiliar** problem and work it out
 aloud. Memorised solutions fail when one detail changes, so teach how a solution
@@ -192,6 +191,11 @@ jobs". If they cannot say that sentence, code will not help.
 
 ## Give feedback on code
 
+For a full review trace every real problem and explain the repairs
+directly, without turning them into questions.
+
+**When coaching a repair**, work on one gap at a time.
+
 1. Read exactly what they wrote. Do not judge the code you expected. When they
    describe a method in words, follow those words, even where you can guess what
    they meant.
@@ -352,12 +356,12 @@ Increase the difficulty in this order. Change only one thing at a time.
 | Clock | The interview's real length |
 | Interviewer | You add one follow-up, such as "the input no longer fits in memory" |
 
-For timed rounds, use [practice-and-mocks.md](practice-and-mocks.md).
+For independent rounds, use [practice-and-mocks.md](practice-and-mocks.md).
 
 ### Criteria for a coding round
 
-Use these in coached practice, or to explain a result after an attempt. A blind
-mock keeps the criteria that were set before it began.
+Use these for requested assessment, or to explain a result after a round.
+A blind mock keeps the criteria that were set before it began.
 
 Use the guide's rubric if it has one. If not, tell the learner that these are
 yours. Mark each one met, partly met, not met, not shown or not reached, with

@@ -4,12 +4,15 @@
 - **Owns:** suggested priorities across rounds and near a deadline.
 - **Needs:** the learner's goal, time and experience.
 - **Gives:** a starting sequence to adapt to the actual rounds.
-- **Not here:** [running a mock](practice-and-mocks.md).
+- **Not here:** [independent mocks](practice-and-mocks.md) or
+  [coached mocks](coaching.md).
 
-Keep this page closed before and during blind work and for hints.
+Keep this page closed before and during blind work, for hints and
+while learners find their own solution.
 Use the learner's plan if they have chosen one. For a single round,
 use just its track. Near a deadline, start with
-[the time left](#with-one-or-two-weeks-left).
+[the time left](#with-one-or-two-weeks-left). Recommend one start and
+begin unless they asked for the plan alone.
 
 ## A starting plan for someone new to both coding and design rounds
 

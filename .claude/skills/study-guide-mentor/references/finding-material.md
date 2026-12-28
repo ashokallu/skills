@@ -1,7 +1,7 @@
 # Finding and reading study material
 
-- **Use when:** the right page is not obvious, several editions exist or
-  you need to identify the version of an ordinary lesson.
+- **Use when:** searching, following a course map, comparing editions or
+  identifying the version of an ordinary lesson.
 - **Owns:** search, choosing a page and versions.
 - **Needs:** the [safe route](safe-reading.md) for protected items.
 - **Gives:** the relevant source or a precise account of what was missing.
@@ -11,7 +11,8 @@
 This page is safe to show before an attempt.
 
 For protected material, follow [safe reading](safe-reading.md) first.
-The ordinary searches and version checks below do not apply to it.
+Exclude it even from counts and version checks below. If a map reveals
+that a planned read may spoil an attempt, stop before that read.
 
 ## Find the page
 

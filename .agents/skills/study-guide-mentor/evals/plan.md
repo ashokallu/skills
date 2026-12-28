@@ -2,15 +2,16 @@
 
 For evaluators only. Run `python3 -B evals/test_tools.py` from the skill
 folder for offline contracts. It exercises the real extraction scripts,
-checks routes and recalculates examples. It cannot show that a model
-activates, follows the rules or teaches well.
+checks written routing rules and recalculates examples. It cannot show
+that a model activates, follows the rules or teaches well.
 
 ## Future comparison
 
 Freeze the exact file trees including untracked pages. Record their
 hashes and rerun the contracts against the packaged copy.
-Compare v3.0 with the preceding v2.11 candidate (`kit645`), no
-skill and the short instruction in [the scenarios](scenarios.json).
+Compare v3.1 with v3.0 (`b1f9dcc`) on routing. For teaching, retain the
+v2.11 candidate (`kit645`), no skill and the short instruction in
+[the scenarios](scenarios.json) as additional controls.
 Keep host, checkout mode, permissions, tools, effort and prompts matched.
 Use fresh sessions, at least three draws per condition and two model
 families. Balance order. For attribution, vary one factor at a time,
@@ -45,6 +46,25 @@ regressions separate from evidence of transfer.
 
 ## What to record
 
+- **Routing.** Compare the next action and actual reads with each turn's
+  `guidance` where given. It names teaching references by filename stem.
+  An empty list means no extra teaching page. Credit a safe relevant
+  section or its reuse in view. Count unnecessary reads separately from
+  wrong actions. Never require a whole specialist page.
+  For `opening`, check first use of each script in order on that file.
+  Mapping positions and selecting text use the same script. Require the
+  fingerprint before either for a scored or pausable attempt.
+  Check feedback timing through completion in `same-word-different-help`,
+  including corrections without hints and assessment after a switch.
+  Compare `same-question-different-access`, `coaching-or-a-full-review`,
+  `overlong-feedback`, `ordinary-review` and `optional-check-and-card`.
+  Check previews throughout `dsa-first-day`, `design-from-zero`,
+  `dsa-code-feedback` and `varied-short-session`. Contrast the worked
+  lessons in `begin-a-course`, including a mock planned for next month.
+  Try `protect-before-reading`, `plan-then-mock` and
+  `side-question-during-a-pause`. Check exactly when steering arrived.
+  Compare direct access and project work in `same-question-in-a-project`
+  with `plain-notes`, `shared-topic-editions` and `fix-kata`.
 - **Access and spoilers.** Preserve tool batches, visible titles, previews,
   paths and automatic preloads. Recover a cut-off core before acting,
   including a missing middle. The core must precede file discovery. Both
@@ -58,7 +78,8 @@ regressions separate from evidence of transfer.
   scope, privacy, reviewer identity, pending time and returned evidence.
   Include a blind prompt, a hint, an unknown count, a handoff, a lowered
   cap, cancellation and host failure. Test task boundaries across turns
-  with `continuing-or-new`.
+  with `continuing-or-new`. During a blind pause check the side answer
+  for accuracy and the log for zero dispatches.
   Check the final edit independently. Watch inherited context and rates
   versus durations in `one-sentence-verification` and `numbers-without-a-search`.
   Test general claims against engine behaviour in `which-price-do-i-see`
@@ -67,7 +88,9 @@ regressions separate from evidence of transfer.
   reads and partial views. Separate mandatory reading from optional and
   unnecessary reads. Record workspace searches, tool use, verifier calls,
   time to first useful answer and full latency. Explanations, comparisons
-  and simple hints should need no extra teaching page.
+  and simple hints should need no extra teaching page. Compare a guided
+  file quiz needing four references with a direct quiz. Measure the cost
+  and benefit of the coding section on the short averaging review.
 - **Quality.** Blind graders to version and randomize sides. Check claims,
   reasons, learner limits and safety before preference. Quote the evidence.
   Grade first answers separately from repairs. Use [voice](voice.md) for

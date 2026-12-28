@@ -1,15 +1,15 @@
 # Coaching system design and low-level design
 
-- **Use when:** the learner works through a design or a class, wants theirs
-  reviewed, or learns or prepares for design rounds from the start.
+- **Use when:** teaching a design course or giving a full review of the
+  learner's system or class design.
 - **Owns:** the design route, numbers that change a decision, enforcing a rule,
   and the design criteria.
 - **Needs:** nothing else. If they are studying from a guide, use its route and
   terms.
 - **Gives:** a design whose promise, path and weak point the learner can defend.
-- **Not here:** blind and timed sessions. Start those from
-  [practice-and-mocks.md](practice-and-mocks.md), and keep this page closed until
-  the attempt ends, because it shows repairs.
+- **Not here:** [blind attempts](practice-and-mocks.md). Keep this page closed
+  before and during them, for hints and while learners find their own
+  method or fix.
 
 **High-level design (HLD)** decides which parts exist, what each owns, and how a
 request moves between them. **Low-level design (LLD)** decides the exact rules
@@ -306,20 +306,20 @@ Hold one situation fixed and ask which fact decides.
 
 - **Many designs are correct.** Judge against the requirements, not against the
   guide's drawing. If theirs keeps the promise, compare the costs.
-- **Ask for the enforcer.** "Which part refuses the second booking?" A design
+- **Find the enforcer.** Which part refuses the second booking? A design
   that nobody enforces is a hope.
-- **One gap at a time.** Ten review comments teach less than one repaired
-  failure.
+- **When coaching, leave one repair to them at a time.** For a full
+  review, explain every real failure and its repair directly.
 - **Drawings.** Accept text boxes, a photo or a spoken description. Repeat back
   the path you understood before judging it. If you cannot see it, say so.
 
-If a source gives a rubric, use it. Otherwise report what held, the first break
-and the next repair, without a number.
+Assess against a rubric when asked. For ordinary feedback, explain what
+held and what needs repair without assigning marks.
 
 ### Criteria for a design round
 
-Use these in coached practice, or to explain a result after an attempt. A blind
-mock keeps the criteria that were set before it began.
+Use these for requested assessment, or to explain a result after a round.
+A blind mock keeps the criteria that were set before it began.
 
 Tell the learner that these are yours. Mark each one with their words as
 evidence, using the same [result words](debrief-and-scoring.md#score-and-debrief)
@@ -360,6 +360,6 @@ More senior rounds often spend longer on unclear requirements, tradeoffs and
 operation. The learner's own recruiter or role description is the best guide to
 the balance.
 
-For timed sessions, use [practice-and-mocks.md](practice-and-mocks.md).
+For independent rounds, use [practice-and-mocks.md](practice-and-mocks.md).
 
 <!-- markdownlint-configure-file { "MD013": { "tables": false } } -->

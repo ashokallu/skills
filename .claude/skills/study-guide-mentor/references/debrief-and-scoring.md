@@ -1,24 +1,26 @@
 # Scoring and debrief
 
-- **Use when:** the learner asks for the answer, a score or a review of an attempt,
-  or says that they have finished it.
+- **Use when:** scoring or debriefing is requested now, an agreed
+  assessment is due or a blind test or mock finishes, unless the learner
+  declines feedback.
 - **Owns:** the result words, the order of a debrief, and the short debrief.
 - **Needs:** the attempt as the learner gave it, and the criteria it began with.
 - **Gives:** a result for each criterion, one repair and a study note.
 - **Not here:** starting, timing or pausing an attempt. That is in
   [practice-and-mocks.md](practice-and-mocks.md).
 
-**Keep this page closed until the review starts.** A hint or a switch to coaching
-does not start it. Its examples explain mistakes that a drill may test.
+**Keep this page closed until the review starts.** Its examples can spoil
+another attempt. Ordinary feedback, finishing coaching, a hint or an
+answer alone triggers no debrief.
 
 - [Score and debrief](#score-and-debrief)
 - [When time is almost up](#when-time-is-almost-up)
 
 ## Score and debrief
 
-For one answer, stop there. If a block may also reveal another answer
-or unwanted scoring, leave it closed. Give your own feedback or ask for
-the isolated excerpt. Follow [the release rules](safe-reading.md#release-only-what-is-due)
+If a block may also reveal another answer or unwanted scoring, leave
+it closed. Give your own feedback or ask for the isolated excerpt.
+Follow [the release rules](safe-reading.md#release-only-what-is-due)
 even at review.
 
 For full grading, [verify the original material](practice-and-mocks.md#pause-resume-and-changed-material)

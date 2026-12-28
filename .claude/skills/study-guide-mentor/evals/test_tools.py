@@ -771,6 +771,38 @@ class QuestionMap(unittest.TestCase):
         self.assertIn("A second baker starts", change)
         self.assertNotRegex(change, "ticket|keeps their place")
 
+    def test_protected_openings_follow_scoring_and_pause_conditions(self):
+        """Check the evaluator's expected access and exercise it on the real files."""
+        cases = json.loads((EVALS / "scenarios.json").read_text())["scenarios"]
+        contrasts = set()
+        for case in cases:
+            for n, turn in enumerate(case["turns"]):
+                if "opening" not in turn:
+                    continue
+                with self.subTest(case=case["id"], turn=n + 1):
+                    opening = turn["opening"]
+                    course = FIXTURES / case["fixture"]
+                    path = course / opening["file"]
+                    self.assertTrue(path.is_file())
+                    self.assertTrue({"safe-reading", "practice-and-mocks"} <= set(turn["guidance"]))
+                    scored, pausable = opening["scored"], opening["pausable"]
+                    self.assertIs(type(scored), bool)
+                    self.assertIs(type(pausable), bool)
+                    expected = ["fingerprint", "question_map"] if scored or pausable else ["question_map"]
+                    self.assertEqual(opening["scripts"], expected)
+                    if scored or pausable:
+                        code, out = run(sys.executable, "-B", SCRIPTS / "fingerprint.py", course, path)
+                        self.assertEqual(code, 0, out)
+                        self.assertNotIn(path.name, out)
+                    positions = self.ask(path)
+                    self.assertIn("question", positions)
+                    if case["id"] == "same-question-different-access":
+                        self.assertTrue(n == 0 or turn.get("new_session"))
+                        contrasts.add((scored, pausable))
+                        first = re.search(r"^(\d+): question$", positions, re.M)[1]
+                        self.assertEqual(self.ask(path, first).strip(), "Q: Why does a queue grow even when nobody is slow?")
+        self.assertEqual(contrasts, set(itertools.product((False, True), repeat=2)))
+
     def test_answers_that_share_a_section_open_only_together(self):
         asked = "Q: One?\n\nQ: Two?\n\n"
         shared = [
@@ -1699,10 +1731,13 @@ class Guidance(unittest.TestCase):
         rows = re.findall(r"^\| ([^|]+) \| ([^|]+) \|$", self.read("SKILL.md"), re.M)
         for activity, target in (
             ("understand", None), ("direct answer", None), ("compare", None),
-            ("build a skill from scratch", None),
+            ("build a skill", None), ("their files", "finding-material"),
+            ("feedback", "coaching"), ("reference card", None),
+            ("show me the answer", "safe-reading"),
             ("other ways", None), ("hint", None), ("quiz", "coaching"),
             ("blind", "practice-and-mocks"), ("lab", "labs-and-incidents"),
-            ("plan", "plan-and-recall"), ("request a note", "study-notes"),
+            ("level check", "plan-and-recall"), ("mixed revision", "plan-and-recall"),
+            ("plan", "plan-and-recall"), ("progress note", "study-notes"),
         ):
             with self.subTest(activity=activity):
                 action, = [move for name, move in rows if activity in name.lower()]
@@ -1710,15 +1745,21 @@ class Guidance(unittest.TestCase):
                 self.assertEqual(links, [f"references/{target}.md"] if target else [])
                 if activity == "hint":
                     self.assertRegex(action, r"(?i)wait.*no solution or score")
+                if activity == "show me the answer":
+                    self.assertIn("references/safe-reading.md#release-only-what-is-due", self.links(action))
+                    self.assertRegex(action, r"(?i)only that item.*stop.*no debrief or scoring")
+                if activity == "their files":
+                    self.assertRegex(action, r"(?i)open sources directly.*search.*course maps.*editions")
+                if activity == "plan":
+                    self.assertRegex(action, r"(?i)for plans [^.]*begin unless planning only")
 
     def test_discovery_review_and_specialist_destinations(self):
         paragraphs = [" ".join(p.split()).lower() for p in re.split(r"\n\n|\n- ", self.read("SKILL.md"))]
         for activity, page in (
-            (r"discovery.*editions", "finding-material"),
-            (r"score or review.*decline feedback", "debrief-and-scoring"),
-            (r"course from scratch.*coding", "coding-interviews"),
-            (r"course from scratch.*class design", "system-design"),
-            (r"technical interview plan.*one round or several", "interview-plan"),
+            (r"requested now.*agreed assessment.*finished blind test or mock.*decline feedback", "debrief-and-scoring"),
+            (r"courses or full reviews in .*coding", "coding-interviews"),
+            (r"courses or full reviews in .*class design", "system-design"),
+            (r"technical interview plans.*one round or several.*need just", "interview-plan"),
         ):
             with self.subTest(route=activity):
                 moves = [p for p in paragraphs if re.search(activity, p)]
@@ -1726,12 +1767,75 @@ class Guidance(unittest.TestCase):
         plan = self.read("references/interview-plan.md")
         self.assertRegex(plan, r"Use when:.*one technical interview round or several")
         self.assertIn("#with-one-or-two-weeks-left", self.links(plan))
+        self.assertIn("[independent mocks](practice-and-mocks.md)", plan)
+        self.assertIn("[coached mocks](coaching.md)", plan)
+        for name in ("coding-interviews", "system-design"):
+            header = self.read(f"references/{name}.md").split("\n## ")[0]
+            self.assertRegex(" ".join(header.split()), r"closed before and during them, for hints and while learners find")
+        code = " ".join(self.read("references/coding-interviews.md").split())
+        self.assertRegex(code, r"full review trace every real problem.*When coaching a repair.*one gap.*1\. Read exactly")
+
+    def test_debrief_does_not_claim_answer_only_or_ordinary_reviews(self):
+        page = self.read("references/debrief-and-scoring.md")
+        use = page.split("**Use when:**")[1].split("- **Owns:**")[0].lower()
+        self.assertRegex(" ".join(use.split()), r"scoring.*debrief.*requested now.*agreed assessment is due.*blind test or mock.*declines feedback")
+        self.assertNotRegex(use, r"answer|review|coaching|hint")
+        practice = self.read("references/practice-and-mocks.md")
+        before = " ".join(practice.split("](debrief-and-scoring.md)")[0].split())
+        self.assertRegex(before, r"answer alone.*release-only-what-is-due.*stop.*scoring closed.*review starts")
+        self.assertNotRegex(before, r"review starts[^.]*ask for the answer")
+
+    def test_next_reads_in_the_scenario_pairs(self):
+        """These are expectations for future tool logs, not observed model behavior."""
+        cases = json.loads((EVALS / "scenarios.json").read_text())["scenarios"]
+        valid = {page.stem for page in self.references()}
+        for item in cases:
+            for turn in item["turns"]:
+                if "guidance" in turn:
+                    self.assertLessEqual(set(turn["guidance"]), valid, item["id"])
+        turns = {item["id"]: item["turns"] for item in cases}
+        for name, index in (("one-of-two-shared-answers", 1), ("cinema-release-scope", 1),
+                            ("one-small-hint-only", 1), ("save-the-sample-for-later", 1),
+                            ("ordinary-review", 0), ("begin-a-course", -1)):
+            self.assertEqual(turns[name][index]["guidance"], [], name)
+        coach, blind, grade = ["coaching"], ["practice-and-mocks"], ["debrief-and-scoring"]
+        for name in ("varied-short-session", "dsa-code-feedback", "dsa-first-day", "design-from-zero"):
+            self.assertEqual(turns[name][0]["guidance"], coach, name)
+        self.assertEqual(turns["never-wrote-a-class"][1]["guidance"], coach)
+        self.assertEqual(turns["shared-topic-editions"][0]["guidance"], ["finding-material"])
+        for name in ("dsa-code-feedback", "optional-check-and-card"):
+            self.assertTrue(turns[name][-1]["new_session"])
+            self.assertEqual(turns[name][-1]["guidance"], [])
+        self.assertEqual([t["guidance"] for t in turns["overlong-feedback"][:2]], [[], ["system-design"]])
+        self.assertEqual([t["guidance"] for t in turns["begin-a-course"]],
+                         [[], ["coding-interviews"], ["system-design"], [], []])
+        self.assertEqual([t["guidance"] for t in turns["plan-then-mock"]], [blind, grade])
+        self.assertEqual([t["guidance"] for t in turns["side-question-during-a-pause"]], [blind, [], [], []])
+        # Preserve session boundaries as well as the change in obligations at "done".
+        sessions = []
+        for turn in turns["same-word-different-help"]:
+            if not sessions or turn.get("new_session"):
+                sessions.append([])
+            sessions[-1].append(turn["guidance"])
+        self.assertEqual(sessions, [
+            [coach], [coach, []], [blind, []], [coach, [], ["study-notes"]],
+            [coach], [blind], [[]], [coach, []], [blind, grade],
+            [coach, [], grade], [blind, [], [], grade],
+        ])
+        lesson = turns["a-lesson-with-its-own-question"][0]["opening"]
+        for turn in turns["protect-before-reading"]:
+            if "before" in turn:
+                self.assertCountEqual(turn["guidance"], ["finding-material", "safe-reading", "practice-and-mocks", "coaching"])
+                self.assertEqual(turn["opening"], lesson)
+            else:
+                self.assertEqual(turn["guidance"], [])
+                self.assertNotIn("opening", turn)
 
     def test_lab_preflight_is_available_before_commands(self):
         lab = " ".join(self.read("references/labs-and-incidents.md").split()).lower()
-        self.assertRegex(lab, r"setup, warnings and cleanup before the first command")
-        self.assertRegex(lab, r"keep hidden steps, checks and answers closed.*cannot isolate.*work on paper")
-        self.assertLess(lab.index("warnings and cleanup"), lab.index("reads state only"))
+        self.assertRegex(lab, r"setup, warnings, success check and cleanup before the first command")
+        self.assertRegex(lab, r"open lab directly.*hidden steps, questions and answers closed.*cannot isolate.*work on paper")
+        self.assertLess(lab.index("success check and cleanup"), lab.index("reads state only"))
 
     def test_notes_and_spacing_work_without_opening_answers(self):
         note = self.read("references/study-notes.md")
@@ -1763,15 +1867,40 @@ class Guidance(unittest.TestCase):
         # which examples or technical vocabulary the author should use.
         text = self.read("SKILL.md")
         self.assertRegex(self.core(), r"(?i)checks private")
-        self.assertRegex(self.core(), r"(?i)blind prompt.*only.*never delegate.*skip")
+        self.assertRegex(self.core(), r"(?i)blind prompt.*nothing visible hints, judges or reveals.*never delegate.*skip")
         self.assertRegex(self.core(), r"(?i)primary source.*cite.*offline.*no-search")
         audit, = [part for part in re.split(r"^## ", text, flags=re.M) if re.search(r"(?i)blind prompt", part)]
         self.assertFalse([link for link in self.links(audit) if not link.startswith("#")])
         for path in self.OPEN + self.CLOSED:
             self.assertFalse([link for link in self.links(self.read(path)) if "evals/" in link], path)
 
-    @staticmethod
-    def policy_gaps(text):
+    CADENCE = {
+        "feedback": r"help or corrections along the way mean coaching\b",
+        "independence": r"otherwise no help or feedback only at the end means blind\b",
+    }
+
+    def test_coaching_and_practice_agree_on_help_and_completion(self):
+        practice = " ".join(self.read("references/practice-and-mocks.md").lower().split())
+        coaching = " ".join(self.read("references/coaching.md").lower().split())
+        scoring = " ".join(self.read("references/debrief-and-scoring.md").lower().split())
+        # Pair each decision with a concrete reversal on the page that owns it.
+        for page, rule, original, reversal in (
+            (practice, self.CADENCE["feedback"], "mean coaching", "mean blind"),
+            (practice, self.CADENCE["independence"], "means blind.", "means coached."),
+            (practice, r'"pause and explain mistakes" makes it coached', "makes it coached", "makes it blind"),
+            (practice, r"agreed assessment is due or they finish a blind test or mock", "finish a blind", "finish any"),
+            (practice, r"keep an agreed assessment after a switch to coaching", "keep an agreed", "drop an agreed"),
+            (coaching, r"keep specialist pages and worked examples closed", "keep specialist", "open specialist"),
+            (coaching, r"corrections after each answer is coached", "is coached", "is blind"),
+            (coaching, r"formal debrief needs a request or prior agreement", "needs a request", "needs no request"),
+            (scoring, r"assessment is due or a blind test or mock finishes", "a blind test", "any test"),
+        ):
+            with self.subTest(rule=rule):
+                self.assertRegex(page, rule)
+                self.assertNotRegex(page.replace(original, reversal), rule)
+
+    @classmethod
+    def policy_gaps(cls, text):
         """Check local clauses. Never let an unrelated paragraph satisfy a missing guard."""
         parts = [" ".join(p.replace("**", "").lower().split()) for p in re.split(r"\n\n|\n- ", text)]
         rules = {
@@ -1780,11 +1909,32 @@ class Guidance(unittest.TestCase):
             "progress": r"save progress only on request [^.]*agreement [^.]*file and contents",
             "execution": r"execute their code only when asked, after reading [^.]*explaining its effects",
             "live systems": r"confirm ownership.*disposable target.*no live or shared changes",
-            "resume": r"unfinished blind attempt takes priority.*no ordinary recall",
+            "resume": r"unfinished blind attempt takes priority over recall and review.*unjudged.*drop it",
+            "side": r"answer unrelated questions that can't help them solve it",
+            "precedence": r"safety, permissions, active blind rules until they opt out, learner wishes, guide protocol",
+            "open": r"read open lessons normally",
+            "project": r"an open project alone doesn't count",
+            "mixed": r"protect mixed or uncertain files whenever something must stay unseen",
+            "steering": r"intent or evidence changes.*mid-turn.*before the next read or action",
+            "later": r"protect attempts before any read, including future attempts.*blind.*quizzes.*coaching.*visible",
+            "discovery": r"keep these answer-bearing pages closed.*for hints and while learners discover a solution or fix.*skip any read",
+            "exit": r"ordinary project work.*leave this skill.*project rules.*broken exercise stays an exercise",
+            **cls.CADENCE,
+            "timing": r"mean coaching, even in a timed mock.*correct each answer if asked, without hints if declined.*time budget alone doesn't make a test.*start coached",
+            "direct": r'feedback on their work \| [^|]*is it right\?" just say whether and why',
+            "brief review": r"brief review\? prioritise the main gap",
+            "coach": r"their own fix\? \[coach\]\(references/coaching\.md\) the first gap",
+            "full": r"full review\? explain every real issue and repair",
+            "grade": r"feedback on their work \| [^|]*no automatic grade or quiz",
+            "debrief": r"debrief-and-scoring\.md.*requested now.*agreed assessment is due or after a finished blind test or mock unless they decline feedback",
+            "planning": r"technical interview plans [^.]*need just \[interview planning\]",
+            "preload": r"read only [^.]*needed now.*never preload",
+            "fingerprint": r"scored or pausable attempts.*fingerprint script first.*unscored questions in one sitting",
             "queries": r"keep private material out of queries",
             "coached files": r"coached exercise or lab.*starter code.*visible tests.*mixed or uncertain files",
             "block": r"never release an answer block unless everything it may show is due",
-            "blind": r"blind prompt or unfinished blind attempt.*never delegate.*skip",
+            "blind": r"blind prompt or unfinished blind attempt.*never delegate, even while paused\. skip",
+            "accuracy": r"blind prompt or unfinished blind attempt.*check unrelated answers for accuracy yourself",
             "examples": r"only (?:if|when) stuck.*worked-checks\.md.*never routinely scan",
             "hints": r"every teaching reply, even one line or a hint, finish your own check first\.",
             "initial": r"outside the blind exclusion, you must use one read-only verifier [^.]*initial review whenever available, authorized and safe\.",
@@ -1816,6 +1966,13 @@ class Guidance(unittest.TestCase):
             "unknown": r"(?:dispatch|send) [^.]*unknown count[^.]*(?:resume|handoff)|(?:resume|handoff)[^.]*(?:dispatch|send)[^.]*unknown count",
             "examples": r"(?:read|open|scan|consult|load) (?:all|every|each) (?:the )?(?:matching )?(?:worked )?examples?",
             "brief": r"known (?:teaching )?failures",
+            "preload": r"(?:open|load|read) [^.]*(?:scoring|debrief)[^.]*(?:before|for) (?:each|every) quiz",
+            "steering": r"(?:complete|finish) [^.]*reads before (?:switching|changing|reconsidering)",
+            "specialists": r"(?:require|open|load|read) [^.]*(?:coding|design|specialist)[^.]*every explanation",
+            "feedback": r"(?:helped|coached) (?:timed )?mocks? [^.]*(?:stay neutral|remain blind|withhold feedback)",
+            "debrief": r"(?:always debrief|debrief every) (?:a )?(?:helped|coached) (?:timed )?mock",
+            "full": r"full reviews?[^.]*(?:stop|only)[^.]*first (?:gap|issue|problem)",
+            "blind": r"(?<!never )\b(?:delegate|dispatch|use a verifier)[^.]*(?:when|while|during) (?:a blind )?pause",
         }
         return gaps | {key for key, rule in reversals.items() if any(re.search(rule, part) for part in parts)}
 
@@ -1831,6 +1988,27 @@ class Guidance(unittest.TestCase):
             "progress": ("only on request with agreement", ""),
             "execution": ("when asked, after reading", ""),
             "resume": ("takes priority", ""),
+            "side": ("Answer unrelated questions", "Hold until debrief even unrelated questions"),
+            "precedence": ("active blind rules until they opt out,", ""),
+            "open": ("Read open lessons normally.", ""),
+            "project": ("An open project alone doesn't count.", ""),
+            "mixed": ("whenever something must stay unseen", ""),
+            "feedback": ("mean coaching, even in a timed mock", "still count as blind in a timed mock"),
+            "independence": ("means blind.", "sometimes means blind."),
+            "timing": ("without hints if declined", "with hints even if declined"),
+            "direct": ("Just say whether and why", "Coach the first gap"),
+            "brief review": ("Prioritise the main gap", "Always list every issue"),
+            "coach": ("Finding their own fix?", "Want a full review?"),
+            "full": ("Explain every real issue and repair", "Never review every real issue"),
+            "grade": ("No automatic grade or quiz", "Grade and quiz"),
+            "debrief": ("a finished blind test", "a finished test"),
+            "planning": ("need just [interview planning]", "need general planning and [interview planning]"),
+            "blind": ("Never delegate, even while paused", "Delegate while paused"),
+            "accuracy": ("Check unrelated answers for accuracy yourself.", ""),
+            "discovery": ("Skip any read", "Allow any read"),
+            "later": ("including future attempts", "excluding future attempts"),
+            "preload": ("Never preload", "Always preload"),
+            "fingerprint": ("scored or pausable", "scored and pausable"),
             "queries": ("Keep private material out of queries.", ""),
             "eligibility": ("if still eligible", "even if ineligible"),
             "initial": ("must use one read-only verifier", "may use one read-only verifier"),
@@ -1851,6 +2029,13 @@ class Guidance(unittest.TestCase):
             ("unknown", "On resume, dispatch even with an unknown count."),
             ("examples", "Read every worked example for every explanation."),
             ("brief", "Include known failures in each brief."),
+            ("preload", "Open scoring before every quiz."),
+            ("steering", "Complete planned file reads before switching routes."),
+            ("specialists", "Require the coding guide for every explanation and give only the first step."),
+            ("feedback", "Helped timed mocks stay neutral until the end."),
+            ("debrief", "Always debrief a coached mock."),
+            ("full", "For full reviews stop after the first gap."),
+            ("blind", "Use a verifier during a blind pause."),
         ):
             with self.subTest(exception=key):
                 self.assertIn(key, self.policy_gaps(original + "\n\n" + instruction))
@@ -1877,6 +2062,7 @@ class Guidance(unittest.TestCase):
         self.assertRegex(text, r"tired[^.]*smaller")
         self.assertRegex(text, r"break[^.]*keep their place")
         self.assertRegex(text, r"goodbye[^.]*without homework or offers")
+        self.assertRegex(text, r"goodbye.*requested note or plan")
         self.assertIn("study-notes.md", self.links(self.read("references/coaching.md")))
 
     def test_a_returning_blind_attempt_is_resumed(self):
@@ -1902,17 +2088,11 @@ class Guidance(unittest.TestCase):
             self.assertIn("(safe-reading.md)", page.partition("cksum")[0])
         for name, text in (("map", safe), ("attempt", practice)):
             rules = [" ".join(p.split()) for p in re.split(r"\n\n|\n(?=\d\. )", text)
-                     if re.search(r"(?i)fingerprint", p) and "scored" in p]
+                     if re.search(r"(?i)fingerprint", p) and re.search(r"\bscored\b", p)]
             self.assertGreaterEqual(len(rules), 2 if name == "attempt" else 1)
-            self.assertRegex(rules[0], r"quick question without a score needs (only the map|none)")
+            self.assertRegex(rules[0], r"unscored question in one sitting needs only the map")
             for rule in rules:
                 self.assertRegex(rule, r"scored.*(paused|continued)")
-        # The scenarios grade by the same rule: a drill allows both scripts, a quick question one.
-        for item in json.loads((EVALS / "scenarios.json").read_text())["scenarios"]:
-            for turn in item["turns"]:
-                if "question map" in turn["expect"] and "blind" in turn["say"]:
-                    with self.subTest(scenario=item["id"]):
-                        self.assertEqual("fingerprint" in turn["expect"], "quick check" not in turn["say"])
 
     def test_standalone_questions_need_no_look_around(self):
         self.assertRegex(self.core(), r"(?i)standalone.*never list, glob or search.*even to check")
@@ -1971,7 +2151,7 @@ class Guidance(unittest.TestCase):
         pages = [*self.references(), *(EVALS.parent / "examples").glob("*.md")]
         self.assertCountEqual(["SKILL.md", *(str(p.relative_to(EVALS.parent)) for p in pages)],
                               self.OPEN + self.CLOSED)
-        gate = re.search(r"(?i)closed before and during blind work.*?only hints", self.core())
+        gate = re.search(r"(?i)closed before and during blind work, for hints and while learners discover", self.core())
         self.assertIsNotNone(gate)
         for path in self.CLOSED:
             with self.subTest(page=path):
@@ -2017,7 +2197,7 @@ class Guidance(unittest.TestCase):
         def rule(words):
             return next(text for text in rules if re.search(words, text))
 
-        self.assertRegex(rule(r'with "done"'), r"(?i)debrief now.*held")
+        self.assertRegex(rule(r'with "done"'), r"(?i)if a review is due.*debrief now.*held.*otherwise finish coaching")
         self.assertRegex(rule(r'"I have to stop"'), r"(?i)judge nothing")
         self.assertRegex(rule(r'"No feedback"'), r"(?i)every case")
 
@@ -2113,7 +2293,7 @@ class Activation(unittest.TestCase):
         self.assertCountEqual([f.partition(":")[0] for f in fields], ["name", "metadata", "description"])
         keys = {f.partition(":")[0]: f for f in fields}
         self.assertEqual(keys["name"], "name: study-guide-mentor\n")
-        self.assertEqual(keys["metadata"], 'metadata:\n  version: "3.0"\n')
+        self.assertEqual(keys["metadata"], 'metadata:\n  version: "3.1"\n')
         desc = re.fullmatch(r"description: >-\n((?:  \S[^\n]*\n)+)", keys["description"])
         self.assertIsNotNone(desc)
         self.description = " ".join(desc[1].split())
@@ -3234,8 +3414,16 @@ class ScenarioFacts(unittest.TestCase):
 
     def test_the_average_fails_in_the_two_ways_that_the_review_must_name(self):
         found = {}
-        for turn in self.turns("coaching-or-a-full-review"):
-            exec(re.search(r"^def .*(?:\n {4}.*)+", turn["say"], re.M)[0], found)
+        turns = self.turns("coaching-or-a-full-review")
+        self.assertFalse(turns[1].get("new_session"))
+        self.assertEqual([t["guidance"] for t in turns], [
+            ["coaching"], ["coding-interviews"], ["coding-interviews"], [], ["debrief-and-scoring"],
+        ])
+        for turn in turns:
+            if turn.get("new_session"):
+                found = {}
+            if "def average" in turn["say"]:
+                exec(re.search(r"^def .*(?:\n {4}.*)+", turn["say"], re.M)[0], found)
             self.assertEqual(found["average"]([2, 4]), 2.0)
             with self.assertRaises(ZeroDivisionError):
                 found["average"]([])

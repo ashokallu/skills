@@ -4,16 +4,22 @@
 - **Owns:** the size of the next step and how much to give away.
 - **Needs:** their words, what they've seen and how much help they want.
 - **Gives:** a real chance to make the next decision themselves.
-- **Not here:** [blind or timed work](practice-and-mocks.md) or marking a test.
+- **Not here:** [independent attempts](practice-and-mocks.md) or marking a test.
 
 Use the guide's own question first when studying from one. Protect its
 answer with [safe reading](safe-reading.md). Otherwise choose a task they
 can start with what they've learned. Leave the decision open. A new name
 or number on a problem they've seen solved makes it rehearsal.
 
-Ask one thing and wait for a real reply. If they want a cold attempt,
-hold feedback. If they want a hint only, stop at the hint. A later request
-to explain changes what to do now.
+Coach from their work. While they find the method or fix, keep specialist
+pages and worked examples closed. Even a test preview can give it away.
+For a hint alone, stop at the hint.
+
+Ask one thing and wait for a real reply. A timed mock with corrections
+after each answer is coached. Give no hints if declined. Keep each
+answer unjudged until its turn for feedback. Finish with the requested
+feedback and a [note](study-notes.md) unless declined. A formal debrief
+needs a request or prior agreement.
 
 ## Reply to what they actually said
 
@@ -21,9 +27,9 @@ Help them see what holds and where their reasoning first breaks. What
 would happen if they followed their own rule exactly? Try their numbers.
 If those hide the fault, change one. Avoid agreeing with a false claim.
 
-One small question can let them make the repair. If they want an
-explanation or no questions, show the repair yourself. A full review
-covers the other real problems too.
+One small question can let them make the repair. Respect how much they
+want to do, even with no questions. If they switch to an explanation,
+give it. A full review covers every real problem.
 
 | Their reply | Your move |
 | --- | --- |

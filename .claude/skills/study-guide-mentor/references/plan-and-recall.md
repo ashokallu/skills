@@ -1,7 +1,7 @@
 # Planning, daily sessions and remembering
 
-- **Use when:** the learner asks what to study, revises, comes back after a break,
-  has a deadline, or wants progress saved.
+- **Use when:** planning study, checking a starting level, revising,
+  returning after a break or saving progress.
 - **Owns:** the order of work, the steps of help, evidence levels, spacing, and
   the saved file.
 - **Needs:** the study note or saved file, if there is one.
@@ -9,16 +9,19 @@
 - **Not here:** how to teach the subject. Its own page has that.
 
 - [Decide what matters first](#decide-what-matters-first)
+- [Check a starting level](#finding-the-starting-point-only-if-they-want-a-check)
 - [Shape one day](#shape-one-day)
 - [What counts as learned](#what-counts-as-learned)
+- [Mix ideas in a final check](#a-mixed-check)
+- [Make a reference card](#a-small-card-if-it-helps)
 - [Bring weak spots back](#bring-weak-spots-back)
 - [Return from a break](#return-from-a-break)
 - [Save progress only when asked](#save-progress-only-when-asked)
 - [Where these ideas come from](#where-these-ideas-come-from)
 
-For an unfinished blind attempt, [resume it][resume] before any recall,
-file check or new question. For a note alone use [study notes](study-notes.md).
-Read just the sections needed for today.
+When returning to an unfinished blind attempt, [resume it][resume] before
+ordinary recall or file checks. Leave it paused for unrelated questions.
+For a progress note alone use [study notes](study-notes.md).
 
 ## Decide what matters first
 
@@ -231,7 +234,7 @@ If the note and today's answer disagree, trust today's answer.
 answers and its scoring may have changed too. Follow
 [practice-and-mocks.md][resume] instead of this section.
 
-For a page that may hide answers use [safe reading](safe-reading.md).
+For material that must stay unseen use [safe reading](safe-reading.md).
 For an ordinary lesson, compare the note's fingerprint with the page as it is now:
 
 ```bash

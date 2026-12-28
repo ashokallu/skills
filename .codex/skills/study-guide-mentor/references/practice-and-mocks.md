@@ -1,22 +1,25 @@
 # Blind practice, timed work and mock interviews
 
-- **Use when:** a blind, timed or partner session is about to start or is running.
-- **Owns:** fresh items, the clock, reveal order, neutral replies, pausing, and
-  mocks you write yourself.
+- **Use when:** protecting a blind attempt or reading a file question safely.
+- **Owns:** fresh items, the clock, reveal order, neutral replies, pausing
+  and independent mocks you write yourself.
 - **Needs:** [the safe route](safe-reading.md)
   when the item is in a file.
 - **Gives:** a first attempt that stays as the learner gave it.
-- **Not here:** scoring and feedback. See [when review starts](#when-the-attempt-ends).
+- **Not here:** [coached mocks](coaching.md) or scoring. See
+  [when review starts](#when-the-attempt-ends).
 
-For a quick question without a score, use [safe reading](safe-reading.md)
-and check [freshness](#is-it-still-fresh). Give only the requested
-question as written with its setup, then wait. For a blind check also
-use [neutral replies](#during-the-attempt). Skip clock and mock setup.
+For a single unscored question in one sitting, check
+[freshness](#is-it-still-fresh). Use [safe reading](safe-reading.md)
+if it's in a file. Give only the requested question as written with
+its setup, then wait. For a blind check also use
+[neutral replies](#during-the-attempt). Skip clock and mock setup.
 For a drill, read through the rules for the attempt. Read the sections
 on fingerprints, pauses and writing a mock only when they apply.
 
 This page explains no answers. Keep the subject, interview plan, sample,
-worked and debrief pages closed during the attempt and for hints.
+worked and debrief pages closed during the attempt, for hints and while
+learners find their own solution.
 
 A blind attempt works once. After an answer has been seen, the item is still
 good for study, but it no longer tests anything.
@@ -40,9 +43,13 @@ good for study, but it no longer tests anything.
 | Follow-ups | Depend on their gap | Appear at the planned moment |
 | Record | What they can do, with which help | The first attempt, unchanged |
 
-"Quiz me" usually means coached. "Mock", "timed", "blind", "cold" or "don't help
-me" means blind. If you cannot tell, start coached and say feedback comes after
-each answer.
+Help or corrections along the way mean coaching, even without hints.
+Otherwise no help or feedback only at the end means blind. Keep each
+answer unjudged until its agreed review point.
+
+"Quiz me" or "test me" usually means coached. A timed test or mock
+usually means blind, but "pause and explain mistakes" makes it coached.
+If unclear, start coached and say when feedback comes.
 
 **Within the learner's limits, follow the guide.** Use its clock, reveal
 order, spoken instructions, scoring and pass rules as each comes due.
@@ -67,8 +74,9 @@ need to hear it again.
 2. **Use a neutral name:** "Drill 2", not a title or filename that gives away the
    change.
 3. **Fingerprint the material** [before mapping](#pause-resume-and-changed-material)
-   for a file attempt that will be scored or may be paused. One quick
-   question without a score needs none. If either required script cannot
+   for a file attempt that will be scored or may be paused. Allow for a
+   pause in drills and mocks unless they've ruled it out. An unscored
+   question in one sitting needs only the map. If a required script cannot
    run, leave the file closed and ask for just the prompt and setup.
 4. **Read only the opening prompt** through [the question map](safe-reading.md).
    Leave change cards, hints, answers and scoring closed until due. Never
@@ -143,7 +151,9 @@ decide which dishes and quantities will work together.
   unchanged. [The question
   map](safe-reading.md) prints the part
   alone, and refuses when it is too early.
-- **A request for a hint or a concept,** however small, is their choice to make.
+- **An unrelated question** can be answered if it gives nothing away.
+  Keep their place unless they drop the attempt.
+- **A request for help on this attempt**, however small, is their choice to make.
   "I can hold that for the debrief and keep this blind, or help now and mark it
   as coached from here. Which do you want?" Do not say whether it matters here.
 - **They ask for advice while switching to a mock.** "Give me a blind mock. Is
@@ -151,15 +161,16 @@ decide which dishes and quantities will work together.
   will answer it in the debrief, and then do.
 - **They choose help.** The blind part is over, but the problem is not. Give the
   one hint they asked for, and keep the answer and the scoring closed.
-- **"Show me the answer"** ends the blind attempt. Show it. Do not argue.
+- **"Show me the answer"** ends [only that item](#when-the-attempt-ends).
 - **"Done" with nothing answered** means that part has no answer. Ask whether
   they want to answer it, skip it or stop.
 
 ### A timed attempt combined with something else
 
-Keep one time budget and protect the clock. For "35 minutes: timed coding and
-recall", offer 5 minutes of recall, a 20-minute problem and 10 minutes of
-debrief. A 20-minute problem is good practice. Do not report it as a full round.
+For a blind round, keep one budget and protect the clock. For
+"35 minutes: timed coding and recall", offer 5 minutes of recall,
+a 20-minute problem and 10 minutes of debrief. A 20-minute problem is
+good practice. Do not report it as a full round.
 
 - Recall first, but only on ideas the timed problem does not use. If you cannot
   choose without giving it away, put recall after the debrief.
@@ -184,21 +195,28 @@ help given, including none. Leave correctness unsettled.
 Nothing else opens yet. For example, "Switch to coaching. One small hint only"
 gets one small hint about their next step. The answer stays closed, and nobody
 scores anything. Choose the hint from what you know. Keep the subject and worked
-pages closed too, for as long as they want only hints: the app may show them,
-and they can solve this very problem. Open one when the learner wants to go on
-with full coaching.
+pages closed too, for as long as they want only hints or are still
+working out a solution themselves.
 
-**The review starts** when they ask for the answer, a score or a debrief,
-or finish the last part, unless they decline feedback. For an answer alone,
-give only that answer.
-[Check the release scope](safe-reading.md#release-only-what-is-due).
-For scoring or review, use [debrief and scoring](debrief-and-scoring.md).
+**An answer alone** ends only that item. For protected files
+[check the release scope](safe-reading.md#release-only-what-is-due).
+Give the requested answer and stop. Keep debrief and scoring closed,
+even on the last question.
+
+**The review starts** when they request scoring or a debrief now, an
+agreed assessment is due or they finish a blind test or mock, unless
+they decline feedback. Keep an agreed assessment after a switch to
+coaching. Separate what they did before and after help. While another
+item must stay blind or theirs to solve, give only feedback you can
+support without revealing it or opening answer-bearing guidance.
+Otherwise use [debrief and scoring](debrief-and-scoring.md).
 
 **Finished or only stopped?** Look at what they gave you with the word:
 
-- **An answer to the last part, with "done", "finished" or "time's up":** the
-  attempt is finished, also when they add "stop there". Give the debrief now,
-  with every question that you held for it. Do not ask whether they want it.
+- **An answer to the last part, with "done", "finished" or "time's up":**
+  finished, even with "stop there". If a review is due, give the debrief
+  now with every question held for it. Otherwise finish coaching with
+  the requested feedback. Include a [note](study-notes.md) unless declined.
 - **"Finish it and score it", on return,** when they have answered every question
   that the script showed and no `later part` or `linked part` is left: start the
   review now. A plain `link` is not a part that is left.

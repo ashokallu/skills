@@ -10,10 +10,11 @@
 
 ## Before the first command
 
-Read the setup, warnings and cleanup before the first command, even if
-they appear at the end. Keep hidden steps, checks and answers closed
-until due. Use [safe reading](safe-reading.md) for mixed files. If you
-cannot isolate the safety instructions, ask for them or work on paper.
+Read the setup, warnings, success check and cleanup before the first
+command, even if they appear at the end. Read an open lab directly.
+Keep hidden steps, questions and answers closed until due. If they
+share a file with lab instructions, use [safe reading](safe-reading.md).
+If you cannot isolate the safety instructions, ask for them or work on paper.
 
 - **Which machine?** Your terminal may not be the learner's. A tool installed on
   yours proves nothing about theirs. Treat their pasted output as the evidence.

@@ -25,7 +25,7 @@ For a scored attempt or one that may be continued later, first run the
 [fingerprint script](practice-and-mocks.md#pause-resume-and-changed-material).
 It prints no names or text. If it cannot run, stop before mapping.
 A working script reporting incomplete coverage still permits a single
-sitting. A quick question without a score needs only the map.
+sitting. An unscored question in one sitting needs only the map.
 
 **Get the positions first, not the words.** Headings, fold labels and table rows
 can contain the answer. Once ready, run the map on the known path. Do not list
@@ -167,6 +167,9 @@ Put the options between the script name and the page path.
   `template1/` the task. Trust the README's labels.
 
 ## Release only what is due
+
+An answer alone ends only that item. Keep debrief and scoring closed.
+Protect every remaining question.
 
 `answer:` selects a block. Even `release=yes` can print every numbered
 part, later solutions, nested scoring and link targets under one heading.
