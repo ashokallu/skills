@@ -5,17 +5,24 @@ a detailed proof, a worked example, a small hint or a practice session.
 Choose how much you want to work out independently.
 
 Version **3.14.0** packages Study Guide Mentor v3.14 for Codex,
-Claude, Gemini Apps and Google Antigravity.
+ChatGPT, Claude, Gemini Apps and Google Antigravity.
 
 ## Install
 
 | Platform | Installation |
 | --- | --- |
+| ChatGPT Web | [Download ChatGPT ZIP][chatgpt-zip] |
 | Codex | [Plugin marketplace](#codex) |
 | Claude Code | [Plugin marketplace](#claude-code) |
 | Claude apps | [Download Claude ZIP][claude-zip] |
 | Gemini Apps, including mobile | [Download Gemini ZIP][gemini-zip] |
 | Google Antigravity | [Download Antigravity ZIP][antigravity-zip] |
+
+### ChatGPT Web
+
+Download the [ChatGPT plugin ZIP][chatgpt-zip]. Keep it compressed.
+Open [ChatGPT Plugins](https://chatgpt.com/plugins) and select **Add** →
+**Upload plugin archive** → choose the ZIP → **Add plugin**.
 
 ### Codex
 
@@ -134,14 +141,17 @@ python3 scripts/dev/package-mentor.py sync
 python3 scripts/dev/package-mentor.py check
 ```
 
-`sync` replaces the generated skill directory and builds three ZIPs
+`sync` replaces the generated skill directory and builds four ZIPs
 under `dist/`. `check` compares the packaged files and reproducible
 archives directly with the canonical source without writing anything.
 
+The ChatGPT archive includes `.codex-plugin/plugin.json`, the plugin
+README and the same 22 Markdown files under `skills/study-guide-mentor/`.
 The Claude and Antigravity archives include their respective plugin
 manifest and `skills/study-guide-mentor/` directory. The Gemini archive
 places `SKILL.md`, `references/` and `examples/` directly at its root.
 
+[chatgpt-zip]: https://raw.githubusercontent.com/ashokallu/skills/main/dist/study-guide-mentor-chatgpt.zip
 [claude-zip]: https://raw.githubusercontent.com/ashokallu/skills/main/dist/study-guide-mentor-claude.zip
 [gemini-zip]: https://raw.githubusercontent.com/ashokallu/skills/main/dist/study-guide-mentor-gemini.zip
 [antigravity-zip]: https://raw.githubusercontent.com/ashokallu/skills/main/dist/study-guide-mentor-antigravity.zip

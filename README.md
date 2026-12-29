@@ -19,6 +19,12 @@ interview preparation or any other subject you want to learn.
 Ask for a quick explanation, a detailed walkthrough, a single hint
 or a blind practice session. You choose the depth and pace.
 
+### ChatGPT Web
+
+Download the [ChatGPT plugin ZIP][mentor-chatgpt]. Keep it compressed.
+Open [ChatGPT Plugins](https://chatgpt.com/plugins) and select **Add** →
+**Upload plugin archive** → choose the ZIP → **Add plugin**.
+
 ### Codex
 
 ```sh
@@ -70,6 +76,7 @@ material changed between attempts.
 See the [installation and usage guide](plugins/study-guide-mentor/README.md)
 for platform-specific instructions and examples.
 
+[mentor-chatgpt]: https://raw.githubusercontent.com/ashokallu/skills/main/dist/study-guide-mentor-chatgpt.zip
 [mentor-claude]: https://raw.githubusercontent.com/ashokallu/skills/main/dist/study-guide-mentor-claude.zip
 [mentor-gemini]: https://raw.githubusercontent.com/ashokallu/skills/main/dist/study-guide-mentor-gemini.zip
 [mentor-antigravity]: https://raw.githubusercontent.com/ashokallu/skills/main/dist/study-guide-mentor-antigravity.zip

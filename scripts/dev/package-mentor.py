@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sync the portable mentor and build or check its three public ZIPs."""
+"""Sync the portable mentor and build or check its four public ZIPs."""
 
 import argparse
 import io
@@ -65,7 +65,16 @@ def packages(files):
         metadata = json.loads(raw)
         require(metadata.get("name") == NAME, f"Wrong name in {manifest}")
         versions.add(metadata["version"])
-        if platform != "codex":
+        if platform == "codex":
+            interface = metadata.get("interface")
+            require(isinstance(interface, dict) and interface.get("capabilities") == ["Read"],
+                    f'{manifest} must set interface.capabilities to ["Read"]')
+            outputs["chatgpt"] = archive({
+                manifest: raw,
+                "README.md": regular_file(PLUGIN / "README.md"),
+                **payload,
+            })
+        else:
             outputs[platform] = archive({manifest: raw, **payload})
     require(len(versions) == 1, "Plugin manifest versions disagree")
     return {DIST / f"{NAME}-{key}.zip": data for key, data in outputs.items()}
