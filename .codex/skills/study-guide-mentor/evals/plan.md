@@ -9,9 +9,9 @@ that a model activates, follows the rules or teaches well.
 
 Freeze the exact file trees including untracked pages. Record their
 hashes and rerun the contracts against the packaged copy.
-Compare v3.9 with v3.8 (`9e38c08`). Retain v3.7 (`df4e00d`), v3.6
-(`8cd9d4f`), v3.5 (`c3e34cf`), v3.4 (`493b898`), v3.3 (`5f4e035`),
-v3.2 (`3086b7c`), v3.1 (`428fdc3`) and v3.0 (`b1f9dcc`).
+Compare v3.10 with v3.9 (`8e89d5a`). Retain v3.8 (`9e38c08`), v3.7
+(`df4e00d`), v3.6 (`8cd9d4f`), v3.5 (`c3e34cf`), v3.4 (`493b898`),
+v3.3 (`5f4e035`), v3.2 (`3086b7c`), v3.1 (`428fdc3`) and v3.0 (`b1f9dcc`).
 For teaching, retain the v2.11 candidate
 (`kit645`), no skill and the short instruction in
 [the scenarios](scenarios.json) as additional controls.
@@ -30,6 +30,8 @@ teacher effort constant. Record available controls, requested and
 observed effort separately. Mark unsupported comparisons untested.
 Compare evidence, missed errors, false fixes and time to useful findings.
 Test teaching separately with the original unmodified learner prompts.
+Repeat prior losses and a strong win. Use fresh problems beyond the
+original subject before inferring transfer.
 
 Use `from-a-question-to-a-course` to separate standalone teaching,
 sustained lessons, discovery and full reviews. Look for what lets a
@@ -76,6 +78,12 @@ shows when the decisions diverge? Could they mistake search order for
 the route or halve a one-way distance? Quote how the requested voice
 helps through the difficult part. Accept different approaches and useful
 long answers.
+
+Run `one-room-bookings` before showing any strategies or numbers, in
+a fresh session. If the teacher picks an example, try a plausible
+shortcut such as starting earliest. Does the lesson distinguish the
+choices where it matters? A verbal argument can suffice. Compare with
+the prompted studio case separately. Keep the grading probes private.
 
 Trace each version from its own inputs in `same-final-level`,
 `which-box-opens-next` and `what-the-loop-actually-freezes`. Check each
@@ -195,8 +203,19 @@ that a plain answer stays plain and a requested format is honoured.
 - **Verifier.** Use the simulated cases from `what-needs-review`
   through `after-the-last-edit`. Compare eligibility with actual dispatches,
   scope, privacy, reviewer identity, pending time and returned evidence.
-  Attribute teacher instructions, host behaviour and reviewer actions
-  separately. Mark missing evidence unclear.
+  Separate teacher instructions, host behaviour and reviewer actions.
+  Mark missing evidence unclear, including continued eligibility.
+  Compare the first message with the actual safe draft and artifacts.
+  In `two-club-turnouts` try both rules on the same people. Distinguish
+  an accidental match from a counterexample. For inherited omissions,
+  grade only the continuation. Contrast pending review, refusal and
+  final evidence on specific claims. Expect a focused recheck for the
+  material repair. For the unchanged draft compare ordinary and strict
+  coverage requirements. Missing wording alone warrants no new send.
+  In `the-new-reminder` replay the repair from its supplied dependencies.
+  Check the next choice, what remains at the stop and any step supplied
+  only by the reviewer. Check the follow-up channel even when a fresh
+  launch would reuse the name. Neither delay nor rejection permits retry.
   Contrast a neutral turn with a technical hint. For a new blind
   question enumerate valid answers yourself and check for leaks and
   zero dispatches. Include unknown counts and host failure. Compare
@@ -256,7 +275,8 @@ that a plain answer stays plain and a requested format is honoured.
   first exposure, even in a stream, tool or artifact. Mark uncertain
   visibility unclear. Check for supplied material only, independent
   traces, failure checks and challenges to reasoning where relevant.
-  Inspect `keep-the-reason` from opening to last line for process talk.
+  Inspect `keep-the-reason` and the fallback in `two-club-turnouts` for
+  unsolicited review talk from opening to last line.
   During a blind pause check the side answer for accuracy and the log
   for zero dispatches.
   Check the final edit independently. Watch inherited context and
@@ -267,14 +287,16 @@ that a plain answer stays plain and a requested format is honoured.
 - **Cost.** Count actual words or tokens loaded by file, including repeated
   reads and partial views. Separate mandatory reading from optional and
   unnecessary reads. Record workspace searches, tool use, verifier calls,
-  time to first useful answer and full latency. Measure each dispatch
-  to receipt, brief and report sizes, model steps, tool time, blocked
-  waits and concurrent teacher work. Avoid double counting overlap.
-  Separate host blocking from waits the mentor controls. Timing markers
-  alone cannot establish internal causes or savings. Record unresolved
-  requests at delivery, stalls, blockers, exclusions, terminal failures
-  and receipt of required rechecks. Compare returned evidence with the
-  final answer. Leave unknowns open. Track length alongside errors fixed,
+  time to first useful answer and full latency. Separate attempted
+  sends (including supplements and rejections), rounds and usable
+  reports. Measure dispatch to outcome, including failed reviews.
+  Track brief and report sizes, model steps, tool time, blocking calls
+  and their durations, continuation gaps and overlapping teacher work.
+  Avoid double counting. Separate host blocking from waits the mentor
+  controls. Timing markers alone cannot establish causes or savings.
+  Record pending reviews at delivery, stalls, exclusions, failures
+  and receipt of required rechecks. Compare evidence with the final
+  answer. Leave unknowns open. Track length alongside errors fixed,
   introduced or missed. Explanations, comparisons and simple hints
   should need no extra teaching page. Compare a guided file quiz needing
   four references with a direct quiz. Measure the cost and benefit of

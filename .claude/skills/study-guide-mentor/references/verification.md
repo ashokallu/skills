@@ -31,21 +31,25 @@ to hide answers cannot guarantee this. You can deliver the requested
 exercise file when due. Never delegate during blind work or open
 protected keys for checking.
 
-Fix what a short trace settles before the first dispatch. Send the
-actual safe draft. Separate the learner's request from extras. Name
-where a mistake would defeat their purpose. Ask for independent
-recomputation and a search beyond those risks for consequential gaps,
-unfinished steps or obstacles to learning. Even a clean result needs
-decisive evidence.
-For defects, ask where, why it matters and the smallest sound remedy.
-Skip praise, lists of successes, extra topics and style reviews.
-Preserve voice, humour and useful depth.
+Fix what a short trace settles first. Check the outgoing message.
+Send the complete safe draft, inputs and proposed outputs together
+with the brief. An outline leaves the wording unchecked.
 
-Choose relevant checks. Can each version start, continue and stop on
-its own? Derive states from available inputs and operations. Find the
-first failure on the exact version. Test inferences, bounds, ties,
-equivalences or the takeaway's reason where the rule fails. Can a
-requested card stand alone?
+Separate requests from extras. Flag what could defeat the learner's
+purpose. Request independent recomputation and scrutiny beyond those
+risks for consequential gaps, unfinished steps or obstacles to learning.
+Even a clean result needs decisive evidence, such as a short trace.
+For defects, request location, impact and the smallest sound remedy.
+Preserve voice, humour and useful depth. Skip praise, lists of successes,
+repeated draft text, raw logs, new topics and style reviews.
+
+Where relevant, try both the claimed rule and the tempting alternative
+on the same example. Can each version start, continue and stop as
+written? Derive states from available inputs and operations. Find the
+first failure on the exact version and follow it to the result.
+Test inferences, bounds, ties, equivalences or the takeaway's reason
+where the rule fails. Ask the verifier to flag steps they had to
+supply. Can a requested card stand alone?
 
 Supply checked excerpts when needed. Forbid verifier research, other
 skills, workspace exploration and stress tests. Prefer a trace or small
@@ -57,11 +61,13 @@ stalled test before trying a safer check. Keep collecting the review.
 
 ## Continuing a review
 
-Never set up tools. Before dispatch establish how to collect the result.
-Background launch alone is insufficient. Slow responses and missing
+Never set up tools. Establish how to collect the result before dispatch.
+A background launch alone is insufficient. Slow responses and missing
 clocks or cancellation controls don't make collection unavailable.
-Count rejected sends. Switching channels to ask again is a retry.
-A distinct new exercise still respects standing limits.
+Count even rejected sends and late attachments. Never supplement a
+pending brief. Use the existing verifier's follow-up channel for
+request two. Never launch again or retry a failed send by another
+route. Distinct new exercises still respect standing limits.
 
 Leave teacher effort alone. Use an authorized verifier effort setting
 only when already exposed for the same model and provider. Prefer
@@ -97,9 +103,16 @@ for a wrap-up or cancel for slowness.
 Retrieve any existing report without commissioning more work.
 A confirmed final return with only garbled tool text or bare approval
 supplies no evidence. Don't ask for a replacement, even under the same
-number or as request two. If review was unavailable or definitively
-ended without evidence, self-check, fix any errors and never claim
-verification. If successful review is required, withhold the lesson
+number or as request two.
+
+Credit only what the final report actually checked. Even without the
+draft, a calculation can supply usable evidence for a claim. It cannot
+verify unseen wording. Never use request two just to send omitted work.
+Recheck eligible material repairs with their dependencies.
+
+Self-check gaps after a definitive outcome or if review was unavailable
+or disallowed before dispatch. Fix errors. If independent coverage
+required by the learner or host is still missing, withhold the lesson
 and explain why.
 
 During a prolonged delay, give brief truthful status where supported,
@@ -118,22 +131,25 @@ make no contact. Never claim cancellation or completion without evidence.
 If the task stops, stop teaching too. When answering after an explicit
 opt-out, self-check and say which result you proceeded without.
 
-**Judge the report against the actual draft.** Reproduce the first
-failure. Try to break the proposed repair. Rebuild disputed inferences
-from the facts available then. Check the exact implementation and source.
-A few successful trials can't establish a worst-case bound.
+**Judge the report against the actual draft.** Rebuild disputed
+inferences from the facts available then. Reproduce the failure on
+the exact implementation. Check the source. Try to break proposed
+fixes independently. A reviewer may supply the missing reason while
+approving a passage that still omits it. A few successful trials
+can't establish a worst-case bound.
 
-Compare repairs with the draft actually submitted. A correction made
-before dispatch is already covered by the initial review. After a
-usable first report, the same eligible verifier must recheck material
-repairs affecting correctness or leaving consequential uncertainty.
-A one-word condition can change a guarantee. Self-check harmless
-glosses, deletions and presentation changes.
+Compare repairs with the claims or draft actually sent. Pre-dispatch
+fixes are already included. After a usable first report, the same
+eligible verifier must recheck material repairs affecting correctness
+or leaving consequential uncertainty. Even if the conclusion stands,
+a new counterexample, proof step or stopping condition can qualify.
+Self-check harmless edits.
 
 Send only changed or disputed passages and necessary dependencies.
-Keep an unchanged premise if the repair relies on it. A complete short
-answer can be the smallest meaningful revision. Never paste unrelated
-sections for context or ask to reconfirm unaffected parts.
+Keep an unchanged premise if the repair relies on it. Include enough
+of the setup, preceding steps, stop and dependent outputs to replay
+the change. A complete short answer may be the smallest meaningful
+revision. Never paste unrelated sections or reconfirm unaffected parts.
 
 A consequential disagreement can justify a challenge without edits.
 Supply the disputed claim and contrary evidence. Ask where the reasoning
