@@ -1,6 +1,6 @@
 # Agent Skills
 
-A library of **30 skills** for coding agents that plan changes, review pull
+A library of **31 skills** for coding agents that plan changes, review pull
 requests, debug browsers, inspect databases, and coordinate work across agent
 runtimes. Each skill packages a procedure with the inputs it needs, the checks
 it makes, and the evidence it should produce. Many include focused reference
@@ -8,6 +8,72 @@ guides, examples, or scripts that an agent can load as the task calls for them.
 
 Start with the catalog below. Open the linked `SKILL.md` for the complete
 workflow and its prerequisites.
+
+## Study Guide Mentor
+
+[Study Guide Mentor](plugins/study-guide-mentor/README.md) helps you
+understand a subject, reconstruct a solution independently and practise
+with feedback. Use it for mathematics, science, AI, programming,
+interview preparation or any other subject you want to learn.
+
+Ask for a quick explanation, a detailed walkthrough, a single hint
+or a blind practice session. You choose the depth and pace.
+
+### Codex
+
+```sh
+codex plugin marketplace add ashokallu/skills
+codex plugin add study-guide-mentor@ashokallu-skills
+```
+
+### Claude
+
+Install through Claude Code.
+
+```sh
+claude plugin marketplace add ashokallu/skills
+claude plugin install study-guide-mentor@ashokallu-skills
+```
+
+For Claude apps that support custom plugins, download the
+[Claude plugin ZIP][mentor-claude] and upload it through Plugins.
+
+### Gemini Apps and mobile
+
+Download the [Gemini skill ZIP][mentor-gemini]. Open
+[Gemini on the web](https://gemini.google.com/), then choose
+**Skills → Create → Upload**. Select the ZIP and finish creating the
+skill. Open the Gemini mobile app with the same account to use it
+on your phone.
+
+### Google Antigravity
+
+Download and extract the [Antigravity plugin ZIP][mentor-antigravity].
+Install the extracted directory using `agy plugin install`.
+
+From a checkout of this repository, you can install directly.
+
+```sh
+agy plugin install ./plugins/study-guide-mentor
+```
+
+### Which edition should I use?
+
+The portable packages include the teaching instructions, references
+and examples. For protected exercises, paste only the question and
+necessary setup or request a fresh exercise.
+
+The [original full skill][mentor-full] also includes Python helpers
+for safely reading supported exercise files and checking whether
+material changed between attempts.
+
+See the [installation and usage guide](plugins/study-guide-mentor/README.md)
+for platform-specific instructions and examples.
+
+[mentor-claude]: https://raw.githubusercontent.com/ashokallu/skills/main/dist/study-guide-mentor-claude.zip
+[mentor-gemini]: https://raw.githubusercontent.com/ashokallu/skills/main/dist/study-guide-mentor-gemini.zip
+[mentor-antigravity]: https://raw.githubusercontent.com/ashokallu/skills/main/dist/study-guide-mentor-antigravity.zip
+[mentor-full]: https://github.com/ashokallu/skills/tree/main/.agents/skills/study-guide-mentor
 
 ## Install skills in a project
 
@@ -194,6 +260,7 @@ In the catalog, **Shared** means an edition is shipped under `.agents/skills/`,
 | [readonly-data-access](.agents/skills/readonly-data-access/SKILL.md) | Shared, Codex, Claude | Plans and runs authorized read-only Cloud SQL and MongoDB inspection through configured replicas, secondaries, or MCP tools. Helps verify the data source, bound the query, and keep sensitive data out of evidence. |
 | [jira-agent-workflow](.agents/skills/jira-agent-workflow/SKILL.md) | Shared, Codex, Claude | Handles Jira searches, assigned-work selection, issue drafting, updates, and PR linkage. Connects an issue to a branch and PR while keeping project settings and write approvals explicit. |
 | [jira-ticket-writer](.claude/skills/jira-ticket-writer/SKILL.md) | Claude | Chooses an issue type and turns a rough request into a structured Jira draft with acceptance criteria, risks, and open questions. Supports filing and readback after approval. |
+| [study-guide-mentor](.agents/skills/study-guide-mentor/SKILL.md) | Shared, Codex, Claude | Explains concepts, coaches practice and runs mock interviews. [Install the plugin](#study-guide-mentor) for a portable edition. |
 | [learning-reference-docs](.agents/skills/learning-reference-docs/SKILL.md) | Shared, Codex, Claude | Creates, revises, and audits tutorials, exercises, course maps, and technical references. Checks prerequisites, source accuracy, and links from a newcomer’s perspective. |
 | [confluence-workflow](.agents/skills/confluence-workflow/SKILL.md) | Shared, Codex, Claude | Searches and reads pages, updates content, and works with comments, labels, history, or attachments when supported by the configured MCP server. Uses the current page version and readback to verify documentation edits. |
 | [gws](.agents/skills/gws/SKILL.md) | Shared, Codex, Claude | Guides Google Workspace CLI tasks such as Drive searches, uploads, shared-drive navigation, and Docs edits. Includes auth, schema discovery, and quota-project troubleshooting alongside the workflows. |

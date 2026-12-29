@@ -1,0 +1,25 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "study-guide-mentor",
+  "displayName": "Study Guide Mentor",
+  "version": "3.14.0",
+  "description": "Learn any subject through intuitive explanations, worked examples, guided practice, quizzes and feedback at your own pace.",
+  "author": {
+    "name": "ashokallu",
+    "url": "https://github.com/ashokallu"
+  },
+  "homepage": "https://github.com/ashokallu/skills/tree/main/plugins/study-guide-mentor",
+  "repository": "https://github.com/ashokallu/skills",
+  "keywords": [
+    "education",
+    "learning",
+    "tutoring",
+    "study",
+    "interview-preparation"
+  ],
+  "suggestedPrompts": [
+    "Teach me a difficult concept from first principles.",
+    "Help me understand why my solution works and where it fails.",
+    "Quiz me one question at a time without giving away the answers."
+  ]
+}

@@ -1,0 +1,25 @@
+{
+  "name": "ashokallu-skills",
+  "owner": {
+    "name": "ashokallu",
+    "url": "https://github.com/ashokallu"
+  },
+  "metadata": {
+    "description": "Portable skills for learning, practice and independent problem solving."
+  },
+  "plugins": [
+    {
+      "name": "study-guide-mentor",
+      "source": "./plugins/study-guide-mentor",
+      "description": "Learn any subject through clear explanations, worked examples, guided practice, quizzes and feedback at your own pace.",
+      "version": "3.14.0",
+      "category": "education",
+      "keywords": [
+        "learning",
+        "tutoring",
+        "study",
+        "interview-preparation"
+      ]
+    }
+  ]
+}
