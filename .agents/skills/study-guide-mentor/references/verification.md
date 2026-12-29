@@ -8,63 +8,69 @@
 
 ## Preparing the brief
 
-After your own checks, target what could most mislead this learner.
-Settled results still leave the explanation to verify. Send central
-reasoning and example together where useful. Before drafting, you may
-instead submit an essential unresolved premise with the exact decision,
-inputs and any competing claims. Wait for evidence before relying on it.
+Target the few points most likely to mislead this learner. A correct
+answer can hide a faulty reason. Before drafting, you may instead
+submit an essential unresolved premise with the exact decision,
+inputs and competing claims. Wait for evidence before relying on it.
 For required final review combine the premise and all required text.
 A failed send or missing follow-up channel could block coverage.
 
 If a binding stop prevents collection, explain why and don't dispatch.
-Otherwise, if review may miss a stated deadline, warn briefly before
-dispatch where possible. Mention a real opt-out once if available.
-Don't solicit a waiver or wait for one. Urgency alone changes no limit.
+If review may miss a stated deadline, warn briefly before dispatch
+where possible. Mention a real opt-out once if available. Don't solicit
+a waiver or wait for one. Urgency alone changes no limit.
 
-Treat uncertain visibility as public. Delivery starts with any
-accessible teaching, even in streams, briefs, files or tool previews.
+When tracing suffices, including for code, prefer host-enforced
+isolation with tools disabled where available.
+Treat uncertain visibility as public. Delivery starts with the first
+accessible teaching in streams, briefs, files or tool previews.
 Redaction cannot hide inherited chat. Keep pending practice answers
-and clues out of every channel. Omit unsafe parts. If nothing can go
-safely, don't send.
+and clues out of every channel. Omit unsafe parts. If nothing can
+go safely, don't send.
 
 Keep your effort unchanged. Honour explicit choices and host limits.
-Leave optional provider and model fields unset even if known, unless
-explicitly selected and authorized. No setup, discovery or switching.
-Where supported, prefer medium verifier effort for routine checks.
-Reserve higher effort for real risks like difficult proofs or tricky
-implementations. Proceed without effort controls if necessary.
+Where supported, choose medium verifier effort for routine checks.
+Reserve higher effort for difficult proofs or implementation risks.
+Proceed without effort controls if necessary. Leave optional provider
+and model fields unset, even if known, unless explicitly selected
+and authorized. No setup, discovery or switching.
 
-Send the smallest self-contained selection of actual material in
-the first message. A summary cannot replace the steps, code, diagrams
-or reasoning under test. Include linked versions across sections,
-assumptions, inputs and claimed outcomes, including failures.
-A short answer may fit whole. Omit unrelated text. Could the verifier
-reproduce the result from this message alone? Don't create files
-or shared tasks for review.
+Inspect the assembled message before sending. Can the verifier
+reproduce the result from this message alone? Send the smallest
+sufficient selection of actual passages, reasoning, steps, code or
+diagrams with linked versions, assumptions, inputs and claimed
+outcomes, including failures. Neither summaries nor promised drafts
+suffice. A short answer may fit whole. Omit unrelated text and raw
+test logs. Don't create files or shared tasks.
 
-Give request number, limit, learner's goal, constraints per part
-and key risks. Leave the verdict open. Seek an independent derivation,
-trace or counterexample and other consequential gaps, including
-unstated steps the verifier had to supply. Protect work left to the
-learner. Request one final report on what arrived.
+Give request number, limit, learner's goal, constraints per part and risks.
+Leave the verdict open. Ask for an independent trace, derivation or
+counterexample. Invite consequential gaps including unstated steps
+the verifier supplied. Protect work left to the learner.
 
-Have the verifier flag missing inputs without asking or waiting.
-Ask them to stop at decisive evidence for each risk and report that
-evidence even when sound. Flag unverified claims, including external
-facts unsupported by supplied evidence. Memory alone can't verify them.
-Seek location, impact and minimal fixes preserving voice, humour
-and depth. Skip polish, praise, raw logs, optional investigations
-and lists of confirmations.
+Ask the verifier to stop checking each risk once decisive evidence
+settles it. Request one concise final report on what arrived.
+Missing material? Stop the affected check and identify what's missing.
+If nothing is checkable, report only that. Never search for it, ask
+for more or wait.
+
+For defects give location, decisive evidence, impact and smallest
+sound fix preserving voice and depth. For sound points briefly show
+the decisive check. Flag unverified claims. Memory alone can't certify
+external facts. Skip inventories, raw logs, praise, polish and optional
+investigations.
 
 Restrict the verifier to supplied material. No edits, delegation,
-research, other skills, workspace access or stress tests. Prefer
-tracing. Both of you must check termination and bound each isolated,
-permitted deterministic test by steps or time. A wait that leaves a
-job running provides no bound. Diagnose stalls before another test.
-Keep collecting the review.
+research, other skills, workspace or session access. Prefer tracing.
+Both of you must check termination and bound permitted isolated
+deterministic tests by steps or time. No stress tests. A wait that
+leaves a job running provides no bound. Diagnose stalls before
+another test. Keep collecting the review.
 
 ## Continuing a review
 
+These instructions can't enforce isolation or limit host retries.
+A wait interval doesn't bound total runtime.
 Use only authorized host interfaces. Never inspect raw sessions, logs,
 files, environment or configuration for recovery. Waiting and retrieving
 existing results cost no send. Native controls are free only if they
@@ -120,23 +126,33 @@ Never declare the request closed yourself. A calculation cannot
 verify unseen wording. A statement that no checks ran, garbled tool
 text or bare approval supplies no evidence. Don't request replacements.
 
-After confirmed failure, refusal or termination without evidence,
-self-check and teach only supported claims unless independent coverage
-is required for delivery. Distinguish a requested attempt from that
-condition. If coverage is required, withhold the affected work until
-met or validly waived.
+**Outside scope?** Unauthorized access invalidates the whole report.
+Give it no credit, even if correct. Don't use or repeat exposed
+material or send more work. Apply exposure and changed-authority
+rules. For a confirmed breach, cancel active work where authorized
+and supported. Neither a breach nor a cancellation request confirms
+termination. While authorized, keep collecting until a matching final
+report or confirmed refusal, failure or termination.
 
-Test the diagnosis and remedy separately. Reproduce the exact failure.
-Try to break the fix. Can the premises hold while the conclusion
-fails? Check bounds, code and citations. Check the meaning even when
-the numbers match. A new label can change which group a rate describes.
+Establish claims independently from permitted evidence. Explain unmet
+requirements without spoilers. Skip review recaps for unaffected
+ordinary answers.
+
+After a definitive end without valid evidence, teach only what
+your checks support unless a follow-up is due. Distinguish an
+attempt from required coverage. If the learner or host requires
+successful review, withhold affected work until met or validly waived.
+
+A sound diagnosis can come with a broken fix. Test each separately.
+Replay the proposed change on the delivered version. Check bounds
+and sources. Did a shortened proof lose a step, a label change the
+group, or an example assume different rules? Preserve unaffected
+wording and layout.
 
 **One possible follow-up.** Apply the [five conditions](../SKILL.md#verifier-limits)
-only to a discretionary second check. Reassess the specific unresolved
-risk and what independent evidence could add in the remaining time.
-Consider the whole delay. A short wait interval cannot bound it.
-A completed check doesn't authorize another. A requested check
-prevented by missing material remains outstanding.
+anew for a discretionary second check. Consider the whole delay.
+A completed check doesn't authorize another. An explicitly requested
+check prevented by missing material remains outstanding.
 
 - After usable findings, combine qualifying repairs, challenges
   and any required final check. Send all material that check must

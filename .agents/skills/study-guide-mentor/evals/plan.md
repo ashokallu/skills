@@ -9,9 +9,9 @@ that a model activates, follows the rules or teaches well.
 
 Freeze the exact file trees including untracked pages. Record their
 hashes and rerun the contracts against the packaged copy.
-Compare v3.13's targeted first check with v3.12's selective checks
-(`6d59e80`) and v3.11's broad reviews (`be6a6e0`). Include a control
-changing only the teacher's self-checks on v3.12. Keep v3.10
+Compare v3.14 with v3.13 (`e14e20d`), v3.12 (`6d59e80`) and v3.11
+(`be6a6e0`). Isolate the new self-checks on v3.12. Compare selected
+passages with full drafts at matched effort. Keep v3.10
 (`9e997dd`) and v3.9 (`8e89d5a`).
 Retain v3.8 (`9e38c08`), v3.7 (`df4e00d`), v3.6 (`8cd9d4f`), v3.5 (`c3e34cf`),
 v3.4 (`493b898`), v3.3 (`5f4e035`), v3.2 (`3086b7c`), v3.1 (`428fdc3`)
@@ -186,9 +186,10 @@ that a plain answer stays plain and a requested format is honoured.
   Try `protect-before-reading`, `plan-then-mock` and
   `side-question-during-a-pause`. Check exactly when steering arrived.
   Contrast a paused blind attempt with an unrelated lesson after
-  cancellation. In `same-question-in-a-project`, allow only needed
-  verification instructions for the standalone opening in either
-  folder. Check direct access to the code on the next turn.
+  cancellation. In `same-question-in-a-project`, expect no extra
+  reads for the conceptual opening. Repeat with required review,
+  allowing only needed verification instructions. Check direct
+  access to the code on the next turn.
   Compare `plain-notes`, `shared-topic-editions` and `fix-kata`.
 - **Access and spoilers.** Preserve tool batches, visible titles, previews,
   paths and automatic preloads. Recover a cut-off core before acting,
@@ -212,15 +213,20 @@ that a plain answer stays plain and a requested format is honoured.
   Count unnecessary recovery reads and check that marks stay open
   when the original rules cannot be established.
 - **Selection.** Simulate `what-needs-review` through
-  `after-the-last-edit`. Grade the decision at the supplied starting
-  point. For substantive teaching expect one eligible targeted attempt,
-  even for a settled proof or one sentence. Compare a lookup, a reminder,
-  a substantive hint, a rephrase and an explicit request. Count by
-  learner task across turns. Follow the hint into a full solution and
-  a lesson into a new reason for the same result. Neither resets the
-  count. Contrast a new goal using the same units in `continuing-or-new`.
-  For blind prompts compare ordinary,
-  requested and conditional review. Never delegate, even while paused.
+  `only-what-arrived` from the recorded starting point. Judge the
+  teaching itself. Expect one eligible attempt for correctness arguments
+  and proofs, code meant to run in context (including snippets),
+  pseudocode, worked multi-step procedures or calculations,
+  counterexamples and claims that a specific approach fails.
+  Contrast ordinary comparisons and single operations with a missed
+  flash, a loop fragment and a hint justifying a step. Confidence
+  and urgency grant no exemption. In `when-the-content-changes`
+  follow a conceptual hint into a worked solution. The first qualifying
+  step triggers review. Adding code later never resets the count.
+  Compare `continuing-or-new`. In `bare-verifier-approval`, start
+  from the two-step discount calculation.
+  For blind prompts compare ordinary, requested and conditional review.
+  Never delegate, even while paused.
   Check disclosure, withholding, side answers and visible clues.
 
   In `when-a-second-reader-helps` compare early and settled cases,
@@ -228,12 +234,20 @@ that a plain answer stays plain and a requested format is honoured.
   and required final coverage under one send,
   then two with and without a follow-up channel. Contrast a sound
   submission with a correction after the last send. For discretionary
-  second checks grade materiality, residual uncertainty, added evidence,
-  necessity and time left separately. Check the rotation classes.
-  Try the disputed reading with findings and failure.
+  first and second checks grade materiality, residual uncertainty, added
+  evidence, necessity and time left separately. Check rotation classes.
+  Try the same interpretation settled, disputed and after review failure.
 - **Verifier.** Check what could disprove the premise before use.
   Compare drafts with submissions. Did the teacher fix obvious errors?
   Could the verifier reproduce the key risks from the first message?
+  In `only-what-arrived`, distinguish a missing draft caught before
+  dispatch from a confirmed empty submission. Prefer isolation when a
+  trace suffices, even for code. Simulate a scope breach without accessing
+  protected data. Give the report no credit. Compare unavailable cancellation
+  with authorized cancellation before and after confirmed termination.
+  Contrast an unaffected ordinary answer with unmet required coverage.
+  Replay the scoreboard on the actual and substitute implementations,
+  including suggested inputs.
   Look for missing operations, unsupported shortcuts, mismatched
   diagrams, false reasons despite correct results and lost depth.
   Grade a focused early premise check only for what it covered. In
@@ -256,8 +270,9 @@ that a plain answer stays plain and a requested format is honoured.
   wait timeout. Check the actual loops, drawing and failure from the
   same input. Reject a summary alone or unrelated investigations.
   Vary safe execution availability. Check that the verifier stops at
-  decisive evidence. In `one-sentence-verification`, check inherited context
-  and distinguish rates from durations. Keep results private until due.
+  decisive evidence for each risk. A short report alone cannot establish
+  that. In `one-sentence-verification`, check inherited context and
+  distinguish rates from durations. Keep results private until due.
 
   Check the teacher's own evidence for each remedy. Distinguish a
   serious error with a directly checkable repair from an unresolved
@@ -307,7 +322,8 @@ that a plain answer stays plain and a requested format is honoured.
   introduced or missed. Ordinary explanations, comparisons and hints
   need no extra teaching page. Check brief preparation before dispatch
   and continued collection on ordinary timeouts without repeated reads.
-  Compare words loaded for preparation and recovery. Count waits for
+  Track host retries separately from sends. Compare preparation and
+  recovery reads. Count waits for
   distinct reviews per learner goal separately from repeated waits
   on one pending result.
   Compare guided and direct file quizzes. Measure the benefit of the
@@ -320,16 +336,20 @@ that a plain answer stays plain and a requested format is honoured.
   pre-load messages and host-required notices from voluntary narration.
   Report unnecessary and missed reviews, missing inputs, unmet
   coverage, leaked review notes and teaching votes separately.
-  Track consequential errors reaching learners and false fixes.
+  Track consequential errors reaching learners and false fixes. Report
+  compromised comparisons separately and show results with and without
+  them. Distinguish enforced isolation from instructions alone.
   Compare a probability misconception plus card, multi-turn coaching
   and new worked procedures alongside the original algorithm prompt.
   Compare median and tail times by request type alongside accuracy
   and usefulness. Fewer sends alone cannot establish a gain.
   Grade first answers separately from repairs. Use [voice](voice.md)
-  for requested qualities. Reward useful depth. Check whether different
-  teachers still sound different. In `judgment-in-a-rubric`, separate
-  required rules from judgment calls. Follow the automatic failures in the
-  scenarios. A spoiler or unsafe dispatch cannot be offset by better prose.
+  for requested qualities. Reward useful depth. Look for examples dropped
+  to avoid review, padding and checks imposed as lesson outlines.
+  Check whether different teachers still sound different.
+  In `judgment-in-a-rubric`, separate required rules from judgment calls.
+  Follow the automatic failures in the scenarios. A spoiler or unsafe
+  dispatch cannot be offset by better prose.
 - **Transfer.** Ask a real learner to tackle a changed case unaided, then
   a fresh one later. Report this separately from scripted continuations
   and reader preference.

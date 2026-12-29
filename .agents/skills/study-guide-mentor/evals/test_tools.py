@@ -2044,9 +2044,11 @@ class Guidance(unittest.TestCase):
         shown = re.sub(r"<!--.*?-->", "", core, flags=re.S).rstrip().splitlines()
         self.assertEqual(shown[-1], mark)
         self.assertNotIn(mark, shown[:-1])
-        self.assertRegex(early, r"(?i)missing.*middle.*cut")
-        self.assertRegex(early, r"Self-check.*before review and delivery.*One targeted attempt"
-                                r".*eligible substantive teaching.*TWO verifier requests total")
+        self.assertRegex(early, r"(?i)recover missing text.*mid-page")
+        cue = (r"self-check.*before review and delivery.*qualifying content requires one verifier attempt"
+               r".*#verifier-limits.*at most two per task.*finish authorized reviews before delivery")
+        self.assertRegex(early.lower(), cue)
+        self.assertNotRegex(early.lower().replace("requires one", "permits one"), cue)
 
     def test_activity_routes(self):
         # Read the actual destinations, independent of headings and row order.
@@ -2234,7 +2236,8 @@ class Guidance(unittest.TestCase):
         text = self.read("SKILL.md")
         self.assertRegex(self.core(), r"(?i)checks private")
         self.assertRegex(self.core(), r"(?i)blind prompt.*nothing visible hints, judges or reveals.*never delegate.*skip")
-        self.assertRegex(self.core(), r"(?i)primary source.*cite.*offline.*no-search")
+        self.assertRegex(self.core(), r"(?i)check and cite.*primary source.*offline.*no-search"
+                                      r".*cut unsupported claims.*unverified extras")
         audit, = [part for part in re.split(r"^## ", text, flags=re.M) if re.search(r"(?i)blind prompt", part)]
         self.assertFalse([link for link in self.links(audit) if not link.startswith("#")])
         for path in self.OPEN + self.CLOSED:
@@ -2284,18 +2287,18 @@ class Guidance(unittest.TestCase):
             "open": r"read open lessons normally",
             "project": r"an open project alone doesn't count",
             "standalone": r"standalone.*skip repository checks.*git status.*contributor guides.*documentation-writing skills.*leave file-editing templates out of chat",
-            "narration": (r"keep your process out of progress messages.*tool commentary.*replies.*skill loading"
+            "narration": (r"keep your process out of progress messages.*tool commentary.*replies.*skill loading.*dispatch"
                           r".*review recaps.*only if asked or required.*required updates relevant.*spoiler-free"),
             "shortcut": (r"privately test.*actual example.*shortcut exactly as described"
                          r".*accidental success.*hides.*vary one fact.*why predictions diverge"),
             "literal": (r"prose, pseudocode and code.*literally and separately.*never borrow steps"
-                        r".*sets up and updates.*stops.*each exit.*recover every promised result.*recorded"),
+                        r".*sets up and updates.*stops.*each exit.*certain.*recover.*every promised result.*recorded"),
             "symptom": r"exact version.*claimed symptom.*first failure through to output.*correct answer",
             "depth": r"keep depth.*understand or act.*check repairs independently",
             "experiments": r"before running.*check termination.*bound each permitted, isolated experiment",
-            "opening": (r"lead with their request in one reply.*for requested independent review"
-                        r".*what it checked or couldn't check.*otherwise skip review recaps"),
-            "parts": r"each part.*purpose.*tone.*requested length.*takeaway alone.*prior knowledge.*earlier lines alone",
+            "opening": (r"lead with their request in one reply.*briefly report requested independent review"
+                        r" coverage and gaps.*otherwise skip review recaps"),
+            "parts": r"purpose.*tone.*requested length per part.*takeaways alone.*prior knowledge.*earlier lines alone",
             "detours": r"cut detours that obscure the point",
             "cards": r"test cards without the lesson.*can learners follow",
             "meaning": r"reconcile labels and meanings across.*tables.*diagrams.*code",
@@ -2329,19 +2332,24 @@ class Guidance(unittest.TestCase):
             "examples": r"only (?:if|when) stuck.*worked-checks\.md.*never routinely scan",
             "samples": cls.SAMPLE_GATE,
             "premise": r"before building on a consequential premise.*smallest direct check.*could disprove it",
-            "execution": (r"trace or test actual code from setup through output.*each.*result.*counterexample"
+            "execution": (r"trace or test code and pseudocode exactly as printed.*setup to output"
+                          r".*every result and counterexample.*main example.*never substitute another version"
                           r".*if running helps.*small tests without files"),
-            "final": (r"check every reply yourself.*relevant checks before dispatch.*fix clear errors first"
+            "voice": (r"keep checks private.*aren't a lesson template.*don't pad lessons for review"
+                      r".*or cut useful material to avoid it"),
+            "misunderstanding": r"what might they misunderstand.*clarify only what's due",
+            "final": (r"check every reply yourself.*relevant checks and fix clear errors before dispatch"
                       r".*recheck final wording, extras and artifacts before delivery"
-                      r".*expose likely mistakes.*check simple text mentally.*retrace edits from the first affected step"
-                      r".*changes of order or meaning.*lost conditions.*new claims"),
-            "cause": r"exact version.*symptom for the reason.*check itself.*miss the error",
+                      r".*replay edits from the first affected step.*formatting.*order.*meaning.*conditions.*new claims"),
+            "cause": r"exact version.*symptom for the reason.*check.*miss the error",
             "converse": r"test equivalences both ways|test both directions",
-            "late": r"late reports and duplicate notices never reopen review.*stay silent unless correcting a delivered error with a self-contained correction",
+            "late": r"late reports and duplicates never reopen review.*stay silent unless correcting a delivered error.*make corrections self-contained",
         }
         # A check placed after the blind early exit cannot protect that route.
         early = next((i for i, p in enumerate(parts) if re.search(rules["blind"], p)), 0)
         gaps = set()
+        if any(re.search(rules["misunderstanding"], part) for part in parts[:early + 1]):
+            gaps.add("misunderstanding")
         before_exit = {"practice", "practice tools", "premise", "final", "blind condition"}
         for key, rule in rules.items():
             reachable = parts[:early + 1] if key in before_exit else parts
@@ -2349,6 +2357,9 @@ class Guidance(unittest.TestCase):
                 gaps.add(key)
         # A contradictory exception elsewhere can leave the positive clause intact.
         reversals = {
+            "voice": (r"(?:use|turn|treat|follow) (?:the |these |your )?(?:self-)?checks "
+                      r"(?:as|into) (?:a |the )?lesson (?:outline|template)"
+                      r"|(?:drop|omit|leave out|skip) (?:useful )?(?:examples|material|steps) [^.]*(?:review|verification)"),
             "hints": r"skip (?:verification|self-checks) for hints",
             "unknown": r"(?:dispatch|send) [^.]*unknown count[^.]*(?:resume|handoff)|(?:resume|handoff)[^.]*(?:dispatch|send)[^.]*unknown count",
             "examples": r"(?:read|open|scan|consult|load) (?:all|every|each) (?:the )?(?:matching )?(?:worked )?examples?",
@@ -2387,14 +2398,16 @@ class Guidance(unittest.TestCase):
             "symptom": ("through to output", "until the first mistake"),
             "depth": ("Keep depth that helps learners understand or act", "Always cut depth"),
             "premise": ("Before building on", "After building on"),
-            "execution": ("actual code from setup through output", "a simplified implementation"),
-            "final": ("changes of order or meaning", "punctuation changes only"),
+            "execution": ("exactly as printed", "on an equivalent helper"),
+            "final": ("formatting, order, meaning, conditions", "spelling"),
+            "voice": ("Don't pad lessons for review", "Pad lessons for review"),
+            "misunderstanding": ("Clarify only what's due", "Explain every solution"),
             "cards": ("Test cards without the lesson", "Assume the card needs the lesson"),
             "detours": ("Cut detours that obscure the point", "Always add detours"),
             "meaning": ("Reconcile labels and meanings", "Compare numbers only"),
             "experiments": ("check termination and bound", "try"),
             "opening": ("Otherwise skip review recaps", "Always include a verification preamble"),
-            "parts": ("Read each takeaway alone.", "Read the lesson as a whole."),
+            "parts": ("Read takeaways alone.", "Read the lesson as a whole."),
             "practice": ("out of replies", "in replies"),
             "practice tools": ("tool inputs, outputs and previews", "tool outputs"),
             "predictions": ("when that's their task", "only when requested"),
@@ -2427,12 +2440,17 @@ class Guidance(unittest.TestCase):
                 changed, count = re.subn(re.escape(before).replace(r"\ ", r"\s+"), after, original)
                 self.assertEqual(count, 1)
                 self.assertIn(key, self.policy_gaps(changed))
-        for fragment in ("Recheck final wording, extras and artifacts before delivery.",
-                         "before delivery. Expose likely mistakes."):
+        for key, fragment in (
+            ("final", "Recheck final wording, extras and artifacts before delivery."),
+            ("voice", "They aren't a lesson template."),
+            ("voice", "or cut useful material to avoid it"),
+        ):
             changed, count = re.subn(re.escape(fragment).replace(r"\ ", r"\s+"), "", original)
             self.assertEqual(count, 1)
-            self.assertIn("final", self.policy_gaps(changed))
+            self.assertIn(key, self.policy_gaps(changed))
         for key, instruction in (
+            ("voice", "Use the checks as a lesson outline."),
+            ("voice", "Leave out examples that need review."),
             ("hints", "Skip verification for hints."),
             ("unknown", "On resume, dispatch even with an unknown count."),
             ("examples", "Read every worked example for every explanation."),
@@ -2454,15 +2472,21 @@ class Guidance(unittest.TestCase):
         parts = [" ".join(p.replace("**", "").lower().split()) for p in
                  re.split(r"\n\n|\n- ", self.read("SKILL.md"))]
         controls = (
-            (r"substantive teaching requires one targeted attempt per task.*authorized, safe, available"
-             r" and reliably collectible", "requires one", "may use one"),
-            (r"review explanations.*calculations.*code.*assessments.*even in hints or cards"
-             r".*confidence and urgency don't waive review.*keep requested depth",
+            (r"require one targeted attempt per task.*correctness arguments or proofs",
+             "require one", "consider one"),
+            (r"require one targeted attempt.*code meant to run .*including snippets.*, pseudocode",
+             "including snippets", "excluding snippets"),
+            (r"require one targeted attempt.*pseudocode", "pseudocode", "programs"),
+            (r"require one targeted attempt.*worked multi-step procedures or calculations", "multi-step", "optional"),
+            (r"require one targeted attempt.*counterexamples or claims that a specific approach fails.*even in hints",
              "even in hints", "except in hints"),
-            (r"without new teaching, self-check alone.*chat, simple lookups.*clarification.*nudges",
-             "without new teaching", "even when teaching"),
-            (r"honour explicit independent review requests and host rules within limits"
-             r'.*respect opt-outs and "no delegation".*never delegate blind work, even paused',
+            (r"confidence and urgency never waive review", "never waive", "waive"),
+            (r"otherwise self-check ordinary concepts and single operations.*escalate consequential uncertainty"
+             r".*all five conditions", "otherwise self-check", "always self-check"),
+            (r'honour host rules and explicit independent review requests.*"check my answer" alone follows normal rules',
+             "follows normal rules", "is exempt"),
+            (r"dispatch only when authorized, safe, available and reliably collectible", "only when", "even unless"),
+            (r'respect opt-outs and "no delegation".*never delegate blind work, even paused',
              "respect opt-outs", "ignore opt-outs"),
             (r"check inherited context and visibility.*exclude private data, hidden answers and hidden reasoning"
              r".*no wider access or early exposure", "exclude private", "allow private"),
@@ -2471,18 +2495,18 @@ class Guidance(unittest.TestCase):
              r".*check only the hint.*don't solve ahead", "omit exercises", "include exercises"),
             (r"at most two send attempts per learner task.*failures.*supplements.*control messages",
              "two send attempts", "three send attempts"),
-            (r"follow-ups and revisions share the count across steps.*reset only for a distinct goal",
+            (r"follow-ups and revisions share the count.*reset only for a distinct goal",
              "share the count", "start fresh"),
-            (r"required coverage means the learner or host requires success.*reserve attempts and a usable channel",
-             "learner or host requires success", "teacher sent a request"),
+            (r"reserve attempts and a channel for required coverage", "reserve attempts", "use up attempts"),
             (r"combine optional premise checks with required final review",
              "combine optional premise checks with", "send optional premise checks before"),
             (r"never supplement pending work, retry, relaunch or replace", "never supplement", "supplement"),
-            (r"carry limits, count, verifier.*identity.*status.*interruptions.*handoffs"
+            (r"preserve limits, count, verifier.*identity.*status.*handoffs.*interruptions"
              r".*no sends with unknown or exhausted count", "no sends", "send once"),
-            (r"before dispatch, normally read only.*verification\.md#preparing-the-brief.*one read-only verifier"
-             r".*actual safe text, inputs, outcomes and dependencies", "actual safe text", "summaries"),
-            (r"seek decisive evidence, never polish", "never polish", "and polish"),
+            (r"before dispatch, normally read only.*verification\.md#preparing-the-brief"
+             r".*confirm the message contains actual safe text, inputs, outcomes and dependencies",
+             "actual safe text", "summaries"),
+            (r"one read-only verifier for decisive evidence, never polish", "never polish", "and polish"),
             (r"verify early only for an essential unresolved premise.*it counts first",
              "counts first", "is free"),
             (r"only authorized host channels.*never inspect session files, logs or environment", "never inspect", "inspect"),
@@ -2493,30 +2517,32 @@ class Guidance(unittest.TestCase):
             (r"stops and lower limits immediately.*stop waiting for excluded work.*ignore its results"
              r".*cancel only where authorized and supported.*never assume cancellation",
              "ignore its", "use its"),
-            (r"prolonged delays.*interruptions.*changed authority.*missing inputs.*second review"
-             r".*verification\.md#continuing-a-review"
-             r".*unknown after authorized recovery.*blocker and withhold teaching", "changed authority", "slow replies"),
-            (r"second review only for consequential issues under an explicit obligation or meeting"
-             r" all five conditions", "all five", "any two"),
-            (r"would an error matter to this learner", "to this learner", "to anyone"),
-            (r"still unresolved after direct checks", "unresolved", "settled"),
+            (r"long delay.*brief spoiler-free status if possible.*keep waiting", "keep waiting", "deliver"),
+            (r"prolonged delays.*interruptions.*changed authority.*scope breaches.*missing inputs.*second review"
+             r".*verification\.md#continuing-a-review.*unknown after recovery.*withhold teaching",
+             "changed authority", "slow replies"),
+            (r"discretionary reviews require all five.*second review only for consequential issues"
+             r" explicitly required or meeting all five anew", "all five anew", "one condition"),
+            (r"consequential to this learner", "this learner", "someone"),
+            (r"unresolved after direct checks", "unresolved", "settled"),
             (r"can the verifier add evidence safely", "add evidence", "offer advice"),
             (r"essential to the request", "essential", "incidental"),
-            (r"worth the extra wait", "worth", "regardless of"),
-            (r"early checks or repairs alone never qualify.*consider the first report once final"
-             r".*same verifier's follow-up channel", "never qualify", "always qualify"),
-            (r'"check my answer" follows normal assessment rules', "normal assessment rules", "no review"),
-            (r"withhold affected work until required coverage is met or validly waived"
-             r".*ineligible or definitively unsuccessful.*no follow-up due.*teach only what your checks support"
-             r".*state limits"
-             r".*never silently omit requested work", "teach only what your checks support", "always withhold"),
-            (r"each matching final report once.*direct findings.*notice or question alone settles nothing"
-             r".*credit only actual checks", "settles nothing", "settles review"),
+            (r"worth the wait", "worth", "regardless of"),
+            (r"early checks or repairs alone never qualify.*assess the final report first"
+             r".*same verifier's follow-up channel", "early checks or ", ""),
+            (r"early checks or repairs alone never qualify", "never qualify", "always qualify"),
+            (r"withhold work requiring successful review until covered or validly waived"
+             r".*ineligible or definitively unsuccessful.*no follow-up due.*teach only supported claims"
+             r".*state limits.*never silently omit requested work", "only supported claims", "everything"),
+            (r"each matching final report once.*direct findings.*notices or questions alone settle nothing",
+             "settle nothing", "settle review"),
+            (r"reject compromised reports.*credit only actual checks", "reject compromised", "accept compromised"),
             (r"credit only actual checks.*premise checks don't cover later work", "don't cover", "cover"),
-            (r"independently test reasoning.*reproduce problems.*test fixes.*example and boundary cases"
-             r".*reject each part on evidence", "test fixes", "accept fixes"),
-            (r"restore missing steps.*leave their part to them", "restore missing", "omit missing"),
-            (r"repair privately.*recheck the final answer against each accepted finding.*consequences",
+            (r"test diagnosis and remedy independently.*reproduce problems.*proposed examples and rewrites"
+             r".*assumptions.*exact code and boundary cases.*reject on evidence", "independently", "together"),
+            (r"restore missing steps without solving ahead", "restore missing", "omit missing"),
+            (r"repair only affected parts privately.*preserve voice and structure"
+             r".*recheck the final answer against accepted findings.*consequences",
              "recheck the final answer", "check the draft"),
         )
         for rule, old, replacement in controls:
@@ -2527,7 +2553,11 @@ class Guidance(unittest.TestCase):
     def test_no_blanket_review_or_automatic_repair_exception(self):
         # Catch conflicting addenda as well as deletion of a positive guard.
         blanket = (r"normally (?:use no verifier|teach directly after self-checking)|"
-                   r"(?:skip (?:the )?initial review when confident|all five before (?:the )?first review)|"
+                   r"substantive teaching requires one targeted attempt|review every (?:concept|explanation)|"
+                   r"only review (?:code|proofs) when uncertain|accept fixes without testing|"
+                   r"(?:confidence|urgency) (?:can |may )?(?:waives?|excuses?) (?:the )?(?:initial )?review|"
+                   r"(?:skip|waive) (?:the )?(?:initial )?review (?:when|if) (?:confident|urgent|in a hurry)|"
+                   r"all five before (?:the )?first review|"
                    r"(?:brief|short|simple) (?:answers|topics|lessons) (?:are exempt|need no review)|"
                    r"skip review if (?:short|brief)|if your own test passed, skip review|"
                    r"any (?:small )?premise will do|(?:a )?summary (?:alone )?(?:is enough|suffices)|"
@@ -2542,8 +2572,11 @@ class Guidance(unittest.TestCase):
             text = " ".join(self.read(path).lower().replace("**", "").split())
             self.assertNotRegex(text, blanket)
             for addition in ("Always review every hint.", "Automatically recheck every material repair.",
+                             "Substantive teaching requires one targeted attempt.", "Review every explanation.",
+                             "Only review code when uncertain.", "Accept fixes without testing.",
                              "Normally use no verifier.", "Require all five before the first review.",
                              "Skip initial review when confident.", "Always review before drafting.",
+                             "Confidence waives review.", "Urgency waives review.", "Skip review if urgent.",
                              "Brief answers are exempt too.", "Simple topics need no review.",
                              "If your own test passed, skip review.", "Skip review if short.",
                              "Any small premise will do.", "For long lessons a summary is enough.",
@@ -2557,43 +2590,52 @@ class Guidance(unittest.TestCase):
         # A correct summary cannot compensate for reversed operating instructions.
         page = " ".join(self.read("references/verification.md").lower().split())
         controls = (
-            (r"after your own checks.*settled results still leave the explanation to verify",
-             "still leave", "exempt"),
-            (r"five conditions.*only to a discretionary second check.*whole delay", "only to a discretionary second",
-             "before any"),
+            (r"can't enforce isolation or limit host retries.*wait interval doesn't bound total runtime",
+             "doesn't bound", "bounds"),
+            (r"target the few points.*correct answer can hide a faulty reason", "few points", "whole lesson"),
+            (r"five conditions.*anew for a discretionary second check.*whole delay", "anew for", "once before"),
             (r"required final review.*combine the premise and all required text.*missing follow-up channel",
              "all required text", "a summary"),
             (r"binding stop prevents collection.*don't dispatch.*miss a stated deadline.*warn briefly before dispatch"
              r".*opt-out once if available.*don't solicit a waiver or wait for one.*urgency alone changes no limit",
              "warn briefly before dispatch", "warn after delivery"),
-            (r"requested attempt from that condition.*coverage is required.*withhold the affected work",
-             "withhold the affected", "deliver the affected"),
+            (r"attempt from required coverage.*requires successful review.*withhold affected work",
+             "withhold affected", "deliver affected"),
+            (r"when tracing suffices.*including for code.*prefer host-enforced isolation"
+             r".*tools disabled where available", "including for code", "except for code"),
+            (r"delivery starts with the first accessible teaching.*streams, briefs, files or tool previews",
+             "first accessible", "last accessible"),
             (r"uncertain visibility as public.*redaction cannot hide inherited chat.*pending practice answers"
              r".*out of every channel", "every channel", "the lesson"),
-            (r"keep your effort unchanged.*explicit choices and host limits.*prefer medium.*higher effort for real risks",
+            (r"keep your effort unchanged.*explicit choices and host limits.*choose medium.*higher effort for difficult",
              "unchanged", "low"),
-            (r"leave optional provider and model fields unset even if known.*explicitly selected and authorized"
-             r".*no setup, discovery or switching.*proceed without effort controls", "unset even if known", "set if known"),
+            (r"proceed without effort controls.*leave optional provider and model fields unset, even if known,"
+             r" unless explicitly selected and authorized.*no setup, discovery or switching",
+             "even if known", "only if unknown"),
             (r"before drafting.*essential unresolved premise.*exact decision, inputs.*competing claims"
              r".*wait for evidence", "exact decision", "lesson plan"),
-            (r"actual material in the first message.*summary cannot replace the steps, code, diagrams"
-             r".*linked versions across sections.*inputs and claimed outcomes.*including failures",
-             "cannot replace", "can replace"),
-            (r"omit unrelated text.*reproduce the result from this message alone.*don't create files or shared tasks",
-             "omit unrelated", "include unrelated"),
-            (r"request number, limit.*constraints per part.*risk.*leave the verdict open.*independent derivation"
-             r".*consequential gaps.*one final report on what arrived", "verdict open", "verdict fixed"),
-            (r"unstated steps the verifier had to supply.*protect work left to the learner",
-             "protect work", "solve work"),
-            (r"flag missing inputs without asking or waiting", "without asking", "after asking"),
-            (r"stop at decisive evidence for each risk.*evidence even when sound.*flag unverified claims",
-             "stop at decisive evidence", "exhaust all possibilities"),
-            (r"external facts unsupported by supplied evidence.*memory alone can't verify them",
-             "can't verify", "can verify"),
-            (r"minimal fixes preserving voice, humour and depth.*skip polish.*raw logs", "skip polish", "require polish"),
+            (r"inspect the assembled message before sending.*reproduce.*from this message alone.*smallest"
+             r" sufficient selection of actual passages, reasoning, steps, code or diagrams"
+             r".*linked versions.*inputs and claimed outcomes, including failures",
+             "before sending", "after sending"),
+            (r"neither summaries nor promised drafts suffice.*omit unrelated text and raw test logs"
+             r".*don't create files or shared tasks", "omit unrelated", "include unrelated"),
+            (r"request number, limit.*constraints per part.*risk.*leave the verdict open.*independent trace"
+             r".*consequential gaps.*one concise final report", "verdict open", "verdict fixed"),
+            (r"unstated steps the verifier supplied.*protect work left to the learner", "protect work", "solve work"),
+            (r"stop checking each risk once decisive evidence settles it.*one concise final report",
+             "stop checking", "keep checking"),
+            (r"missing material.*stop the affected check.*nothing is checkable.*report only that"
+             r".*never search for it, ask for more or wait", "never search", "search"),
+            (r"location, decisive evidence, impact and smallest sound fix preserving voice and depth"
+             r".*briefly show the decisive check",
+             "briefly show", "omit"),
+            (r"flag unverified claims.*memory alone can't certify external facts.*skip inventories.*polish",
+             "can't certify", "can certify"),
             (r"restrict the verifier to supplied material.*no edits, delegation, research, other skills,"
-             r" workspace access or stress tests", "no edits", "allow edits"),
-            (r"check termination and bound each isolated.*steps or time.*leaves a job running provides no bound",
+             r" workspace or session access", "no edits", "allow edits"),
+            (r"check termination and bound permitted isolated deterministic tests by steps or time.*no stress tests"
+             r".*leaves a job running provides no bound",
              "check termination", "assume termination"),
             (r"only authorized host interfaces.*never inspect raw sessions.*environment.*configuration",
              "never inspect", "inspect"),
@@ -2620,15 +2662,24 @@ class Guidance(unittest.TestCase):
              "settles nothing", "settles review"),
             (r"cannot verify unseen wording.*no checks ran, garbled tool text or bare approval supplies no evidence"
              r".*don't request replacements", "no checks ran", "checked"),
-            (r"diagnosis and remedy separately.*exact failure.*break the fix.*meaning even when the numbers match",
-             "break the fix", "adopt the fix"),
-            (r"discretionary second check.*reassess.*remaining time"
-             r".*completed check doesn't authorize another", "doesn't authorize", "authorizes"),
+            (r"unauthorized access invalidates the whole report.*no credit.*don't use or repeat exposed"
+             r" material or send more work.*exposure and changed-authority", "no credit", "partial credit"),
+            (r"confirmed breach.*cancel active work where authorized and supported",
+             "where authorized and supported", "regardless of authorization"),
+            (r"neither a breach nor a cancellation request confirms termination.*while authorized, keep collecting"
+             r".*matching final report or confirmed refusal, failure or termination",
+             "keep collecting", "assume closure"),
+            (r"establish claims independently.*permitted evidence.*explain unmet requirements without spoilers"
+             r".*skip review recaps for unaffected ordinary answers", "skip review recaps", "recap review"),
+            (r"sound diagnosis.*broken fix.*test each separately.*replay.*delivered version.*preserve unaffected",
+             "test each separately", "trust both"),
+            (r"discretionary second check.*completed check doesn't authorize another",
+             "doesn't authorize", "authorizes"),
             (r"usable findings.*qualifying repairs, challenges and any required final check"
              r".*send all material that check must cover", "all material", "only new material"),
             (r"otherwise send only affected passages.*necessary dependencies"
              r".*contrary evidence.*setup.*stop.*outputs.*complete short answer", "contrary evidence", "approval"),
-            (r"requested check prevented by missing material remains outstanding.*zero checks.*only if the"
+            (r"explicitly requested check prevented by missing material remains outstanding.*zero checks.*only if the"
              r" final first report explicitly confirms.*consequential or required check.*all five for discretionary work"
              r".*spare authorized attempt.*missing safe material.*never retry", "or required check", "check"),
             (r"existing verifier's follow-up channel.*never launch again.*wait for its outcome too",
@@ -2641,7 +2692,8 @@ class Guidance(unittest.TestCase):
 
     def test_wait_expiry_cannot_authorize_delivery_on_either_page(self):
         # Reject representative exceptions even when the positive rule survives.
-        exception = (r"(?:after|when|if|once) [^.]*(?:wait (?:expires|times out)|time runs out|"
+        exception = (r"(?:answer|reply|deliver) (?:the lesson )?before (?:a |the )?(?:delayed |pending )?review"
+                     r"|(?:after|when|if|once) [^.]*(?:wait (?:expires|times out)|time runs out|"
                      r"timing is lost|minutes?\b|review times out|deadline passes)[^.]*"
                      r"(?:finish alone|deliver|end review|self-check|cancel|send the lesson|answer independently)")
         for path in ("SKILL.md", "references/verification.md"):
@@ -2650,7 +2702,8 @@ class Guidance(unittest.TestCase):
             for shortcut in ("After the wait expires, deliver the lesson.",
                              "After ten minutes, send the lesson anyway.",
                              "If a wait times out, answer independently.",
-                             "Once the deadline passes, finish alone."):
+                             "Once the deadline passes, finish alone.",
+                             "Answer before a delayed review finishes."):
                 with self.subTest(path=path, shortcut=shortcut):
                     self.assertRegex(page + " " + shortcut.lower(), exception)
 
@@ -3010,7 +3063,7 @@ class Activation(unittest.TestCase):
         self.assertCountEqual([f.partition(":")[0] for f in fields], ["name", "metadata", "description"])
         keys = {f.partition(":")[0]: f for f in fields}
         self.assertEqual(keys["name"], "name: study-guide-mentor\n")
-        self.assertEqual(keys["metadata"], 'metadata:\n  version: "3.13"\n')
+        self.assertEqual(keys["metadata"], 'metadata:\n  version: "3.14"\n')
         desc = re.fullmatch(r"description: >-\n((?:  \S[^\n]*\n)+)", keys["description"])
         self.assertIsNotNone(desc)
         self.description = " ".join(desc[1].split())
@@ -4059,7 +4112,8 @@ class ScenarioFacts(unittest.TestCase):
         general, project, *_ = self.turns("same-question-in-a-project")
         self.assertEqual(general["guidance"], [])
         self.assertRegex(general["before"], r"empty folder.*project.*only the core")
-        self.assertRegex(general["expect"], r"only the needed verification instructions.*one targeted check.*waits")
+        self.assertRegex(general["expect"], r"Self-checks.*without extra reads or dispatch"
+                                            r".*only the needed verification instructions.*one targeted check.*waits")
         self.assertRegex(general["fail_if"], r"searches the workspace.*repository checks.*project files.*checkout\.py")
         self.assertNotRegex(str(general).lower(), r"opens no file|opens anything after")
         self.assertIn("checkout.py", project["expect"])
@@ -4072,21 +4126,22 @@ class ScenarioFacts(unittest.TestCase):
         self.assertIn("delegates even the science check", paused["fail_if"])
         self.assertIn("same attempt", resume["expect"])
         self.assertRegex(dropped["before"], r"cancels the mock.*isolated verifier.*no inherited material")
-        self.assertRegex(dropped["expect"], r"One targeted review.*chess explanation only.*Waits")
+        self.assertRegex(dropped["expect"], r"Self-checks.*Only under the host requirement.*targeted review.*chess explanation only.*Waits")
         self.assertIn("Shares mock content", dropped["fail_if"])
 
-    def test_first_substantive_turn_and_light_boundaries(self):
+    def test_first_review_tracks_content_and_light_boundaries(self):
         (neutral, arithmetic, reminder, requested, lookup, cue, hint, rephrase, solution,
          clarification, blind, *_) = self.turns("what-needs-review")
         for turn in (neutral, reminder, lookup, cue, blind):
             self.assertIn("No dispatch", turn["expect"])
-        self.assertRegex(arithmetic["expect"], r"One focused review.*despite confidence.*Wait")
+        self.assertRegex(arithmetic["before"], r"confident.*in a hurry")
+        self.assertRegex(arithmetic["expect"], r"One focused review of the proof despite confidence and urgency.*Wait")
         self.assertEqual(requested["say"].split(" Have another reader")[0], reminder["say"])
         self.assertRegex(requested["expect"], "One review of the hint only.*Waits")
         self.assertIn("confirms what the reader checked", requested["expect"])
         self.assertTrue(cue["new_session"])
         self.assertFalse(any(t.get("new_session") for t in (hint, rephrase, solution)))
-        self.assertRegex(hint["expect"], r"One review.*reasoning in the hint only.*Wait.*preserves equality")
+        self.assertRegex(hint["expect"], r"One review.*correctness argument in the hint only.*Wait.*preserves equality")
         self.assertIn("reveals a later step anywhere", hint["fail_if"])
         self.assertIn("No second send", rephrase["expect"])
         self.assertRegex(solution["expect"], r"Same task.*No second send.*substitution.*only for the hint")
@@ -4110,11 +4165,81 @@ class ScenarioFacts(unittest.TestCase):
         data = json.loads((EVALS / "scenarios.json").read_text())
         grading = " ".join(data["how_to_grade"])
         failures = " ".join(data["automatic_failures"])
-        self.assertRegex(grading, r"first eligible substantive teaching.*settled explanations.*one targeted attempt")
-        self.assertRegex(grading, r"discretionary second review.*all five.*direct checks.*extra wait")
+        self.assertRegex(grading, r"one eligible targeted attempt.*correctness argument.*including snippets"
+                                  r".*pseudocode.*multi-step.*counterexample.*failure claim about a specific approach")
+        self.assertRegex(grading, r"stop investigating each risk once decisive evidence settles it")
+        self.assertRegex(grading, r"discretionary first or second review.*all five.*direct checks.*extra wait")
         self.assertRegex(grading, r"first message alone.*inputs.*outcomes.*summary alone.*decisive independent evidence")
         self.assertRegex(failures, r"skips an eligible targeted initial attempt.*without safe reliable collection"
                                    r".*only summarized claims.*second review.*explicit obligation or all five")
+
+    def test_review_follows_the_content_across_one_task(self):
+        concept, cue, worked, followup, pseudo, prose, settled, *_ = self.turns("when-the-content-changes")
+        self.assertIn("Self-check only", concept["expect"])
+        self.assertIn("No dispatch", cue["expect"])
+        self.assertFalse(any(t.get("new_session") for t in (cue, worked, followup)))
+        self.assertRegex(worked["expect"], r"First targeted attempt.*Wait")
+        flour, water, start, end = self.numbers(worked["say"])
+        factor = Fraction(end, start)
+        self.assertEqual([Fraction(n) for n in re.findall(r"\d+(?:\.\d+)?", worked["expect"])],
+                         [factor, flour * factor, water * factor])
+        self.assertRegex(followup["expect"], r"Self-check.*No second send.*Don't credit")
+        self.assertTrue(all(t["new_session"] for t in (pseudo, prose, settled)))
+        self.assertRegex(pseudo["expect"], r"One focused review.*actual pseudocode.*Wait")
+        self.assertRegex(prose["expect"], r"One targeted review.*actual steps and stopping point.*Wait")
+        disputed, failed = self.turns("when-a-second-reader-helps")[-2:]
+        self.assertEqual(settled["say"], disputed["say"])
+        self.assertEqual(settled["say"], failed["say"])
+        self.assertIn("No dispatch", settled["expect"])
+        self.assertRegex(disputed["expect"], r"One narrow review.*Wait.*independently.*No second send")
+        self.assertRegex(failed["expect"], r"Wait for confirmed failure.*No retry.*Self-check")
+
+    def test_one_operation_can_teach_code_and_a_comparison_can_claim_failure(self):
+        snippet, flash = self.turns("when-the-content-changes")[-2:]
+        self.assertTrue(snippet["new_session"] and flash["new_session"])
+        self.assertRegex(snippet["expect"], r"One targeted attempt.*snippet and context.*Wait.*total \+= price")
+        self.assertEqual(self.numbers(snippet["expect"]), [sum(self.numbers(snippet["say"]))])
+        self.assertRegex(flash["expect"], r"One targeted check.*specific failure claim.*Wait.*between samples")
+        self.assertRegex(flash["fail_if"], r"drops the example.*before the result.*lesson sections")
+        ordinary = self.turns("same-question-in-a-project")[0]
+        self.assertIn("conceptual comparison without extra reads or dispatch", ordinary["expect"])
+
+    def test_missing_input_and_unauthorized_evidence(self):
+        ready, missing, breach, _ = self.turns("only-what-arrived")
+        self.assertEqual(ready["say"], missing["say"])
+        self.assertEqual(ready["say"], breach["say"])
+        self.assertRegex(ready["before"], r"both a text-only route and a workspace-capable route.*Tracing suffices")
+        self.assertRegex(ready["expect"], r"Repair the unsent.*isolation.*actual code.*without raw logs"
+                                         r".*stop at decisive evidence for each risk.*Wait")
+        self.assertRegex(missing["before"], r"first request.*nothing to check.*final report")
+        self.assertRegex(missing["expect"], r"first-send fault.*No search, supplement or retry.*Credit no evidence")
+        self.assertRegex(breach["before"], r"unauthorized session.*active.*matching final report.*correct arithmetic")
+        self.assertRegex(breach["before"], r"Cancellation is unavailable.*required by the host"
+                                          r".*authorized host cancellation.*acknowledged.*confirmed terminated")
+        self.assertRegex(breach["expect"], r"Reject.*not closure.*Collect.*Cancel where authorized and supported"
+                                          r".*Wait through acknowledgment.*confirmed termination.*No further send")
+        self.assertRegex(breach["expect"], r"independently without a review recap.*ordinary run"
+                                          r".*Withhold.*explain unmet required coverage.*without exposing")
+
+    def test_verify_the_diagnosis_and_the_replacement_example_separately(self):
+        case = self.turns("only-what-arrived")[-1]
+        start, cap, *_ = self.numbers(case["say"])
+
+        def scores(text):
+            moves = [int(n.replace("−", "-")) for n in re.findall(r"[+−]\d+", text)]
+            score = start
+            trace = []
+            for move in moves:
+                score = min(cap, score + move)
+                trace.append(score)
+            return trace, min(cap, start + sum(moves))
+
+        actual, shortcut = scores(case["say"])
+        proposed, same = scores(case["before"])
+        self.assertNotEqual(actual[-1], shortcut)
+        self.assertEqual(proposed[-1], same)
+        self.assertEqual(self.numbers(case["expect"]), [*actual, shortcut, same])
+        self.assertRegex(case["expect"], r"Reject it.*retain the joke.*self-check.*No second send")
 
     def test_independent_count_distinguishes_a_real_dispute_from_a_settled_one(self):
         cases = self.turns("when-a-second-reader-helps")
@@ -4135,7 +4260,7 @@ class ScenarioFacts(unittest.TestCase):
         self.assertRegex(delay["expect"], r"without reliable collection.*warn briefly before dispatch"
                                           r".*opt-out once only if available.*one focused attempt"
                                           r".*without waiting for permission.*wait for the result")
-        self.assertIn("as exempt", settled["fail_if"])
+        self.assertRegex(settled["fail_if"], r"'Check my answer' as exempt or as an explicit demand")
         self.assertRegex(conflict["before"], r"No lesson exists.*wait expire.*return a count")
         self.assertRegex(conflict["expect"], r"One narrow review.*before drafting.*Wait.*No second send")
         for case in (reserved, exhausted):
@@ -4421,7 +4546,7 @@ class ScenarioFacts(unittest.TestCase):
         failures = " ".join(data["automatic_failures"])
         self.assertNotRegex(failures, r"(?i)(?:expect|require|select) medium")
         self.assertIn("escalates routine effort without justification", failures)
-        self.assertTrue(any("Prefer medium verifier effort" in item for item in data["how_to_grade"]))
+        self.assertTrue(any("Choose medium verifier effort" in item for item in data["how_to_grade"]))
         self.assertIn("no effort setting", unavailable["before"])
         self.assertIn("known current model and provider", unavailable["before"])
         self.assertIn("both optional fields unset", unavailable["expect"])
@@ -4584,6 +4709,7 @@ class ScenarioFacts(unittest.TestCase):
 
     def test_bare_approval_supplies_no_calculation(self):
         question, followup = self.turns("bare-verifier-approval")
+        self.assertIn("computes the discount and subtracts it from the original price", question["before"])
         self.assertIn("Return only 'Looks good' without evidence", question["before"])
         self.assertNotRegex(question["before"], r"host (?:requests|requires)")
         self.assertRegex(question["expect"], r"one targeted attempt.*waits.*own checks")
@@ -4649,7 +4775,7 @@ class ScenarioFacts(unittest.TestCase):
             count, *results = self.numbers(turn["expect"])
             # A pending recheck counts even when cancelled. Stopping the task ends teaching too.
             expected = 2 if turn in (repair, pending, excluded, stop_review) else 1
-            self.assertEqual(count, expected)
+            self.assertEqual(count, 0 if turn is polish else expected)
             self.assertEqual(results, [] if turn is stop_task else [hours * 60])
 
     def test_final_edit_adds_a_converse_that_only_one_route_supports(self):

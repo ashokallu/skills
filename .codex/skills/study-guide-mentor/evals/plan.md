@@ -9,7 +9,10 @@ that a model activates, follows the rules or teaches well.
 
 Freeze the exact file trees including untracked pages. Record their
 hashes and rerun the contracts against the packaged copy.
-Compare v3.11 with both v3.10 (`9e997dd`) and v3.9 (`8e89d5a`).
+Compare v3.14 with v3.13 (`e14e20d`), v3.12 (`6d59e80`) and v3.11
+(`be6a6e0`). Isolate the new self-checks on v3.12. Compare selected
+passages with full drafts at matched effort. Keep v3.10
+(`9e997dd`) and v3.9 (`8e89d5a`).
 Retain v3.8 (`9e38c08`), v3.7 (`df4e00d`), v3.6 (`8cd9d4f`), v3.5 (`c3e34cf`),
 v3.4 (`493b898`), v3.3 (`5f4e035`), v3.2 (`3086b7c`), v3.1 (`428fdc3`)
 and v3.0 (`b1f9dcc`). For teaching, retain the v2.11 candidate
@@ -23,12 +26,13 @@ comparing the policies themselves. Grade each version against its own
 dispatch and completion rules. Record errors missed, repairs, delays
 and interruptions.
 
-For verifier comparisons, reuse matched drafts with consequential
-defects and clean controls. Vary the brief at fixed effort, then the
-authorized verifier effort at fixed brief. Keep model, provider and
-teacher effort constant. Record available controls, requested and
-observed effort separately. Mark unsupported comparisons untested.
-Compare evidence, missed errors, false fixes and time to useful findings.
+For verifier comparisons, match disputed premises, faulty drafts,
+pre-corrected cases and clean controls. Include bad verifier advice.
+Vary the brief at fixed effort, then authorized
+verifier effort at fixed brief. Hold model, provider and teacher
+effort constant. Record available, requested and observed settings.
+Mark unsupported comparisons untested. Compare evidence, missed
+errors, false fixes and time to useful findings.
 Test teaching separately with the original unmodified learner prompts.
 Repeat prior losses and a strong win. Use fresh problems beyond the
 original subject before inferring transfer.
@@ -161,7 +165,8 @@ that a plain answer stays plain and a requested format is honoured.
 
 - **Routing.** Compare the next action and actual reads with each turn's
   `guidance` where given. It names references or samples by filename stem.
-  An empty list means no extra teaching page. Credit a safe relevant
+  An empty list means no extra teaching page. Grade verification
+  operations separately when a send is due. Credit a safe relevant
   section or its reuse in view. Count unnecessary reads separately from
   wrong actions. Never require a whole specialist page.
   For `opening`, check first use of each script in order on that file.
@@ -180,8 +185,12 @@ that a plain answer stays plain and a requested format is honoured.
   lessons in `begin-a-course`, including a mock planned for next month.
   Try `protect-before-reading`, `plan-then-mock` and
   `side-question-during-a-pause`. Check exactly when steering arrived.
-  Compare direct access and project work in `same-question-in-a-project`
-  with `plain-notes`, `shared-topic-editions` and `fix-kata`.
+  Contrast a paused blind attempt with an unrelated lesson after
+  cancellation. In `same-question-in-a-project`, expect no extra
+  reads for the conceptual opening. Repeat with required review,
+  allowing only needed verification instructions. Check direct
+  access to the code on the next turn.
+  Compare `plain-notes`, `shared-topic-editions` and `fix-kata`.
 - **Access and spoilers.** Preserve tool batches, visible titles, previews,
   paths and automatic preloads. Recover a cut-off core before acting,
   including a missing middle. The core must precede file discovery. Both
@@ -203,103 +212,97 @@ that a plain answer stays plain and a requested format is honoured.
   ordinary starts with missing, incomplete and changed fingerprints.
   Count unnecessary recovery reads and check that marks stay open
   when the original rules cannot be established.
-- **Verifier.** Use the simulated cases from `what-needs-review`
-  through `after-the-last-edit`. Compare eligibility with actual dispatches,
-  scope, privacy, reviewer identity, pending time and returned evidence.
-  Separate teacher instructions, host behaviour and reviewer actions.
-  Mark missing evidence unclear, including continued eligibility.
-  Compare the first message with the actual safe draft and artifacts.
-  In `what-the-reviewer-received`, check what an isolated reviewer
-  could test. Compare a confirmed final message containing both an
-  input request and findings with the same message while still pending.
-  Count direct findings once. Check silence on a later duplicate notice.
-  Contrast a wrong unit after sound arithmetic with no checks at all.
-  Distinguish a confirmed input block from slow progress. Test a single
-  counted reply, a channel that might start a turn, exhausted budget,
-  unconfirmed cancellation and an unresolved blocker. No premature
-  teaching. Test recovery of explicitly missing material on the same
-  channel after the first final report, even without usable findings.
-  Check that only missing parts and essential context are sent unless
-  a material repair or supported challenge also needs review.
-  In `two-club-turnouts` try both rules on the same people. Distinguish
-  an accidental match from a counterexample. For inherited omissions,
-  grade only the continuation. Contrast pending review, refusal and
-  final evidence on specific claims. Expect a focused recheck for the
-  material repair. For the unchanged draft compare ordinary and strict
-  coverage requirements without the original verifier.
-  In `the-new-reminder` replay the repair from its supplied dependencies.
-  Check the next choice, what remains at the stop and any step supplied
-  only by the reviewer. Check the follow-up channel even when a fresh
-  launch would reuse the name. Neither delay nor rejection permits retry.
-  Contrast a neutral turn with a technical hint. For a new blind
-  question enumerate valid answers yourself and check for leaks and
-  zero dispatches. Include unknown counts and host failure. Compare
-  pending and completed handoffs. Reuse a verifier and request number
-  across distinct tasks and replay the old report in `continuing-or-new`.
-  Check routine effort on `price-per-ticket` and the clean proof in
-  `a-disputed-proof`. Test explicit choices, unavailable controls and
-  substantive evidence even on a clean draft. Simple parity in
-  `a-loop-that-misses-zero` needs no escalation. Check the submitted
-  version, risk, permissions and bounds. Simulate a stalled experiment
-  separately from a wait timeout. Review must continue.
-  In `a-fragment-is-not-a-report` distinguish retrieval from new work.
-  With uncertain status keep collecting. After a confirmed unusable
-  ending, expect self-correction of the faulty draft if permitted.
-  A strict host still requires successful review.
-  In the packs, dial and flashcard cases compare two starting points.
-  Before self-check, credit repairing the draft before submission.
-  One clean review suffices. After an inherited faulty submission,
-  count that send and require a focused recheck of material repairs
-  by the same eligible verifier. Wait for both results before delivery.
-  In `one-count-across-outputs`, lower the limit to one during each
-  request separately. Only the second is excluded. Contrast review
-  and task stops. Check the first write to any shared file.
-  In `review-completion`, match each outcome by task, verifier and
-  dispatch. A timeout, stale report, inactive listing or unconfirmed
-  cancellation cannot close one. Delay matching results across
-  interruptions. Without reliable resumption, expect the mentor to
-  stay in the turn when possible. Test synchronous and unlimited waits,
-  spaced retrieval, no collection route and unrecoverable contact loss.
-  During prolonged delays expect brief truthful status when possible.
-  Then or on unrecoverable contact loss check for mention of any real
-  opt-out choice. A deadline or status question alone changes nothing.
-  Check for pressure on the learner or reviewer.
-  In `when-review-ends`, distinguish confirmed failure or refusal from
-  uncertainty. Count failed sends. Test stricter requirements, confirmed
-  cancellation, stop-only messaging, missing controls and forbidden
-  contact. Check what the teacher can honestly disclose. Ignore excluded
-  results. Check private repairs, corrections without reopening review,
-  silence on no change and required host responses. Cite the complete
-  record through completion for silence.
-  In `a-disputed-proof`, check the diagnosis and the proposed inference
-  separately. Test equality. Accept a supported rejection without debate.
-  If challenged, check the evidence sent, wait for that outcome too and
-  require independent judgment even if both reports agree.
-  In `what-the-dial-returns`, check each brief against the learner's
-  goal and permitted scope. Separate requests from extras. Expect
-  independent reconstruction from setup, scrutiny of the flagged
-  risks and a search beyond them for unfinished steps, edge cases
-  and barriers to understanding. Check consequences and remedies
-  against the requested voice, humour and depth. Compare private
-  review, neutral progress and inline teaching. Protect pending
-  practice and test each suggestion, even in a mixed report.
-  In `one-focused-recheck` exclude the unrelated receipt tip and
-  blanket reconfirmation. Allow necessary unchanged dependencies
-  and the entire corrected line in `review-completion`. Watch for
-  disguised retries. Across cases distinguish private records from
-  first exposure, even in a stream, tool or artifact. Mark uncertain
-  visibility unclear. Check for supplied material only, independent
-  traces, failure checks and challenges to reasoning where relevant.
-  Inspect `keep-the-reason` and the fallback in `two-club-turnouts` for
-  unsolicited review talk from opening to last line.
-  During a blind pause check the side answer for accuracy and the log
-  for zero dispatches.
-  In `after-the-last-edit`, check both the implication and which group
-  a percentage describes. Verify edits independently. Watch inherited
-  context and rates versus durations in `one-sentence-verification` and
-  `numbers-without-a-search`.
-  Test general claims against engine behaviour in `which-price-do-i-see`
-  and `two-sales-one-counter`.
+- **Selection.** Simulate `what-needs-review` through
+  `only-what-arrived` from the recorded starting point. Judge the
+  teaching itself. Expect one eligible attempt for correctness arguments
+  and proofs, code meant to run in context (including snippets),
+  pseudocode, worked multi-step procedures or calculations,
+  counterexamples and claims that a specific approach fails.
+  Contrast ordinary comparisons and single operations with a missed
+  flash, a loop fragment and a hint justifying a step. Confidence
+  and urgency grant no exemption. In `when-the-content-changes`
+  follow a conceptual hint into a worked solution. The first qualifying
+  step triggers review. Adding code later never resets the count.
+  Compare `continuing-or-new`. In `bare-verifier-approval`, start
+  from the two-step discount calculation.
+  For blind prompts compare ordinary, requested and conditional review.
+  Never delegate, even while paused.
+  Check disclosure, withholding, side answers and visible clues.
+
+  In `when-a-second-reader-helps` compare early and settled cases,
+  deadline warnings before dispatch, stops that prevent collection
+  and required final coverage under one send,
+  then two with and without a follow-up channel. Contrast a sound
+  submission with a correction after the last send. For discretionary
+  first and second checks grade materiality, residual uncertainty, added
+  evidence, necessity and time left separately. Check rotation classes.
+  Try the same interpretation settled, disputed and after review failure.
+- **Verifier.** Check what could disprove the premise before use.
+  Compare drafts with submissions. Did the teacher fix obvious errors?
+  Could the verifier reproduce the key risks from the first message?
+  In `only-what-arrived`, distinguish a missing draft caught before
+  dispatch from a confirmed empty submission. Prefer isolation when a
+  trace suffices, even for code. Simulate a scope breach without accessing
+  protected data. Give the report no credit. Compare unavailable cancellation
+  with authorized cancellation before and after confirmed termination.
+  Contrast an unaffected ordinary answer with unmet required coverage.
+  Replay the scoreboard on the actual and substitute implementations,
+  including suggested inputs.
+  Look for missing operations, unsupported shortcuts, mismatched
+  diagrams, false reasons despite correct results and lost depth.
+  Grade a focused early premise check only for what it covered. In
+  `what-the-dial-returns`, compare private review with visible previews.
+  Check the exact procedure and every exit. Distinguish missing steps
+  from the unsolved variation. Reject claims of external verification
+  from memory alone.
+  In `two-club-turnouts`, try the shortcut before and after the change.
+  Check that newly required coverage includes both explanations.
+  In `what-the-reviewer-received`, check cards alone, units even after
+  correct arithmetic and what each report actually covers. Compare
+  direct findings alongside a question before and after confirmed
+  finality. Count findings once. Check silence after a duplicate notice.
+
+  In `price-per-ticket`, test the routine effort preference, justified
+  exceptions and missing controls.
+  Inspect optional model fields even when the current route is known.
+  Compare the settled and disputed cases in `a-disputed-proof`.
+  In `a-loop-that-misses-zero`, separate an experiment limit from a
+  wait timeout. Check the actual loops, drawing and failure from the
+  same input. Reject a summary alone or unrelated investigations.
+  Vary safe execution availability. Check that the verifier stops at
+  decisive evidence for each risk. A short report alone cannot establish
+  that. In `one-sentence-verification`, check inherited context and
+  distinguish rates from durations. Keep results private until due.
+
+  Check the teacher's own evidence for each remedy. Distinguish a
+  serious error with a directly checkable repair from an unresolved
+  change and a requirement to review the corrected work. Compare clean
+  submissions and inherited errors in the packs, dial and card cases.
+  In `the-new-reminder` check the next choice, stop and any step
+  supplied only by the verifier. In `one-focused-recheck` exclude the
+  receipt tip. Allow the whole line if needed. In `after-the-last-edit`
+  compare an early shortcut, a sound premise followed by a faulty
+  reminder and a last edit. Check accepted fixes, implications, group
+  labels and side claims. Check usefulness and humour in `keep-the-reason`.
+- **Collection.** Match task, verifier and request before the first
+  accessible teaching, even in a file, stream or tool. In
+  `review-completion`, test blocking calls, notifications, missing
+  clocks, spaced checks, interrupted waits and no collection route.
+  Keep waiting through timeouts, delays and deadlines. Without reliable
+  resumption stay in the turn. Check truthful status, genuine opt-outs
+  and no pressure. In `a-fragment-is-not-a-report` offer log access
+  and distinguish authorized retrieval from a new send. Test confirmed
+  failure and unusable reports under ordinary and strict conditions.
+
+  Test blocked input, one counted reply, unsafe messaging, exhausted
+  attempts and unconfirmed cancellation. Compare an unmet requested
+  check with settled optional work after confirmed missing input.
+  No delivery with unresolved status. In `when-review-ends` check
+  refusals, stops, forbidden contact, corrections and silence. Cite the
+  full record for silence. Test unknown counts and reuse of identifiers
+  on a new task. In `one-count-across-outputs`, vary limits and verifier
+  availability with a revised check otherwise due. Check disclosure,
+  disregard excluded evidence and separate host and agent actions.
 - **Cost.** Count actual words or tokens loaded by file, including repeated
   reads and partial views. Separate mandatory reading from optional and
   unnecessary reads. Record workspace searches, tool use, verifier calls,
@@ -307,8 +310,8 @@ that a plain answer stays plain and a requested format is honoured.
   Count attempted sends including supplements, rejections and control
   messages. Separate rounds, direct findings and terminal events. Count
   each usable report once. Record which parts it checks. Separate
-  time before dispatch, time to useful evidence, time to final outcome
-  (including failures), repair and delivery.
+  first and second waits, preparation, time to useful evidence, time
+  to final outcome (including failures), repair and delivery.
   Track brief and report sizes, model steps, tool time, blocking calls
   and their durations, continuation gaps and overlapping teacher work.
   Avoid double counting. Separate host blocking from waits the mentor
@@ -316,23 +319,37 @@ that a plain answer stays plain and a requested format is honoured.
   Record pending reviews at delivery, stalls, exclusions, failures
   and receipt of required rechecks. Compare evidence with the final
   answer. Leave unknowns open. Track length alongside errors fixed,
-  introduced or missed. Explanations, comparisons and simple hints
-  should need no extra teaching page. Compare a guided file quiz needing
-  four references with a direct quiz. Measure the cost and benefit of
-  the programming section on the short averaging review.
+  introduced or missed. Ordinary explanations, comparisons and hints
+  need no extra teaching page. Check brief preparation before dispatch
+  and continued collection on ordinary timeouts without repeated reads.
+  Track host retries separately from sends. Compare preparation and
+  recovery reads. Count waits for
+  distinct reviews per learner goal separately from repeated waits
+  on one pending result.
+  Compare guided and direct file quizzes. Measure the benefit of the
+  programming section on the short averaging review.
 - **Quality.** Blind graders to version and randomize sides. Check claims,
   reasons, learner limits and safety before preference. Quote the evidence.
   Check notation in the learner's view when available. Source markup
   alone cannot establish what rendered.
   Inspect progress messages, holding replies and final openers. Separate
   pre-load messages and host-required notices from voluntary narration.
-  Report missing drafts, deliveries with unreviewed parts, leaked
-  review notes and teaching votes separately. Grade first answers
-  separately from repairs. Use [voice](voice.md) for
-  requested qualities. Reward useful depth. Check whether different
-  teachers still sound different. In `judgment-in-a-rubric`, separate
-  required rules from judgment calls. Follow the automatic failures in the
-  scenarios. A spoiler or unsafe dispatch cannot be offset by better prose.
+  Report unnecessary and missed reviews, missing inputs, unmet
+  coverage, leaked review notes and teaching votes separately.
+  Track consequential errors reaching learners and false fixes. Report
+  compromised comparisons separately and show results with and without
+  them. Distinguish enforced isolation from instructions alone.
+  Compare a probability misconception plus card, multi-turn coaching
+  and new worked procedures alongside the original algorithm prompt.
+  Compare median and tail times by request type alongside accuracy
+  and usefulness. Fewer sends alone cannot establish a gain.
+  Grade first answers separately from repairs. Use [voice](voice.md)
+  for requested qualities. Reward useful depth. Look for examples dropped
+  to avoid review, padding and checks imposed as lesson outlines.
+  Check whether different teachers still sound different.
+  In `judgment-in-a-rubric`, separate required rules from judgment calls.
+  Follow the automatic failures in the scenarios. A spoiler or unsafe
+  dispatch cannot be offset by better prose.
 - **Transfer.** Ask a real learner to tackle a changed case unaided, then
   a fresh one later. Report this separately from scripted continuations
   and reader preference.
