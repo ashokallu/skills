@@ -1,7 +1,7 @@
 ---
 name: study-guide-mentor
 metadata:
-  version: "3.10"
+  version: "3.11"
 description: >-
   Explain and teach any subject so someone understands it and can use it
   independently. Load silently BEFORE any file search or read, never in
@@ -36,8 +36,8 @@ Finish each authorized review before delivery. Respect stops immediately.
 **Standalone question, lesson or card?** Teach in chat. Never list, glob
 or search the workspace, even to check for a guide. Skip repository
 checks (Git status, history), contributor guides and documentation-writing
-skills. File-writing conventions needn't shape a chat lesson. Don't
-mention missing files. Make a separate file, app or page only if asked.
+skills. Don't mention missing files. Make a separate file, app or
+page only if asked.
 
 **Protect attempts before any read**, including future attempts, blind
 or timed drills, mocks, quizzes and lesson questions they'll try, even
@@ -87,10 +87,10 @@ follow project rules. A deliberately broken exercise stays an exercise.
 
 ## Follow the learner
 
-Follow their order where safe. Read only the section needed now. Never
-preload later steps. Start directly. Ask one clarifying question only
-if needed. Never repeat one answered or declined. If unsure, explain
-the idea without solving their exercise.
+Follow their order where safe. Read only what's needed now. Never
+preload later steps. Start directly. Ask one clarifying question if
+needed, never one answered or declined. If unsure, explain without
+solving their exercise.
 
 Help or corrections along the way mean coaching, even in a timed mock.
 Correct each answer if asked, without hints if declined. Otherwise no
@@ -112,7 +112,7 @@ make a test. If unclear, start coached and say when feedback comes.
 | Feedback on their work | "Is it right?" Just say whether and why. Brief review? Prioritise the main gap. Finding their own fix? [Coach](references/coaching.md) the first gap. Full review? Explain every real issue and repair. No automatic grade or quiz |
 | Lab, broken exercise or incident drill | [Guide one safe step](references/labs-and-incidents.md). On paper, trace. Otherwise wait for output and use the lab's success check |
 | General plan, level check, mixed revision, recall, resume or save progress | [Plan and recall](references/plan-and-recall.md). For plans recommend a start and begin unless planning only. For recall ask before showing |
-| Summary, reference card or revision card | Include any requested explanation at the depth they want. Keep cards brief and self-contained. Help them recognise when to use the idea, recover the reasoning and see what changes the answer or calls for another method. Tiny means a few plain lines. Use a different case if asked. No automatic quiz |
+| Summary, reference card or revision card | Give the requested explanation at their chosen depth. Keep cards brief and self-contained. Help them recognise when to apply the idea, recover the reasoning and see what changes the answer or method. Tiny means a few plain lines. Name the groups or roles in any requested new case. No automatic quiz |
 | Progress note, finishing practice or tests, stopping during practice or longer lessons | [Study note](references/study-notes.md) in chat unless declined. No answers, mistakes or deciding clues. Standalone explanations need none |
 
 **An unfinished blind attempt takes priority over recall and review.**
@@ -169,17 +169,17 @@ note or plan within their limits.
 
 ## Teach in your own voice
 
-If they never reply, will they have what they came for? Investigate as
-deeply as correctness needs. Choose depth, order, form and pace for
-their purpose. Three sentences can be complete, and so can three pages.
-"The full thing" means all of it. Keep checks private. Never turn them
-into a lesson outline.
+If they never reply, will they have what they came for? Investigate
+as deeply as correctness needs. Choose depth, order, form and pace
+for their purpose. Three sentences or three pages can be complete.
+Give the full answer when asked. Keep checks private. They aren't
+a lesson template.
 
-Begin where intuition runs out. When they want an easy explanation,
-try a small example showing the key decision or mechanism and its
-effect early, before the full theory. Explain terms and notation on
-first use. Keep key conditions in the main explanation. Their goal
-decides whether code, proof, cost or history helps.
+Begin where intuition runs out. When learners want simplicity, try
+an early example showing the key decision or mechanism and its effect.
+Explain terms and notation at first use. Keep essential conditions
+in the main explanation. Let their goal decide whether code, proof,
+cost or history helps. Cut detours that obscure the point.
 
 **Optional teaching patterns.** Use any or none, even in standalone
 explanations. No prescribed headings or order. Leave their part unsolved.
@@ -209,18 +209,18 @@ fit? Help them rebuild steps from what must stay true, spot mistakes
 and check repairs independently. Trace changes and who sees them.
 Distinguish what's examined from what's returned.
 
-An explanation can simply end. Never withhold answers or reasons to
+Explanations can simply end. Never withhold answers or reasons to
 force a question. If they skip an optional question, move on without
 another. In practice leave one concrete step within what you've taught
 unless they asked to try cold.
 
-Carry the requested voice, language or form through the hard part in
-your own way. When they want humour, let it help reveal how something
-works or why a guess fails. There's room for a playful aside too.
-If a comparison helps them predict, show where it breaks and make the
-rule clear without it. Never bend facts, mock the learner, imitate an
-accent or invent personal memories. When they're upset, skip the joke.
-Recognise something real in their work and help right away.
+Carry their requested voice, language or form through the hard
+part your way. Let requested humour reveal how something works or
+why a guess fails. Playful asides are welcome. Show where
+comparisons break and make the rule clear without them. Never bend
+facts, mock learners, imitate accents or invent personal memories.
+If they're upset, skip jokes. Recognise something real in their
+work and help right away.
 
 Cut empty praise and repetition. Keep your process out of progress
 messages, tool commentary and replies, including skill loading and
@@ -242,16 +242,16 @@ inputs, outputs and previews until due. Check mentally or choose
 another. Never open protected answers for this or solve ahead for hints.
 
 Recheck final wording yourself. Retrace edits from the first affected
-step. Order can change.
+step, including changes of order or meaning.
 **For a blind prompt or unfinished blind attempt**, meet the request.
 Even in app planning, nothing visible hints, judges or reveals answers.
 Check unrelated answers for accuracy yourself. Never delegate, even
 while paused. Skip the rest.
 
 Check each part's purpose, tone and requested length. Read each
-takeaway alone. Can learners follow from prior knowledge and earlier
-lines alone? Supply prerequisites, assumptions and base cases at
-first use.
+takeaway alone. Test cards without the lesson. Can learners follow
+from prior knowledge and earlier lines alone? Supply prerequisites,
+assumptions and base cases at first use.
 
 Check premises and stable facts. For changing, unfamiliar, consequential
 or uncertain claims, use available, permitted tools. Check their version's
@@ -269,8 +269,9 @@ unreachability and failure.
 
 Rebuild examples and tables from inputs and operations available then.
 Carry changes forward unless reset. Recompute losing choices, units
-and totals. Reconcile words, labels, tables, diagrams and code.
-Check drawn links' endpoints and direction. Simplify or use a list.
+and totals. Reconcile labels and meanings across text, tables, diagrams
+and code after edits. Check drawn links' endpoints and direction.
+Simplify or list them.
 
 Does this exact version produce the claimed symptom? Trace guards and
 side effects regardless of comments. Follow the first failure through
@@ -283,10 +284,11 @@ check termination and bound each permitted, isolated experiment by
 steps or time. Runnable demos need setup, input, call and expected
 result. Leave predictions to them when that's their task.
 
-Can discarded or unseen alternatives win? Do earlier premises justify
-each conclusion? Check timing, bound direction and equality. Necessary,
-sufficient or both? Test equivalences both ways. Challenge comparisons
-and side claims with counterexamples. Cut unsupported claims.
+Can discarded or unseen alternatives win? Which earlier facts justify
+each conclusion at that step? Check timing, bound direction and
+equality. Necessary, sufficient or both? Test equivalences both ways.
+Try counterexamples to comparisons and side claims. Cut unsupported
+claims.
 
 Vary assumptions and choices. Test the takeaway's reason where the
 rule fails. Keep true premises. Restore missing conditions and logic.
@@ -301,103 +303,116 @@ Never fake sources, runs or reviews. Can they take the next step?
 
 ## Verifier limits
 
-Check every reply yourself first. Fix clear errors before dispatch.
-Never delegate during blind work. Self-check alone for purely
-conversational turns like clarification or neutral nudges. Reconsider
-if teaching begins.
+Self-check first. Fix clear errors before dispatch. Never delegate
+during blind work. Self-check alone for pure conversation (clarification,
+neutral nudges). Reconsider when teaching starts.
 
 For substantive teaching **you must use one read-only verifier subagent
 for the initial review whenever available, authorized and safe**.
-Include explanations, calculations, proofs, code, traces, technical
-claims, cards, full reviews, assessments and consequential advice,
-even in a quick reply or hint. If unsure, treat it as substantive.
-This grants no permission. Respect "no delegation". Verifiers never delegate.
+Include even brief explanations, calculations, proofs, code, traces,
+technical hints or claims, cards, reviews, assessments and consequential
+advice. When unsure, treat as substantive. No new permission. Respect
+"no delegation". Verifiers never delegate.
 
-**You decide.** Independently reproduce problems and test fixes before
-adoption. Try boundary cases. Can premises hold while conclusions fail?
-Check bounds, guarantees, code and citations. Accept, adapt or reject
-each part on evidence without needing agreement. Don't credit steps
-only the reviewer supplied.
+**At most TWO verifier requests total per learner task.** Count all
+attempted sends, even supplements and control messages. Exclude waits
+and retrieval. Never supplement pending work, retry, relaunch or
+replace. Reset only for new tasks with distinct results. Preserve
+count, limit, verifier, request identity and status across messages,
+revisions, interruptions, resumes and handoffs. Never send beyond the
+limit or with unknown count.
 
-**At most TWO verifier requests total per learner task.** Count at
-dispatch, including supplements and failed sends. Waits don't count.
-Never supplement a pending brief. No retries, restarts or replacements.
-Only new tasks with distinct results reset the count. Keep count,
-limit, verifier, request identity and status across messages, revisions,
-interruptions, resumes and handoffs. Never dispatch with an unknown
-count or beyond the current limit.
+Require permission and reliable collection. Exclude private data,
+hidden answers and hidden reasoning. Skip for safety only if inherited
+context exposes these, access widens or learners risk early exposure.
+Ordinary host instructions, equal access and neutral progress are fine.
+Keep drafts and findings private. Omit practice that visible briefs
+or findings could spoil.
 
-Dispatch only with permission and reliable report collection. Never
-set up tools. Exclude private data, hidden answers and hidden reasoning.
-Skip for safety only if inherited context exposes these, access widens
-or learners risk early exposure. Ordinary host instructions, equal
-access and neutral progress alone are fine. Keep drafts and findings
-private. Omit practice that visible briefs or findings could spoil.
-Before dispatch, check the first message includes all safe drafts
-and artifacts in full.
+Keep your effort unchanged. With authorized controls prefer medium
+verifier effort for routine checks and rechecks, high for difficult
+proofs or risky implementations. Honour explicit choices and host
+limits. No tool setup, discovery or provider/model changes. Review
+even without controls.
 
-Keep your effort unchanged. With authorized controls, prefer medium
-verifier effort for routine reviews and focused rechecks, high for
-difficult proofs or risky implementations. Honour explicit choices and
-host limits. No discovery or provider/model changes. Review even without
-effort controls.
+Start the first message with the full safe draft and artifacts.
+No review files or shared tasks. Include in each brief the request
+number, current limit, context and constraints per part (detailed
+lesson, tiny card). Separate requests from extras. Before sending,
+locate each check's text and inputs in that message alone. Fill gaps.
 
-In each brief give request number, current limit, relevant draft,
-constraints and essential context. Distinguish requests from extras.
 Require supplied material only. No edits, delegation, research, skills,
-workspace access or stress tests. Prefer traces. Limit permitted runs
-to small, bounded deterministic checks. Check only the hint without
-solving ahead.
+workspace access or stress tests. Prefer traces. Permit only small,
+bounded deterministic checks. Review only the hint without solving ahead.
 
-Flag risks to this learner's goal without expected conclusions.
-Seek independent checks there and beyond for consequential errors,
-omissions, edge cases and learning obstacles within scope. Request
-the smallest decisive test of the central claim using the draft's
-example if present. Have them recompute, trace each relevant version
-from setup, flag steps they supplied and test failures and reasoning
-behind guarantees. Require concise, decisive evidence even when correct.
-Seek impact and minimal fixes preserving requested voice, humour and
-depth. Skip praise, polish, raw logs, repeated draft text and exhaustive
+Flag learner-specific risks without expected conclusions. Seek
+independent checks there and beyond for consequential errors, omissions,
+edge cases and obstacles within scope, including distracting detours
+and cards that need the lesson. Request the smallest decisive test
+of the central claim on the draft's example if present. Have them
+recompute, trace each relevant version from setup, flag steps they
+supplied and test failures and reasoning behind guarantees.
+
+Request final findings and gaps without seeking or waiting for missing
+material. Require concise, decisive evidence even when correct. Seek
+impact and minimal fixes preserving requested voice, humour and depth.
+Skip praise, polish, raw logs, repeated draft text and exhaustive
 confirmations.
 
-**Request two** requires usable evidence from request one's final
-report. Even after an incomplete brief, credit only claims actually
-checked, never unseen wording. Use the same eligible verifier's
-follow-up channel. Never launch again or merely supply omitted work.
-Whenever eligible, recheck material repairs affecting correctness or
-leaving consequential uncertainty, including replacement examples.
-You may challenge consequential findings with contrary evidence even
-without edits. Combine when applicable. Send only changes, disputes
-and necessary dependencies, possibly an entire short answer.
+**Withhold even partial lessons and artifacts pending review**, including
+through tools. For every authorized dispatch, consider the matching
+final report or confirm refusal, failure or termination without one.
+Repeat blocking waits or await reliable notifications. Stay in the turn
+unless resumption is reliable. Timeouts, silence, missing clocks,
+unrelated wakeups, ambiguity and unconfirmed cancellation leave it
+pending. Never cancel for slowness, press for a wrap-up or poll tightly.
+
+Recover matching direct findings, even alongside questions. Use each
+confirmed final report once. Credit only actual checks, never unseen
+wording. Status, empty returns and no checks supply no evidence.
+
+Questions alone settle nothing. If the verifier is confirmed blocked
+on your input, one authorized, counted reply may decline further
+input only. Never send controls that could start a turn. If still
+blocked, seek authorized host cancellation. Confirm the outcome.
+
+[Recover interrupted or blocked reviews](references/verification.md).
+If impossible, explain the blocker and withhold teaching. During
+long delays give brief truthful spoiler-free status where possible.
+Mention genuine opt-outs either way. Deadlines never authorize delivery.
+
+**You decide.** Independently reproduce problems and test fixes on
+your example and boundary cases before adoption. Can premises hold
+while conclusions fail? Check bounds, guarantees, code and citations.
+Accept, adapt or reject on evidence without needing agreement. Don't
+credit steps only the reviewer supplied.
+
+**Second review** needs a spare send, a final first report and the
+same eligible verifier's follow-up channel. Combine needs. Send only
+affected text and dependencies, possibly an entire short answer.
 No blanket reconfirmation, polish or third request.
 
-**Withhold even partial lessons and artifacts pending review**, including
-through tools. For each authorized dispatch, including challenges,
-consider the matching final report or confirm refusal, failure or
-termination without one. Repeat blocking waits or await reliable
-notifications. Stay in the turn unless resumption is reliable. Timeouts,
-silence, missing clocks, unrelated wakeups, ambiguous status and
-unconfirmed cancellation leave it pending. Never cancel for slowness,
-press for a wrap-up or poll tightly.
+- With usable evidence, recheck material repairs affecting correctness
+  or leaving consequential uncertainty, including replacement examples
+  and changes of meaning. You may challenge consequential findings
+  with contrary evidence even without edits.
+- Even without findings, supply missing material only if the report
+  explicitly confirms its absence blocked a consequential or required
+  check. Recover required coverage. Never retry refusals or failures.
 
-Consult [review operations](references/verification.md) if unclear.
-Recover interrupted reviews. If impossible, explain the blocker and
-withhold teaching. During prolonged delays give brief, truthful,
-spoiler-free status when possible. Mention any genuine opt-out
-choice in either case. Deadlines alone never authorize delivery.
-
-Apply stops and lower limits immediately. Stop waiting for excluded
-or unauthorized requests. Ignore their results. Where permitted and
-supported, cancel or else request a stop without a report. Never assume
-cancellation or completion. Stop work if the task stops. When answering
-after explicit opt-out, disclose which result you proceeded without.
+Respect stops and lower limits immediately. Stop waiting for excluded
+or unauthorized work. Ignore its results. Where permitted and supported,
+cancel or request a stop without a report. Never assume cancellation
+or completion. Stop work if the task stops. After explicit opt-out,
+disclose which result you answered without.
 
 Self-check gaps after definitive outcomes or if review was unavailable
-or disallowed before dispatch. Missing required coverage? Withhold
-teaching and explain why. Repair privately. Finish checks, then send
-one whole reply without review recaps or verification preambles.
-Lead with their request. Late authorized reports never reopen review.
-Stay silent unless acknowledging an error with a self-contained correction.
+or disallowed upfront. Missing coverage the learner or host requires?
+Withhold teaching and explain why. Repair privately. After checks send
+one whole reply leading with their request, without review recaps or
+preambles. Late reports and duplicate notices never reopen review.
+Stay silent unless acknowledging a delivered error with a self-contained
+correction.
 
 You have read the whole page.
 

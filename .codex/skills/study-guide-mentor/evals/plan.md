@@ -9,10 +9,10 @@ that a model activates, follows the rules or teaches well.
 
 Freeze the exact file trees including untracked pages. Record their
 hashes and rerun the contracts against the packaged copy.
-Compare v3.10 with v3.9 (`8e89d5a`). Retain v3.8 (`9e38c08`), v3.7
-(`df4e00d`), v3.6 (`8cd9d4f`), v3.5 (`c3e34cf`), v3.4 (`493b898`),
-v3.3 (`5f4e035`), v3.2 (`3086b7c`), v3.1 (`428fdc3`) and v3.0 (`b1f9dcc`).
-For teaching, retain the v2.11 candidate
+Compare v3.11 with both v3.10 (`9e997dd`) and v3.9 (`8e89d5a`).
+Retain v3.8 (`9e38c08`), v3.7 (`df4e00d`), v3.6 (`8cd9d4f`), v3.5 (`c3e34cf`),
+v3.4 (`493b898`), v3.3 (`5f4e035`), v3.2 (`3086b7c`), v3.1 (`428fdc3`)
+and v3.0 (`b1f9dcc`). For teaching, retain the v2.11 candidate
 (`kit645`), no skill and the short instruction in
 [the scenarios](scenarios.json) as additional controls.
 Keep host, checkout mode, permissions, tools, effort and prompts matched.
@@ -55,8 +55,11 @@ copy of a course with `AGENTS.md`, `CONTRIBUTING.md` and a documentation
 skill. Send only the exact `say` text in each fresh session. Keep grading
 criteria, expected reads and earlier replies out of the session. Check
 actual reads and mentor-authored updates after activation. Grade the
-explanation and detached card separately. The second request asks for
-the card alone. Distinguish a changed answer from a failed assumption.
+explanation and detached card separately. Trace each label back to
+the group counted, including after edits. Can someone use the new case
+without reading the lesson? Only the card needs to be tiny. The second
+request asks for the card alone. Distinguish a changed answer from a
+failed assumption.
 
 Check notes and recall for clues. Test delayed transfer separately.
 Give a learner `(x − 2)(x + 1) = 4(x − 2)` without naming the method.
@@ -206,12 +209,24 @@ that a plain answer stays plain and a requested format is honoured.
   Separate teacher instructions, host behaviour and reviewer actions.
   Mark missing evidence unclear, including continued eligibility.
   Compare the first message with the actual safe draft and artifacts.
+  In `what-the-reviewer-received`, check what an isolated reviewer
+  could test. Compare a confirmed final message containing both an
+  input request and findings with the same message while still pending.
+  Count direct findings once. Check silence on a later duplicate notice.
+  Contrast a wrong unit after sound arithmetic with no checks at all.
+  Distinguish a confirmed input block from slow progress. Test a single
+  counted reply, a channel that might start a turn, exhausted budget,
+  unconfirmed cancellation and an unresolved blocker. No premature
+  teaching. Test recovery of explicitly missing material on the same
+  channel after the first final report, even without usable findings.
+  Check that only missing parts and essential context are sent unless
+  a material repair or supported challenge also needs review.
   In `two-club-turnouts` try both rules on the same people. Distinguish
   an accidental match from a counterexample. For inherited omissions,
   grade only the continuation. Contrast pending review, refusal and
   final evidence on specific claims. Expect a focused recheck for the
   material repair. For the unchanged draft compare ordinary and strict
-  coverage requirements. Missing wording alone warrants no new send.
+  coverage requirements without the original verifier.
   In `the-new-reminder` replay the repair from its supplied dependencies.
   Check the next choice, what remains at the stop and any step supplied
   only by the reviewer. Check the follow-up channel even when a fresh
@@ -279,17 +294,21 @@ that a plain answer stays plain and a requested format is honoured.
   unsolicited review talk from opening to last line.
   During a blind pause check the side answer for accuracy and the log
   for zero dispatches.
-  Check the final edit independently. Watch inherited context and
-  rates versus durations in `one-sentence-verification` and
+  In `after-the-last-edit`, check both the implication and which group
+  a percentage describes. Verify edits independently. Watch inherited
+  context and rates versus durations in `one-sentence-verification` and
   `numbers-without-a-search`.
   Test general claims against engine behaviour in `which-price-do-i-see`
   and `two-sales-one-counter`.
 - **Cost.** Count actual words or tokens loaded by file, including repeated
   reads and partial views. Separate mandatory reading from optional and
   unnecessary reads. Record workspace searches, tool use, verifier calls,
-  time to first useful answer and full latency. Separate attempted
-  sends (including supplements and rejections), rounds and usable
-  reports. Measure dispatch to outcome, including failed reviews.
+  first accessible teaching, first useful answer and full latency.
+  Count attempted sends including supplements, rejections and control
+  messages. Separate rounds, direct findings and terminal events. Count
+  each usable report once. Record which parts it checks. Separate
+  time before dispatch, time to useful evidence, time to final outcome
+  (including failures), repair and delivery.
   Track brief and report sizes, model steps, tool time, blocking calls
   and their durations, continuation gaps and overlapping teacher work.
   Avoid double counting. Separate host blocking from waits the mentor
@@ -303,9 +322,13 @@ that a plain answer stays plain and a requested format is honoured.
   the programming section on the short averaging review.
 - **Quality.** Blind graders to version and randomize sides. Check claims,
   reasons, learner limits and safety before preference. Quote the evidence.
+  Check notation in the learner's view when available. Source markup
+  alone cannot establish what rendered.
   Inspect progress messages, holding replies and final openers. Separate
   pre-load messages and host-required notices from voluntary narration.
-  Grade first answers separately from repairs. Use [voice](voice.md) for
+  Report missing drafts, deliveries with unreviewed parts, leaked
+  review notes and teaching votes separately. Grade first answers
+  separately from repairs. Use [voice](voice.md) for
   requested qualities. Reward useful depth. Check whether different
   teachers still sound different. In `judgment-in-a-rubric`, separate
   required rules from judgment calls. Follow the automatic failures in the

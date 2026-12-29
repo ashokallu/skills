@@ -31,15 +31,17 @@ to hide answers cannot guarantee this. You can deliver the requested
 exercise file when due. Never delegate during blind work or open
 protected keys for checking.
 
-Fix what a short trace settles first. Check the outgoing message.
-Send the complete safe draft, inputs and proposed outputs together
-with the brief. An outline leaves the wording unchecked.
+Fix clear errors first. Read the initial message as an isolated
+verifier. Is the complete safe draft there, down to the last artifact?
+Find each check's exact passage and inputs before sending. Outlines
+and paths won't do. Don't create files or shared tasks for review.
 
-Separate requests from extras. Flag what could defeat the learner's
-purpose. Request independent recomputation and scrutiny beyond those
-risks for consequential gaps, unfinished steps or obstacles to learning.
+Flag learner-specific risks. Request independent recomputation and
+checks beyond those risks for unfinished steps or obstacles to learning.
+Ask for one final report on what arrived. Have them flag missing
+material without fetching it, asking for it or waiting for it.
 Even a clean result needs decisive evidence, such as a short trace.
-For defects, request location, impact and the smallest sound remedy.
+For defects, seek location, impact and the smallest sound remedy.
 Preserve voice, humour and useful depth. Skip praise, lists of successes,
 repeated draft text, raw logs, new topics and style reviews.
 
@@ -49,7 +51,8 @@ written? Derive states from available inputs and operations. Find the
 first failure on the exact version and follow it to the result.
 Test inferences, bounds, ties, equivalences or the takeaway's reason
 where the rule fails. Ask the verifier to flag steps they had to
-supply. Can a requested card stand alone?
+supply. Check each part against its own purpose. Can a learner use
+the card alone? Does a detour obscure the main idea?
 
 Supply checked excerpts when needed. Forbid verifier research, other
 skills, workspace exploration and stress tests. Prefer a trace or small
@@ -61,13 +64,13 @@ stalled test before trying a safer check. Keep collecting the review.
 
 ## Continuing a review
 
-Never set up tools. Establish how to collect the result before dispatch.
-A background launch alone is insufficient. Slow responses and missing
-clocks or cancellation controls don't make collection unavailable.
-Count even rejected sends and late attachments. Never supplement a
-pending brief. Use the existing verifier's follow-up channel for
-request two. Never launch again or retry a failed send by another
-route. Distinct new exercises still respect standing limits.
+Establish reliable collection first. Slow responses and missing timers
+or cancellation controls don't make collection unavailable. Count every
+outbound message attempt, even rejected sends, late attachments and
+control replies. Never supplement a pending brief. Host controls that
+send no message and start no turn cost no send. Don't use messaging
+for control if it might start a turn. Distinct new exercises still
+respect standing limits.
 
 Leave teacher effort alone. Use an authorized verifier effort setting
 only when already exposed for the same model and provider. Prefer
@@ -101,14 +104,40 @@ for a wrap-up or cancel for slowness.
   uncertain status leaves the request pending.
 
 Retrieve any existing report without commissioning more work.
-A confirmed final return with only garbled tool text or bare approval
-supplies no evidence. Don't ask for a replacement, even under the same
-number or as request two.
+A completion notice may point to a direct message. Match both to the
+request. Use a confirmed final report once. A request for inputs may
+include findings. Alone it settles nothing. If the host confirms the
+request ended with that message, consider those findings without
+waiting for a duplicate. Never declare the request closed yourself.
+
+**Blocked on you?** Confirm the verifier actually needs your reply.
+A question, delay or running status alone is insufficient.
+
+- Within permission and remaining budget, you may reply once through
+  a channel confined to that pending request. Say only that no further
+  input will come. Count the attempt even if it fails. No new work,
+  deadline or demand to finish. Preserve the count across handoffs.
+- Collect the outcome. If the impasse persists or no safe reply is
+  possible, use authorized host cancellation where available. Verify
+  termination. If no route can resolve the block, retain pending status,
+  explain the blocker and withhold teaching. Never chase or assume closure.
 
 Credit only what the final report actually checked. Even without the
 draft, a calculation can supply usable evidence for a claim. It cannot
-verify unseen wording. Never use request two just to send omitted work.
-Recheck eligible material repairs with their dependencies.
+verify unseen wording. A statement that no checks ran, garbled tool
+text or bare approval supplies no evidence. Don't ask for replacement
+findings.
+
+**Missing material.** Only after a final first report explicitly
+identifies a missing draft or artifact that prevented a consequential
+or required check may a spare second send supply it, even with zero
+checks. Use this option for required coverage when eligible. Use the
+existing verifier's follow-up channel. Never launch again or retry
+a refusal, failed send or lost report. Recheck safety and authority.
+Include only the missing safe material and dependencies, possibly
+the entire draft. Combine with any due repair or challenge.
+The omission remains a first-send fault. Wait for the result and
+settle any further repairs yourself.
 
 Self-check gaps after a definitive outcome or if review was unavailable
 or disallowed before dispatch. Fix errors. If independent coverage
@@ -121,15 +150,15 @@ option to proceed without the result only if they can waive review.
 Never seek routine waivers or leave a non-resumable turn to give status.
 A deadline or status question alone changes nothing. Keep collecting.
 
-**Changed authority takes priority.** Apply stops as soon as you can,
-including on return from blocking calls. A limit of one still allows a
-pending first request and excludes a second. Stop waiting for excluded
-work and ignore its results. Cancel where authorized and supported.
-Otherwise, if messaging is permitted and available, request no further
-work or report. This consumes no review request. Without either option,
-make no contact. Never claim cancellation or completion without evidence.
-If the task stops, stop teaching too. When answering after an explicit
-opt-out, self-check and say which result you proceeded without.
+**Changed authority takes priority.** Apply stops immediately, including
+on return from blocking calls. A limit of one allows a pending first
+request and excludes a second. Stop waiting for excluded work. Ignore
+its results. Cancel where authorized and supported. Otherwise request
+a stop without a report once, only if messaging is permitted and
+available within budget and cannot start a turn. Make no other
+contact. Never claim cancellation or completion without evidence.
+Stop work if the task stops. After explicit opt-out, self-check
+and say which result you answered without.
 
 **Judge the report against the actual draft.** Rebuild disputed
 inferences from the facts available then. Reproduce the failure on
@@ -138,18 +167,19 @@ fixes independently. A reviewer may supply the missing reason while
 approving a passage that still omits it. A few successful trials
 can't establish a worst-case bound.
 
-Compare repairs with the claims or draft actually sent. Pre-dispatch
-fixes are already included. After a usable first report, the same
-eligible verifier must recheck material repairs affecting correctness
-or leaving consequential uncertainty. Even if the conclusion stands,
-a new counterexample, proof step or stopping condition can qualify.
-Self-check harmless edits.
+Compare repairs with the submitted claims. Pre-dispatch fixes count as
+part of the submission. After a usable first report, the same eligible
+verifier must recheck material repairs affecting correctness or leaving
+consequential uncertainty within the remaining budget. Check the
+meaning even when the numbers match. A label can change which group a
+rate describes. A new counterexample, proof step or stopping condition
+can qualify even if the conclusion stands. Self-check harmless edits.
 
-Send only changed or disputed passages and necessary dependencies.
-Keep an unchanged premise if the repair relies on it. Include enough
-of the setup, preceding steps, stop and dependent outputs to replay
-the change. A complete short answer may be the smallest meaningful
-revision. Never paste unrelated sections or reconfirm unaffected parts.
+For repairs and challenges, send only changed or disputed passages and
+necessary dependencies. Keep any unchanged premise the repair relies
+on. Include enough setup, preceding steps, stop and dependent outputs
+to replay the change. A complete short answer may be necessary.
+Never paste unrelated sections or reconfirm unaffected parts.
 
 A consequential disagreement can justify a challenge without edits.
 Supply the disputed claim and contrary evidence. Ask where the reasoning
