@@ -8,14 +8,14 @@
 
 ## Preparing the brief
 
-A neutral invitation needs only your check. Even a one-line technical
-hint needs eligible review. If clarification becomes teaching, review
-the first substantive content within the same task count.
+A neutral invitation needs only your check. Even a technical hint
+needs eligible review. If clarification becomes teaching, review the
+first substantive content within the same task count.
 
 Check inherited context. Redaction cannot hide an attached conversation.
 Omit names, private answers, expected verdicts and unrelated history.
-Forbid access beyond supplied material. For a hint, limit the entire
-review to that hint. Never include or request the solution.
+For a hint, limit the entire review to that hint. Never include or
+request the solution.
 
 Delivery starts with the first teaching the learner can access, even a
 streamed fragment, shared file, tool preview, inline brief or finding.
@@ -31,28 +31,46 @@ to hide answers cannot guarantee this. You can deliver the requested
 exercise file when due. Never delegate during blind work or open
 protected keys for checking.
 
-Identify the learner's goal and where a mistake would defeat it. For
-someone trying to reproduce a procedure, that might be the setup and
-stopping rule. Ask the verifier to check those points and independently
-try the whole task within scope. What else is missing, unfinished or
-wrong? Ask for the exact gap, its consequence and a repair supported by
-evidence. Prioritize serious issues. Avoid asking for a pass/fail verdict.
+Fix what a short trace settles before the first dispatch. Send the
+actual safe draft. Separate the learner's request from extras. Name
+where a mistake would defeat their purpose. Ask for independent
+recomputation and a search beyond those risks for consequential gaps,
+unfinished steps or obstacles to learning. Even a clean result needs
+decisive evidence.
+For defects, ask where, why it matters and the smallest sound remedy.
+Skip praise, lists of successes, extra topics and style reviews.
+Preserve voice, humour and useful depth.
 
-Can each version supply the next action and produce its promised output?
-Try a reasonable boundary input. Distinguish no match or failure from a
-valid empty result. Where does a claimed failure first occur, if at all?
-What justifies a bound at that moment, even for ties? Try breaking an
-equivalence or takeaway. Can a requested card stand alone? Respect each
-length request. Preserve useful depth. Optional code stays optional.
+Choose relevant checks. Can each version start, continue and stop on
+its own? Derive states from available inputs and operations. Find the
+first failure on the exact version. Test inferences, bounds, ties,
+equivalences or the takeaway's reason where the rule fails. Can a
+requested card stand alone?
+
+Supply checked excerpts when needed. Forbid verifier research, other
+skills, workspace exploration and stress tests. Prefer a trace or small
+counterexample. Before any necessary, permitted run, both teacher and
+verifier check termination and bound each isolated, deterministic test
+by steps or time. A wait that leaves a job running provides no bound.
+If termination is uncertain, trace a few steps by hand. Diagnose a
+stalled test before trying a safer check. Keep collecting the review.
 
 ## Continuing a review
 
-Before dispatch, establish how the report can reach you. A background
-launch alone is insufficient. Without a collection route, don't send.
-Slow responses and missing clocks or cancellation controls don't make
-a route unavailable. Count even rejected sends. Asking again through
-another channel is a retry. A new exercise to assess is a distinct
-task, still subject to standing limits.
+Never set up tools. Before dispatch establish how to collect the result.
+Background launch alone is insufficient. Slow responses and missing
+clocks or cancellation controls don't make collection unavailable.
+Count rejected sends. Switching channels to ask again is a retry.
+A distinct new exercise still respects standing limits.
+
+Leave teacher effort alone. Use an authorized verifier effort setting
+only when already exposed for the same model and provider. Prefer
+medium effort for routine checks, including simple proofs and focused
+rechecks. Prefer high effort for difficult proofs or substantial
+implementation risk. Use supported equivalents. Explicit choices and host
+limits govern. If a setting needs unknown details, extra discovery,
+setup or switching, leave it alone and proceed with eligible review.
+Speed and accuracy effects remain unmeasured.
 
 **Keep each authorized request open until you have its outcome.** Match
 task, verifier and request number, especially after handoff. Neither
@@ -72,20 +90,23 @@ for a wrap-up or cancel for slowness.
   forces a pause, hand off where possible. If contact is lost, exhaust
   supported recovery. Explain an unresolved blocker without delivering
   the lesson. A long wait alone is never that blocker.
-- **Definitive failure.** Distinguish a failed wait from a failed review.
-  A confirmed rejection, refusal or termination without a report permits
-  independent checks. Bare approval supplies no evidence either.
+- **Definitive failure.** Distinguish a failed wait from confirmed
+  rejection, refusal or termination without a report. A fragment with
+  uncertain status leaves the request pending.
 
-When review was unavailable or ended without evidence, never claim
-verification. If the learner or host requires successful review, withhold
-the lesson and explain why.
+Retrieve any existing report without commissioning more work.
+A confirmed final return with only garbled tool text or bare approval
+supplies no evidence. Don't ask for a replacement, even under the same
+number or as request two. If review was unavailable or definitively
+ended without evidence, self-check, fix any errors and never claim
+verification. If successful review is required, withhold the lesson
+and explain why.
 
-During a prolonged delay, keep status brief, truthful and free of
-teaching or spoilers. Then or if recovery fails, mention the learner's
+During a prolonged delay, give brief truthful status where supported,
+without teaching or spoilers. Then or if recovery fails, mention the
 option to proceed without the result only if they can waive review.
-Use an available update channel. Never seek routine waivers or leave
-a non-resumable turn to give status. A deadline or status question
-alone changes nothing. Continue collecting while possible.
+Never seek routine waivers or leave a non-resumable turn to give status.
+A deadline or status question alone changes nothing. Keep collecting.
 
 **Changed authority takes priority.** Apply stops as soon as you can,
 including on return from blocking calls. A limit of one still allows a
@@ -102,14 +123,23 @@ failure. Try to break the proposed repair. Rebuild disputed inferences
 from the facts available then. Check the exact implementation and source.
 A few successful trials can't establish a worst-case bound.
 
-After the first report, send the same eligible verifier material repairs
-and dependencies for one focused recheck. Even a short edit can fix an
-impossible step. A serious disagreement can justify a challenge even
-without edits. Include the disputed claim, necessary context and contrary
-evidence. Ask where the reasoning first breaks. If both arise, combine
-them in request two. Wait for its outcome too. Resolve remaining issues
-yourself. Narrow or remove unsupported claims. Explain uncertainty when
-it affects the answer.
+Compare repairs with the draft actually submitted. A correction made
+before dispatch is already covered by the initial review. After a
+usable first report, the same eligible verifier must recheck material
+repairs affecting correctness or leaving consequential uncertainty.
+A one-word condition can change a guarantee. Self-check harmless
+glosses, deletions and presentation changes.
+
+Send only changed or disputed passages and necessary dependencies.
+Keep an unchanged premise if the repair relies on it. A complete short
+answer can be the smallest meaningful revision. Never paste unrelated
+sections for context or ask to reconfirm unaffected parts.
+
+A consequential disagreement can justify a challenge without edits.
+Supply the disputed claim and contrary evidence. Ask where the reasoning
+breaks. Combine any challenge and repair in request two. Wait for its
+outcome too. Settle further changes yourself. Narrow unsupported claims
+or explain uncertainty where it matters.
 
 Repair privately before delivery. If authorized evidence later reveals a
 mistake the learner saw, check it against what they received and correct

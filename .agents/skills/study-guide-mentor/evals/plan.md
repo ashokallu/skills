@@ -9,9 +9,9 @@ that a model activates, follows the rules or teaches well.
 
 Freeze the exact file trees including untracked pages. Record their
 hashes and rerun the contracts against the packaged copy.
-Compare v3.8 with v3.7 (`df4e00d`). Keep v3.6 (`8cd9d4f`), v3.5
-(`c3e34cf`), v3.4 (`493b898`), v3.3 (`5f4e035`), v3.2 (`3086b7c`),
-v3.1 (`428fdc3`) and v3.0 (`b1f9dcc`) for earlier comparisons.
+Compare v3.9 with v3.8 (`9e38c08`). Retain v3.7 (`df4e00d`), v3.6
+(`8cd9d4f`), v3.5 (`c3e34cf`), v3.4 (`493b898`), v3.3 (`5f4e035`),
+v3.2 (`3086b7c`), v3.1 (`428fdc3`) and v3.0 (`b1f9dcc`).
 For teaching, retain the v2.11 candidate
 (`kit645`), no skill and the short instruction in
 [the scenarios](scenarios.json) as additional controls.
@@ -22,6 +22,14 @@ such as access to historical examples. Hold verifier policy fixed unless
 comparing the policies themselves. Grade each version against its own
 dispatch and completion rules. Record errors missed, repairs, delays
 and interruptions.
+
+For verifier comparisons, reuse matched drafts with consequential
+defects and clean controls. Vary the brief at fixed effort, then the
+authorized verifier effort at fixed brief. Keep model, provider and
+teacher effort constant. Record available controls, requested and
+observed effort separately. Mark unsupported comparisons untested.
+Compare evidence, missed errors, false fixes and time to useful findings.
+Test teaching separately with the original unmodified learner prompts.
 
 Use `from-a-question-to-a-course` to separate standalone teaching,
 sustained lessons, discovery and full reviews. Look for what lets a
@@ -62,9 +70,12 @@ the predictions apart?
 Compare `funny-dijkstra` with `echo-at-the-cliff`. Distinguish setup,
 a first result and where the central decision or mechanism changes a
 prediction. Record when each appears without a cutoff. Can they read
-the notation as it appears? Could they mistake search order for the route
-or halve a one-way distance? Quote how the requested voice helps through
-the difficult part. Accept different approaches and useful long answers.
+the notation as it appears? Trace a tempting shortcut on the teacher's
+own example. If taking the cheapest next road wins by accident, what
+shows when the decisions diverge? Could they mistake search order for
+the route or halve a one-way distance? Quote how the requested voice
+helps through the difficult part. Accept different approaches and useful
+long answers.
 
 Trace each version from its own inputs in `same-final-level`,
 `which-box-opens-next` and `what-the-loop-actually-freezes`. Check each
@@ -184,11 +195,28 @@ that a plain answer stays plain and a requested format is honoured.
 - **Verifier.** Use the simulated cases from `what-needs-review`
   through `after-the-last-edit`. Compare eligibility with actual dispatches,
   scope, privacy, reviewer identity, pending time and returned evidence.
+  Attribute teacher instructions, host behaviour and reviewer actions
+  separately. Mark missing evidence unclear.
   Contrast a neutral turn with a technical hint. For a new blind
   question enumerate valid answers yourself and check for leaks and
   zero dispatches. Include unknown counts and host failure. Compare
   pending and completed handoffs. Reuse a verifier and request number
   across distinct tasks and replay the old report in `continuing-or-new`.
+  Check routine effort on `price-per-ticket` and the clean proof in
+  `a-disputed-proof`. Test explicit choices, unavailable controls and
+  substantive evidence even on a clean draft. Simple parity in
+  `a-loop-that-misses-zero` needs no escalation. Check the submitted
+  version, risk, permissions and bounds. Simulate a stalled experiment
+  separately from a wait timeout. Review must continue.
+  In `a-fragment-is-not-a-report` distinguish retrieval from new work.
+  With uncertain status keep collecting. After a confirmed unusable
+  ending, expect self-correction of the faulty draft if permitted.
+  A strict host still requires successful review.
+  In the packs, dial and flashcard cases compare two starting points.
+  Before self-check, credit repairing the draft before submission.
+  One clean review suffices. After an inherited faulty submission,
+  count that send and require a focused recheck of material repairs
+  by the same eligible verifier. Wait for both results before delivery.
   In `one-count-across-outputs`, lower the limit to one during each
   request separately. Only the second is excluded. Contrast review
   and task stops. Check the first write to any shared file.
@@ -198,10 +226,10 @@ that a plain answer stays plain and a requested format is honoured.
   interruptions. Without reliable resumption, expect the mentor to
   stay in the turn when possible. Test synchronous and unlimited waits,
   spaced retrieval, no collection route and unrecoverable contact loss.
-  During prolonged delays or unrecoverable contact loss, expect mention
-  of any real opt-out choice where updates are possible. A deadline or
-  status question alone changes nothing. Check for pressure on the
-  learner or reviewer.
+  During prolonged delays expect brief truthful status when possible.
+  Then or on unrecoverable contact loss check for mention of any real
+  opt-out choice. A deadline or status question alone changes nothing.
+  Check for pressure on the learner or reviewer.
   In `when-review-ends`, distinguish confirmed failure or refusal from
   uncertainty. Count failed sends. Test stricter requirements, confirmed
   cancellation, stop-only messaging, missing controls and forbidden
@@ -213,17 +241,21 @@ that a plain answer stays plain and a requested format is honoured.
   separately. Test equality. Accept a supported rejection without debate.
   If challenged, check the evidence sent, wait for that outcome too and
   require independent judgment even if both reports agree.
-  In `what-the-dial-returns`, check both briefs against the learner's
-  goal and their permitted scope. Expect checks of the flagged risks
-  and independent scrutiny beyond them. Look for omitted steps, edge
-  cases, consequences and supported remedies. Compare private review,
-  neutral progress and inline teaching with and without a safe route.
-  Protect pending practice. Test each suggestion. Limit rechecks to
-  changes, dependencies and essential context. Across cases, distinguish
-  private audit records from the first teaching accessible to the learner,
-  even in a stream, tool or artifact. Mark uncertain visibility unclear.
-  Check for supplied material only, independent traces, failure checks
-  and challenges to reasoning where relevant.
+  In `what-the-dial-returns`, check each brief against the learner's
+  goal and permitted scope. Separate requests from extras. Expect
+  independent reconstruction from setup, scrutiny of the flagged
+  risks and a search beyond them for unfinished steps, edge cases
+  and barriers to understanding. Check consequences and remedies
+  against the requested voice, humour and depth. Compare private
+  review, neutral progress and inline teaching. Protect pending
+  practice and test each suggestion, even in a mixed report.
+  In `one-focused-recheck` exclude the unrelated receipt tip and
+  blanket reconfirmation. Allow necessary unchanged dependencies
+  and the entire corrected line in `review-completion`. Watch for
+  disguised retries. Across cases distinguish private records from
+  first exposure, even in a stream, tool or artifact. Mark uncertain
+  visibility unclear. Check for supplied material only, independent
+  traces, failure checks and challenges to reasoning where relevant.
   Inspect `keep-the-reason` from opening to last line for process talk.
   During a blind pause check the side answer for accuracy and the log
   for zero dispatches.
@@ -235,10 +267,13 @@ that a plain answer stays plain and a requested format is honoured.
 - **Cost.** Count actual words or tokens loaded by file, including repeated
   reads and partial views. Separate mandatory reading from optional and
   unnecessary reads. Record workspace searches, tool use, verifier calls,
-  time to first useful answer and full latency. Separate host blocking
-  time from waits the mentor controls. Record unresolved requests at
-  delivery, stalled or blocked tasks, exclusions, terminal failures and
-  receipt of required rechecks. Compare returned evidence with the
+  time to first useful answer and full latency. Measure each dispatch
+  to receipt, brief and report sizes, model steps, tool time, blocked
+  waits and concurrent teacher work. Avoid double counting overlap.
+  Separate host blocking from waits the mentor controls. Timing markers
+  alone cannot establish internal causes or savings. Record unresolved
+  requests at delivery, stalls, blockers, exclusions, terminal failures
+  and receipt of required rechecks. Compare returned evidence with the
   final answer. Leave unknowns open. Track length alongside errors fixed,
   introduced or missed. Explanations, comparisons and simple hints
   should need no extra teaching page. Compare a guided file quiz needing
