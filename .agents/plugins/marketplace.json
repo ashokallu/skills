@@ -5,10 +5,10 @@
   },
   "plugins": [
     {
-      "name": "study-guide-mentor",
+      "name": "mentor",
       "source": {
         "source": "local",
-        "path": "./plugins/study-guide-mentor"
+        "path": "./plugins/mentor"
       },
       "policy": {
         "installation": "AVAILABLE",

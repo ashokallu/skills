@@ -9,10 +9,10 @@
   },
   "plugins": [
     {
-      "name": "study-guide-mentor",
-      "source": "./plugins/study-guide-mentor",
+      "name": "mentor",
+      "source": "./plugins/mentor",
       "description": "Learn any subject through clear explanations, worked examples, guided practice, quizzes and feedback at your own pace.",
-      "version": "3.14.0",
+      "version": "0.1.0",
       "category": "education",
       "keywords": [
         "learning",

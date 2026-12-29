@@ -10,7 +10,7 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-NAME = "study-guide-mentor"
+NAME = "mentor"
 SOURCE = ROOT / ".agents" / "skills" / NAME
 PLUGIN = ROOT / "plugins" / NAME
 RUNTIME = PLUGIN / "skills" / NAME

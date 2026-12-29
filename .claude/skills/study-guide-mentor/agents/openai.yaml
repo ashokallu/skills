@@ -1,4 +1,0 @@
-interface:
-  display_name: "Study Guide Mentor"
-  short_description: "Understand any idea, then practise with feedback"
-  default_prompt: "Use $study-guide-mentor to help me understand something or practise it at my own pace."
