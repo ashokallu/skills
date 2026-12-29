@@ -8,44 +8,53 @@
 
 ## Preparing the brief
 
-Apply the [five conditions](../SKILL.md#verifier-limits) before
-a discretionary send. Consider the whole delay. Wait intervals
-can't bound it. For required final review send the disputed premise
-and all required text together. An optional early send could fail
-or leave no follow-up channel.
+After your own checks, target what could most mislead this learner.
+Settled results still leave the explanation to verify. Send central
+reasoning and example together where useful. Before drafting, you may
+instead submit an essential unresolved premise with the exact decision,
+inputs and any competing claims. Wait for evidence before relying on it.
+For required final review combine the premise and all required text.
+A failed send or missing follow-up channel could block coverage.
 
-**Optional example.** If substitution settles a grade, explain why.
-If two readings still change the grade, a verifier could test both
-against the rubric before you write feedback. No verifier can infer a
-missing grading rule.
+If a binding stop prevents collection, explain why and don't dispatch.
+Otherwise, if review may miss a stated deadline, warn briefly before
+dispatch where possible. Mention a real opt-out once if available.
+Don't solicit a waiver or wait for one. Urgency alone changes no limit.
 
-Treat uncertain visibility as public. Delivery starts with the first
-accessible teaching, even in a stream, brief, file or tool preview.
+Treat uncertain visibility as public. Delivery starts with any
+accessible teaching, even in streams, briefs, files or tool previews.
 Redaction cannot hide inherited chat. Keep pending practice answers
-and clues out of every channel. Omit exposed parts. If nothing can go
+and clues out of every channel. Omit unsafe parts. If nothing can go
 safely, don't send.
 
 Keep your effort unchanged. Honour explicit choices and host limits.
 Leave optional provider and model fields unset even if known, unless
 explicitly selected and authorized. No setup, discovery or switching.
-Prefer medium verifier effort, high for difficult proofs or risky
+Where supported, prefer medium verifier effort for routine checks.
+Reserve higher effort for real risks like difficult proofs or tricky
 implementations. Proceed without effort controls if necessary.
 
-Start the first message with the exact material to check. Without
-a draft, give the disputed decision or competing claims. Include
-the inputs to test them, assumptions, all affected versions and
-dependent outputs, even across sections. Omit unrelated text.
-Can the verifier check it from this message alone? Don't create
-files or shared tasks for review.
+Send the smallest self-contained selection of actual material in
+the first message. A summary cannot replace the steps, code, diagrams
+or reasoning under test. Include linked versions across sections,
+assumptions, inputs and claimed outcomes, including failures.
+A short answer may fit whole. Omit unrelated text. Could the verifier
+reproduce the result from this message alone? Don't create files
+or shared tasks for review.
 
-Give the request number, limit, learner's goal, constraints per part
-and specific risk. Leave the verdict open. Ask for an independent
-derivation, trace or counterexample. Invite other consequential gaps
-in scope, including steps the verifier had to supply. Ask for one
-final report on what arrived. Have them flag missing inputs without
-asking or waiting. Even a clean result needs decisive evidence.
-Seek impact and minimal fixes preserving voice, humour and depth.
-Skip polish, praise, raw logs and repeated text.
+Give request number, limit, learner's goal, constraints per part
+and key risks. Leave the verdict open. Seek an independent derivation,
+trace or counterexample and other consequential gaps, including
+unstated steps the verifier had to supply. Protect work left to the
+learner. Request one final report on what arrived.
+
+Have the verifier flag missing inputs without asking or waiting.
+Ask them to stop at decisive evidence for each risk and report that
+evidence even when sound. Flag unverified claims, including external
+facts unsupported by supplied evidence. Memory alone can't verify them.
+Seek location, impact and minimal fixes preserving voice, humour
+and depth. Skip polish, praise, raw logs, optional investigations
+and lists of confirmations.
 
 Restrict the verifier to supplied material. No edits, delegation,
 research, other skills, workspace access or stress tests. Prefer
@@ -77,9 +86,10 @@ and pending state across handoffs. Never press for a wrap-up.
   impossible, retain pending status, explain the blocker and withhold
   teaching. A long wait alone is never that blocker.
 
-During prolonged delays give brief truthful spoiler-free status where
-possible. Then or if recovery fails, mention proceeding without the
-result only if they can waive review. Don't solicit waivers. A deadline
+During prolonged delays or if a new deadline is at risk, give brief
+truthful spoiler-free status where possible. Then or if recovery
+fails, mention proceeding without the result only if they can waive
+review and haven't heard that option. Don't solicit waivers. A deadline
 or status question alone changes nothing. Never cancel for slowness.
 
 **Blocked on you?** Confirm the verifier actually needs your reply.
@@ -121,8 +131,10 @@ Try to break the fix. Can the premises hold while the conclusion
 fails? Check bounds, code and citations. Check the meaning even when
 the numbers match. A new label can change which group a rate describes.
 
-**One possible follow-up.** Apply the main page's second-review rule.
-Reassess what evidence another check could add in the remaining time.
+**One possible follow-up.** Apply the [five conditions](../SKILL.md#verifier-limits)
+only to a discretionary second check. Reassess the specific unresolved
+risk and what independent evidence could add in the remaining time.
+Consider the whole delay. A short wait interval cannot bound it.
 A completed check doesn't authorize another. A requested check
 prevented by missing material remains outstanding.
 
@@ -134,12 +146,11 @@ prevented by missing material remains outstanding.
   replay changes. A complete short answer may be necessary.
 - Even with zero checks, missing material can qualify only if the
   final first report explicitly confirms its absence prevented a
-  consequential or required check. Require all five again for
-  discretionary work. For an unmet explicit obligation, missing
-  the requested coverage itself matters. Use a spare authorized
-  attempt to supply only the missing safe material and context,
-  combined with any due repair. The omission remains a first-send
-  fault. Never retry a refusal, failure or lost report.
+  consequential or required check. Require all five for discretionary
+  work. Missing explicitly required coverage itself matters. Use a
+  spare authorized attempt to supply only the missing safe material
+  and context, combined with any due repair. The omission remains
+  a first-send fault. Never retry a refusal, failure or lost report.
 
 Use the existing verifier's follow-up channel. Never launch again.
 Wait for its outcome too. Settle remaining issues yourself. Verify
