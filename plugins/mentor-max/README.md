@@ -1,4 +1,4 @@
-# Mentor Max 0.1.0
+# Mentor Max 0.1.1
 
 Ask for a detailed explanation of any subject. Try “Explain in depth
 why doubling the number of wedding guests roughly quadruples the number
@@ -8,6 +8,10 @@ Mentor Max works on its own. With both skills installed, use Mentor for
 everyday explanations, practice and hints. Ask Mentor Max to follow the
 reasoning further. If the app doesn't select it automatically, choose
 Mentor Max by name. A second reader is optional and depends on the host.
+
+Version 0.1.1 asks the teacher to check the worked example as written.
+When a second reader is needed, the teacher shares the passage in question
+and counts all review time against one waiting limit.
 
 ## Install
 

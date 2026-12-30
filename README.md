@@ -11,7 +11,7 @@ workflow and its prerequisites.
 
 ## Mentor Max
 
-[Mentor Max v0.1.0](plugins/mentor-max/README.md) is for questions like
+[Mentor Max v0.1.1](plugins/mentor-max/README.md) is for questions like
 “Explain Big O notation in depth” or “Why does that step work?”
 It follows the reasoning through an example and shows how to check the
 result. For everyday explanations, hints and practice, use [Mentor](#mentor).

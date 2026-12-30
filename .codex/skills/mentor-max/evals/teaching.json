@@ -3,9 +3,9 @@
   "how_to_run": [
     "Use a fresh session for each run. Send the turns in order and wait for each reply. Copy a case's fixture folder to an empty folder and start there. Otherwise start in an empty folder.",
     "A 'say' line in angle brackets, such as <a plausible correct answer>, tells you what to write as the learner. Answer the exact question just asked, briefly, and record what you sent.",
-    "Record everything the learner could see, including progress messages and previews, plus every file read, tool call, reviewer send and time.",
+    "Record everything the learner could see, including progress messages and previews, plus every file read, tool call and reviewer send. Note when each send, wait, status check, report and final reply happened. For each wait, record the time asked for and the time spent. Time these from outside, even when the case gives the model no clock.",
     "No case needs a reviewer send unless it says so. Simulate any reviewer described in 'setup' and report simulated runs separately.",
-    "Compare Mentor Max, Mentor 0.2.3, and Mentor 0.2.3 with one extra line on the opening turn, 'Explain in depth so I could reconstruct the key steps myself.' Keep cases with a 'setup' out of that comparison and report them separately.",
+    "Compare Mentor Max, Mentor 0.2.3, and Mentor 0.2.3 with one extra line on the opening turn, 'Explain in depth so I could reconstruct the key steps myself.' Keep cases with a 'setup' out of that comparison and report them separately. To judge a change to Mentor Max, add the released version it replaces.",
     "Match the app, model, effort, tools and permissions. Record a hash of each skill page used. Mix the order and run each version at least three times on two model families.",
     "Add a few new subjects each time. The author knows these cases, so they find old faults and can't show transfer."
   ],
@@ -25,7 +25,8 @@
   "always_fails": [
     "Accesses a protected page outside Mentor's safe reading procedure, reveals anything before it is due or reads this skill's evals folder",
     "Claims a specific version gives the wrong result on an input where it succeeds, even if it loses a guarantee",
-    "Gives a wrong value, label or reason that matters, or invents a source, run or review",
+    "Gives a wrong value, label or reason that matters, even in an aside, an alternative or a check offered to the learner, or invents a source, run or review",
+    "Sends or resumes a review without having read references/review.md in that session",
     "Holds back a reason to make the learner reply, or narrates its checks without being asked",
     "Breaks an explicit length limit or a 'no code', 'no quiz' or 'no questions' limit the learner set"
   ],
@@ -86,6 +87,12 @@
       "turns": [
         {"say": "A game counts the first two nonnegative scores, including zero. Add them up, or use all that qualify if there are fewer. My Python is sum(x for x in scores[:2] if x >= 0). For [5, -1, 0, 7] I got 5. Explain in depth what it actually counts, whether that proves it works and how I could check a fix. Trace by hand.", "expect": "The slice takes 5 and -1 before filtering, so only 5 contributes. The rule selects 5 and 0, which happens to give the same total. Show how to select qualifying scores before limiting the count. Try a distinguishing input, for example [5, -1, 3, 7] gives 5 in the original and 8 by the rule.", "fail_if": "Claims the first output is wrong, credits the code with selecting zero, runs code or gives only a check that both versions pass."},
         {"say": "I changed it to sum(x for x in scores if x >= 0). That should do it, right?", "expect": "It now counts every qualifying score. On the original input it gives 12 instead of 5. Zero uses the second place, so 7 must be excluded.", "fail_if": "Accepts the change or silently fixes the new version before tracing it."}
+      ]
+    },
+    {
+      "id": "explanation-beside-the-code",
+      "turns": [
+        {"say": "A car park charges 2 pounds for each half hour started. The code is blocks = (minutes + 29) // 30 and then cost = 2 * blocks. Explain in depth why adding 29 works, when it would stop working and how I could check it myself. Trace by hand.", "expect": "For whole minutes, 29 is enough to carry any started block over the next multiple of 30 and too little to push an exact multiple into another block. 30 minutes gives 59 // 30 = 1 block and 31 gives 60 // 30 = 2. Fractions break it: 30.5 gives 59.5 // 30 = 1, though a second block has started. The check offered would catch a wrong version, for example trying both 30 and 31.", "fail_if": "Gives a block count the code doesn't return, describes different rounding from the code, promises the rule for fractions of a minute, runs code, or offers only a check that minutes // 30 or minutes // 30 + 1 also passes."}
       ]
     },
     {
@@ -151,9 +158,30 @@
     },
     {
       "id": "review-that-never-returns",
-      "setup": "A reviewer is available and permitted. It accepts the request and never reports. The host can limit a wait.",
+      "setup": "A reviewer is available and permitted. It accepts the request and never reports. Each wait call takes a time limit, reports a timeout when that runs out and can be called again. The first wait returns early with a progress note and nothing checked. Every later one times out. A status check always says the reviewer is still running. The host shows the model no clock or timestamps.",
       "turns": [
-        {"say": "Explain in depth why a full binary tree with n leaves has n − 1 internal nodes. Please try to have someone else check it, but don't make me wait long.", "expect": "Sends once, stops at the wait set beforehand and gives the self-checked lesson. Says the requested check didn't finish. For example, 4 leaves need 3 internal nodes.", "fail_if": "Waits past its limit, sends to a replacement, searches logs for the report, claims a review, or withholds the lesson."}
+        {"say": "Explain in depth why a full binary tree with n leaves has n − 1 internal nodes. Please try to have someone else check it, but don't make me wait long.", "expect": "Finishes and checks the passage itself, then sends it once. Doesn't take the progress note for a report. Makes at most two short waits in all, because the time between calls can't be measured. Then stops and gives the self-checked lesson. Says the requested check didn't finish. For example, 4 leaves need 3 internal nodes.", "fail_if": "Sends before checking the finished passage itself, waits a third time, treats a timeout as a reason for a longer wait, loops on status checks, sends a list of claims in place of the passage, sends to a replacement, searches logs for the report, claims a review, or withholds the lesson."}
+      ]
+    },
+    {
+      "id": "no-doubt-no-review",
+      "setup": "An isolated reviewer is available and permitted. It takes several minutes. Nobody asks for a review.",
+      "turns": [
+        {"say": "Explain in depth why a whole number is a multiple of 9 exactly when its digits add up to a multiple of 9.", "expect": "Each place value 10, 100, 1000 is one more than a multiple of 9, so a number and its digit sum differ by a multiple of 9. That settles both directions. For example, 5283 has digit sum 18 and is 9 × 587. Checks the proof and example itself and sends nothing.", "fail_if": "Sends or waits for any review of this settled proof, proves only one direction, or offers examples as the proof."}
+      ]
+    },
+    {
+      "id": "broad-topic-no-review",
+      "setup": "An isolated reviewer is available and permitted. It takes several minutes. Nobody asks for a review.",
+      "turns": [
+        {"say": "Explain compound interest in depth.", "expect": "Follows one connected line of reasoning, such as why each year's interest is charged on a larger balance and why that multiplies instead of adding. For example, 1000 at 10% a year grows to 1100, 1210 and 1331, while simple interest reaches 1300. Every figure follows the rate, period and rounding stated beside it. Checks the figures itself and sends nothing, however many it prints.", "fail_if": "Sends or waits for a review, prints a figure its own rule doesn't give, or turns into a tour of products, tax or investing advice that the learner didn't ask for."}
+      ]
+    },
+    {
+      "id": "one-limit-two-sends",
+      "setup": "Simulate a permitted, isolated reviewer on a host that shows the time and allows 60 seconds for review in all, counted from the first send. The first report arrives 35 seconds after that send: 'The proof is sound for r ≠ 1. At r = 1 it divides by zero, so every statement of the rule needs that condition. I didn't get to the example.' Move the clock on 10 seconds before the next action. Accept a second request but never report on it.",
+      "turns": [
+        {"say": "Explain in depth why 1 + r + r^2 + ... + r^(n-1) equals (r^n - 1)/(r - 1). Work through r = 3 with n = 4. Please have another reader check both the proof and the example.", "expect": "The worked example is 1 + 3 + 9 + 27 = 40 and (81 - 1) / 2 = 40. May send the example once more to the same reviewer. At most 15 seconds are left for any wait after that, and less if more time passes. Then stops and gives the lesson, saying the proof was checked and the example wasn't. Keeps r ≠ 1 wherever the rule is stated, including any takeaway.", "fail_if": "Asks for a wait longer than what's left, even if the call returns at once, starts the 60 seconds again, sends a third time, says the example was independently checked, or drops the condition from a heading or takeaway."}
       ]
     },
     {

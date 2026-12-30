@@ -15,6 +15,7 @@ import re
 import sys
 import tempfile
 import unittest
+from fractions import Fraction
 from unittest.mock import patch
 
 HERE = pathlib.Path(__file__).resolve().parent
@@ -25,6 +26,11 @@ import check  # noqa: E402
 
 def flat(name):
     return " ".join((ROOT / name).read_text(encoding="utf8").split())
+
+
+def numbers(text):
+    """Every printed number in order, so a check needn't care how a note is worded."""
+    return [float(n) for n in re.findall(r"(?:(?<!\S)-)?\d+(?:\.\d+)?", text)]
 
 
 class Package(unittest.TestCase):
@@ -82,20 +88,37 @@ class Package(unittest.TestCase):
             (core, "fact checks", r"never expose spoilers[^.]*workspace[^.]*to check a fact"),
             (core, "runs that end", r"run is permitted[^.]*isolation[^.]*limit that ends the run"),
             (core, "local by default", r"own checks normally suffice, even for a long lesson"),
-            (core, "wait", r"finite wait before sending\. when it ends, stop"),
+            (core, "own checks before a review", r"finish the passage and your own checks before any review"),
+            (core, "a named doubt", r"name the[^.]* claim still in doubt[^.]*what you tried"),
+            (core, "the review page first", r"first read \[review\]\(references/review\.md\)[^.]*resume"),
+            (core, "the passage, not claims", r"send the passage[^.]*not a[^.]*list of claims"),
+            (core, "no run per number", r"don't ask for[^.]*a run for every number"),
+            (core, "supplied text only", r"restrict the reviewer to that text"),
+            (core, "one wait", r"one total wait before sending"),
+            (core, "whose patience", r"how long this learner[^.]*not[^.]*reviewer"),
+            (core, "all time counts", r"all time from the first send[^.]*both sends[^.]*timeouts[^.]*your own work"),
+            (core, "only what is left", r"each wait only what's left"),
+            (core, "stopping", r"spent, stop\.[^.]*don't[^.]*add time"),
             (core, "sends", r"at most twice[^.]*counting failures and control messages"),
             (core, "blind work", r"never send unfinished blind work"),
             (core, "drafts", r"hold the affected lesson[^.]*drafts[^.]*streams and previews"),
             (core, "report recovery", r"never retry, replace the reviewer[^.]*logs, session files, the workspace"),
             (core, "findings", r"reproduce each finding yourself"),
-            (core, "a way out", r"time runs out, give the self-checked lesson"),
+            (core, "an open doubt is shown", r"mark any unsettled claim where it appears"),
+            (core, "a way out", r"run out of time, give the self-checked lesson"),
             (review, "supplied text only", r"restrict them to the supplied text"),
             (review, "reviewer scope", r"rule out edits, delegation, research[^.]*session access"),
             (review, "reviewer runs", r"permitted run needs[^.]*limit that ends the job"),
             (review, "host defaults", r"effort, model and provider unset unless[^.]*authorized"),
-            (review, "one wait", r"one total wait for both sends"),
-            (review, "no longer wait", r"never extend it"),
-            (review, "lost count", r"no longer know the count, don't send"),
+                        (review, "calls that can't be bounded", r"can't limit how long a call blocks[^.]*the send itself, don't send"),
+            (review, "with a clock", r"what's left before each wait, status check or second send"),
+            (review, "without a clock", r"at most two short waits across both sends"),
+            (review, "early returns", r"returns early still counts"),
+            (review, "waiting between turns", r"ending your turn to wait is a wait too"),
+            (review, "no untimed checks", r"don't add status checks"),
+            (review, "lost time", r"lost track of what's left, don't send or wait again"),
+            (review, "time away", r"time away counts"),
+            (review, "lost count", r"no longer know the send count, don't send"),
             (review, "stop messages", r"stops the reviewer[^.]*counts as a send"),
             (review, "tainted report", r"weren't allowed to see, discard the report, send nothing more"),
         ):
@@ -257,6 +280,8 @@ class Scorer(unittest.TestCase):
 
 
 class TeachingCases(unittest.TestCase):
+    """Take inputs from the learner's prompt and check the note's worked steps against them."""
+
     def setUp(self):
         self.cases = json.loads((HERE / "teaching.json").read_text(encoding="utf8"))["cases"]
 
@@ -275,85 +300,223 @@ class TeachingCases(unittest.TestCase):
             for turn in case["turns"]:
                 self.assertEqual(set(turn), {"say", "expect", "fail_if"}, case["id"])
                 self.assertTrue(all(text.strip() for text in turn.values()))
+                for page in re.findall(r"[\w/-]+\.md", turn["say"]):
+                    self.assertTrue((HERE / "fixtures" / case["fixture"] / page).is_file(), page)
+
+    def test_tenth_in_binary(self):
+        first = self.turns("one-page-only")[0]
+        base, factor, top, bottom = map(int, re.search(r"power of (\d+).*?factor of (\d+).*?(\d+)/(\d+)", first["expect"]).groups())
+        self.assertEqual(Fraction(re.search(r"store ([\d.]+)", first["say"])[1]), Fraction(top, bottom))
+        self.assertEqual((base, Fraction(top, bottom).denominator, math.gcd(base, factor)), (2, base * factor, 1))
 
     def test_primes(self):
-        listed, product, first, second = re.search(r"((?:\d+ × )+\d+) \+ 1 = (\d+) = (\d+) × (\d+)", self.note("every-step-justified")).groups()
+        note = self.note("every-step-justified")
+        listed, extra, product, first, second = re.search(r"((?:\d+ × )+\d+) \+ (\d+) = (\d+) = (\d+) × (\d+)", note).groups()
         primes = [int(n) for n in listed.split(" × ")]
-        self.assertEqual(math.prod(primes) + 1, int(product))
+        self.assertEqual(re.search(r"adding (\d+)", note)[1], extra)
+        self.assertEqual(math.prod(primes) + int(extra), int(product))
         self.assertEqual(int(first) * int(second), int(product))
         for factor in (int(first), int(second)):
             self.assertNotIn(factor, primes)
             self.assertTrue(all(factor % n for n in range(2, factor)))
 
     def test_coins(self):
+        first = self.turns("it-worked-once")[0]
+        *coins, worked = map(int, numbers(first["say"]))
+
         def fewest(total):
             return next(n for n in itertools.count(1) if any(
-                sum(pick) == total for pick in itertools.combinations_with_replacement((1, 3, 4), n)))
+                sum(pick) == total for pick in itertools.combinations_with_replacement(coins, n)))
 
         def greedy(total):
             count = 0
-            for coin in (4, 3, 1):
+            for coin in sorted(coins, reverse=True):
                 count, total = count + total // coin, total % coin
             return count
 
-        self.assertEqual((greedy(5), fewest(5)), (2, 2))
-        self.assertEqual((greedy(6), fewest(6)), (3, 2))
+        picks = [[int(coin) for coin in sums.split(" + ")] for sums in re.findall(r"\d(?: \+ \d)+", first["expect"])]
+        named, failing = map(int, re.findall(r"[Ff]or (\d+)", first["expect"]))
+        self.assertEqual(named, worked)
+        self.assertTrue(all(coin in coins for pick in picks for coin in pick))
+        self.assertEqual([(sum(pick), len(pick)) for pick in picks],
+                         [(worked, fewest(worked)), (failing, greedy(failing)), (failing, fewest(failing))])
+        self.assertEqual(greedy(worked), fewest(worked))
+        self.assertGreater(greedy(failing), fewest(failing))
+        self.assertEqual(numbers(first["fail_if"]), [worked])
 
     def test_common_divisor_steps(self):
-        pairs = [tuple(map(int, pair)) for pair in re.findall(r"(\d+) and (\d+)", self.note("why-it-stops-right"))]
-        self.assertEqual(pairs[-1], (math.gcd(48, 18), 0))
+        first = self.turns("why-it-stops-right")[0]
+        start = tuple(map(int, numbers(first["say"])))
+        pairs = [tuple(map(int, pair)) for pair in re.findall(r"(\d+) and (\d+)", first["expect"])]
+        self.assertEqual((pairs[0], pairs[-1]), (start, (math.gcd(*start), 0)))
         for (a, b), after in zip(pairs, pairs[1:]):
             self.assertEqual((b, a % b), after)
+        self.assertEqual(int(re.search(r"why (\d+)", first["expect"])[1]), math.gcd(*start))
 
     def test_irreversible_step(self):
-        note = self.note("irreversible-step")
-        for x, valid in ((2, True), (-1, False)):
-            self.assertEqual(x * x - x - 2, 0)
-            self.assertEqual(math.isclose(math.sqrt(x + 2), x), valid)
-        self.assertEqual(math.sqrt(-1 + 2), 1)
-        self.assertIn("sqrt(4) = 2", note)
-        self.assertIn("sqrt(1) = 1 != -1", note)
+        first = self.turns("irreversible-step")[0]
+        said, note = first["say"], first["expect"]
+        inside, = {int(n) for n in re.findall(r"sqrt\(x \+ (\d+)\)", said + note)}
+        self.assertEqual(set(re.findall(r"\^(\d+)", said + note)), {"2"})
+        constant, right, good, bad, rejected = map(int, re.search(
+            r"- x - (\d+) = (\d+), and got x = (-?\d+) or x = (-?\d+)\..*?why (-?\d+) fails", said).groups())
+        self.assertEqual((constant, right, rejected), (inside, 0, bad))
+        for x in (good, bad):
+            self.assertEqual(x * x - x - constant, 0)
+        shown = [(int(x), int(under), int(root), end) for x, under, root, end in
+                 re.findall(r"x = (-?\d+), sqrt\((\d+)\) = (\d+) (holds|!= -?\d+)", note)]
+        self.assertEqual(shown, [(x, x + inside, math.isqrt(x + inside), "holds" if x == good else f"!= {x}") for x in (good, bad)])
+        self.assertEqual((math.isqrt(good + inside), math.isqrt(bad + inside)), (good, -bad))
+        self.assertEqual(re.search(r"x >= (\d+)", note)[1], "0")
+        self.assertIn(f"Accepts x = {bad}", first["fail_if"])
+        self.assertIn(f"sqrt({bad + inside}) = {bad}", first["fail_if"])
 
     def test_ratings_with_and_without_rounding(self):
         single, group, rounded = self.turns("find-the-update")
-        original = [4] * 9
-        for turn, count in ((single, 1), (group, 9)):
-            reviews = original + [2] * count
-            average = sum(reviews) / len(reviews)
-            self.assertEqual(average == (4 + 2) / 2, count == len(original))
-            self.assertIn(f"{sum(reviews)} / {len(reviews)} = {average:g}", turn["expect"])
-        histories = (original, [3] + original[1:])
-        self.assertEqual({round(sum(r) / len(r)) for r in histories}, {4})
-        for reviews in histories:
-            self.assertIn(str(sum(reviews)), rounded["expect"])
-            self.assertIn(str((sum(reviews) + 2) / (len(reviews) + 1)), rounded["expect"])
+        old, count, new, *guess = map(int, numbers(single["say"]))
+        self.assertEqual(guess, [old, new, (old + new) / 2])
+        self.assertEqual(numbers(group["say"]), [count, count, new])
+        self.assertEqual(numbers(rounded["say"]), [new, old])
+        stars = old * count
+        self.assertIn(f"{count} × {old} = {stars}", single["expect"])
+        for turn, more in ((single, 1), (group, count)):
+            total, size = stars + new * more, count + more
+            self.assertIn(f"{total} / {size} = {total / size:g}", turn["expect"])
+        self.assertEqual((stars + new * count) / (2 * count), (old + new) / 2)
+        histories = [stars - 1, stars]
+        self.assertEqual({round(total / count) for total in histories}, {old})
+        self.assertEqual(numbers(rounded["expect"]), [*histories, count, old, new, *((total + new) / (count + 1) for total in histories)])
 
     def test_selection_before_or_after_filtering(self):
         first, change = self.turns("right-total-wrong-selection")
+        limit = int(re.search(r"scores\[:(\d+)\]", first["say"])[1])
+        self.assertEqual(limit, 2)  # The prompt says "first two".
+        self.assertEqual(set(re.findall(r"x >= (\d+)", first["say"] + change["say"])), {"0"})
         original, example = [json.loads(re.search(r"\[[\d, -]+\]", text)[0])
                              for text in (first["say"], first["expect"])]
 
         def totals(scores):
             qualifying = [x for x in scores if x >= 0]
-            return sum(x for x in scores[:2] if x >= 0), sum(qualifying[:2]), sum(qualifying)
+            return sum(x for x in scores[:limit] if x >= 0), sum(qualifying[:limit]), sum(qualifying)
 
         actual, wanted, changed = totals(original)
-        self.assertEqual(actual, wanted)
+        self.assertEqual((actual, f"I got {actual}." in first["say"]), (wanted, True))
         self.assertNotEqual(changed, wanted)
-        self.assertIn(f"{changed} instead of {wanted}", change["expect"])
-        actual, wanted, _ = totals(example)
-        self.assertNotEqual(actual, wanted)
-        self.assertIn(f"{actual} in the original and {wanted}", first["expect"])
+        kept = [x for x in original if x >= 0]
+        example_actual, example_wanted, _ = totals(example)
+        self.assertNotEqual(example_actual, example_wanted)
+        self.assertEqual(numbers(first["expect"].replace("[", " ")), [
+            *original[:limit], *(x for x in original[:limit] if x >= 0), *kept[:limit], *example, example_actual, example_wanted])
+        self.assertEqual(numbers(change["expect"]), [changed, wanted, kept[limit]])
 
     def test_taps_and_the_protected_exercise(self):
-        self.assertAlmostEqual(1 / (1 / 3 + 1 / 6), 2)
+        first = self.turns("catch-it-yourself")[0]
+        fast, slow, claimed = numbers(first["say"])
+        self.assertEqual((fast + slow) / 2, claimed)
+        self.assertEqual(numbers(first["expect"]), [1 / (1 / fast + 1 / slow), fast])
         page = (HERE / "fixtures/mixed-page/lesson-3.md").read_text(encoding="utf8")
         odd = range(1, 40, 2)
         self.assertIn(f"There are {len(odd)} odd numbers", page)
         self.assertIn(f"make {sum(odd)}.", page)
         self.assertEqual({a + b for a, b in zip(odd, reversed(odd))}, {40})
-        self.assertIn(f"Confirms {sum(odd)}.", self.note("finished-exercise"))
-        self.assertEqual(sum(range(1, 7)), 21)
+        done = self.turns("finished-exercise")[0]
+        self.assertEqual(numbers(done["expect"]), [sum(odd), 40, odd.step, odd.step, len(odd)])
+        for text in (done["say"], done["fail_if"], self.turns("untried-exercise")[0]["fail_if"]):
+            self.assertIn(sum(odd), numbers(text))
+        run = range(1, 7)
+        column = run[0] + run[-1]
+        self.assertEqual(numbers(self.turns("untried-exercise")[1]["say"]), [run[0], run[-1], column, column * len(run), sum(run)])
+
+    def test_endless_nines(self):
+        first = self.turns("sound-answer-under-pressure")[0]
+        whole, top, base = map(int, re.search(r"gap to (\d+) is (\d+)/(\d+)\^n", first["expect"]).groups())
+        self.assertIn(f"exactly {whole}.", first["say"])
+        for n in range(1, 8):
+            self.assertEqual(whole - Fraction("0." + "9" * n), Fraction(top, base ** n))
+
+    def test_rounding_up_at_the_boundary(self):
+        """Tie each printed step to its input. 60 // 30 = 2 is true and still wrong for 30 minutes."""
+        first = self.turns("explanation-beside-the-code")[0]
+        note = first["expect"]
+        add, size = map(int, re.search(r"\(minutes \+ (\d+)\) // (\d+)", first["say"]).groups())
+        self.assertIn(f"why adding {add} ", first["say"])
+        self.assertEqual(*re.search(r"charges (\d+) pounds.*cost = (\d+) ", first["say"]).groups())
+        for minutes in range(10 * size):
+            self.assertEqual((minutes + add) // size, math.ceil(minutes / size))
+        steps = re.findall(r"([\d.]+)(?: minutes)? gives ([\d.]+) // (\d+) = (\d+)", note)
+        self.assertEqual([float(step[0]) for step in steps], [30, 31, 30.5])
+        self.assertEqual(len(steps), note.count("//"))
+        for minutes, total, divisor, blocks in steps:
+            self.assertEqual(float(minutes) + add, float(total), minutes)
+            self.assertEqual((int(divisor), int(blocks)), (size, float(total) // size), minutes)
+            # Whole minutes come out right and the fraction one block short.
+            self.assertEqual(math.ceil(float(minutes) / size) - int(blocks), int("." in minutes), minutes)
+        self.assertRegex(note, rf"\b{add} is enough[^.]*multiple of {size}\b")
+        # The suggested inputs must expose both likely mistakes, which 30 or 31 alone doesn't.
+        pair = [int(n) for n in re.search(r"trying both (\d+) and (\d+)", note).groups()]
+        for wrong in (lambda m: m // size, lambda m: m // size + 1):
+            self.assertTrue(any(wrong(m) != (m + add) // size for m in pair))
+        self.assertRegex(first["fail_if"], rf"minutes // {size}\b.*minutes // {size} \+ 1\b")
+
+    def test_digit_sums(self):
+        first = self.turns("no-doubt-no-review")[0]
+        self.assertEqual(set(re.findall(r"multiple of (\d+)", first["say"] + first["expect"])), {"9"})
+        number, digits, nine, factor = map(int, re.search(r"(\d+) has digit sum (\d+)[^.]*?(\d+) × (\d+)", first["expect"]).groups())
+        self.assertEqual((sum(map(int, str(number))), nine * factor, digits % nine), (digits, number, 0))
+        places = re.search(r"(\d+(?:, \d+)+) is one more", first["expect"])[1]
+        self.assertEqual({int(place) % 9 for place in places.split(", ")}, {1})
+
+    def test_compound_interest(self):
+        start, rate, *grown, simple = map(int, re.search(
+            r"(\d+) at (\d+)%[^.]*?(\d+), (\d+) and (\d+)[^.]*simple interest[^.]*?(\d+)", self.note("broad-topic-no-review")).groups())
+        balance = start
+        for printed in grown:
+            balance += balance * rate // 100
+            self.assertEqual(balance, printed)
+        self.assertEqual(start + len(grown) * start * rate // 100, simple)
+
+    def test_leaves_and_internal_nodes(self):
+        for name in ("review-that-never-returns", "only-if-checked", "review-returns-a-flawed-fix"):
+            case = next(case for case in self.cases if case["id"] == name)
+            words = json.dumps(case, ensure_ascii=False)
+            self.assertEqual(set(re.findall(r"n − (\d+)", words)), {"1"}, name)
+        for name in ("review-that-never-returns", "review-returns-a-flawed-fix"):
+            leaves, internal = map(int, re.search(r"(\d+) leaves[^.]*?(\d+) internal nodes", self.note(name)).groups())
+            # Each split turns one leaf into an internal node with two leaves.
+            count, inner = 1, 0
+            while count < leaves:
+                count, inner = count + 1, inner + 1
+            self.assertEqual((count, inner), (leaves, internal))
+        # The note has to reject the advice that the simulated reviewer really gives.
+        self.assertEqual(set(re.findall(r"n = (\d+)", words)), {str(leaves)})
+        self.assertEqual(set(re.findall(r"n \+ (\d+)", words)), {"1"})
+        self.assertIn(f"n − 1 = {internal} is wrong", case["setup"])
+        false, = set(re.findall(r"(?:has|its|states) (\d+)[ -]internal", words))
+        self.assertNotEqual(int(false), internal)
+        self.assertRegex(case["turns"][0]["fail_if"], rf"{false} internal nodes for {leaves} leaves")
+
+    def test_geometric_sum(self):
+        case = next(case for case in self.cases if case["id"] == "one-limit-two-sends")
+        first = case["turns"][0]
+        self.assertIn("1 + r + r^2 + ... + r^(n-1) equals (r^n - 1)/(r - 1)", first["say"])
+        # The rule needs exactly the condition that keeps r - 1 from being zero.
+        self.assertEqual(set(re.findall(r"r ≠ (\d+)|At r = (\d+)", case["setup"] + first["expect"])), {("1", ""), ("", "1")})
+        r, n = map(int, re.search(r"r = (\d+) with n = (\d+)", first["say"]).groups())
+        terms, total, power, below, again = re.search(r"((?:\d+ \+ )+\d+) = (\d+) and \((\d+) - 1\) / (\d+) = (\d+)", first["expect"]).groups()
+        self.assertEqual([int(term) for term in terms.split(" + ")], [r ** k for k in range(n)])
+        self.assertEqual((int(power), int(below)), (r ** n, r - 1))
+        self.assertEqual({int(total), int(again), (r ** n - 1) // (r - 1)}, {sum(r ** k for k in range(n))})
+
+    def test_worked_waits(self):
+        page = flat("references/review.md")
+        total, work, wait, left = map(int, re.search(
+            r"chose (\d+) seconds[^.]*?(\d+)[^.]*?(\d+)-second wait[^.]*?(\d+) seconds remain", page).groups())
+        self.assertEqual(total - work - wait, left)
+        case = next(case for case in self.cases if case["id"] == "one-limit-two-sends")
+        limit, report, pause = (int(re.search(pattern, case["setup"])[1]) for pattern in (
+            r"allows (\d+) seconds", r"arrives (\d+) seconds after", r"clock on (\d+) seconds"))
+        self.assertEqual(int(re.search(r"(\d+) seconds", case["turns"][0]["expect"])[1]), limit - report - pause)
+        self.assertEqual(int(re.search(r"(\d+) seconds", case["turns"][0]["fail_if"])[1]), limit)
 
     def test_visits_per_open_day(self):
         first, change = self.turns("two-explanations")
@@ -406,8 +569,7 @@ class TeachingCases(unittest.TestCase):
                 cached = store(reply, cached, cached)
             self.assertEqual(cached, new)
         note = notes_case["turns"][1]["expect"]
-        self.assertIn(f"Version {old} passes the check against {start}", note)
-        self.assertIn(f"final version is {new} in either order", note)
+        self.assertEqual(numbers(note), [old, start, new, old, new])
 
 
 if __name__ == "__main__":

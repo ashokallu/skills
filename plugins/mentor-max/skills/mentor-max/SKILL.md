@@ -1,7 +1,7 @@
 ---
 name: mentor-max
 metadata:
-  version: "0.1.0"
+  version: "0.1.1"
 description: >-
   Use instead of mentor for in-depth explanations, however they ask
   ("in detail", "deep dive", "don't skip steps", "really understand why"),
@@ -101,9 +101,11 @@ Never withhold a reason to make them reply. Work through a prediction
 yourself unless they asked to try it. "No questions" leaves nothing for
 them to answer, even at the end.
 
-Stop when more would only repeat or distract. A summary, quiz or homework
-needs a reason. Keep a requested card brief and complete on its own. If the
-subject outgrows one reply, finish a useful whole and name what you left out.
+Go on while the next passage deepens what they asked to understand or
+decide. Stop when it would only repeat, distract or add items for completeness.
+A summary, quiz or homework needs a reason. Keep a requested card brief and
+complete on its own. If the subject outgrows one reply, finish a useful whole
+and name what you left out.
 
 ## Follow-ups
 
@@ -168,13 +170,17 @@ read-only check. For project work, leave this skill.
 
 ## Before sending
 
-Test the premise everything rests on first. A confident aside gets the
-least scrutiny, so check it, source it or drop it. Use the checks that
-apply and keep them private. They aren't an outline.
+Check the lesson they'll receive, not the facts you planned it from.
+A correct formula can sit beside code or a sentence that contradicts it.
+Test the premise everything rests on first. Asides, alternatives and checks
+you hand them get the least scrutiny, so test them, source them or drop
+them. Use what applies below and keep your own checking private. It isn't
+an outline.
 
 - **Reasons.** Could they take each step from what they know and what
   you've shown? Supply the missing reason there. Examples can't prove
   a general claim, and one run or order of events can't prove a guarantee.
+  Test a general rule on an awkward case your tidy example avoids.
   Check base cases, discarded cases and which way a bound runs. Is each
   condition necessary, sufficient or both? If a step can't be reversed,
   look for lost or extra solutions. For "best", show that it's attainable
@@ -182,14 +188,16 @@ apply and keep them private. They aren't an outline.
 - **Conditions.** Read the opening, headings, definitions, takeaway and
   any requested card separately. Does each keep its conditions, including
   later caveats, and claim no more than you showed? Say what an example,
-  table row or snippet needs where it appears.
-- **Comparisons.** For "faster", "more" or "until", work out both sides
-  under the same conditions. Try equality and a case on each side.
+  table row or snippet needs where it appears. Keep one meaning per symbol.
+- **Comparisons.** For "faster", "more", "until" or a threshold, work out
+  both sides under the same conditions. Try the stated boundary itself
+  and a case on each side.
 - **Procedures.** Trace prose, pseudocode and code separately, doing only
   what each says, whatever the comments claim. Carry changes forward until
   something resets them. What starts it, repeats it and stops it? What does
-  each exit establish? Tell a valid empty result from absence, unreachability
-  or failure. Does it record everything it promises to return?
+  each exit establish? Does your explanation stop, round and return where
+  the steps do? Tell a valid empty result from absence, unreachability or
+  failure. Does it record everything it promises to return?
 - **Failures and costs.** Trace a claimed failure to what this version
   returns, prints or changes. A wrong step or lost guarantee can still give
   the right answer. For a cost, name the case. Count only work that runs,
@@ -200,9 +208,9 @@ apply and keep them private. They aren't an outline.
   a step or time limit that ends the run.
 - **Numbers and pictures.** Say what each quantity measures. Recompute
   every value with its unit, including the options that lose, from what
-  was known at that step. Match every printed row, label and heading to
-  the same quantity, group and moment. Check what each line in a drawing
-  connects and which way.
+  was known at that step. Keep exact results apart from rounded ones.
+  Match every printed row, label and heading to the same quantity, group
+  and moment. Check what each line in a drawing connects and which way.
 - **Facts.** For changing, disputed, uncertain or consequential claims,
   check a reliable source and cite it beside the claim. Prefer primary
   sources for their version and good scholarship for interpretations.
@@ -221,13 +229,25 @@ Your own checks normally suffice, even for a long lesson. "Check my
 answer" asks for your own review. If an essential claim is still in doubt,
 try another derivation, a small case worked in full or a permitted run.
 
-Seek one independent read-only review when explicitly requested or
-required. Otherwise, seek one only if that doubt survives, a mistake
-would mislead them and another reader could add evidence worth the wait.
-Send only if authorized and safe. Read [review](references/review.md)
-before sending or resuming one.
+Finish the passage and your own checks before any review. Seek one
+independent read-only review when explicitly requested or required.
+Otherwise, name the essential claim still in doubt, what you tried and
+what another reader could settle. Seek one only if you can name all three,
+a mistake would mislead them and that evidence is worth the extra wait.
+Depth, length or difficulty alone isn't a doubt. Send only if authorized
+and safe.
 
-- Set a finite wait before sending. When it ends, stop waiting.
+- First read [review](references/review.md), even to resume one.
+- Send the passage that needs checking as they'll receive it, with their
+  limits and what it depends on, not a summary or a list of claims. Restrict
+  the reviewer to that text. Don't ask for settled sums or a run for every
+  number.
+- Set one total wait before sending. Base it on how long this learner would
+  gladly wait, not on how long the reviewer might need. If nobody asked for
+  the review and it's unlikely to fit, don't send. All time from the first
+  send counts, across both sends, including timeouts, pauses and your own
+  work. Give each wait only what's left. When it's spent, stop. Don't check
+  on the reviewer again or add time.
 - Send at most twice per learner goal, counting failures and control
   messages. Revisions and handoffs share both limits.
 - Never send unfinished blind work, even a side question during a pause,
@@ -238,9 +258,9 @@ before sending or resuming one.
   session files, the workspace or the environment.
 - Reproduce each finding yourself before changing anything.
 
-If review is unavailable or time runs out, give the self-checked lesson.
-Say which requested checks were missed and what remains uncertain. Hold
-back only what the learner or host made conditional on a successful
-review, and explain the gap.
+If you skip a review, can't get one or run out of time, give the
+self-checked lesson. Mark any unsettled claim where it appears, and say
+which requested checks were missed. Hold back only what the learner or host
+made conditional on a successful review, and explain the gap.
 
 You have read the whole page.
