@@ -2,11 +2,11 @@
 
     python3 question_map.py page.md
     python3 question_map.py --guide page.md
-    python3 question_map.py -v show=29 page.md
+    python3 question_map.py -v show=27 page.md
     python3 question_map.py -v show=item:1 page.md
     python3 question_map.py -v show=opening page.md
     python3 question_map.py -v show=drill:18 page.md
-    python3 question_map.py -v show=lesson:29 page.md
+    python3 question_map.py -v show=lesson:27 page.md
     python3 question_map.py -v show=later:24 -v elapsed=5 -v finished=yes page.md
     python3 question_map.py -v show=answer:40 -v release=yes page.md
 
@@ -102,8 +102,15 @@ def bare_label(t):
     return not foreign(t) and search(r"^[^a-z0-9]*(q|question)[^a-z0-9]*[0-9]*[^a-z0-9]*$", t)
 
 
+DEFINITION = re.compile(r"^[ >\t]*(?:(?:[-*+]|\d+[.)])[ >\t]+)*\[[^]]+\]:")
+INDEXED = re.compile(r"`[a-z_]\w*(?:\[(?:[a-z_]\w*|[0-9]+)\]){2,}`", re.I)
+
+
 def has_link(t):
-    return search(r"\]\(|\]\[|^ *\[[^]]*\]:|\[[^]]*$|<a |https?:", t)
+    # Only a complete indexed expression inside code can excuse adjacent brackets.
+    if "][" in t and not names_answer(t, True):
+        t = INDEXED.sub("variable", t)
+    return DEFINITION.match(t) or search(r"\]\s*[(\[]|\[[^]]*$|<a\s|\b(?:href|src)\s*=|https?:", t)
 
 
 def first_cell(t):
@@ -337,17 +344,14 @@ def names_a_cue(t):
     return search(r" (at|after|when|once|until|before|by|open|opens) ", t)
 
 
-def number(s):
+def parse_number(s):
     if s in NUMBERS:
         return NUMBERS[s]
-    # Numeric selectors and times use double precision, even above 2**53.
-    value = float(s)
-    return int(value) if value.is_integer() else value
-
-
-def number_text(value):
-    """Keep the original spelling of positive overflow in maps and refusals."""
-    return "+inf" if value == float("inf") else str(value)
+    # Compare whole minutes exactly. Rounding down could release a task early.
+    digits = s.lstrip("0") or "0"
+    if len(digits) > len(str(sys.maxsize)) or int(digits) > sys.maxsize:
+        raise Unsafe("minute or line number is too large")
+    return int(digits)
 
 
 def start_minute(t):
@@ -363,7 +367,7 @@ def start_minute(t):
     rest = t[:match.start()] + " @ " + t[match.end():]
     if not search(rf"^ ({STAGE})?(open (only )?)?@ ({STAGE})?$", rest):
         return NO_TIME, False
-    return number(search(rf" ({NUMBER}) ", match[0])[1]), relative
+    return parse_number(search(rf" ({NUMBER}) ", match[0])[1]), relative
 
 
 def stage_with_time(head):
@@ -407,7 +411,7 @@ def opening_rule(s):
                    rf"(only )?(at|after|from) minute (?P<minute>{NUMBER}) ", t)
     if match:
         rest = re.sub(r"^ of (the|this|your) (mock|round|drill|session|interview|clock|timer|test) ", " ", " " + t[match.end():])
-        return UNCLEAR if names_a_time(rest[:80]) else number(match["minute"])
+        return UNCLEAR if names_a_time(rest[:80]) else parse_number(match["minute"])
     if (search(r"^ (do not|only|not before|wait|keep|stop|open|reveal) ", t)
             or search(r" (open|reveal|release|read|start) (this|it) ", t)
             or (search(r"^ (time|timing|when|starts?|due|clock) ", t) and names_a_time(t))
@@ -465,12 +469,9 @@ def wait_condition(sentence, minute):
         t = t.replace(f" {name} ", f" {n} ")
     for match in re.finditer(r" minute ([0-9.]+)(?= )", t):
         numeric = search(r"^([0-9]+(\.[0-9]*)?|\.[0-9]+)", match[1])
-        if (float(numeric[0]) if numeric else 0) != minute:
+        if not numeric or Decimal(numeric[0]) != minute:
             return "unclear"
-    # In the original pattern the '+' of '+inf' repeated the space after
-    # 'minute', but was literal before the unit. Only 'minute inf' matched
-    # normalized text. Treat 'inf min' as a separate, unclear condition.
-    time = "minute inf" if minute == float("inf") else rf"minute {minute}|{minute} (min|mins|minutes?)"
+    time = rf"minute {minute}|{minute} (min|mins|minutes?)"
     t = re.sub(rf" ((at|after|from|until|till|before|by) )?({time})"
                r"( in)?( have passed| has passed| are up)?( of (the|this|your) [a-z]+)? ", " @ ", t)
     if not holds_back(t, "," in sentence):
@@ -499,7 +500,7 @@ class Timing:
             return ""
         later = "" if self.explicit else " or later"
         work = ", after the work before it" if self.work else ""
-        return f" (minute {number_text(self.due)}{later}{work})"
+        return f" (minute {self.due}{later}{work})"
 
     def check(self, release="", elapsed="", finished=""):
         if lower(release) == "yes":
@@ -512,7 +513,7 @@ class Timing:
             raise Unsafe("the start time of this part is not clear. Use release=yes only when the learner says that its moment has come")
         # Rounding a value just below the deadline up to it opens the part early.
         if self.due >= 0 and (not elapsed or Decimal(elapsed) < self.due):
-            raise Unsafe(f"not due before minute {number_text(self.due)}. Use elapsed= with the minutes on the learner's timer, "
+            raise Unsafe(f"not due before minute {self.due}. Use elapsed= with the minutes on the learner's timer, "
                          "or release=yes if the learner chooses to open it now")
         if self.work and lower(finished) != "yes":
             raise Unsafe("this part also waits until the work before it is finished. Use finished=yes when the learner says that it is, "
@@ -615,6 +616,7 @@ def item_prose(t):
 def plain_item_text(t):
     """Reject possible labels, choices, dependencies and embedded markup."""
     t = re.sub(r"\b[0-9]{1,2}:[0-9]{2}\b", "clock", t)
+    t = re.sub(r"\b(primary|foreign) key\b", r"\1 field", t)
     return (not search(r"[^a-z0-9 ,.'?%$£-]| -|- |\.[^ ]|\b[b-h]\b|\b[0-9]+\. |(?<![a-z])'|'(?![a-z])", t)
             and not names_answer(t, True)
             and not search(r"\b((q|questions?|items?|tasks?|parts?|steps?|stages?)[0-9]*|scor(?:e|ing)|rubric|key|"
@@ -647,15 +649,12 @@ def needs_other_item(task):
 
 
 def no_task_after(rest):
-    rest = re.sub(r"^\]?(\([^)]*\)|\[[^]]*\])?", "", rest)
-    if not search("[a-z0-9]", rest):
-        return not foreign(rest)
-    if search(r"^[^a-z0-9.]*(and|then|to) ", rest):
-        return search(r"^[^a-z0-9.]*(and|then|to) (then )?(compare|check|return|go back|come back|score|mark) ", rest)
-    if search(r"^[*_)]*\.", rest):
-        return search(r"^[^a-z0-9]*((then|after that|afterwards|when you finish)[^a-z]*)?"
-                      r"(compare|check|return|go back|come back|open|use|do not|leave|keep|stop)[^a-z]", rest)
-    return search(r"^[^a-z0-9]*(for|when|after|before|once|only|if|at|in|on) ", rest)
+    # Recognise a complete navigation instruction. A verb such as
+    # "compare" alone may introduce another task on this page.
+    return re.fullmatch(
+        r"\](?:\([^()]*\)|\[[^]]*\])"
+        r"(?:\. +(after that, |then )?(compare with|check) (?:the )?"
+        r"\[the (?:answer|solution)\]\([^()]*\))?[.)* ]*", rest)
 
 
 def only_navigates(block):
@@ -684,12 +683,9 @@ def linked_step(block):
         return False
     if not search(r" (open|go to|turn to|continue with|read|reveal|take) ((the|this|your|only|its) )*$", before):
         return False
-    # Preserve an inherited quirk. Normalizing the words reset the original
-    # link match offsets, so no_task_after received the entire instruction.
-    # Even "After ..., open [x](y) and write ..." can be a linked step.
     return (search(r"^ (after|when|once|at|then|now|from) ", before) or search(rf"^ ({STAGE})$", name)
             or search(r" (changes?|updates?|twist|follow ups?|cards?|next part|second part) ", name)
-            ) and no_task_after(s)
+            ) and no_task_after(s[link.end():])
 
 
 def marker(t, letter):
@@ -733,6 +729,7 @@ class Line:
     low: str = ""
     kind: str = ""
     had_comment: bool = False
+    fenced: bool = False
     guard: str = ""
     fence_end: bool = False
     depth: int = 0
@@ -791,6 +788,7 @@ class Page:
                 continue
             if fence:
                 line.kind = "code"
+                line.fenced = True
                 line.low = lower(line.text)
                 s = re.sub(r"[ >\t]", "", line.text)
                 if s.startswith(fence) and search(r"^(`+|~+)$", s):
@@ -1082,7 +1080,18 @@ class Page:
                         later = waiting_level = current
                         later_heads = True
                         later_no = len(times)
-                        waiting = Timing(waiting.due, True, waiting.work, cue="after the answers above")
+                        # Keep the continuation locked until the linked task itself
+                        # is finished. Expose only neutral release metadata.
+                        prefix = item_text(block).partition("[")[0]
+                        clock = re.fullmatch(
+                            r"at minute ([0-9]+), after answering (?:[0-9]+ and [0-9]+|both), open(?: the)?",
+                            prefix.strip())
+                        cue = "after the answers above"
+                        if clock:
+                            cue = f"minute {parse_number(clock[1])}, " + cue
+                        elif names_a_time(words(prefix)):
+                            cue = "time not clear, " + cue
+                        waiting = Timing(waiting.due, True, waiting.work, cue=cue)
                         times.append(waiting)
                         line.follows = self.continuation(end)
             if kind == "later part":
@@ -1203,14 +1212,15 @@ class Page:
                 above = i
             skip_to = j
 
-    @staticmethod
-    def selector_hint(i, kind, line, items):
+    def selector_hint(self, i, kind, line, items):
         """Only annotate existing map entries. Never quote text or suggest overrides."""
         if line.guard == "answer":
             return ""
         if line.rest:
             return " [whole continuation: check scope and prerequisites first]"
         if kind == "question":
+            if line.before:
+                return " [earlier text omitted: confirm setup first]"
             return f" [standalone: -v show={i}]"
         if kind == "question needs setup":
             if i in items:
@@ -1225,8 +1235,13 @@ class Page:
         else:
             return " [wait for the preceding work]" if kind == "linked part" else ""
         timing = line.timing
-        if timing.vague or timing.cue or timing.due == float("inf"):
+        if timing.vague or timing.cue:
             return f" [{scope}: confirm the rule first]"
+        if not kind.startswith("question"):
+            try:
+                self._later_text(i)
+            except Unsafe:
+                return " [when due, ask for the stage and its setup]"
         args = f"-v show=later:{i}"
         if timing.due >= 0:
             args += " -v elapsed=MINUTES"
@@ -1492,7 +1507,7 @@ class Page:
                 why = "it may show an answer"
             elif k in ("TABLE", "image"):
                 why = "it needs a " + k.lower()
-            elif k == "code" and (answer_starts(t) or answer_inside(t)):
+            elif k == "code" and code_clue(line):
                 why = "its code may show an answer"
             elif picked and i > until and not (not k and search(TASK + r"(explain|say|give|justify|choose|describe) ", t)):
                 why = "text follows the choices or the code of a question"
@@ -1648,13 +1663,24 @@ class Page:
             if not match or match[1] != str(count) or (marker and match[2] != marker):
                 raise refuse
             marker, task = match[2], item_prose(match[3])
+            # Treat member access and empty calls as words for validation.
+            # Retain each name for the clue, timing and dependency checks.
+            if search(r"\.(?:md|markdown|txt|html?|pdf|py|js|sql)`", task):
+                raise refuse
+            task = re.sub(r"`([a-z]\w*(?:\.[a-z]\w*)*)(?:\(\))?`",
+                          lambda m: m[1].replace(".", " "), task)
             # A single question or a simple imperative. Wrapped, nested or
             # dependent tasks need an excerpt from the learner.
             question = row.end and re.fullmatch(rf"(?:{QUESTION_START}) ([^.?]+)\?", task)
             instruction = re.fullmatch(rf"(?:{SAY}) (?:{WH}|the|an?|your|one) ([^.?]+)\.", task)
             prompt = question or instruction
-            if (not prompt or not plain_item_text(task) or opening_rule(task) != NO_TIME
-                    or holds_back(words(task), False) or search(rf"\b(and|or|{WH}|{SAY})\b", prompt[1])):
+            # Allow identifiers and ratios in a task only. Keep labels,
+            # paths, compound questions and references to other items closed.
+            plain = re.sub(r"(?<=[a-z])[/_](?=[a-z])", "", task)
+            if (not prompt or names_answer(task, True) or not plain_item_text(plain) or opening_rule(task) != NO_TIME
+                    or holds_back(words(task), False) or search(rf"\b({SAY}|write|choose|list|show|find|compute)\b", prompt[1])
+                    or search(rf"(?:, |\b(?:and|or) )({QUESTION_START})\b", prompt[1])
+                    or search(rf"\b(?:{WH})\b", prompt[1].replace(" when ", " "))):
                 raise refuse
             if count == 1 or not needs_other_item(task):
                 numbers[match[1]] = index
@@ -1686,7 +1712,7 @@ class Page:
 
     def drill(self, n):
         if n not in self.indices:
-            raise Unsafe(f"line {number_text(n)} is not the heading of an opening")
+            raise Unsafe(f"line {n} is not the heading of an opening")
         line = self.lines[n]
         if not line.heading() or line.guard or line.kind == "UNSAFE":
             raise Unsafe(f"line {n} is not the heading of an opening")
@@ -1703,11 +1729,16 @@ class Page:
 
     def later(self, n, release, elapsed, finished):
         if n not in self.indices:
-            raise Unsafe(f"no later part starts at line {number_text(n)}")
+            raise Unsafe(f"no later part starts at line {n}")
         line = self.lines[n]
         if line.guard == "answer" or (not line.kind.endswith("later part") and not line.rest):
             raise Unsafe(f"no later part starts at line {n}")
         line.timing.check(release, elapsed, finished)
+        return self._later_text(n)
+
+    def _later_text(self, n):
+        """Validate a stage for the guide or an already authorized selection."""
+        line = self.lines[n]
         if line.rest:
             if line.kind == "UNSAFE":
                 raise Unsafe(f"line {n} may show an answer. Ask the learner to read this part out")
@@ -1730,7 +1761,7 @@ class Page:
         lines = self.lines
         if (n not in self.indices or lines[n].kind not in ("question", "question needs setup")
                 or not lines[n].end or lines[n].guard or lines[n].stage):
-            raise Unsafe(f"no question of a lesson starts at line {number_text(n)}")
+            raise Unsafe(f"no question of a lesson starts at line {n}")
         # For a question in a fold the lesson ends where the fold starts.
         boundary = n
         while boundary > 1 and lines[boundary].depth:
@@ -1766,9 +1797,9 @@ class Page:
                 raise Unsafe(f"a closed part starts before the question, at line {i}")
             if k.startswith("question"):
                 raise Unsafe(f"an earlier question starts at line {i}")
-            if k != "hidden" and names_answer(t, i > own):
+            if k not in ("hidden", "code") and names_answer(t, i > own):
                 raise Unsafe(f"line {i} may show an answer")
-            if k == "code" and (answer_starts(t) or answer_inside(t)):
+            if k == "code" and code_clue(line):
                 raise Unsafe(f"the code at line {i} may show an answer")
             if k != "code" and search(r"\]\([^)]*$", t):
                 raise Unsafe(f"a link at line {i} does not end there")
@@ -1783,7 +1814,7 @@ class Page:
                 prefix = "######"[:level(t)] + name + " " if name else ""
                 out.append(f"{prefix}[the title at line {i} is not shown]")
             else:
-                out.append(without_targets(line.text))
+                out.append(without_targets(line.text, lines[i + 1].text))
         if boundary < n:
             end = next((i for i in range(boundary, n) if "</summary>" in lines[i].low), n)
             if not search(r"</summary> *$", lines[end].low):
@@ -1861,7 +1892,7 @@ class Page:
 
     def answer(self, n, release):
         if n not in self.indices:
-            raise Unsafe(f"no answer starts at line {number_text(n)}")
+            raise Unsafe(f"no answer starts at line {n}")
         whole = lower(release) == "all"
         if lower(release) != "yes" and not whole:
             raise Unsafe("an answer opens only with release=yes, after the learner asks for it or for the review")
@@ -1939,7 +1970,7 @@ class Page:
         selector = re.fullmatch(r"(?:(drill|lesson|later|answer):)?([0-9]+)", show)
         if selector:
             mode, digits = selector.groups()
-            n = number(digits)
+            n = parse_number(digits)
             if mode == "drill":
                 return self.drill(n)
             if mode == "lesson":
@@ -1968,17 +1999,68 @@ def names_answer(t, near):
             or (near and search(r"^[^a-z0-9]*(the )?(key|results?|outputs?|outcome|verdict|conclusion|because|reason|why)[*_]*:", t)))
 
 
-def without_targets(s):
-    if search(r"^ *\[[^]]*\]:", s):
+ENDPOINT = r"https?://[a-z0-9.-]+(?::[0-9]+)?(?:/[a-z0-9]+)*/?"
+API_CALL = re.compile(
+    rf"""curl\s+{ENDPOINT}|[a-z_]\w*\s*=\s*(["']){ENDPOINT}\1"""
+    rf"""|(?:[a-z_]\w*\.)*(?:get|post|put|fetch)\((["']){ENDPOINT}\2\)"""
+)
+
+
+def code_clue(line):
+    t = line.low.strip()
+    # Recognize whole starter statements only inside fences. A comment,
+    # string containing a clue, or nonempty computed result is still suspect.
+    if line.fenced and re.fullmatch(r"(?:ans|result)\s*=\s*(?:0|\[\]|\{\})", t):
+        return False
+    if (DEFINITION.match(t) or names_answer(t, False) or answer_starts(t) or answer_inside(t)
+            or search(r"\]\(|(?:href|src|title|alt)\s*=|\b(?:rubric|scoring|grading)\b", t)):
+        return True
+    # A compound field name can be a configuration key. A bare choice
+    # like "Key: B" could give away the answer.
+    if line.fenced and re.fullmatch(r"key:\s*[a-z][a-z0-9]*(?:_[a-z0-9]+)+", t):
+        return False
+    if "http:" in t or "https:" in t:
+        # An API endpoint in starter code is data. Don't admit free links,
+        # file paths with extensions, queries, fragments or encoded text.
+        return not (line.fenced and API_CALL.fullmatch(t)
+                    and not search(r"answer|solution|hint|spoiler|rubric|scor|grading", t))
+    return names_answer(t, True)
+
+
+def without_targets(s, following):
+    """Strip destinations from prose without rewriting instructional code."""
+    if DEFINITION.match(s):
+        if not s.partition("]:")[2].strip() or following.strip():
+            raise Unsafe("a link definition may continue on another line")
         return "[a link target is not shown]"
-    s = re.sub(r"\]\([^)]*\)", "]", s)
-    if "`" not in s:
-        s = re.sub(r"\]\[[^]]*\]", "]", s)
-    # Match the longest value at this position. A quoted match is longer
-    # only if it spans a space or '>'. Otherwise the unquoted run also
-    # consumes any adjacent attribute or closing slash.
-    s = re.sub(r""" (href|src|title|alt)=("[^" >]*[ >][^"]*"|'[^' >]*[ >][^']*'|[^ >]*)""", "", s)
-    return re.sub(r"https?:[^ >)]*", "[link]", s)
+    spans = s.split("`")
+    if len(spans) % 2 == 0 or "``" in s or "\\`" in s or search(r"https?:[^\s>]*`", s, re.I):
+        raise Unsafe("cannot isolate inline code")
+    for i, span in enumerate(spans):
+        if i % 2:
+            if has_link("`" + lower(span) + "`") or search(r"\[\[|\b(?:title|alt)\s*=", span, re.I):
+                raise Unsafe("cannot isolate a link inside code")
+        else:
+            spans[i] = prose_without_targets(span)
+    return "`".join(spans)
+
+
+def prose_without_targets(s):
+    # Bare program text can look like a reference or an HTML start tag.
+    # Don't silently shorten an expression when the author omitted code spans.
+    if search(r"\w\[[^]]+\]\[|<[a-zA-Z][^<>]*?(?:&&|\|\|)", s):
+        raise Unsafe("cannot distinguish code from a link")
+    # Drop all attributes together, including adjacent ones and quoted '>'.
+    # Never consume part of an unclosed tag and print the tail.
+    s = re.sub(r"""<([a-zA-Z][\w:-]*)(?:\s(?:[^<>"']|"[^"]*"|'[^']*')*)?/?>""", r"<\1>", s)
+    if search(r"<[a-zA-Z]|\b(?:href|src|title|alt)\s*=", re.sub(r"<[\w:-]+>", "", s), re.I):
+        raise Unsafe("cannot isolate an HTML link")
+    s = re.sub(r"""\]\([^()\\\s<>"']*\)""", "]", s)
+
+    s = re.sub(r"\]\s*\[[^][\\\n]*\]", "]", s)
+    if search(r"\]\s*[(\[]|\[\[", s):
+        raise Unsafe("cannot isolate a link target")
+    return re.sub(r"https?:[^\s>]*", "[link]", s, flags=re.I)
 
 
 def check_settings(settings):

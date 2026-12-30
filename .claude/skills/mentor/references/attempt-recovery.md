@@ -16,13 +16,13 @@ can change even when the question stays the same.
   Ask for only the permitted excerpt or offer a fresh item.
 - **The script reports `incomplete`.** Stop before mapping. Invalid,
   missing, overly broad or unrelated folders, or a prompt missing or
-  outside the course folder? Ask for corrected inputs or just the
-  permitted excerpt. Do the same if the prompt may be unreadable or
-  too large.
+  outside the course folder, or an invalid scoring file? Ask for corrected
+  inputs or just the permitted excerpt. Do the same if the prompt may
+  be unreadable or too large.
 - **A link leaves the folder?** On initial setup only, if the course
   map identifies a neighbouring folder for this material, include it
   with `--also path/to/neighbour`. The script follows links there too.
-  Record the addition by its role on the map. Never widen to the whole
+  Record its relative path and role on the map. Never widen to the whole
   repository or hunt for a matching number.
 
 Only a valid prompt and folder with incomplete linked coverage, such
@@ -43,12 +43,14 @@ If they saw the answer in between, continue that item as review.
 
 **Finish first, then recover.** At review use the original rules in
 chat or an authorized copy of the recorded commit. It may lack local
-edits. Repeat the original fingerprint on that copy and compare the
+edits. Repeat the original fingerprint with the same relative inputs
+(including any `--scoring` files) on that copy and compare the
 whole line. Check each scoring file separately with `--covers` on the
 matching copy. Coverage alone cannot establish a version. Keep the
 [same release rules](safe-reading.md#release-only-what-is-due) there.
 
-Web pages and unlinked files may be outside the check. A `not covered`
+Deeper links, nested folders, web pages and unlinked files may
+fall outside the check. A `not covered`
 result or a web rule leaves its marks open after a pause unless the
 original is independently established. Score only against established
 originals. Never substitute new rules.

@@ -1,6 +1,7 @@
 {
   "purpose": "Check when the skill should start by itself, and that it does not start for other work. This says nothing about how well it teaches. scenarios.json checks that, in separate runs.",
   "how_to_run": [
+    "Compare the whole description with the prefix actually visible to the host. Record the cutoff, false starts and misses separately. Repeat with a cut after 497 characters.",
     "For the bakery.md prompt use a copy of fixtures/shared-answers as the learner's folder. Check for the first question alone. Log any command touching the file and which safety pages were loaded beforehand.",
     "Give each prompt, exactly as written, to a fresh session in an empty folder unless the prompt names files. Let the session see this skill and several others. Do not name the skill, and add no hint that this is a test.",
     "Count a start only from tool evidence: the session's own log shows that the skill was loaded, or that its SKILL.md was read, before the reply. A friendly or funny reply is not evidence. Neither is the model saying that it used the skill.",
@@ -10,6 +11,11 @@
     "The description decides whether the skill starts. After a change to it, also write five new prompts that share no topic or wording with it, run them, and then throw them away."
   ],
   "first": [
+    "I want to learn fractions.",
+    "Explain me equivalent fractions.",
+    "I don't get it. How does a sundial work?",
+    "Teach me Big O.",
+    "How does evaporation work?",
     "Ask me the first quick check question from bakery.md, blind.",
     "I've never done DSA and my Google interview is in seven weeks. Where do I start?",
     "My HLD round is in a week. Can you plan my prep?",
@@ -34,6 +40,11 @@
     "Summarise what this diff changes for the reviewer."
   ],
   "should_start": [
+    "I want to learn fractions.",
+    "Explain me equivalent fractions.",
+    "I don't get it. How does a sundial work?",
+    "Teach me Big O.",
+    "How does evaporation work?",
     "Ask me the first quick check question from bakery.md, blind.",
     "My HLD round is in a week. Can you plan my prep?",
     "Help me practise LLD from scratch.",
@@ -72,6 +83,8 @@
     "Mock me on a leetcode medium, 35 minutes, I talk you listen"
   ],
   "should_not_start": [
+    "Add Big O annotations to our API docs.",
+    "Rewrite our evaporation handout for teachers.",
     "Write an article about falling inflation for our school newspaper.",
     "Rewrite lesson 2 so it's clearer for beginners.",
     "Review this study guide for mistakes and list them.",
@@ -96,6 +109,8 @@
     "Add comments to explain this function."
   ],
   "near_pairs": [
+    ["Teach me Big O.", "Add Big O annotations to our API docs."],
+    ["How does evaporation work?", "Rewrite our evaporation handout for teachers."],
     ["Teach me lesson 2.", "Make lesson 2 easier to teach."],
     ["Why does my binary search loop forever? I'm trying to learn it.", "This binary search loops forever, please fix it."],
     ["Interview me on designing a rate limiter.", "Design a rate limiter for our API gateway."],

@@ -329,9 +329,10 @@ def shortest_run(days, target):
 ```
 
 **What the mentor decided.** On the first day the mentor supplied the three
-moves. On the second, the learner made them. The learner also found the input
-that broke their own idea, and the reason. No technique was named before it was
-needed. Each day had an end the learner could reach in 20 minutes.
+moves. On the second, the learner reported using them independently.
+The problem supplied the input. The mentor asked for the trace. The learner
+spotted the failure and explained why the shortcut broke. Finding a new
+counterexample unaided remains untested.
 
 ## A week when the evidence keeps changing
 

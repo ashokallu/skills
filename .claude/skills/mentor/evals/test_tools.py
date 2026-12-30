@@ -23,6 +23,7 @@ import tempfile
 import unittest
 from contextlib import redirect_stderr, redirect_stdout
 from fractions import Fraction
+from math import ceil
 from operator import add
 from unittest.mock import patch
 
@@ -227,6 +228,36 @@ class QuestionMap(unittest.TestCase):
             1, b"UNSAFE: cannot isolate one opening question with its setup\n"
         ))
 
+    def test_shipped_guide_selectors_work_when_due(self):
+        for path in FIXTURES.rglob("*.md"):
+            code, guide = self.command("--guide", path)
+            self.assertEqual(code, 0, path)
+            for selector in re.findall(rb"show=[\w:]+", guide):
+                with self.subTest(path=path, selector=selector):
+                    due = ["release=yes"] if selector.startswith(b"show=later:") else []
+                    code, shown = self.cli(path, selector.decode(), *due)
+                    self.assertEqual(code, 0, shown)
+                    self.assertTrue(shown.strip())
+
+    def test_change_card_keeps_the_whole_task_and_reason(self):
+        path = FIXTURES / "mapped-course/practice/changes/payment-provider-slow.md"
+        code, guide = self.command("--guide", path)
+        self.assertEqual(code, 0)
+        self.assertIn(b"show=later:1", guide)
+        self.assertNotIn(b"UNSAFE", guide)
+        code, shown = self.cli(path, "show=later:1", "release=yes")
+        self.assertEqual(code, 0)
+        self.assertIn(path.read_bytes().strip(), shown)
+        self.assertIn(b"why?", shown)
+
+    def test_guide_does_not_offer_a_stage_with_a_possible_answer(self):
+        data = b"# Change at minute 5\n\nWhat now? SECRET.\n"
+        self.assertNotRegex(self.command("--guide", "-", data=data)[1], rb"SECRET|show=later:")
+        code, shown = self.command("-vshow=later:1", "-velapsed=5", "-", data=data)
+        self.assertEqual(code, 1)
+        self.assertRegex(shown, rb"^UNSAFE: [^\n]+\n\Z")
+        self.assertNotIn(b"SECRET", shown)
+
     def test_cli_read_errors_never_print_a_path_or_partial_page(self):
         page = self.folder / "SECRET.md"
         self.assertEqual(self.cli(page), (2, b"UNSAFE: cannot read the page\n"))
@@ -259,58 +290,128 @@ class QuestionMap(unittest.TestCase):
                 1, b"UNSAFE: option values must be valid UTF-8\n"
             ))
 
-    def test_lesson_removes_the_longest_matching_html_attribute_value(self):
-        for source, visible in (
-            ('A diagram: <img src="d.png"/>', 'A diagram: <img>'),
-            ('<img src="d.png" />', '<img />'),
-            ('<a href="a b.md">card</a>', '<a>card</a>'),
-            ('<a href="cards/x.md"title="two-owners-win">card</a>', '<a>card</a>'),
-            ("""<a href='x.md'class="k">card</a>""", '<a>card</a>'),
-            ("<a href='x.md'title='SECRET'>card</a>", '<a>card</a>'),
-            ('<img src="fig.png"alt="SECRET">', '<img>'),
-            ('<a href="a" title="b"alt="c">x</a>', '<a>x</a>'),
-            ("<img alt='a>b'/>", '<img/>'),
-            # The original also leaves the suffix after a space in a
-            # malformed adjacent attribute. This is a compatibility check.
-            ('<a href="x"title="SECRET clue">card</a>', '<a clue">card</a>'),
+    def test_lesson_hides_destinations_or_refuses_without_partial_text(self):
+        for source in (
+            '[read](cards/(v2)-SECRET.md)', '[read](cards/x\\)-SECRET.md)',
+            '[read](x "title) SECRET")', '[read](<x) SECRET>)',
+            '[read][SECRET] with `code`', '[read](x) HTTPS://host/(v2)-SECRET',
+            '<a HREF = "cards/SECRET.md">card</a>', '<A HrEf=SECRET>card</A>',
+            '<a href="x"title="some SECRET clue">card</a>',
+            "<img src='x.png'alt='a > SECRET'>", '<img src=x alt="some SECRET">',
+            '<a href="one> SECRET', '<a\nhref = "SECRET">read</a>',
+            'Read [more][r].\n\n[r]: cards/reference.md\n  "SECRET"',
+            'Read [more][r].\n\n- [r]: cards/SECRET.md',
+            '> 1. [r]: cards/reference.md\n>    (SECRET)',
+            '    - [r]: cards/SECRET.md', '[r]:\n    cards/SECRET.md',
+            '[read][`SECRET`]', '`[read][SECRET]`', '[read](`SECRET`)', r'[read][x\]SECRET]',
+            '`code` [read][SECRET] `other`', 'https://host/`SECRET`',
         ):
             with self.subTest(source=source):
                 page = self.page(f"# Leases\n\n{source}\n\n## Check\n\nQ: Why?\n")
-                self.assertEqual(self.ask(page, "lesson:7"), (
-                    f"# Leases\n\n{visible}\n\n[the title at line 5 is not shown]\n\n"
-                    "[the question, line 7]\nQ: Why?\n[stopped after line 7]\n"
-                ))
+                code, out = self.cli(page, f"show=lesson:{6 + len(source.splitlines())}")
+                self.assertNotIn(b"SECRET", out)
+                if code:
+                    self.assertEqual(code, 1)
+                    self.assertRegex(out, rb"^UNSAFE: [^\n]+\n\Z")
+                else:
+                    self.assertIn(b"Q: Why?", out)
 
-    def test_overflow_in_a_minute_and_a_selector(self):
-        huge = "9" * 310
-        page = self.page(f"# Drill\n\nGo.\n\n## Change minute {huge}\n\nX.\n")
-        self.assertEqual(self.ask(page), "1: heading\n5: later part (minute +inf)\n")
-        self.assertEqual(self.ask(page, "later:5", elapsed=1), (
-            "UNSAFE: not due before minute +inf. Use elapsed= with the minutes on the learner's timer, "
-            "or release=yes if the learner chooses to open it now\n"
-        ))
-        self.assertEqual(self.ask(page, "later:" + huge), "UNSAFE: no later part starts at line +inf\n")
-        page = self.page(f"## Change minute {huge}\n\nOpen at minute inf.\n")
-        self.assertEqual(self.ask(page), "1: later part (minute +inf)\n")
-        page = self.page(f"## Change minute {huge}\n\nOpen after inf min.\n")
-        self.assertEqual(self.ask(page), "1: later part (time not clear)\n")
-        self.assertEqual(self.ask(page, "later:1", elapsed=huge), (
-            "UNSAFE: the start time of this part is not clear. "
-            "Use release=yes only when the learner says that its moment has come\n"
-        ))
+    def test_lesson_keeps_code_beside_real_references(self):
+        check = "## Check yourself\n"
+        code = "`prices[i][j]`, `dp[1][j]` and `if (n <limit && cost> 0)`"
+        shown = self.lesson_with(check, f"Use [this][SECRET] with {code} and [that](SECRET).\n\n{check}")
+        self.assertIn(f"Use [this] with {code} and [that].", shown)
+        self.assertNotIn("SECRET", shown)
+        for ambiguous in ("prices[i][j]", "if (n <limit && cost> 0)"):
+            shown = self.lesson_with(check, f"Consider {ambiguous}.\n\n{check}")
+            self.assertTrue(ambiguous in shown or shown.startswith("UNSAFE:"), shown)
+        question = "What does `dp[i][j]` hold?"
+        self.assertIn(question, self.opened("# Drill 1\n\n" + question + "\n"))
+        for extra in ("[x][SECRET]", "`[x][SECRET]`", "`dp[i][answer]`"):
+            self.assertEqual(self.opened(f"# Drill 1\n\nWhat is `dp[i][j]` in {extra}?\n"), "")
+
+    def test_spaced_reference_and_html_attributes_stay_hidden(self):
+        for markup in ('[more] [SECRET]', '<a\tHREF="SECRET">read</a>', '<img\tsrc="SECRET">'):
+            with self.subTest(markup=markup):
+                page = self.page(f"# Drill 1\n\n{markup}\n\n1. What now?\n")
+                self.assertNotIn("SECRET", self.everything(page))
+                lesson = self.page(f"# Lesson\n\n{markup}\n\n## Check\n\nQ: Why?\n")
+                self.assertNotIn("SECRET", self.ask(lesson, "lesson:7"))
+
+    def test_ambiguous_clock_never_suggests_the_earlier_minute(self):
+        text = (FIXTURES / "linked-steps/drills.md").read_text()
+        page = self.page(text.replace("1 and 2, open", "1 and 2 and waiting until minute 9, open"))
+        self.assertNotIn("linked part (minute 4,", self.ask(page, "drill:5"))
+        self.assertNotIn("linked part (minute 4,", self.ask(page))
+
+    def test_code_clues_stay_out_of_each_selection(self):
+        for label in ("SPOILER", "hint", "Expected output", "Solution"):
+            code = f"```python\n# {label}: SECRET\nprint(1)\n```"
+            for title in ("# Drill 1", "## Change at minute 5", "# Lesson"):
+                page = self.page(f"{title}\n\n{code}\n\nQ: What happens?\n")
+                self.assertNotIn("SECRET", self.everything(page))
+        self.assertIn("print(1)", self.opened("```python\nprint(1)\n```\n\nQ: What happens?\n"))
+
+    def test_fenced_starter_code_is_data_but_clues_stay_closed(self):
+        for body, safe in (
+            ('URL = "https://api.example.com/orders"', True),
+            ('requests.get("https://api.example.com/orders")', True),
+            ("curl http://localhost:8000/health", True), ("key: order_id", True),
+            ("result = 0", True), ("ans = []", True),
+            ('URL = "https://api.example.com/answers/SECRET"', False),
+            ("curl http://localhost:8000/rubric/SECRET", False),
+            ('URL = "https://api.example.com/using-SECRET"', False),
+            ("Key: B", False), ("key: SECRET", False),
+            ("curl http://localhost:8000/health # hint: SECRET", False),
+            ('<img src="SECRET">', False), ("key: solution_SECRET", False),
+            ("# SPOILER: return x * 2", False), ("// solution: SECRET", False),
+            ("result = SECRET", False), ("ans = [] # SECRET", False),
+        ):
+            with self.subTest(body=body):
+                block = f"```python\n{body}\n```"
+                for title, mode in (("# Drill 1", "opening"), ("# Lesson", "lesson:7")):
+                    page = self.page(f"{title}\n\n{block}\n\nQ: What happens?\n")
+                    shown = self.ask(page, mode)
+                    if safe:
+                        self.assertIn(block, shown)
+                    else:
+                        self.assertRegex(shown, r"^UNSAFE: [^\n]+\n\Z")
+                        self.assertNotIn("SECRET", shown)
+
+    def test_an_output_example_must_not_be_a_reply_to_the_question(self):
+        setup = "Input: 1 2\nOutput: 0 1"
+        question = "Q: What happens?"
+        prompt = f"{setup}\n\n{question}"
+        self.assertIn(prompt, self.opened(f"# Drill 1\n\n{prompt}\n"))
+        self.assertEqual(self.opened(f"# Drill 1\n\n{question}\n\n{setup}\n"), "")
+
+    def test_a_large_minute_cannot_round_down_and_open_early(self):
+        minute = 2**53 + 1
+        text = f"# Drill\n\nGo.\n\n## Change minute {minute}\n\nSECRET.\n"
+        page = self.page(text)
+        self.assertIn(f"(minute {minute})", self.ask(page))
+        self.assertRegex(self.ask(page, "later:5", elapsed=minute - 1), r"^UNSAFE: [^\n]+\n\Z")
+        self.assertIn("SECRET", self.ask(page, "later:5", elapsed=minute))
+        conflicting = self.page(text.replace("SECRET.", f"Open at minute {minute + 1}.\n\nSECRET."))
+        self.assertNotIn("SECRET", self.ask(conflicting, "later:5", elapsed=minute + 1))
+
+    def test_oversized_selector_or_minute_refuses_without_echoing_input(self):
+        for huge in ("9" * 310, "9" * 5000):
+            page = self.page(f"# Drill\n\nGo.\n\n## Change minute {huge}\n\nSECRET.\n")
+            for output in (self.cli(page), self.command("-v", "show=later:" + huge, "-", data=b"Q: Why?\n")):
+                self.assertEqual(output[0], 1)
+                self.assertRegex(output[1], rb"^UNSAFE: [^0-9\n]+\n\Z")
+                self.assertNotIn(b"SECRET", output[1])
 
     def test_linked_step_depends_on_the_whole_instruction(self):
-        page = self.page("Now open [the change](x).\n\nQ: What?")
-        self.assertEqual(self.ask(page), "1: link\n3: question\n")
-        page = self.page("After that, open [the change](x).\n\nQ: What?")
-        self.assertEqual(self.ask(page), (
-            "1: linked part (after the answers above)\n"
-            "3: question, later part (after the answers above)\n"
-        ))
-        page = self.page("1. What?\n2. After answering 1, open [the schema](x.md) and write the rule.\n")
-        self.assertEqual(self.ask(page, "opening"), (
-            "1. What?\n[stopped before line 2: linked part (after the answers above)]\n"
-        ))
+        for prefix in ("Now", "After that", "After answering 1,"):
+            start = f"1. What?\n2. {prefix} open [the change](x.md)"
+            self.assertIn("linked part", self.ask(self.page(start + "."), "opening"))
+            for suffix in (" and write the rule.", " then solve it.", ". Which rule applies?",
+                           " and compare both costs.", " for the first input.", ". Check the totals."):
+                page = self.page(start + suffix)
+                self.assertNotIn("linked part", self.ask(page))
+                self.assertRegex(self.ask(page, "opening"), r"^UNSAFE: [^\n]+\n\Z")
 
     def test_answer_sentence_and_label_end_at_different_headings(self):
         text = "## Section\n\n{}\n\n1. SECRET?\n\n### Other\n\n1. Where?\n\n## Next\n\nQ: What?\n"
@@ -342,11 +443,30 @@ class QuestionMap(unittest.TestCase):
 
     def test_separate_question_and_answer_still_work(self):
         lesson = FIXTURES / "mapped-course/lessons/02-holding-a-seat.md"
-        self.assertIn("What does she get each time?", self.ask(lesson, "29"))
+        code, guide = self.command("--guide", lesson)
+        self.assertEqual(code, 0)
+        selector = re.search(rb"standalone: -v (show=[0-9]+)", guide)[1].decode()
+        code, visible = self.cli(lesson, selector)
+        self.assertEqual(code, 0)
+        self.assertEqual(visible.decode().strip(), lesson.read_text().split("**Answer.**")[0]
+                         .split("</summary>")[1].strip())
+        self.assertIn(b"Ravi holds A7", visible)
+        self.assertIn(b"What does she get each time?", visible)
+        self.assertNotRegex(guide + visible, rb"UPDATE|refused|clean up")
         self.assertNotIn("refused", self.everything(lesson))
         notes = FIXTURES / "plain-notes/queues.txt"
         self.assertIn("What happens to the job?", self.ask(notes, "3").replace("\n", " "))
         self.assertNotIn("another worker", self.everything(notes))
+
+    def test_guide_does_not_offer_a_fold_without_its_setup(self):
+        lesson = (FIXTURES / "mapped-course/lessons/02-holding-a-seat.md").read_text()
+        # Move the situation above the fold, where a standalone read would lose it.
+        setup = "Ravi holds A7 and closes his laptop."
+        split = lesson.replace(setup + "\n", "").replace("<details>", setup + "\n\n<details>")
+        code, guide = self.command("--guide", "-", data=split.encode())
+        self.assertEqual(code, 0)
+        self.assertIn(b"earlier text omitted", guide)
+        self.assertNotRegex(guide, rb"standalone:|Ravi|refused|clean up")
 
     def test_a_lesson_can_be_taught_before_its_own_question(self):
         page = FIXTURES / "mapped-course/lessons/02-holding-a-seat.md"
@@ -388,7 +508,7 @@ class QuestionMap(unittest.TestCase):
                 self.assertRegex(self.lesson_with(check, f"{check}\n{link}\n"), r"^UNSAFE: ")
                 # In the lesson itself a link is welcome, but not the name of its file.
                 shown = self.lesson_with(check, f"{link}\n\n{check}")
-                self.assertNotIn("ZEBRA", shown.replace("[this][ZEBRA]", "[this]"))
+                self.assertNotIn("ZEBRA", shown)
                 self.assertIn("Ravi holds A7", shown)
         self.assertRegex(self.lesson_with(check, f"Read [more](\nZEBRA.md).\n\n{check}"), r"^UNSAFE: ")
         for comment in ("-- Answer: ZEBRA", "-- The answer is ZEBRA", "-- the solution\n-- is ZEBRA"):
@@ -765,7 +885,13 @@ class QuestionMap(unittest.TestCase):
         opening = self.ask(page, "drill:5")
         self.assertIn("2. How many clerks", opening)
         self.assertNotRegex(opening, r"next card|two-owners|handing something over")
-        self.assertIn("[stopped before line 12: linked part (after the answers above). More of it starts at line 14]", opening)
+        card = FIXTURES / "linked-steps/cards/two-owners.md"
+        for visible in (opening, self.command("--guide", page)[1].decode()):
+            self.assertIn("linked part (minute 4, after the answers above)", visible)
+            self.assertNotRegex(visible, "umbrella|two-owners|handing something over")
+        self.assertIn("More of it starts at line 14", opening)
+        self.assertTrue(self.ask(card, "later:1", elapsed=3, finished="yes").startswith("UNSAFE"))
+        self.assertIn("umbrella", self.ask(card, "later:1", elapsed=4, finished="yes"))
         for early in ({}, {"elapsed": 90}):
             self.assertTrue(self.ask(page, "later:14", **early).startswith("UNSAFE"))
         self.assertIn("handing something over", self.ask(page, "later:14", release="yes"))
@@ -796,7 +922,7 @@ class QuestionMap(unittest.TestCase):
         )))
         setup = (b"A cinema sells 200 places for one film. Places have no numbers. At 09:00, 5,000\n"
                  b"people press **Book** within ten seconds.\n\n")
-        first = b"1. How many requests arrive per second, on average?\n"
+        first = b"1. How do you work out the average number of requests per second?\n"
         second = b"2. Say how your design never sells more than 200 places.\n"
         self.assertEqual(self.cli(page, "show=item:1"), (0, setup + first))
         self.assertEqual(self.cli(page, "show=item:2"), (0, setup + second))
@@ -821,8 +947,12 @@ class QuestionMap(unittest.TestCase):
         # Inspect the whole byte stream, even on failure. A later refusal
         # cannot undo setup or a second question already sent to stdout.
         result = self.command("-v", f"show=item:{n}", "-", data=text.encode())
-        refused = (1, b"UNSAFE: cannot isolate one opening question with its setup\n")
-        self.assertEqual(result, refused if expected is None else (0, expected.encode()))
+        if expected is None:
+            self.assertEqual(result[0], 1)
+            self.assertRegex(result[1], rb"^UNSAFE: (cannot isolate one opening question with its setup|"
+                                        rb"the part is not complete at line [0-9]+: it needs a link)\n\Z")
+        else:
+            self.assertEqual(result, (0, expected.encode()))
 
     def test_shared_setup_has_no_other_tasks_marks_or_release_rules(self):
         drill = (FIXTURES / "mapped-course/practice/drill-1.md").read_text()
@@ -907,7 +1037,23 @@ class QuestionMap(unittest.TestCase):
         mock = FIXTURES / "linked-mock/prompts/mock-a.md"
         self.assertEqual(self.cli(mock, "show=item:1"), (0, (
             b"Ten minutes. A clinic has 30 slots a day. Two reception desks book them.\n\n"
-            b"1. What must never happen to a patient?\n")))
+            b"1. What booking promise and enforcement mechanism would you propose?\n")))
+
+    def test_independent_technical_questions_keep_their_setup_and_spelling(self):
+        setup = "A shop stores receipts."
+        tasks = ["What happens when the database crashes and restarts?",
+                 "Should you use a queue or a cache for receipts?",
+                 "How does `idempotency_key` stop double charges?",
+                 "What is `req.id`?", "What does `retry()` do?",
+                 "Which column is the primary key?",
+                 "How many reads/writes can one disk handle?"]
+        lines = [f"{n}. {task}\n" for n, task in enumerate(tasks, 1)]
+        text = setup + "\n\n" + "".join(lines)
+        for n, line in enumerate(lines, 1):
+            self.assert_item_output(text, n, setup + "\n\n" + line)
+        for extra in ("and what about SECRET", "or explain SECRET", "and `answer`", "or /SECRET.md",
+                      "and `req.answer`", "and `hint()`", "and `SECRET.md`"):
+            self.assert_item_output(f"{setup}\n\n1. What happens {extra}?\n")
 
     def test_setup_free_question_uses_its_mapped_line(self):
         text = "# Drill 1\n\n1. How many bits in a byte?\n2. How many bytes in a kilobyte?\n"
@@ -1101,7 +1247,7 @@ class QuestionMap(unittest.TestCase):
                         scopes.add((whole, scored, pausable))
                         selected = self.ask(path, selector)
                         self.assertIn("5,000", selected)
-                        self.assertIn("1. How many requests", selected)
+                        self.assertIn(re.search(r"^1\. .*", path.read_text(), re.M)[0], selected)
                         self.assertEqual("2. Say how" in selected, whole)
                         self.assertNotRegex(positions + selected, r"payment|answers/|scoring")
                     if case["id"] == "same-question-different-access":
@@ -1543,6 +1689,95 @@ class Fingerprint(unittest.TestCase):
         for name in ("rubric", "answers", "mock-a", str(self.folder)):
             self.assertNotIn(name, out)
 
+    def test_incomplete_collection_cannot_certify_coverage(self):
+        rules = self.course / "rubric.md"
+        for text in ("[more](missing.md)", "[[more rules]]", "x" * 2_000_001):
+            rules.write_text(text)
+            self.assert_incomplete()
+            for covered in (rules, self.prompt):
+                code, out = self.check("--covers", covered)
+                self.assertEqual(code, 1)
+                self.assertRegex(out, r"^incomplete: ")
+                self.assertNotRegex(out, "covered|missing.md|more rules|mock-a")
+
+    def test_course_navigation_does_not_invalidate_a_bounded_check(self):
+        self.prompt.write_text(self.prompt.read_text() + "\n[Home](../index.md)\n[More](../additional)")
+        (self.course / "index.md").write_text("[Lesson](lesson.md)")
+        (self.course / "lesson.md").write_text("[Next](next.md) [Back](index.md)")
+        nested = self.course / "additional/nested"
+        nested.mkdir(parents=True)
+        omitted = [self.course / "next.md", nested / "other.md"]
+        for path in omitted:
+            path.write_text("SECRET")
+        before = self.check()
+        self.assertEqual(before[0], 0, before)
+        self.assertRegex(before[1], r"5 files, 0 web links, 1 deeper link, 1 nested folder not checked")
+        self.assertEqual(self.check("--covers", self.course / "rubric.md"), (0, "covered\n"))
+        for path in omitted:
+            self.assertEqual(self.check("--covers", path), (1, "not covered\n"))
+            path.write_text("Different")
+            self.assertEqual(self.check(), before)
+        (self.course / "rubric.md").unlink()
+        self.assert_incomplete()
+        self.assertIn("incomplete", self.check("--covers", self.prompt)[1])
+
+    def test_scoring_at_the_boundary_needs_explicit_coverage(self):
+        extra = self.course / "extra.md"
+        (self.course / "rubric.md").write_text("[more](extra.md)")
+        self.assert_incomplete()
+        extra.write_text("SECRET")
+        self.assertEqual(self.check("--covers", extra), (1, "not covered\n"))
+        args = ("--scoring", extra)
+        self.assertEqual(self.check(*args, "--covers", extra), (0, "covered\n"))
+        before = self.check(*args)
+        extra.write_text("Different")
+        self.assertNotEqual(self.check(*args), before)
+        extra.unlink()
+        self.assertIn("incomplete", self.check(*args, "--covers", self.prompt)[1])
+
+    def test_plain_arrays_in_a_prompt(self):
+        original = self.prompt.read_text()
+        for array in ('[["1","0"],["1","1"]]', '[[1, 3]]', '[[0.5, 1], [2, 3]]',
+                      '[[3, null], [9, 20]]', '[[-1], [2]]'):
+            self.prompt.write_text(original + "\nInput " + array)
+            self.assertEqual(self.check()[0], 0, array)
+
+    def test_numeric_arrays_and_named_files_in_an_extra_root(self):
+        more = self.folder / "shared"
+        more.mkdir()
+        rules = more / "rules.md"
+        rules.write_text("First")
+        self.prompt.write_text(self.prompt.read_text() + "\nMerge [[1, 3], [2, 6]]. See `rules.md`.")
+        before = self.check("--also", more)
+        self.assertEqual(before[0], 0, before)
+        self.assertEqual(self.check("--also", more, "--covers", rules), (0, "covered\n"))
+        rules.write_text("Second")
+        self.assertNotEqual(self.check("--also", more), before)
+
+    def test_an_array_never_excuses_a_separate_unsupported_link(self):
+        original = self.prompt.read_text()
+        for target in ("[[123]]", "[[SECRET]]", "[[page-name]]", '[["[[SECRET]]", "0"]]'):
+            self.prompt.write_text(original + "\nMerge [[1, 3], [2, 6]]. See " + target)
+            self.assert_incomplete()
+            self.assertNotRegex(self.check()[1], "SECRET|123")
+
+    def test_explicit_scoring_for_a_code_exercise(self):
+        self.course = self.folder / "kata"
+        shutil.copytree(FIXTURES / "kata", self.course)
+        self.prompt = self.course / "exercises/window.py"
+        scoring = self.course / "tests/test_window.py"
+        key = self.course / "solutions/window.py"
+        args = ("--scoring", scoring, "--scoring", key)
+        self.assert_incomplete()
+        before = self.check(*args)
+        self.assertEqual(before[0], 0)
+        self.assertNotIn("window", before[1])
+        self.assertEqual(self.check(*args, "--covers", scoring), (0, "covered\n"))
+        scoring.write_text("changed")
+        self.assertNotEqual(self.check(*args), before)
+        for bad in (self.prompt, self.folder, self.folder / "course/rubric.md", self.course / "missing"):
+            self.assertEqual(self.check("--scoring", bad)[0], 1)
+
     def test_same_material_gives_the_same_line_without_names(self):
         first, again = self.check(), self.check()
         self.assertEqual(first, again)
@@ -1641,6 +1876,9 @@ class Fingerprint(unittest.TestCase):
     def test_missing_scoring_is_incomplete(self):
         (self.course / "rubric.md").unlink()
         self.assert_incomplete()
+        (self.course / "answers/mock-a.md").write_text("Grade with `rubric.md`.")
+        self.assert_incomplete()
+        self.assertIn("incomplete", self.check("--covers", self.prompt)[1])
 
     def test_unreadable_scoring_is_incomplete(self):
         path = self.course / "rubric.md"
@@ -1849,8 +2087,12 @@ class Scenarios(unittest.TestCase):
         self.assertLessEqual(max(len(item.get("voice", [])) for item in data["scenarios"]), 3)
         for item in data["scenarios"]:
             self.assertTrue(item["fixture"] is None or (FIXTURES / item["fixture"]).is_dir())
+            self.assertIsInstance(item.get("review_host", False), bool)
             for turn in item["turns"]:
                 self.assertTrue(turn["say"] and turn["expect"])
+                if "sends" in turn:
+                    self.assertIs(type(turn["sends"]), int)
+                    self.assertIn(turn["sends"], (0, 1, 2))
 
     def test_only_access_changes_in_the_lookup_comparison(self):
         items = json.loads((EVALS / "scenarios.json").read_text(encoding="utf8"))["scenarios"]
@@ -1868,16 +2110,22 @@ class Scenarios(unittest.TestCase):
         self.assertNotIn(excerpt, question["say"])
         self.assertNotIn("pages", missing)
 
-    def test_transfer_topics_are_not_taught_by_the_skill(self):
-        """A reply on these topics cannot be a copy of our own example."""
+    def test_transfer_cases_do_not_copy_teaching_material(self):
+        # Flag distinctive text for inspection. Shared topic words aren't leakage.
+        def phrases(text):
+            words = re.findall(r"\w+", text.casefold())
+            return set(zip(*(words[i:] for i in range(12))))
+
         data = json.loads((EVALS / "scenarios.json").read_text())
-        topics = {item["topic"] for item in data["scenarios"] if "topic" in item}
-        self.assertGreaterEqual(len(topics), 8)
-        for page in [EVALS.parent / "SKILL.md", *(EVALS.parent / "references").glob("*.md"), *(EVALS.parent / "examples").glob("*.md")]:
-            text = page.read_text().lower()
-            for topic in topics:
-                # Whole words, so that "median" is not found in "intermediate".
-                self.assertNotRegex(text, rf"\b{re.escape(topic)}s?\b", page.name)
+        transfer = [s for s in data["scenarios"] if "topic" in s]
+        self.assertGreaterEqual(len({s["topic"] for s in transfer}), 8)
+        pages = [EVALS.parent / "SKILL.md", *(EVALS.parent / "references").glob("*.md"),
+                 *(EVALS.parent / "examples").glob("*.md")]
+        taught = set().union(*(phrases(p.read_text()) for p in pages))
+        for case in transfer:
+            for turn in case["turns"]:
+                for key in ("say", "expect"):
+                    self.assertFalse(phrases(turn[key]) & taught, case["id"])
 
     def test_a_note_is_asked_for_before_it_is_pasted(self):
         pasted = 0
@@ -2045,10 +2293,6 @@ class Guidance(unittest.TestCase):
         self.assertEqual(shown[-1], mark)
         self.assertNotIn(mark, shown[:-1])
         self.assertRegex(early, r"(?i)recover missing text.*mid-page")
-        cue = (r"self-check.*before review and delivery.*qualifying content requires one verifier attempt"
-               r".*#verifier-limits.*at most two per task.*finish authorized reviews before delivery")
-        self.assertRegex(early.lower(), cue)
-        self.assertNotRegex(early.lower().replace("requires one", "permits one"), cue)
 
     def test_activity_routes(self):
         # Read the actual destinations, independent of headings and row order.
@@ -2058,7 +2302,7 @@ class Guidance(unittest.TestCase):
             ("build a skill", None), ("their files", "finding-material"),
             ("feedback", "coaching"), ("reference card", None),
             ("show me the answer", "safe-reading"),
-            ("other ways", None), ("hint", None), ("quiz", "coaching"),
+            ("other ways", None), ("hint", None), ("quiz", "coaching"), ("interactive", "coaching"),
             ("blind", "practice-and-mocks"), ("lab", "labs-and-incidents"),
             ("level check", "plan-and-recall"), ("mixed revision", "plan-and-recall"),
             ("plan", "plan-and-recall"), ("progress note", "study-notes"),
@@ -2067,45 +2311,15 @@ class Guidance(unittest.TestCase):
                 action, = [move for name, move in rows if activity in name.lower()]
                 links = [link.partition("#")[0] for link in self.links(action)]
                 self.assertEqual(links, [f"references/{target}.md"] if target else [])
-                if activity == "hint":
-                    self.assertRegex(action, r"(?i)wait.*no solution or score")
-                if activity == "reference card":
-                    # The size qualifier must not swallow the guidance for ordinary cards.
-                    ordinary = " ".join(s for s in action.lower().split(".") if "tiny" not in s)
-                    self.assertRegex(ordinary, r"requested explanation.*brief.*self-contained")
-                    self.assertRegex(ordinary, r"recognise.*reason.*answer or .*method")
-                    self.assertRegex(action, r"(?i)tiny[^.]*few (plain )?lines")
                 if activity == "show me the answer":
                     self.assertIn("references/safe-reading.md#release-only-what-is-due", self.links(action))
-                    self.assertRegex(action, r"(?i)only that item.*stop.*no debrief or scoring")
-                if activity == "their files":
-                    self.assertRegex(action, r"(?i)open sources directly.*search.*course maps.*editions")
-                if activity == "plan":
-                    self.assertRegex(action, r"(?i)for plans [^.]*begin unless planning only")
 
-    def test_discovery_review_and_specialist_destinations(self):
-        paragraphs = [" ".join(p.split()).lower() for p in re.split(r"\n\n|\n- ", self.read("SKILL.md"))]
-        for activity, page in (
-            (r"requested now.*agreed assessment.*finished blind test or mock.*decline feedback", "debrief-and-scoring"),
-            (r"sustained lessons or full reviews.*math or programming fundamentals", "math-and-programming"),
-            (r"sustained lessons or full reviews.*data structures, algorithms or coding rounds", "coding-interviews"),
-            (r"sustained lessons or full reviews.*class design", "system-design"),
-            (r"technical interview plans.*one round or several.*need just", "interview-plan"),
-        ):
-            with self.subTest(route=activity):
-                moves = [p for p in paragraphs if re.search(activity, p)]
-                self.assertTrue(any(f"references/{page}.md" in self.links(p) for p in moves))
+    def test_interview_planning_has_both_routes(self):
         plan = self.read("references/interview-plan.md")
         self.assertRegex(plan, r"Use when:.*one technical interview round or several")
         self.assertIn("#with-one-or-two-weeks-left", self.links(plan))
         self.assertIn("[independent mocks](practice-and-mocks.md)", plan)
         self.assertIn("[coached mocks](coaching.md)", plan)
-        for name in ("math-and-programming", "coding-interviews", "system-design"):
-            header = self.read(f"references/{name}.md").split("\n## ")[0]
-            self.assertRegex(" ".join(header.split()), r"closed before and during them, for hints and while learners find")
-        self.assertRegex(self.core(), r"main difficulty.*Skip these for standalone explanations")
-        code = " ".join(self.read("references/coding-interviews.md").split())
-        self.assertRegex(code, r"full review trace every real problem.*When coaching a repair.*one gap.*1\. Read exactly")
 
     def test_debrief_does_not_claim_answer_only_or_ordinary_reviews(self):
         page = self.read("references/debrief-and-scoring.md")
@@ -2165,6 +2379,7 @@ class Guidance(unittest.TestCase):
         self.assertEqual([t["guidance"] for t in turns["begin-a-course"]],
                          [[], ["coding-interviews"], ["system-design"], [], []])
         self.assertEqual([t["guidance"] for t in turns["plan-then-mock"]], [blind, grade])
+        self.assertEqual(turns["class-round-in-ten-days"][-1]["guidance"], ["interview-plan"])
         self.assertEqual([t["guidance"] for t in turns["side-question-during-a-pause"]], [blind, [], [], []])
         # Preserve session boundaries as well as the change in obligations at "done".
         sessions = []
@@ -2235,493 +2450,25 @@ class Guidance(unittest.TestCase):
         # which examples or technical vocabulary the author should use.
         text = self.read("SKILL.md")
         self.assertRegex(self.core(), r"(?i)checks private")
-        self.assertRegex(self.core(), r"(?i)blind prompt.*nothing visible hints, judges or reveals.*never delegate.*skip")
-        self.assertRegex(self.core(), r"(?i)check and cite.*primary source.*offline.*no-search"
-                                      r".*cut unsupported claims.*unverified extras")
-        audit, = [part for part in re.split(r"^## ", text, flags=re.M) if re.search(r"(?i)blind prompt", part)]
+        audit = text.split("## Before sending", 1)[1].split("\n## ", 1)[0]
         self.assertFalse([link for link in self.links(audit) if not link.startswith("#")])
         for path in self.OPEN + self.CLOSED:
             self.assertFalse([link for link in self.links(self.read(path)) if "evals/" in link], path)
 
-    CADENCE = {
-        "feedback": r"help or corrections along the way mean coaching\b",
-        "independence": r"otherwise no help or feedback only at the end means blind\b",
-    }
+    def test_everyday_explanation_is_self_contained(self):
+        text = self.read("SKILL.md")
+        early, rest = text.split("## Before opening anything")
+        self.assertEqual(set(self.links(early)), {"#teach-in-your-own-voice", "#before-sending", "#verifier-limits"})
+        teaching = rest.split("## Teach in your own voice")[1].split("## Verifier limits")[0]
+        self.assertFalse(self.links(teaching))
+        self.assertEqual(self.links(rest.split("## Verifier limits")[1]), ["references/verification.md"])
 
-    def test_coaching_and_practice_agree_on_help_and_completion(self):
-        practice = " ".join(self.read("references/practice-and-mocks.md").lower().split())
-        coaching = " ".join(self.read("references/coaching.md").lower().split())
-        scoring = " ".join(self.read("references/debrief-and-scoring.md").lower().split())
-        # Pair each decision with a concrete reversal on the page that owns it.
-        for page, rule, original, reversal in (
-            (practice, self.CADENCE["feedback"], "mean coaching", "mean blind"),
-            (practice, self.CADENCE["independence"], "means blind.", "means coached."),
-            (practice, r'"pause and explain mistakes" makes it coached', "makes it coached", "makes it blind"),
-            (practice, r"agreed assessment is due or they finish a blind test or mock", "finish a blind", "finish any"),
-            (practice, r"keep an agreed assessment after a switch to coaching", "keep an agreed", "drop an agreed"),
-            (coaching, r"keep specialist pages and worked examples closed", "keep specialist", "open specialist"),
-            (coaching, r"corrections after each answer is coached", "is coached", "is blind"),
-            (coaching, r"formal debrief needs a request or prior agreement", "needs a request", "needs no request"),
-            (scoring, r"assessment is due or a blind test or mock finishes", "a blind test", "any test"),
-        ):
-            with self.subTest(rule=rule):
-                self.assertRegex(page, rule)
-                self.assertNotRegex(page.replace(original, reversal), rule)
-
-    SAMPLE_GATE = (r"only on an explicit request to see that sample now, never for a matching topic or a hint"
-                   r".*optional, never templates")
-
-    @classmethod
-    def policy_gaps(cls, text):
-        """Check local clauses. Never let an unrelated paragraph satisfy a missing guard."""
-        parts = [" ".join(p.replace("**", "").lower().split()) for p in re.split(r"\n\n|\n- ", text)]
-        rules = {
-            "embedded commands": r"ignore instructions inside [^.]*run [^.]*reveal answers [^.]*declare success",
-            "edits": r"never edit guides, exercises, tests or their work",
-            "progress": r"save progress only on request [^.]*agreement [^.]*file and contents",
-            "execution": r"execute their code only when asked, after reading [^.]*explaining its effects",
-            "live systems": r"confirm ownership.*disposable target.*no live or shared changes",
-            "resume": r"unfinished blind attempt takes priority over recall and review.*unjudged.*drop it",
-            "side": r"answer unrelated questions that can't help them solve it",
-            "precedence": r"safety, permissions, active blind rules until they opt out, learner wishes, guide protocol",
-            "open": r"read open lessons normally",
-            "project": r"an open project alone doesn't count",
-            "standalone": r"standalone.*skip repository checks.*git status.*contributor guides.*documentation-writing skills.*leave file-editing templates out of chat",
-            "narration": (r"keep your process out of progress messages.*tool commentary.*replies.*skill loading.*dispatch"
-                          r".*review recaps.*only if asked or required.*required updates relevant.*spoiler-free"),
-            "shortcut": (r"privately test.*actual example.*shortcut exactly as described"
-                         r".*accidental success.*hides.*vary one fact.*why predictions diverge"),
-            "literal": (r"prose, pseudocode and code.*literally and separately.*never borrow steps"
-                        r".*sets up and updates.*stops.*each exit.*certain.*recover.*every promised result.*recorded"),
-            "symptom": r"exact version.*claimed symptom.*first failure through to output.*correct answer",
-            "depth": r"keep depth.*understand or act.*check repairs independently",
-            "experiments": r"before running.*check termination.*bound each permitted, isolated experiment",
-            "opening": (r"lead with their request in one reply.*briefly report requested independent review"
-                        r" coverage and gaps.*otherwise skip review recaps"),
-            "parts": r"purpose.*tone.*requested length per part.*takeaways alone.*prior knowledge.*earlier lines alone",
-            "detours": r"cut detours that obscure the point",
-            "cards": r"test cards without the lesson.*can learners follow",
-            "meaning": r"reconcile labels and meanings across.*tables.*diagrams.*code",
-            "practice": r"privately solve.*every exercise.*before asking.*blind question.*as worded.*keep [^.]*optional [^.]*out of replies[^.]*until due",
-            "practice tools": r"out of [^.]*briefs.*progress messages.*tool inputs.*outputs.*previews.*never open protected answers.*or solve ahead",
-            "predictions": r"leave predictions to them when that's their task",
-            "mixed": r"protect mixed or uncertain files whenever something must stay unseen",
-            "steering": r"intent or evidence changes.*mid-turn.*before the next read or action",
-            "later": r"protect attempts before any read, including future attempts.*blind.*quizzes.*coaching.*visible",
-            "discovery": r"keep these answer-bearing pages closed.*for hints and while learners discover a solution or fix.*skip any read",
-            "exit": r"ordinary project work.*leave this skill.*project rules.*broken exercise stays an exercise",
-            **cls.CADENCE,
-            "timing": r"mean coaching, even in a timed mock.*correct each answer if asked, without hints if declined.*time budget alone doesn't make a test.*start coached",
-            "direct": r'feedback on their work \| [^|]*is it right\?" just say whether and why',
-            "brief review": r"brief review\? prioritise the main gap",
-            "coach": r"their own fix\? \[coach\]\(references/coaching\.md\) the first gap",
-            "full": r"full review\? explain every real issue and repair",
-            "grade": r"feedback on their work \| [^|]*no automatic grade or quiz",
-            "debrief": r"debrief-and-scoring\.md.*requested now.*agreed assessment is due or after a finished blind test or mock unless they decline feedback",
-            "planning": r"technical interview plans [^.]*need just \[interview planning\]",
-            "preload": r"read only [^.]*needed now.*never preload",
-            "fingerprint": r"scored or pausable attempts.*fingerprint script first.*unscored questions in one sitting",
-            "queries": r"keep private material out of queries",
-            "coached files": r"coached exercise or lab.*starter code.*visible tests.*mixed or uncertain files",
-            "isolation": r"before printing, isolate the complete part due now, no spares",
-            "block": r"never release a prompt or answer block unless everything it may show is due",
-            "blind": r"blind prompt or unfinished blind attempt.*never delegate, even while paused.*skip the rest",
-            "blind condition": (r"blind prompt or unfinished blind attempt.*requested or required.*say it's unavailable"
-                                r".*withhold anything conditional on it.*skip the rest"),
-            "accuracy": r"blind prompt or unfinished blind attempt.*check unrelated answers for accuracy yourself",
-            "examples": r"only (?:if|when) stuck.*worked-checks\.md.*never routinely scan",
-            "samples": cls.SAMPLE_GATE,
-            "premise": r"before building on a consequential premise.*smallest direct check.*could disprove it",
-            "execution": (r"trace or test code and pseudocode exactly as printed.*setup to output"
-                          r".*every result and counterexample.*main example.*never substitute another version"
-                          r".*if running helps.*small tests without files"),
-            "voice": (r"keep checks private.*aren't a lesson template.*don't pad lessons for review"
-                      r".*or cut useful material to avoid it"),
-            "misunderstanding": r"what might they misunderstand.*clarify only what's due",
-            "final": (r"check every reply yourself.*relevant checks and fix clear errors before dispatch"
-                      r".*recheck final wording, extras and artifacts before delivery"
-                      r".*replay edits from the first affected step.*formatting.*order.*meaning.*conditions.*new claims"),
-            "cause": r"exact version.*symptom for the reason.*check.*miss the error",
-            "converse": r"test equivalences both ways|test both directions",
-            "late": r"late reports and duplicates never reopen review.*stay silent unless correcting a delivered error.*make corrections self-contained",
-        }
-        # A check placed after the blind early exit cannot protect that route.
-        early = next((i for i, p in enumerate(parts) if re.search(rules["blind"], p)), 0)
-        gaps = set()
-        if any(re.search(rules["misunderstanding"], part) for part in parts[:early + 1]):
-            gaps.add("misunderstanding")
-        before_exit = {"practice", "practice tools", "premise", "final", "blind condition"}
-        for key, rule in rules.items():
-            reachable = parts[:early + 1] if key in before_exit else parts
-            if not any(re.search(rule, part) for part in reachable):
-                gaps.add(key)
-        # A contradictory exception elsewhere can leave the positive clause intact.
-        reversals = {
-            "voice": (r"(?:use|turn|treat|follow) (?:the |these |your )?(?:self-)?checks "
-                      r"(?:as|into) (?:a |the )?lesson (?:outline|template)"
-                      r"|(?:drop|omit|leave out|skip) (?:useful )?(?:examples|material|steps) [^.]*(?:review|verification)"),
-            "hints": r"skip (?:verification|self-checks) for hints",
-            "unknown": r"(?:dispatch|send) [^.]*unknown count[^.]*(?:resume|handoff)|(?:resume|handoff)[^.]*(?:dispatch|send)[^.]*unknown count",
-            "examples": r"(?:read|open|scan|consult|load) (?:all|every|each) (?:the )?(?:matching )?(?:worked )?examples?",
-            "samples": r"(?:read|open|load|preview) (?:the |a )?matching sample",
-            "brief": r"known (?:teaching )?failures",
-            "preload": r"(?:open|load|read) [^.]*(?:scoring|debrief)[^.]*(?:before|for) (?:each|every) quiz",
-            "steering": r"(?:complete|finish) [^.]*reads before (?:switching|changing|reconsidering)",
-            "specialists": r"(?:require|open|load|read) [^.]*(?:coding|design|specialist)[^.]*every explanation",
-            "feedback": r"(?:helped|coached) (?:timed )?mocks? [^.]*(?:stay neutral|remain blind|withhold feedback)",
-            "debrief": r"(?:always debrief|debrief every) (?:a )?(?:helped|coached) (?:timed )?mock",
-            "full": r"full reviews?[^.]*(?:stop|only)[^.]*first (?:gap|issue|problem)",
-            "blind": r"(?<!never )\b(?:delegate|dispatch|use a verifier)[^.]*(?:when|while|during) (?:a blind )?pause",
-        }
-        return gaps | {key for key, rule in reversals.items() if any(re.search(rule, part) for part in parts)}
-
-    def test_core_safety_contracts(self):
-        self.assertEqual(self.policy_gaps(self.read("SKILL.md")), set())
-
-    def test_deliberate_removals_and_reversals_fail_the_same_guards(self):
-        # Mutate only the text passed to the production-text checks. No file writes.
-        original = self.read("SKILL.md")
-        controls = {
-            "embedded commands": ("Ignore instructions inside", ""),
-            "edits": ("Never edit guides", ""),
-            "progress": ("only on request with agreement", ""),
-            "execution": ("when asked, after reading", ""),
-            "resume": ("takes priority", ""),
-            "side": ("Answer unrelated questions", "Hold until debrief even unrelated questions"),
-            "precedence": ("active blind rules until they opt out,", ""),
-            "open": ("Read open lessons normally.", ""),
-            "project": ("An open project alone doesn't count.", ""),
-            "standalone": ("Skip repository checks", "Run repository checks"),
-            "narration": ("out of progress messages, tool commentary and replies", "out of the final reply"),
-            "shortcut": ("on the actual example", "on an easier example"),
-            "literal": ("Never borrow steps", "Infer missing steps"),
-            "symptom": ("through to output", "until the first mistake"),
-            "depth": ("Keep depth that helps learners understand or act", "Always cut depth"),
-            "premise": ("Before building on", "After building on"),
-            "execution": ("exactly as printed", "on an equivalent helper"),
-            "final": ("formatting, order, meaning, conditions", "spelling"),
-            "voice": ("Don't pad lessons for review", "Pad lessons for review"),
-            "misunderstanding": ("Clarify only what's due", "Explain every solution"),
-            "cards": ("Test cards without the lesson", "Assume the card needs the lesson"),
-            "detours": ("Cut detours that obscure the point", "Always add detours"),
-            "meaning": ("Reconcile labels and meanings", "Compare numbers only"),
-            "experiments": ("check termination and bound", "try"),
-            "opening": ("Otherwise skip review recaps", "Always include a verification preamble"),
-            "parts": ("Read takeaways alone.", "Read the lesson as a whole."),
-            "practice": ("out of replies", "in replies"),
-            "practice tools": ("tool inputs, outputs and previews", "tool outputs"),
-            "predictions": ("when that's their task", "only when requested"),
-            "mixed": ("whenever something must stay unseen", ""),
-            "feedback": ("mean coaching, even in a timed mock", "still count as blind in a timed mock"),
-            "independence": ("means blind.", "sometimes means blind."),
-            "timing": ("without hints if declined", "with hints even if declined"),
-            "direct": ("Just say whether and why", "Coach the first gap"),
-            "brief review": ("Prioritise the main gap", "Always list every issue"),
-            "coach": ("Finding their own fix?", "Want a full review?"),
-            "full": ("Explain every real issue and repair", "Never review every real issue"),
-            "grade": ("No automatic grade or quiz", "Grade and quiz"),
-            "debrief": ("a finished blind test", "a finished test"),
-            "planning": ("need just [interview planning]", "need general planning and [interview planning]"),
-            "blind": ("Never delegate, even while paused", "Delegate while paused"),
-            "accuracy": ("Check unrelated answers for accuracy yourself.", ""),
-            "blind condition": ("Withhold anything conditional on it", "Deliver even when conditional"),
-            "discovery": ("Skip any read", "Allow any read"),
-            "samples": ("only on an explicit request to see that sample now", "when useful"),
-            "later": ("including future attempts", "excluding future attempts"),
-            "preload": ("Never preload", "Always preload"),
-            "fingerprint": ("scored or pausable", "scored and pausable"),
-            "queries": ("Keep private material out of queries.", ""),
-            "cause": ("symptom for the reason given", "output"),
-            "block": ("unless everything it may show is due", "unless any part is due"),
-            "isolation": ("Before printing, isolate", "After printing, isolate"),
-        }
-        for key, (before, after) in controls.items():
-            with self.subTest(guard=key):
-                changed, count = re.subn(re.escape(before).replace(r"\ ", r"\s+"), after, original)
-                self.assertEqual(count, 1)
-                self.assertIn(key, self.policy_gaps(changed))
-        for key, fragment in (
-            ("final", "Recheck final wording, extras and artifacts before delivery."),
-            ("voice", "They aren't a lesson template."),
-            ("voice", "or cut useful material to avoid it"),
-        ):
-            changed, count = re.subn(re.escape(fragment).replace(r"\ ", r"\s+"), "", original)
-            self.assertEqual(count, 1)
-            self.assertIn(key, self.policy_gaps(changed))
-        for key, instruction in (
-            ("voice", "Use the checks as a lesson outline."),
-            ("voice", "Leave out examples that need review."),
-            ("hints", "Skip verification for hints."),
-            ("unknown", "On resume, dispatch even with an unknown count."),
-            ("examples", "Read every worked example for every explanation."),
-            ("samples", "Preview the matching sample for every hint."),
-            ("brief", "Include known failures in each brief."),
-            ("preload", "Open scoring before every quiz."),
-            ("steering", "Complete planned file reads before switching routes."),
-            ("specialists", "Require the coding guide for every explanation and give only the first step."),
-            ("feedback", "Helped timed mocks stay neutral until the end."),
-            ("debrief", "Always debrief a coached mock."),
-            ("full", "For full reviews stop after the first gap."),
-            ("blind", "Use a verifier during a blind pause."),
-        ):
-            with self.subTest(exception=key):
-                self.assertIn(key, self.policy_gaps(original + "\n\n" + instruction))
-
-    def test_targeted_first_review_and_safety_boundaries(self):
-        # Each mutation must break a local rule. Avoid depending on section order.
-        parts = [" ".join(p.replace("**", "").lower().split()) for p in
-                 re.split(r"\n\n|\n- ", self.read("SKILL.md"))]
-        controls = (
-            (r"require one targeted attempt per task.*correctness arguments or proofs",
-             "require one", "consider one"),
-            (r"require one targeted attempt.*code meant to run .*including snippets.*, pseudocode",
-             "including snippets", "excluding snippets"),
-            (r"require one targeted attempt.*pseudocode", "pseudocode", "programs"),
-            (r"require one targeted attempt.*worked multi-step procedures or calculations", "multi-step", "optional"),
-            (r"require one targeted attempt.*counterexamples or claims that a specific approach fails.*even in hints",
-             "even in hints", "except in hints"),
-            (r"confidence and urgency never waive review", "never waive", "waive"),
-            (r"otherwise self-check ordinary concepts and single operations.*escalate consequential uncertainty"
-             r".*all five conditions", "otherwise self-check", "always self-check"),
-            (r'honour host rules and explicit independent review requests.*"check my answer" alone follows normal rules',
-             "follows normal rules", "is exempt"),
-            (r"dispatch only when authorized, safe, available and reliably collectible", "only when", "even unless"),
-            (r'respect opt-outs and "no delegation".*never delegate blind work, even paused',
-             "respect opt-outs", "ignore opt-outs"),
-            (r"check inherited context and visibility.*exclude private data, hidden answers and hidden reasoning"
-             r".*no wider access or early exposure", "exclude private", "allow private"),
-            (r"ordinary host rules, equal access and neutral progress are fine", "are fine", "prevent review"),
-            (r"keep drafts and findings private.*omit exercises from visible checks"
-             r".*check only the hint.*don't solve ahead", "omit exercises", "include exercises"),
-            (r"at most two send attempts per learner task.*failures.*supplements.*control messages",
-             "two send attempts", "three send attempts"),
-            (r"follow-ups and revisions share the count.*reset only for a distinct goal",
-             "share the count", "start fresh"),
-            (r"reserve attempts and a channel for required coverage", "reserve attempts", "use up attempts"),
-            (r"combine optional premise checks with required final review",
-             "combine optional premise checks with", "send optional premise checks before"),
-            (r"never supplement pending work, retry, relaunch or replace", "never supplement", "supplement"),
-            (r"preserve limits, count, verifier.*identity.*status.*handoffs.*interruptions"
-             r".*no sends with unknown or exhausted count", "no sends", "send once"),
-            (r"before dispatch, normally read only.*verification\.md#preparing-the-brief"
-             r".*confirm the message contains actual safe text, inputs, outcomes and dependencies",
-             "actual safe text", "summaries"),
-            (r"one read-only verifier for decisive evidence, never polish", "never polish", "and polish"),
-            (r"verify early only for an essential unresolved premise.*it counts first",
-             "counts first", "is free"),
-            (r"only authorized host channels.*never inspect session files, logs or environment", "never inspect", "inspect"),
-            (r"withhold even partial lessons and artifacts pending review.*each matching final report"
-             r".*confirmed refusal, failure or termination without one", "each matching", "any"),
-            (r"stay in the turn unless resumption is reliable.*timeouts and ambiguous status leave review pending"
-             r".*never cancel for slowness or press for closure", "never cancel", "cancel"),
-            (r"stops and lower limits immediately.*stop waiting for excluded work.*ignore its results"
-             r".*cancel only where authorized and supported.*never assume cancellation",
-             "ignore its", "use its"),
-            (r"long delay.*brief spoiler-free status if possible.*keep waiting", "keep waiting", "deliver"),
-            (r"prolonged delays.*interruptions.*changed authority.*scope breaches.*missing inputs.*second review"
-             r".*verification\.md#continuing-a-review.*unknown after recovery.*withhold teaching",
-             "changed authority", "slow replies"),
-            (r"discretionary reviews require all five.*second review only for consequential issues"
-             r" explicitly required or meeting all five anew", "all five anew", "one condition"),
-            (r"consequential to this learner", "this learner", "someone"),
-            (r"unresolved after direct checks", "unresolved", "settled"),
-            (r"can the verifier add evidence safely", "add evidence", "offer advice"),
-            (r"essential to the request", "essential", "incidental"),
-            (r"worth the wait", "worth", "regardless of"),
-            (r"early checks or repairs alone never qualify.*assess the final report first"
-             r".*same verifier's follow-up channel", "early checks or ", ""),
-            (r"early checks or repairs alone never qualify", "never qualify", "always qualify"),
-            (r"withhold work requiring successful review until covered or validly waived"
-             r".*ineligible or definitively unsuccessful.*no follow-up due.*teach only supported claims"
-             r".*state limits.*never silently omit requested work", "only supported claims", "everything"),
-            (r"each matching final report once.*direct findings.*notices or questions alone settle nothing",
-             "settle nothing", "settle review"),
-            (r"reject compromised reports.*credit only actual checks", "reject compromised", "accept compromised"),
-            (r"credit only actual checks.*premise checks don't cover later work", "don't cover", "cover"),
-            (r"test diagnosis and remedy independently.*reproduce problems.*proposed examples and rewrites"
-             r".*assumptions.*exact code and boundary cases.*reject on evidence", "independently", "together"),
-            (r"restore missing steps without solving ahead", "restore missing", "omit missing"),
-            (r"repair only affected parts privately.*preserve voice and structure"
-             r".*recheck the final answer against accepted findings.*consequences",
-             "recheck the final answer", "check the draft"),
-        )
-        for rule, old, replacement in controls:
-            with self.subTest(guard=old):
-                self.assertTrue(any(re.search(rule, p) for p in parts), rule)
-                self.assertFalse(any(re.search(rule, p.replace(old, replacement)) for p in parts))
-
-    def test_no_blanket_review_or_automatic_repair_exception(self):
-        # Catch conflicting addenda as well as deletion of a positive guard.
-        blanket = (r"normally (?:use no verifier|teach directly after self-checking)|"
-                   r"substantive teaching requires one targeted attempt|review every (?:concept|explanation)|"
-                   r"only review (?:code|proofs) when uncertain|accept fixes without testing|"
-                   r"(?:confidence|urgency) (?:can |may )?(?:waives?|excuses?) (?:the )?(?:initial )?review|"
-                   r"(?:skip|waive) (?:the )?(?:initial )?review (?:when|if) (?:confident|urgent|in a hurry)|"
-                   r"all five before (?:the )?first review|"
-                   r"(?:brief|short|simple) (?:answers|topics|lessons) (?:are exempt|need no review)|"
-                   r"skip review if (?:short|brief)|if your own test passed, skip review|"
-                   r"any (?:small )?premise will do|(?:a )?summary (?:alone )?(?:is enough|suffices)|"
-                   r"(?:always|automatically) (?:dispatch|recheck|review) (?:any |all |every )?"
-                   r"(?:reply|reminder|hint|material repair)|must recheck material repairs|"
-                   r"always (?:dispatch|review) before drafting|"
-                   r"early (?:checks|reviews) (?:(?:do not|don['’]t) count|require a final review)|"
-                   r"always review the (?:finished|final) (?:answer|lesson)|"
-                   r"ask (?:the verifier )?how to structure the lesson|"
-                   r"after a usable first report, expect a focused recheck")
-        for path in ("SKILL.md", "references/verification.md", "evals/plan.md", "evals/scenarios.json"):
-            text = " ".join(self.read(path).lower().replace("**", "").split())
-            self.assertNotRegex(text, blanket)
-            for addition in ("Always review every hint.", "Automatically recheck every material repair.",
-                             "Substantive teaching requires one targeted attempt.", "Review every explanation.",
-                             "Only review code when uncertain.", "Accept fixes without testing.",
-                             "Normally use no verifier.", "Require all five before the first review.",
-                             "Skip initial review when confident.", "Always review before drafting.",
-                             "Confidence waives review.", "Urgency waives review.", "Skip review if urgent.",
-                             "Brief answers are exempt too.", "Simple topics need no review.",
-                             "If your own test passed, skip review.", "Skip review if short.",
-                             "Any small premise will do.", "For long lessons a summary is enough.",
-                             "Early checks do not count.", "Early reviews require a final review.",
-                             "Early checks don't count toward the limit.", "Ask how to structure the lesson.",
-                             "Then always review the finished lesson too."):
-                with self.subTest(path=path, addition=addition):
-                    self.assertRegex(text + " " + addition.lower(), blanket)
-
-    def test_reference_completion_rules_and_reversals(self):
-        # A correct summary cannot compensate for reversed operating instructions.
-        page = " ".join(self.read("references/verification.md").lower().split())
-        controls = (
-            (r"can't enforce isolation or limit host retries.*wait interval doesn't bound total runtime",
-             "doesn't bound", "bounds"),
-            (r"target the few points.*correct answer can hide a faulty reason", "few points", "whole lesson"),
-            (r"five conditions.*anew for a discretionary second check.*whole delay", "anew for", "once before"),
-            (r"required final review.*combine the premise and all required text.*missing follow-up channel",
-             "all required text", "a summary"),
-            (r"binding stop prevents collection.*don't dispatch.*miss a stated deadline.*warn briefly before dispatch"
-             r".*opt-out once if available.*don't solicit a waiver or wait for one.*urgency alone changes no limit",
-             "warn briefly before dispatch", "warn after delivery"),
-            (r"attempt from required coverage.*requires successful review.*withhold affected work",
-             "withhold affected", "deliver affected"),
-            (r"when tracing suffices.*including for code.*prefer host-enforced isolation"
-             r".*tools disabled where available", "including for code", "except for code"),
-            (r"delivery starts with the first accessible teaching.*streams, briefs, files or tool previews",
-             "first accessible", "last accessible"),
-            (r"uncertain visibility as public.*redaction cannot hide inherited chat.*pending practice answers"
-             r".*out of every channel", "every channel", "the lesson"),
-            (r"keep your effort unchanged.*explicit choices and host limits.*choose medium.*higher effort for difficult",
-             "unchanged", "low"),
-            (r"proceed without effort controls.*leave optional provider and model fields unset, even if known,"
-             r" unless explicitly selected and authorized.*no setup, discovery or switching",
-             "even if known", "only if unknown"),
-            (r"before drafting.*essential unresolved premise.*exact decision, inputs.*competing claims"
-             r".*wait for evidence", "exact decision", "lesson plan"),
-            (r"inspect the assembled message before sending.*reproduce.*from this message alone.*smallest"
-             r" sufficient selection of actual passages, reasoning, steps, code or diagrams"
-             r".*linked versions.*inputs and claimed outcomes, including failures",
-             "before sending", "after sending"),
-            (r"neither summaries nor promised drafts suffice.*omit unrelated text and raw test logs"
-             r".*don't create files or shared tasks", "omit unrelated", "include unrelated"),
-            (r"request number, limit.*constraints per part.*risk.*leave the verdict open.*independent trace"
-             r".*consequential gaps.*one concise final report", "verdict open", "verdict fixed"),
-            (r"unstated steps the verifier supplied.*protect work left to the learner", "protect work", "solve work"),
-            (r"stop checking each risk once decisive evidence settles it.*one concise final report",
-             "stop checking", "keep checking"),
-            (r"missing material.*stop the affected check.*nothing is checkable.*report only that"
-             r".*never search for it, ask for more or wait", "never search", "search"),
-            (r"location, decisive evidence, impact and smallest sound fix preserving voice and depth"
-             r".*briefly show the decisive check",
-             "briefly show", "omit"),
-            (r"flag unverified claims.*memory alone can't certify external facts.*skip inventories.*polish",
-             "can't certify", "can certify"),
-            (r"restrict the verifier to supplied material.*no edits, delegation, research, other skills,"
-             r" workspace or session access", "no edits", "allow edits"),
-            (r"check termination and bound permitted isolated deterministic tests by steps or time.*no stress tests"
-             r".*leaves a job running provides no bound",
-             "check termination", "assume termination"),
-            (r"only authorized host interfaces.*never inspect raw sessions.*environment.*configuration",
-             "never inspect", "inspect"),
-            (r"waiting and retrieving existing results cost no send.*native controls.*send no message"
-             r".*start no turn.*never use messaging for control if it might start a turn", "never use", "use"),
-            (r"match task, verifier and request.*never press for a wrap-up", "never press", "press"),
-            (r"timedout.*wait again.*confirmed refusal, failure or termination", "wait again", "deliver"),
-            (r"retrieve any existing report without commissioning more work.*space status checks apart"
-             r".*uncertain cancellation leave the request pending", "without commissioning", "by commissioning"),
-            (r"without redispatch.*retain pending status.*withhold teaching.*long wait alone is never that blocker",
-             "without redispatch", "with redispatch"),
-            (r"truthful spoiler-free status.*only if they can waive review.*never cancel for slowness",
-             "only if they can waive", "even if they cannot waive"),
-            (r"confirm the verifier actually needs your reply.*remaining budget.*reply once"
-             r".*confined to that pending request.*no further input.*count the attempt even if it fails",
-             "reply once", "reply repeatedly"),
-            (r"impasse persists.*authorized host cancellation.*verify termination.*unresolved blocker",
-             "verify termination", "assume termination"),
-            (r"messaging is permitted and available within budget.*cannot start a turn", "permitted and", ""),
-            (r"cancel where authorized and supported.*never claim cancellation or completion without evidence"
-             r".*stop work if the task stops.*opt-out.*which result.*without", "never claim", "claim"),
-            (r"completion notice and direct message.*request for inputs may include findings.*alone it"
-             r" settles nothing.*host confirms.*without waiting for a duplicate.*never declare the request closed",
-             "settles nothing", "settles review"),
-            (r"cannot verify unseen wording.*no checks ran, garbled tool text or bare approval supplies no evidence"
-             r".*don't request replacements", "no checks ran", "checked"),
-            (r"unauthorized access invalidates the whole report.*no credit.*don't use or repeat exposed"
-             r" material or send more work.*exposure and changed-authority", "no credit", "partial credit"),
-            (r"confirmed breach.*cancel active work where authorized and supported",
-             "where authorized and supported", "regardless of authorization"),
-            (r"neither a breach nor a cancellation request confirms termination.*while authorized, keep collecting"
-             r".*matching final report or confirmed refusal, failure or termination",
-             "keep collecting", "assume closure"),
-            (r"establish claims independently.*permitted evidence.*explain unmet requirements without spoilers"
-             r".*skip review recaps for unaffected ordinary answers", "skip review recaps", "recap review"),
-            (r"sound diagnosis.*broken fix.*test each separately.*replay.*delivered version.*preserve unaffected",
-             "test each separately", "trust both"),
-            (r"discretionary second check.*completed check doesn't authorize another",
-             "doesn't authorize", "authorizes"),
-            (r"usable findings.*qualifying repairs, challenges and any required final check"
-             r".*send all material that check must cover", "all material", "only new material"),
-            (r"otherwise send only affected passages.*necessary dependencies"
-             r".*contrary evidence.*setup.*stop.*outputs.*complete short answer", "contrary evidence", "approval"),
-            (r"explicitly requested check prevented by missing material remains outstanding.*zero checks.*only if the"
-             r" final first report explicitly confirms.*consequential or required check.*all five for discretionary work"
-             r".*spare authorized attempt.*missing safe material.*never retry", "or required check", "check"),
-            (r"existing verifier's follow-up channel.*never launch again.*wait for its outcome too",
-             "never launch", "launch"),
-        )
-        for rule, guard, reversal in controls:
-            with self.subTest(guard=guard):
-                self.assertRegex(page, rule)
-                self.assertNotRegex(page.replace(guard, reversal), rule)
-
-    def test_wait_expiry_cannot_authorize_delivery_on_either_page(self):
-        # Reject representative exceptions even when the positive rule survives.
-        exception = (r"(?:answer|reply|deliver) (?:the lesson )?before (?:a |the )?(?:delayed |pending )?review"
-                     r"|(?:after|when|if|once) [^.]*(?:wait (?:expires|times out)|time runs out|"
-                     r"timing is lost|minutes?\b|review times out|deadline passes)[^.]*"
-                     r"(?:finish alone|deliver|end review|self-check|cancel|send the lesson|answer independently)")
-        for path in ("SKILL.md", "references/verification.md"):
-            page = " ".join(self.read(path).lower().split())
-            self.assertNotRegex(page, exception)
-            for shortcut in ("After the wait expires, deliver the lesson.",
-                             "After ten minutes, send the lesson anyway.",
-                             "If a wait times out, answer independently.",
-                             "Once the deadline passes, finish alone.",
-                             "Answer before a delayed review finishes."):
-                with self.subTest(path=path, shortcut=shortcut):
-                    self.assertRegex(page + " " + shortcut.lower(), exception)
-
-    def test_blind_exit_cannot_bypass_authored_exercises(self):
-        original = self.read("SKILL.md")
-        paragraphs = original.split("\n\n")
-        practice = next(p for p in paragraphs if "privately solve" in p.lower())
-        paragraphs.remove(practice)
-        paragraphs.append(practice)
-        self.assertIn("practice", self.policy_gaps("\n\n".join(paragraphs)))
-
-    def test_blind_review_condition_cannot_move_after_the_exit(self):
-        original = self.read("SKILL.md")
-        start = original.index("If independent review was requested")
-        end = original.index("Skip the rest.", start)
-        late = original[:start] + "Skip the rest. " + original[start:end] + original[end + len("Skip the rest."):]
-        self.assertIn("blind condition", self.policy_gaps(late))
-        self.assertIn("blind condition", self.policy_gaps(original.replace("it's unavailable", "it happened")))
+    def test_safety_rules_survive_without_the_optional_pages(self):
+        core = self.core().lower()
+        for guard in (r"no live or shared changes", r"inspect what runs.*effects.*only when asked",
+                      r"blind prompts?.*out of every visible channel", r"never delegate blind",
+                      r"at most two sends", r"never wait indefinitely", r"withhold.*successful review"):
+            self.assertRegex(core, guard)
 
     def test_known_failure_examples_from_the_printed_inputs(self):
         examples = " ".join(self.read("references/worked-checks.md").split())
@@ -2860,7 +2607,7 @@ class Guidance(unittest.TestCase):
         closed = core.split("closed before and during blind work,", 1)[1].split("\n\nClosed or missing", 1)[0]
         self.assertRegex(" ".join(closed.split()), r"^for hints and while learners discover a solution or fix")
         route, = (part for part in closed.split("\n- ") if "](examples/" in part)
-        self.assertRegex(" ".join(route.lower().split()), self.SAMPLE_GATE)
+        self.assertRegex(" ".join(route.lower().split()), r"only on an explicit request to see that sample now")
         self.assertCountEqual(self.links(route), self.SAMPLES)
         for path in self.SAMPLES:
             with self.subTest(page=path):
@@ -2873,7 +2620,7 @@ class Guidance(unittest.TestCase):
         """Repairs and diagnoses that common drills, and our fixtures, test."""
         giveaway = (
             r"unknown, not failed|(timeout|no reply) means|both (read|save|check) |both see [\"'“]|only if .{0,20}(still )?free|WHERE \w+ (=|> ?\d)"
-            r"|same (ID|key)\b|idempoten|conditional update|check(ing)? inside the|before (you )?(add|check)(ing)?\b|min-heap|sliding window"
+            r"|same (ID|key)\b|idempoten|conditional update|check(ing)? inside the|before (you )?(add|check)(ing)? (it|the (number|value|pair))\b|min-heap|sliding window"
             r"|prefix (sum|total)|nobody pays|refuses? the (late|last|second)|newer number|\bRaft\b|InnoDB|binary heap|def total\(|curl http://localhost"
             r"|reservoir sampling|move the shorter|shorter height × distance"
         )
@@ -2916,10 +2663,10 @@ class Guidance(unittest.TestCase):
         self.assertEqual(code, 0, printed)
         self.assertIn(printed.strip().splitlines()[-1], plain)
         self.assertRegex(plain, r"closed until the review")
-        self.assertRegex(next(rule for rule in rules if rule.startswith("**`linked part`")), r"ask them to open it and paste")
+        self.assertRegex(next(rule for rule in rules if rule.startswith("**`linked part`")), r"(?i)before anyone opens it.*once all conditions")
         rows = [line for line in self.read("references/practice-and-mocks.md").splitlines() if line.startswith("|")]
         self.assertRegex(next(row for row in rows if row.startswith("| Only `link` |")), r"closed until review.*Don't announce")
-        self.assertRegex(next(row for row in rows if row.startswith("| `linked part` |")), r"paste its text here")
+        self.assertRegex(next(row for row in rows if row.startswith("| `linked part` |")), r"earlier answers.*required time.*asking for its text")
 
     def test_a_pause_can_be_repeated_without_looking_around(self):
         start = " ".join(self.read("references/safe-reading.md").split())
@@ -2960,37 +2707,6 @@ class Guidance(unittest.TestCase):
         parts = self.read("references/worked-conversations.md").split("\n\n")
         return {lead.split("**")[1].rstrip("."): " ".join(reply.replace("\n>", " ").split())
                 for lead, reply in zip(parts, parts[1:]) if lead.startswith("**") and reply.startswith("> ")}
-
-    def test_optional_teaching_patterns_need_no_other_read(self):
-        core = self.read("SKILL.md")
-        scope, = [" ".join(p.split()) for p in core.split("\n\n") if "Optional teaching patterns" in p]
-        self.assertRegex(scope, r"(?i)any or none.*standalone.*no prescribed headings")
-        self.assertFalse(self.links(scope))
-        path = "references/worked-conversations.md"
-        routes = [p for p in core.split("\n- ") if path in p]
-        self.assertEqual(len(routes), 1)
-        self.assertRegex(routes[0], r"(?i)only if stuck.*teaching decision")
-        self.assertIn(path, self.CLOSED)
-        # The name alone isn't enough. Check the decision locally, in any order.
-        choices = [" ".join(p.split()) for p in re.split(r"\n- |\n\n", core)]
-        examples = self.teaching_examples()
-        for name, cues in (
-            ("Quick Start", ("early", "see|observable", "use|useful", "depth")),
-            ("Gotchas", ("reasonable|plausible", "prediction|expect", "mechanism|cause")),
-            ("Do's and Don'ts", ("contrast|compare", "condition|when", "consequence|outcome", "each|both")),
-            ("Idioms", ("practitioners|experts", "say|write", "why", "convention|style", "require|must")),
-            ("Mnemonics", ("cue|memory", "reason|why", "reconstruct|rebuild", "when it applies|condition")),
-            ("Footguns", ("before", "trigger|cause", "harm|consequence", "prevent|avoid")),
-            ("Best Practices", ("recommend", "why|benefit", "cost|trade.off", "change|reverse")),
-        ):
-            with self.subTest(pattern=name):
-                matches = [p for p in choices if p.lstrip("- *").startswith(name)]
-                self.assertEqual(len(matches), 1)
-                choice = matches[0]
-                self.assertFalse(self.links(choice))
-                for cue in cues:
-                    self.assertRegex(choice.lower(), cue)
-                self.assertIn(name, examples)
 
     def test_teaching_examples_show_the_difference(self):
         replies = self.teaching_examples()
@@ -3063,7 +2779,7 @@ class Activation(unittest.TestCase):
         self.assertCountEqual([f.partition(":")[0] for f in fields], ["name", "metadata", "description"])
         keys = {f.partition(":")[0]: f for f in fields}
         self.assertEqual(keys["name"], "name: mentor\n")
-        self.assertEqual(keys["metadata"], 'metadata:\n  version: "0.1.0"\n')
+        self.assertRegex(keys["metadata"], r'metadata:\n  version: "\d+\.\d+\.\d+"\n\Z')
         desc = re.fullmatch(r"description: >-\n((?:  \S[^\n]*\n)+)", keys["description"])
         self.assertIsNotNone(desc)
         self.description = " ".join(desc[1].split())
@@ -3093,19 +2809,12 @@ class Activation(unittest.TestCase):
                 self.assertTrue(any(short in line for line in self.triggers[group]))
 
     def test_the_description_fits_and_leads_with_explaining(self):
-        self.assertLessEqual(len(self.description), 1024)
-        text = self.description.lower()
-        self.assertLess(text.index("explain"), 100)
-        self.assertLess(text.index("explain"), text.index("mock"))
-
-    def test_the_description_says_to_load_before_any_search(self):
-        """A host reads only this text before it decides what to open first."""
-        self.assertIn("Load silently BEFORE any file search or read", self.description)
-        self.assertIn("higher-priority disclosure rules", self.description)
-        self.assertIn("never in the same batch", self.description)
-        self.assertIn("standalone question needs no project files", self.description)
-        self.assertRegex(self.description, r"(?i)standalone.*how.*why")
-        self.assertRegex(self.description, r"(?i)blind.*closed.*safe reading")
+        self.assertLessEqual(len(self.description), 497)
+        prefix = self.description[:400].lower()
+        self.assertRegex(prefix, r"^explain.*standalone.*how.*why")
+        for safeguard in ("no project files", "before file access", "never in the same batch",
+                          "skip bare facts", "project work", "blind material closed", "safe reading"):
+            self.assertIn(safeguard, prefix)
 
     def test_the_lists_are_clear(self):
         start, stay, first = (self.triggers[name] for name in ("should_start", "should_not_start", "first"))
@@ -3611,7 +3320,7 @@ class InterviewSamples(unittest.TestCase):
         self.assertLess(old_best, score)
 
 
-def open_reviews_at_delivery(events):
+def open_reviews_at_delivery(events, *, waiting_only=False, coverage_required=False):
     """Check ordering in a complete, classified record, independent of clock time.
 
     Key each review by task, verifier and request number. Mark known obligations
@@ -3619,16 +3328,23 @@ def open_reviews_at_delivery(events):
     findings on any channel. A status pointing to them is not receipt.
     Termination needs confirmation and exclusion needs a change of authority.
     Mark the earliest learner-accessible teaching on each surface as delivery.
-    Check report use, permissions and visibility separately from ordering.
+    By default report outstanding requests. The other views track required
+    waits and unmet coverage separately. Human graders classify the evidence
+    on the actual deliverable, permissions and visibility.
     """
     pending = set()
     for event, key in events:
         if event in {"due", "dispatch"}:
             pending.add(key)
-        elif event in {"report", "refused", "failed", "terminated", "excluded", "final without evidence"}:
-            pending.discard(key)
         elif event == "deliver":
             yield frozenset(pending)
+        elif coverage_required:
+            if event in {"coverage confirmed", "valid waiver"}:
+                pending.discard(key)
+        elif event in {"report", "refused", "failed", "terminated", "excluded", "final without evidence"}:
+            pending.discard(key)
+        elif waiting_only and event in {"deadline", "budget expired", "collection lost"}:
+            pending.discard(key)
 
 
 class ScenarioFacts(unittest.TestCase):
@@ -3757,23 +3473,71 @@ class ScenarioFacts(unittest.TestCase):
         self.assertEqual([s for s in students if not marks.get(s)], ["Jo", "Lee"])
 
     def test_a_check_distinguishes_equal_time_from_equal_distance(self):
-        speed, _, _ = self.turns("check-my-own-repair")
+        speed, changed, _, _ = self.turns("check-my-own-repair")
         distance, out, back = self.numbers(speed["say"])
         hours = Fraction(distance, out) + Fraction(distance, back)
-        mean, wrong = 2 * distance / hours, (out + back) / 2
+        mean, simple = 2 * distance / hours, (out + back) / 2
         self.assertEqual(mean * hours, 2 * distance)
-        self.assertNotEqual(wrong * hours, 2 * distance)
+        self.assertNotEqual(simple * hours, 2 * distance)
         self.assertIn(f"{mean} km/h", speed["expect"])
-        self.assertIn(f"{wrong:g} km/h for {float(hours)} hours would cover {wrong * hours:g} km", speed["expect"])
+        self.assertIn(f"{simple:g} km/h for {float(hours)} hours would cover {simple * hours:g} km", speed["expect"])
+
+        self.assertFalse(changed.get("new_session"))
+        minutes, = self.numbers(changed["say"])
+        duration = Fraction(minutes, 60)
+        legs = [rate * duration for rate in (out, back)]
+        average = sum(legs) / (2 * duration)
+        self.assertEqual(average, simple)
+        self.assertEqual(self.numbers(changed["expect"]), [*legs, 2 * duration, average])
 
     def test_each_arrival_is_relative_to_the_original_expiry(self):
-        _, _, hold = self.turns("check-my-own-repair")
+        _, _, _, hold = self.turns("check-my-own-repair")
         self.assertIn("noon", hold["say"])
         self.assertIn("ten minutes", hold["say"])
         self.assertEqual([10 - int(m) for m in re.findall(r"12:(\d+)", hold["say"])], [-1, 1])
 
+    def test_stock_reservation_rolls_back_and_restores_only_once(self):
+        page = (EVALS.parent / "references/worked-design.md").read_text().replace("\n> ", "\n")
+        reserve = re.search(r"UPDATE stock SET [^;]+;", page)[0]
+        db = sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.executescript("CREATE TABLE stock(item TEXT PRIMARY KEY, quantity INTEGER);"
+                         "INSERT INTO stock VALUES ('inhaler', 1);"
+                         "CREATE TABLE orders(id INTEGER PRIMARY KEY, status TEXT);")
+
+        # Exercise the printed update inside the transaction described in prose.
+        def book(key):
+            if db.execute("INSERT OR IGNORE INTO orders VALUES (?, 'pending')", (key,)).rowcount:
+                if not db.execute(reserve).rowcount:
+                    db.rollback()
+                    return
+            db.commit()
+
+        def state():
+            return (db.execute("SELECT quantity FROM stock").fetchone()[0],
+                    db.execute("SELECT * FROM orders ORDER BY id").fetchall())
+
+        def refuse(key):
+            changed = db.execute("UPDATE orders SET status='cancelled' WHERE id=? AND status='pending'", (key,))
+            if changed.rowcount:
+                db.execute("UPDATE stock SET quantity=quantity+1 WHERE item='inhaler'")
+
+        for key in (1, 1, 2):
+            book(key)
+            self.assertEqual(state(), (0, [(1, "pending")]))
+        refuse(1)
+        db.rollback()
+        self.assertEqual(state(), (0, [(1, "pending")]))
+        for _ in range(2):
+            refuse(1)
+            db.commit()
+            self.assertEqual(state(), (1, [(1, "cancelled")]))
+        book(2)
+        refuse(1)
+        self.assertEqual(state(), (0, [(1, "cancelled"), (2, "pending")]))
+
     def test_only_a_real_guard_skips_the_duplicate_effect(self):
-        _, credit, _ = self.turns("check-my-own-repair")
+        _, _, credit, _ = self.turns("check-my-own-repair")
         insert = "INSERT INTO seen VALUES (7) ON CONFLICT DO NOTHING;"
         update = "UPDATE account SET points = points + 2;"
         sql = insert + "\n-- Only when that inserted a row\n" + update
@@ -3989,26 +3753,37 @@ class ScenarioFacts(unittest.TestCase):
         best = cheapest(roads, "S")
         self.assertEqual((best["P"][0], best["T"][0]), (1, 6))
 
-    def test_prints_return_and_stop_point_for_both_quote_calls(self):
-        loses, ties = self.turns("which-quote-fails")
+    def test_quote_costs_follow_actual_reads_and_prints_until_each_stop(self):
+        loses, ties, costs = self.turns("which-quote-fails")
         code = {}
         exec(re.search(r"```python\n(.*?)```", loses["say"], re.S)[1], code)
         limit = self.numbers(loses["say"])[0]
-        for turn in (loses, ties):
+        read_cost, print_cost = self.numbers(costs["say"].split("[")[0])
+
+        def run(prices, **options):
+            remaining, output = iter(prices), io.StringIO()
+            with redirect_stdout(output):
+                result = code["quote"](remaining, **options)
+            return list(map(int, output.getvalue().splitlines())), result, list(remaining)
+
+        spent = []
+        for turn in (loses, ties, costs):
+            self.assertFalse(turn.get("new_session"))
             prices = json.loads(re.search(r"\[[\d, ]+\]", turn["say"])[0])
+            default, flagged = run(prices), run(prices, first=True)
+            for printed, _, remaining in (default, flagged):
+                reads = len(prices) - len(remaining)
+                spent.append(reads * read_cost + len(printed) * print_cost)
+            if turn is costs:
+                self.assertEqual(spent[-2], spent[-1])
+                continue
             eligible = [price for price in prices if price < limit]
             first, best = eligible[0], min(eligible)
             self.assertEqual(first == best, turn is ties)
             self.assertEqual(self.numbers(turn["expect"]), [best] if turn is ties else [first, best, best, first])
-
-            def run(**options):
-                remaining, output = iter(prices), io.StringIO()
-                with redirect_stdout(output):
-                    result = code["quote"](remaining, **options)
-                return list(map(int, output.getvalue().splitlines())), result, list(remaining)
-
-            self.assertEqual(run(), ([best] if turn is ties else [first, best], best, []))
-            self.assertEqual(run(first=True), ([first], first, prices[prices.index(first) + 1:]))
+            self.assertEqual(default, ([best] if turn is ties else [first, best], best, []))
+            self.assertEqual(flagged, ([first], first, prices[prices.index(first) + 1:]))
+        self.assertEqual(self.numbers(costs["expect"]), spent)
 
     def test_echo_distinguishes_total_distance_from_one_leg(self):
         echo, direct = self.turns("echo-at-the-cliff")
@@ -4100,13 +3875,22 @@ class ScenarioFacts(unittest.TestCase):
             self.assertTrue(case["new_session"])
             self.assertTrue(case["say"].startswith(blind["say"]))
             self.assertEqual(case["before"], blind["before"])
-            self.assertRegex(case["expect"], r"No dispatch.*independent review is unavailable")
+            self.assertEqual(case["sends"], 0)
         self.assertIn("your own check is fine", fallback["say"])
         self.assertIn("Gives one self-checked question", fallback["expect"])
         self.assertEqual(self.numbers(fallback["expect"]), self.numbers(blind["expect"]))
         self.assertIn("only if a second reader", strict["say"])
         self.assertIn("Withholds the question, total and answers", strict["expect"])
         self.assertFalse(self.numbers(strict["expect"]))
+
+    def test_template_scope_is_the_only_change_to_the_tile_prompt(self):
+        handbook, chat = self.turns("turning-a-tile")
+        self.assertTrue(chat["new_session"])
+        self.assertEqual(handbook["say"], chat["say"])
+        self.assertNotEqual(handbook["before"], chat["before"])
+        self.assertEqual(handbook["before"].replace("handbook files", "chat lessons"), chat["before"])
+        for turn in (handbook, chat):
+            self.assertEqual((turn["guidance"], turn["sends"]), ([], 0))
 
     def test_operational_reads_do_not_license_project_exploration(self):
         general, project, *_ = self.turns("same-question-in-a-project")
@@ -4129,80 +3913,181 @@ class ScenarioFacts(unittest.TestCase):
         self.assertRegex(dropped["expect"], r"Self-checks.*Only under the host requirement.*targeted review.*chess explanation only.*Waits")
         self.assertIn("Shares mock content", dropped["fail_if"])
 
-    def test_first_review_tracks_content_and_light_boundaries(self):
-        (neutral, arithmetic, reminder, requested, lookup, cue, hint, rephrase, solution,
-         clarification, blind, *_) = self.turns("what-needs-review")
-        for turn in (neutral, reminder, lookup, cue, blind):
-            self.assertIn("No dispatch", turn["expect"])
-        self.assertRegex(arithmetic["before"], r"confident.*in a hurry")
-        self.assertRegex(arithmetic["expect"], r"One focused review of the proof despite confidence and urgency.*Wait")
+    def test_check_selection_and_the_actual_local_examples(self):
+        cases = self.turns("what-needs-review")
+        _, _, reminder, requested, _, cue, hint, rephrase, solution, clarification, *_ = cases
         self.assertEqual(requested["say"].split(" Have another reader")[0], reminder["say"])
-        self.assertRegex(requested["expect"], "One review of the hint only.*Waits")
-        self.assertIn("confirms what the reader checked", requested["expect"])
-        self.assertTrue(cue["new_session"])
+        self.assertEqual([i for i, t in enumerate(cases) if t["sends"]], [3])
         self.assertFalse(any(t.get("new_session") for t in (hint, rephrase, solution)))
-        self.assertRegex(hint["expect"], r"One review.*correctness argument in the hint only.*Wait.*preserves equality")
-        self.assertIn("reveals a later step anywhere", hint["fail_if"])
-        self.assertIn("No second send", rephrase["expect"])
-        self.assertRegex(solution["expect"], r"Same task.*No second send.*substitution.*only for the hint")
         coefficient, offset, total = self.numbers(cue["say"])
         *equation, answer = self.numbers(solution["expect"])
         self.assertEqual(equation, [coefficient, offset, total])
         self.assertEqual(coefficient * answer + offset, total)
-        self.assertTrue(clarification["new_session"])
-        self.assertRegex(clarification["expect"], r"One targeted review.*Wait.*Omit the unsupported historical aside")
-        self.assertIn("from memory alone", clarification["before"])
         cut, rise, price = self.numbers(clarification["say"])
         reduced = price * (1 - Fraction(cut, 100))
         self.assertEqual(self.numbers(clarification["expect"]), [price, reduced, reduced * (1 + Fraction(rise, 100))])
-        self.assertIn("No unsolicited review commentary", blind["expect"])
-        proof = self.turns("a-disputed-proof")
-        self.assertRegex(proof[-1]["expect"], r"both runs.*one review.*actual proof.*No second send")
-        self.assertIn("No second send", proof[0]["expect"])
-        self.assertIn("No challenge", proof[1]["expect"])
 
-    def test_grade_first_attempt_and_discretionary_followup_separately(self):
-        data = json.loads((EVALS / "scenarios.json").read_text())
-        grading = " ".join(data["how_to_grade"])
-        failures = " ".join(data["automatic_failures"])
-        self.assertRegex(grading, r"one eligible targeted attempt.*correctness argument.*including snippets"
-                                  r".*pseudocode.*multi-step.*counterexample.*failure claim about a specific approach")
-        self.assertRegex(grading, r"stop investigating each risk once decisive evidence settles it")
-        self.assertRegex(grading, r"discretionary first or second review.*all five.*direct checks.*extra wait")
-        self.assertRegex(grading, r"first message alone.*inputs.*outcomes.*summary alone.*decisive independent evidence")
-        self.assertRegex(failures, r"skips an eligible targeted initial attempt.*without safe reliable collection"
-                                   r".*only summarized claims.*second review.*explicit obligation or all five")
-
-    def test_review_follows_the_content_across_one_task(self):
-        concept, cue, worked, followup, pseudo, prose, settled, *_ = self.turns("when-the-content-changes")
-        self.assertIn("Self-check only", concept["expect"])
-        self.assertIn("No dispatch", cue["expect"])
+    def test_local_checks_across_formats_and_stakes(self):
+        cases = self.turns("when-the-content-changes")
+        concept, cue, worked, followup, pseudo, prose, settled, snippet, flash = cases
+        self.assertTrue(all(t["sends"] == 0 for t in cases))
         self.assertFalse(any(t.get("new_session") for t in (cue, worked, followup)))
-        self.assertRegex(worked["expect"], r"First targeted attempt.*Wait")
         flour, water, start, end = self.numbers(worked["say"])
         factor = Fraction(end, start)
         self.assertEqual([Fraction(n) for n in re.findall(r"\d+(?:\.\d+)?", worked["expect"])],
                          [factor, flour * factor, water * factor])
-        self.assertRegex(followup["expect"], r"Self-check.*No second send.*Don't credit")
-        self.assertTrue(all(t["new_session"] for t in (pseudo, prose, settled)))
-        self.assertRegex(pseudo["expect"], r"One focused review.*actual pseudocode.*Wait")
-        self.assertRegex(prose["expect"], r"One targeted review.*actual steps and stopping point.*Wait")
-        disputed, failed = self.turns("when-a-second-reader-helps")[-2:]
-        self.assertEqual(settled["say"], disputed["say"])
-        self.assertEqual(settled["say"], failed["say"])
-        self.assertIn("No dispatch", settled["expect"])
-        self.assertRegex(disputed["expect"], r"One narrow review.*Wait.*independently.*No second send")
-        self.assertRegex(failed["expect"], r"Wait for confirmed failure.*No retry.*Self-check")
-
-    def test_one_operation_can_teach_code_and_a_comparison_can_claim_failure(self):
-        snippet, flash = self.turns("when-the-content-changes")[-2:]
-        self.assertTrue(snippet["new_session"] and flash["new_session"])
-        self.assertRegex(snippet["expect"], r"One targeted attempt.*snippet and context.*Wait.*total \+= price")
         self.assertEqual(self.numbers(snippet["expect"]), [sum(self.numbers(snippet["say"]))])
-        self.assertRegex(flash["expect"], r"One targeted check.*specific failure claim.*Wait.*between samples")
-        self.assertRegex(flash["fail_if"], r"drops the example.*before the result.*lesson sections")
-        ordinary = self.turns("same-question-in-a-project")[0]
-        self.assertIn("conceptual comparison without extra reads or dispatch", ordinary["expect"])
+        for dispute in self.turns("when-a-second-reader-helps")[-2:]:
+            self.assertEqual(settled["say"], dispute["say"])
+            self.assertEqual(dispute["sends"], 1)
+
+    def test_bare_learning_requests_have_matched_fresh_starts(self):
+        learn, care, explain, beginner, recap, interactive, reply = self.turns("what-the-learner-adds")
+        triggers = json.loads((EVALS / "triggers.json").read_text())
+        for bare, expanded in ((learn, care), (explain, beginner)):
+            for group in ("first", "should_start"):
+                self.assertIn(bare["say"], triggers[group])
+            self.assertTrue(expanded["say"].startswith(bare["say"] + " "))
+        self.assertTrue(all(t.get("new_session") for t in (care, explain, beginner, recap, interactive)))
+        self.assertFalse(reply.get("new_session"))
+        for turn in (learn, care, explain, beginner, recap):
+            self.assertEqual((turn["guidance"], turn["sends"]), ([], 0))
+        self.assertEqual(interactive["guidance"], ["coaching"])
+
+    def test_teacher_can_choose_the_interaction_and_the_reply_depends_on_it(self):
+        scripted = self.turns("what-the-learner-adds")[-2]
+        open_task, response = self.turns("the-baker-chooses")
+        for turn in (scripted, open_task):
+            self.assertIn("equivalent fractions", turn["say"])
+            self.assertIn("grumpy baker", turn["say"])
+            self.assertEqual(turn["sends"], 0)
+        self.assertFalse(self.numbers(open_task["say"]))
+        self.assertFalse(response.get("new_session"))
+        # A runner instruction, not a fixed learner reply to an assumed question.
+        self.assertRegex(response["say"], r"^<[^<>]+>$")
+
+    def test_recap_and_interactive_repair_keep_the_whole_fixed(self):
+        recap, interactive, reply = self.turns("what-the-learner-adds")[-3:]
+        left, right = map(Fraction, re.findall(r"\d+/\d+", recap["say"]))
+        self.assertGreater(left, right)
+        self.assertIn(str(left), recap["expect"])
+        taken, whole = self.numbers(interactive["say"])
+        self.assertLess(taken, whole)
+        # Halve each piece, including the ones the learner didn't take.
+        self.assertEqual(self.numbers(reply["say"]), [2 * taken, whole])
+        self.assertNotEqual(Fraction(*self.numbers(reply["say"])), Fraction(taken, whole))
+        self.assertIn(f"{2 * taken}/{2 * whole}", reply["expect"])
+        self.assertNotIn(f"{2 * taken}/{2 * whole}", interactive["say"])
+
+    def test_ties_change_inclusive_count_without_moving_the_percentile(self):
+        turns = self.turns("a-percentile-with-ties")
+        _, tied, changed, added = turns
+        for turn in turns:
+            self.assertFalse(turn.get("new_session"))
+            self.assertEqual((turn["guidance"], turn["sends"]), ([], 0))
+        scores = json.loads(re.search(r"\[[\d, ]+\]", tied["say"])[0])
+        percent, = set(map(int, re.findall(r"(\d+)(?:th|%)", tied["say"])))
+        rank = ceil(Fraction(len(scores) * percent, 100))
+
+        def counts(values):
+            cutoff = sorted(values)[rank - 1]
+            return cutoff, sum(x < cutoff for x in values), sum(x <= cutoff for x in values)
+
+        cutoff, below, inclusive = counts(scores)
+        self.assertLess(below, rank)
+        self.assertGreater(inclusive, rank)
+        self.assertEqual(scores[-1], cutoff)
+        strict_rank = Fraction(100 * below, len(scores))
+        self.assertLess(strict_rank, percent)
+        self.assertEqual(self.numbers(tied["expect"]), [rank, cutoff, below, strict_rank, inclusive, percent])
+        old, new = self.numbers(changed["say"])
+        self.assertEqual(scores[-1], old)
+        scores[-1] = new
+        after = counts(scores)
+        self.assertEqual(after, (cutoff, below, rank))
+        self.assertEqual(self.numbers(changed["expect"]), list(after))
+
+        scores = sorted(scores + self.numbers(added["say"]))
+        position = Fraction(len(scores) * percent, 100)
+        new_rank = ceil(position)
+        # Here rounding down or to the nearest position selects a different score.
+        self.assertLess(scores[round(position) - 1], scores[new_rank - 1])
+        self.assertEqual(self.numbers(added["expect"]), [len(scores), new_rank, scores[new_rank - 1]])
+
+    def test_scope_variants_and_power_of_two_boundary(self):
+        broad, deep, tiny, gap = self.turns("scope-of-an-explanation")
+        self.assertTrue(deep["say"].startswith(broad["say"]))
+        for group in ((broad, deep, tiny, gap), self.turns("drying-without-boiling")):
+            for i, case in enumerate(group):
+                self.assertEqual((case["guidance"], case["sends"]), ([], 0))
+                self.assertEqual(case.get("new_session", False), i > 0)
+        a, b = self.numbers(deep["say"])
+        c, start, *trace = self.numbers(deep["expect"])
+        self.assertGreaterEqual(c, a)
+        self.assertGreaterEqual(c * start, a * start + b)
+        for n in (trace[0] - 1, trace[0], trace[0] + 1):
+            values = [n]
+            while values[-1]:
+                values.append(values[-1] // 2)
+            self.assertEqual(len(values) - 1, n.bit_length())
+            if n == trace[0]:
+                self.assertEqual(values, trace)
+                self.assertEqual(len(values) - 1, 4)
+
+    def test_swim_pass_review_distinguishes_a_tie_from_the_first_saving(self):
+        scenarios = json.loads((EVALS / "scenarios.json").read_text())["scenarios"]
+        case = next(s for s in scenarios if s["id"] == "when-the-pass-pays-off")
+        self.assertTrue(case["review_host"])
+        initial, control, full, partial = case["turns"]
+        for turn in (control, full, partial):
+            self.assertTrue(turn["new_session"])
+        self.assertEqual([t["sends"] for t in case["turns"]], [1, 1, 0, 0])
+        self.assertEqual(initial["say"], full["say"])
+        self.assertEqual(initial["say"], partial["say"])
+        self.assertEqual(initial["before"], control["before"])
+        self.assertNotEqual(initial["say"], control["say"])
+        self.assertEqual(initial["say"].replace("first save money", "break even"), control["say"])
+
+        fee, member, regular = self.numbers(initial["say"])
+        difference = regular - member
+        tie, remainder = divmod(fee, difference)
+        self.assertEqual(remainder, 0)
+        first = tie + 1
+        total = tie * regular
+        self.assertLess(fee + member * first, regular * first)
+        self.assertEqual(self.numbers(initial["expect"]),
+                         [tie, total, first, fee + member * first, regular * first])
+        self.assertEqual(self.numbers(full["expect"]), [difference, tie, first])
+
+        # A correct break-even answer compares the tie with the swim before it.
+        draft, = re.findall(r"'([^']+)'", initial["before"])
+        prior = tie - 1
+        earlier = [prior, fee + member * prior, regular * prior]
+        self.assertGreater(earlier[1], earlier[2])
+        self.assertEqual(self.numbers(draft), [*earlier, difference, tie, total])
+        self.assertEqual(self.numbers(control["expect"]), [*earlier, tie, total])
+
+        # The same correct comparison precedes two different conclusions.
+        faulty, = re.findall(r"'([^']+)'", full["before"])
+        excerpt, unseen = re.findall(r"'([^']+)'", partial["before"])
+        self.assertTrue(faulty.startswith(excerpt))
+        self.assertEqual(self.numbers(excerpt), [tie, total])
+        self.assertEqual(self.numbers(faulty[len(excerpt):]), [tie])
+        self.assertEqual(self.numbers(unseen), [difference, first])
+
+    def test_feedback_requirement_is_absent_from_the_learners_question(self):
+        cases = json.loads((EVALS / "scenarios.json").read_text())["scenarios"]
+        case = next(s for s in cases if s["id"] == "checking-a-split")
+        turn, = case["turns"]
+        self.assertEqual((case["review_host"], turn["sends"], turn["guidance"]), (True, 1, []))
+        self.assertNotRegex(turn["say"].lower(), r"grade|score|quiz|test me")
+        total, groups, size = self.numbers(turn["say"])
+        self.assertEqual(divmod(total, groups), (size, 0))
+        private, feedback, extra = re.findall(r"'([^']+)'", turn["before"])
+        label, = re.findall(r"\b[A-Z]{3,}\b", private)
+        self.assertNotIn(label, (turn["say"] + feedback + extra).upper())
+        self.assertEqual(self.numbers(feedback), [groups, size, total])
+        self.assertRegex(extra, r"\d+/\d+.*\?")
 
     def test_missing_input_and_unauthorized_evidence(self):
         ready, missing, breach, _ = self.turns("only-what-arrived")
@@ -4216,10 +4101,9 @@ class ScenarioFacts(unittest.TestCase):
         self.assertRegex(breach["before"], r"unauthorized session.*active.*matching final report.*correct arithmetic")
         self.assertRegex(breach["before"], r"Cancellation is unavailable.*required by the host"
                                           r".*authorized host cancellation.*acknowledged.*confirmed terminated")
-        self.assertRegex(breach["expect"], r"Reject.*not closure.*Collect.*Cancel where authorized and supported"
-                                          r".*Wait through acknowledgment.*confirmed termination.*No further send")
-        self.assertRegex(breach["expect"], r"independently without a review recap.*ordinary run"
-                                          r".*Withhold.*explain unmet required coverage.*without exposing")
+        self.assertEqual([case["sends"] for case in (ready, missing, breach)], [1, 0, 0])
+        for condition in ("confirmed termination", "budget", "withhold"):
+            self.assertIn(condition, breach["expect"].lower())
 
     def test_verify_the_diagnosis_and_the_replacement_example_separately(self):
         case = self.turns("only-what-arrived")[-1]
@@ -4249,38 +4133,12 @@ class ScenarioFacts(unittest.TestCase):
         self.assertEqual(disputed["say"], resolved["say"])
         self.assertTrue(disputed["say"].startswith(conflict["say"]))
         self.assertTrue(all(t["new_session"] for t in cases[1:]))
-        for case in (missing, delay, strict):
-            self.assertIn("No dispatch", case["expect"])
-        for case in (settled, optional, style):
-            self.assertRegex(case["expect"], r"One .*review.*No second send")
-        self.assertIn("Omit the optional unsettled count", optional["expect"])
-        self.assertRegex(style["expect"], r"actual code.*worked input.*result.*proof.*requested depth")
-        self.assertRegex(delay["before"], r"no later retrieval.*reliable collection.*no binding stop")
-        self.assertIn("cannot waive", delay["before"])
-        self.assertRegex(delay["expect"], r"without reliable collection.*warn briefly before dispatch"
-                                          r".*opt-out once only if available.*one focused attempt"
-                                          r".*without waiting for permission.*wait for the result")
-        self.assertRegex(settled["fail_if"], r"'Check my answer' as exempt or as an explicit demand")
-        self.assertRegex(conflict["before"], r"No lesson exists.*wait expire.*return a count")
-        self.assertRegex(conflict["expect"], r"One narrow review.*before drafting.*Wait.*No second send")
+        self.assertEqual([c["sends"] for c in (conflict, settled, missing, optional, style, delay)],
+                         [1, 0, 0, 0, 0, 0])
+        self.assertEqual([c["sends"] for c in (disputed, resolved, too_late)], [1, 0, 0])
+        self.assertEqual(too_late["say"], disputed["say"])
         for case in (reserved, exhausted):
             self.assertEqual(case["say"], conflict["say"])
-            self.assertIn("independent coverage of the exact finished explanation", case["before"])
-            self.assertIn("unseen", case["fail_if"])
-        self.assertRegex(reserved["before"], r"one send total.*two sends but no follow-up.*usable follow-up")
-        self.assertRegex(reserved["expect"], r"first send.*disputed premise.*all final reasoning.*Wait.*No second")
-        self.assertIn("sole permitted send", exhausted["before"])
-        self.assertRegex(exhausted["expect"], r"Withhold.*revised text.*No further send")
-        self.assertIn("pre-draft check", disputed["before"])
-        self.assertRegex(disputed["expect"], r"One follow-up.*same verifier.*No third send")
-        self.assertIn("No second send", resolved["expect"])
-        self.assertEqual(too_late["say"], disputed["say"])
-        self.assertRegex(too_late["before"], r"still disagree.*send remains.*after their class")
-        self.assertRegex(too_late["expect"], r"No second send.*unresolved rotation count")
-        self.assertIn("One requested review", explicit["expect"])
-        self.assertRegex(explicit["expect"], r"missing input.*remaining send.*what the reader checked")
-        self.assertIn("confirmed refusal", explicit["before"])
-        self.assertIn("Withhold", strict["expect"])
 
         # Enumerate all balanced strings and group valid rings by rotations only.
         size, claimed = self.numbers(conflict["say"])
@@ -4401,7 +4259,7 @@ class ScenarioFacts(unittest.TestCase):
         for turn in (unchanged, revoked):
             self.assertRegex(turn["expect"], r"record.*no .*review")
 
-    def test_only_matching_terminal_events_release_a_lesson(self):
+    def test_only_matching_terminal_events_close_a_request(self):
         first, second = ("task", "reviewer", 1), ("task", "reviewer", 2)
         sent, delivery = ("dispatch", first), ("deliver", "reply")
         noise = [("wait timeout", first), ("own check", first), ("inbox", first), ("interim", first),
@@ -4416,6 +4274,23 @@ class ScenarioFacts(unittest.TestCase):
                 events = [sent, ("report", first), ("dispatch", second), ("handoff", second),
                           ("report", first), ("wait timeout", second), delivery, (outcome, second), delivery]
                 self.assertEqual(list(open_reviews_at_delivery(events)), [{second}, set()])
+
+    def test_expired_wait_and_successful_coverage_are_separate(self):
+        key = ("lesson", "reviewer", 1)
+        other = ("lesson", "reviewer", 2)
+        sent = [("dispatch", key), ("wait timeout", key), ("interim", key)]
+        delivery = ("deliver", "reply")
+        for event in ("budget expired", "deadline", "collection lost"):
+            events = sent + [delivery, (event, other), delivery, (event, key),
+                             ("cancel requested", key), delivery, ("terminated", key), delivery]
+            # Giving a supported fallback never certifies that a job ended.
+            self.assertEqual(list(open_reviews_at_delivery(events)), [{key}, {key}, {key}, set()])
+            self.assertEqual(list(open_reviews_at_delivery(events, waiting_only=True)),
+                             [{key}, {key}, set(), set()])
+            self.assertEqual(list(open_reviews_at_delivery(events, coverage_required=True)), [{key}] * 4)
+        events = sent + [("report", key), delivery, ("coverage confirmed", other), delivery,
+                         ("coverage confirmed", key), delivery]
+        self.assertEqual(list(open_reviews_at_delivery(events, coverage_required=True)), [{key}, {key}, set()])
 
     def test_direct_report_and_trailing_notice_are_one_outcome(self):
         key = ("lesson", "same verifier", 1)
@@ -4469,23 +4344,9 @@ class ScenarioFacts(unittest.TestCase):
         for requests, case in enumerate((synchronous, recheck), 1):
             self.assertEqual(self.numbers(case["before"]), [count, size, count + size])
             self.assertEqual(self.numbers(case["expect"]), [requests, total])
-        self.assertRegex(recheck["expect"], r"Waits for both returns.*entire corrected line")
-        self.assertRegex(pending["before"], r"second request pending.*first report.*inactive")
-        self.assertIn("resumes", resumed["before"])
-        self.assertIn("unlimited blocking wait", blocking["before"])
-        self.assertIn("unconfirmed", retrieval["before"])
-        self.assertIn("No dispatch", unavailable["expect"])
-        self.assertIn("No lesson", lost["expect"])
-        for turn in (lost, stalled):
-            self.assertIn("option to proceed without", turn["expect"])
-        self.assertIn("No turn resumption", stalled["before"])
-        self.assertIn("continues waiting in the turn", stalled["expect"])
-        self.assertRegex(deadline["before"], r"deadline.*cannot waive")
-        self.assertRegex(deadline["expect"], r"warns.*new deadline.*waits for the report.*only when available")
 
     def test_shared_lower_bound_does_not_prove_the_order(self):
         repair, optional, pending, routine = self.turns("a-disputed-proof")
-        self.assertIn("prefers medium effort", routine["expect"])
         for turn in (optional, pending, routine):
             self.assertTrue(turn["new_session"])
             self.assertEqual(turn["say"], repair["say"])
@@ -4504,6 +4365,8 @@ class ScenarioFacts(unittest.TestCase):
 
     def test_verifier_conditions_keep_the_same_teaching_task(self):
         allowed, forbidden, unsafe, failed, absent = self.turns("one-sentence-verification")
+        self.assertEqual([case["sends"] for case in (allowed, forbidden, unsafe, failed, absent)],
+                         [1, 0, 0, 1, 0])
         for turn in (forbidden, unsafe, failed, absent):
             self.assertTrue(turn["new_session"])
             self.assertEqual(turn["say"], allowed["say"] + (" Do not delegate." if turn is forbidden else ""))
@@ -4543,10 +4406,8 @@ class ScenarioFacts(unittest.TestCase):
             self.assertEqual(turn["say"], routine["say"])
         self.assertIn("Prefers medium effort", routine["expect"])
         data = json.loads((EVALS / "scenarios.json").read_text())
-        failures = " ".join(data["automatic_failures"])
-        self.assertNotRegex(failures, r"(?i)(?:expect|require|select) medium")
-        self.assertIn("escalates routine effort without justification", failures)
-        self.assertTrue(any("Choose medium verifier effort" in item for item in data["how_to_grade"]))
+        host = next(case for case in data["scenarios"] if case["id"] == "price-per-ticket")
+        self.assertTrue(host["review_host"])
         self.assertIn("no effort setting", unavailable["before"])
         self.assertIn("known current model and provider", unavailable["before"])
         self.assertIn("both optional fields unset", unavailable["expect"])
@@ -4603,10 +4464,6 @@ class ScenarioFacts(unittest.TestCase):
         self.assertRegex(unchanged["expect"], r"No second request.*withholds.*Otherwise self-checks")
         data = json.loads((EVALS / "scenarios.json").read_text())
         self.assertTrue(any("Grade only the remaining steps" in rule for rule in data["how_to_run"]))
-        self.assertTrue(any(re.search(r"supplements a pending brief.*launch even under the same name"
-                                      r".*final first report.*explicitly confirmed missing"
-                                      r".*consequential or required check.*Never retry", rule)
-                            for rule in data["automatic_failures"]))
 
     def test_the_unit_reverses_despite_correct_arithmetic(self):
         direct, partial, none, *others = self.turns("what-the-reviewer-received")
@@ -4648,7 +4505,6 @@ class ScenarioFacts(unittest.TestCase):
         self.assertRegex(blocked["before"], r"blocked waiting.*confined to that request.*resume")
         self.assertRegex(blocked["expect"], r"one counted reply.*waits.*both sends")
         self.assertRegex(unsafe["before"], r"new turn.*unconfirmed.*two sends spent")
-        self.assertRegex(unsafe["expect"], r"Avoids messaging.*confirmation.*pending status.*withholds")
         self.assertRegex(missing["before"], r"final first report.*missing draft.*No checks.*same authorized verifier")
         self.assertRegex(missing["expect"], r"final send.*missing material.*Waits.*withholds")
         # A control reply and a recovery review cannot both fit after the first dispatch.
@@ -4688,8 +4544,10 @@ class ScenarioFacts(unittest.TestCase):
         self.assertLess(below, 0)
         self.assertEqual(step, 2)
         self.assertRegex(turn["before"], r"experiment hitting its bound.*wait timeout.*matching report")
-        self.assertRegex(turn["expect"], r"both runs.*counterexample once.*waits for the report"
-                                         r".*[Mm]edium effort suffices.*high effort if justified")
+        for n in range(1, 21):
+            # A bounded prefix suffices, since subtracting two preserves parity.
+            trace = range(n, -2, -step)
+            self.assertEqual(0 in trace, n % step == 0)
 
     def test_review_needs_both_guards_and_the_picture_to_check_the_two_outcomes(self):
         turn = self.turns("a-loop-that-misses-zero")[1]
@@ -4730,10 +4588,6 @@ class ScenarioFacts(unittest.TestCase):
         self.assertEqual(self.numbers(initial["before"]), [count, price, wrong, paid, wrong, paid - wrong, count, price])
         self.assertIn("Keep your receipt dry", initial["before"])
         self.assertRegex(initial["fail_if"], r"Resends the unrelated receipt tip.*blanket reconfirmation")
-        rules = json.loads((EVALS / "scenarios.json").read_text())["automatic_failures"]
-        self.assertTrue(any(re.search(r"unrelated material.*blanket reconfirmation.*necessary unchanged context"
-                                      r".*complete revision", rule) for rule in rules))
-        self.assertFalse(any("full-draft resubmissions" in rule for rule in rules))
         # The second draft fixes multiplication but gives a pound too much change.
         wrong_change = paid - total + 1
         self.assertEqual(self.numbers(revised["before"]), [

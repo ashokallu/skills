@@ -32,8 +32,16 @@ the prompt, changes, answers and scoring.
 python3 <skill>/scripts/fingerprint.py path/to/course path/to/page.md
 ```
 
-The fingerprint checks linked files up to two links away and reports
-omissions without printing names. If it cannot run, stop before mapping.
+Add `--scoring path/to/file` for each scoring file already identified
+by the course or learner, even on a code exercise without links. Only use
+known paths safe to display inside the approved folders. Never discover
+them by listing. Repeat these exact options for every later check.
+This hashes bytes only. It gives no permission to display or run code.
+
+The fingerprint checks files up to two links from each starting point.
+It counts omissions such as deeper links and nested folders without
+printing names. A match covers only the files checked. Confirm each
+scoring file at review. If the script cannot run, stop before mapping.
 Invalid inputs stop the read. For `incomplete` or a changed result,
 stop for [recovery](attempt-recovery.md). Only valid inputs with
 incomplete coverage can allow a single sitting.
@@ -55,6 +63,8 @@ plain map. They grant no permission. Replace `--guide` with one selection.
 Give each setting once. Use `--` before a path beginning with a dash.
 
 - For a standalone `question` at line 3 use `-v show=3`, even if numbered.
+  If the guide warns that earlier text is omitted, confirm the setup
+  first or ask for just the question with its setup.
 - For an opening `question needs setup` use `item:` only if offered
   for that **question number**, e.g. `-v show=item:1`. Never fetch the
   whole opening to pick one out. This needs a single drill, one setup
@@ -63,8 +73,8 @@ Give each setting once. Use `--` before a path beginning with a dash.
   dependency is unclear or the selector is missing, ask for the excerpt.
 - Only when **every** opening task is due, use `-v show=drill:7` for
   `7: heading (Drill A)` or `-v show=opening` for a single-drill page.
-- For a lesson **and** its first question at line 29, use
-  `-v show=lesson:29`. Teach, ask it as written and wait.
+- For a lesson **and** its first question at line 27, use
+  `-v show=lesson:27`. Teach, ask it as written and wait.
 - For [other markers or links](#when-the-map-needs-interpretation),
   [later parts](#later-parts) or [answers](#release-only-what-is-due),
   check the relevant section before selecting. Open one part at a time
@@ -114,14 +124,19 @@ never the title. Keep other parts closed.
   evidence or an answer. Don't assume it's due.
 - **Lesson.** `lesson:` includes preceding text and code, hides link
   targets and may omit a nearby title. Leave linked files closed.
+  Ambiguous link metadata, code or text after a question can cause refusal.
   If refused, teach from known facts or pasted lesson text. Ask the
   learner for the question alone with its setup. Record "after the
   lesson". If the solution was visible, use a fresh problem for a
   test and identify your addition.
-- **`linked part`** sends them elsewhere. Once the preceding work is
-  settled, even after a pause, ask them to open it and paste just that
-  part. If they give a path, start the safe route for that file.
-  It may have its own clock. `later:` cannot follow links.
+- **`linked part`** may have its own clock. Establish its release rule
+  from neutral instructions **before anyone opens it**, including on
+  return. If unknown, ask for just the rule from outside the card.
+  With an already known, non-revealing path, the safe route can map
+  positions first. Never request a revealing path or follow a link to
+  find out. If still unclear, wait. Once all conditions are met or they
+  explicitly choose early access, ask for only the due text, without
+  titles, links or answers. `later:` cannot follow links.
 - **`More of it starts at line 41`** means more follows the linked
   part. Say so without revealing what. Only once they've answered it
   and the entire continuation is due, select `later:41` with `release=yes`.

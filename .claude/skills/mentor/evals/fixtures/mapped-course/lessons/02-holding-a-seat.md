@@ -21,12 +21,11 @@ seat for ever. The runnable model is [holds.py](../holds.py).
 
 ## Check yourself
 
-Ravi holds A7 and closes his laptop.
-
 <details>
 <summary>The question, then the answer</summary>
 
-**Question.** Mei tries A7 just before Ravi's hold ends, and again just after.
+**Question.** Ravi holds A7 and closes his laptop.
+Mei tries A7 just before Ravi's hold ends, and again just after.
 What does she get each time?
 
 **Answer.** First she is refused, because `held_until` is still in the future.

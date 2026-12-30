@@ -97,22 +97,42 @@ decided and why.
 > reply was lost. So look for his order ID first. If it is there, show him that
 > order.
 >
-> One thing left. Where does this update go: before or after charging the card?
+> Should this update happen before or after charging the card?
 >
 > **Learner:** After? Oh, no. Then Tom could pay for an inhaler we don't have.
 >
-> **Mentor:** Right. So the server saves the pending order **and** takes one from
-> stock in the same transaction. Either both are saved or neither is. Only then
-> does it charge the card.
+> **Mentor:** Right. The server creates the pending order and takes one
+> inhaler in one transaction. The database saves both changes together.
+> If the update takes nothing, the server rolls back the order too.
+> A unique order ID lets only the first insertion reserve stock.
+> On a repeat the server checks that the buyer and order details match
+> before showing the saved status. Only a committed reservation can
+> lead to a charge.
 >
-> If the card is refused, it cancels the order and returns the item to stock. If
-> there is no reply, it keeps both and asks the card company again with the same
-> key.
+> Now the server restarts. Meera's order is pending. Can we tell Tom
+> the inhaler is available?
 >
-> That is your low-level design keeping your high-level promise. The database
-> enforces it, not lucky timing.
+> **Learner:** No. Meera might have paid and we missed the reply.
 >
-> Now say the whole thing back as if I were an interviewer. Four sentences: the
+> **Mentor:** Exactly. The server checks pending orders after a restart
+> or a lost reply. It asks the card company for the outcome using the
+> same key. While the company guarantees repeat protection, the server
+> can retry that charge safely. If the guarantee expires while the
+> outcome is unknown, keep the reservation and investigate before retrying.
+>
+> The card company confirms a refusal. We put the inhaler back. Then
+> the same refusal arrives again. How many inhalers do we have?
+>
+> **Learner:** One. We'd better check the order before putting one back.
+>
+> **Mentor:** Right. On confirmed payment the server marks the pending
+> order paid. On a definitive refusal it changes pending to cancelled
+> and returns the inhaler in one transaction. Only an update that changes a
+> pending order can put one back. A crash before commit leaves both
+> changes undone. After commit a repeated refusal finds no pending
+> order, so it cannot restore stock twice.
+>
+> Now give me the interview version in four sentences. Cover the
 > promise, the path, the crash and the last inhaler.
 
 **What the mentor decided.** This learner wants to change how they work, so they

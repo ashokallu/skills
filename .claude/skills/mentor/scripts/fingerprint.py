@@ -2,20 +2,23 @@
 
     python3 fingerprint.py COURSE_FOLDER PROMPT
     python3 fingerprint.py COURSE_FOLDER PROMPT --also FOLDER
+    python3 fingerprint.py COURSE_FOLDER PROMPT --scoring FILE
     python3 fingerprint.py COURSE_FOLDER PROMPT --covers FILE
 
 The first form prints one number for the prompt and the files it links to, up to
 two links away, inside COURSE_FOLDER. If one that matters cannot be read or
 checked, it prints "incomplete" and no number. It never prints a filename.
 
-A link that leaves the folder matters when it is in the prompt or on a scoring
-page, or when its own name says that it leads to scoring. A lesson's other links
-outside the folder are only counted, like web links.
+Within those two steps a link leaving the folder matters on the prompt or a
+scoring page, or if its name indicates scoring. Count other outside links,
+further links and nested folders as omissions. A match covers only hashed files.
 
 Use --also, once for each folder, when the course says that it also uses a
 neighbour folder. Only files that are linked are read there too. Both folders
 must sit inside one project folder.
 
+Use --scoring for each independently known scoring file inside these roots.
+These are additional starting points, including for prompts without links.
 Use --covers only after the attempt. It says whether FILE was part of the check.
 It reads files and writes nothing.
 """
@@ -41,6 +44,11 @@ LINK = re.compile(
     re.M | re.I,
 )
 SCORING = re.compile(r"answer|solution|scor|rubric|criteri|grading", re.I)
+# Plain arrays can resemble wiki links. Require more than one cell and
+# never consume brackets inside strings (which could hide another link).
+CELL = r'(?:-?[0-9]+(?:\.[0-9]+)?|null|"[^"\[\]\\\n]*")'
+ROW = rf"\[\s*{CELL}(?:\s*,\s*{CELL})*\s*\]"
+MATRIX = re.compile(rf"\[(?:{ROW}(?:\s*,\s*{ROW})+|\[\s*{CELL}(?:\s*,\s*{CELL})+\s*\])\s*\]")
 
 
 def links(text):
@@ -49,7 +57,7 @@ def links(text):
     named = CODE.findall(text)
     text = CODE.sub("", text)
     targets = [next(g for g in m.groups() if g) for m in LINK.finditer(text)]
-    return targets, named, "[[" in text
+    return targets, named, "[[" in MATRIX.sub("", text)
 
 
 def too_wide(folder):
@@ -59,17 +67,18 @@ def too_wide(folder):
     return top or (home + os.sep).startswith(folder + os.sep)
 
 
-def collect(roots, prompt):
+def collect(roots, prompt, scoring_files=()):
     """Return ({path: hash}, problems, counts of links that were not checked)."""
     files, problems, scoring = {}, set(), False
     skipped = {"web links": 0, "outside links": 0, "links to the whole folder": 0}
+    deeper = nested = 0
     root = roots[0]
 
     def inside(path):
         return any(path.startswith(folder + os.sep) for folder in roots)
 
-    queue = [(prompt, 0)]
-    queued = {prompt}
+    queued = {prompt, *scoring_files}
+    queue = [(path, 0) for path in sorted(queued)]
     while queue:
         path, step = queue.pop(0)
         if len(files) >= MAX_FILES:
@@ -88,9 +97,9 @@ def collect(roots, prompt):
         page = path.lower().endswith(PAGES)
         text = data.decode("utf-8", "replace") if page else ""
         headings = "\n".join(re.findall(r"^#+ .*", text, re.M))
-        scores = bool(SCORING.search(headings) or SCORING.search(os.path.relpath(path, root)))
+        scores = path in scoring_files or bool(SCORING.search(headings) or SCORING.search(os.path.relpath(path, root)))
         scoring = scoring or scores
-        if step == STEPS or not page:
+        if not page:
             continue
 
         targets, named, unknown = links(text)
@@ -107,10 +116,13 @@ def collect(roots, prompt):
             if target:
                 found.append(os.path.join(os.path.dirname(path), target))
         for name in named:
-            for base in (os.path.dirname(path), root):
-                candidate = os.path.join(base, name)
-                if name.lower().endswith(PAGES) and os.path.isfile(candidate):
-                    found.append(candidate)
+            if not name.lower().endswith(PAGES):
+                continue
+            candidates = (os.path.join(base, name) for base in (os.path.dirname(path), *roots))
+            matches = [candidate for candidate in candidates if os.path.isfile(candidate)]
+            if not matches and SCORING.search(name):
+                problems.add("a linked file is missing")
+            found.extend(matches)
 
         for item in found:
             named_scoring = SCORING.search(os.path.basename(os.path.normpath(item)))
@@ -118,6 +130,18 @@ def collect(roots, prompt):
             if item in roots:
                 # "Back to the course" does not make every file part of a drill.
                 skipped["links to the whole folder"] += 1
+                continue
+            if item in queued:
+                continue
+            if step == STEPS:
+                # A course index can point into many unrelated drills. Don't
+                # open more files or list directories beyond the boundary.
+                if inside(item) and not os.path.exists(item):
+                    problems.add("a linked file is missing")
+                elif not inside(item) and named_scoring:
+                    problems.add("a link leaves the folder")
+                else:
+                    deeper += 1
                 continue
             if not inside(item):
                 if step == 0 or scores or named_scoring:
@@ -132,10 +156,12 @@ def collect(roots, prompt):
                 except OSError:
                     problems.add("a folder cannot be read")
                     continue
-                members = [os.path.realpath(m) for m in members if not os.path.isdir(m)]
+                members = [os.path.realpath(m) for m in members]
             for member in sorted(members):
                 if not inside(member):
                     problems.add("a link leaves the folder")
+                elif os.path.isdir(member):
+                    nested += 1
                 elif not os.path.isfile(member):
                     problems.add("a linked file is missing")
                 elif member not in queued:
@@ -143,6 +169,9 @@ def collect(roots, prompt):
                     queue.append((member, step + 1))
     if not scoring:
         problems.add("no scoring found")
+    # Keep existing omission labels stable for saved pause records.
+    skipped["deeper link" if deeper == 1 else "deeper links"] = deeper
+    skipped["nested folder" if nested == 1 else "nested folders"] = nested
     return files, problems, skipped
 
 
@@ -151,6 +180,7 @@ def main(args):
     parser.add_argument("folder")
     parser.add_argument("prompt")
     parser.add_argument("--also", action="append", default=[])
+    parser.add_argument("--scoring", action="append", default=[])
     parser.add_argument("--covers")
     if not args or "-h" in args or "--help" in args:
         print(__doc__)
@@ -170,14 +200,19 @@ def main(args):
     if not os.path.isfile(prompt) or not prompt.startswith(root + os.sep):
         print("incomplete: the prompt is not a file inside that folder")
         return 1
-    files, problems, skipped = collect(roots, prompt)
-    if args.covers:
-        covered = os.path.realpath(args.covers) in files
-        print("covered" if covered else "not covered")
-        return 0 if covered else 1
+    scoring = {os.path.realpath(path) for path in args.scoring}
+    if any(path == prompt or not any(path.startswith(folder + os.sep) for folder in roots)
+           or not os.path.isfile(path) for path in scoring):
+        print("incomplete: invalid scoring file")
+        return 1
+    files, problems, skipped = collect(roots, prompt, scoring)
     if problems:
         print("incomplete: " + "; ".join(sorted(problems)))
         return 1
+    if args.covers is not None:
+        covered = os.path.realpath(args.covers) in files
+        print("covered" if covered else "not covered")
+        return 0 if covered else 1
     total = hashlib.sha256()
     for path in sorted(files):
         name = os.path.relpath(path, root)

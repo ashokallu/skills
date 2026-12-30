@@ -81,7 +81,7 @@ A duration divides the session. It doesn't set a release time.
 | `later part` with no other cue | Ask them to say "next" when their answer is settled |
 | `(minute 5, after the work before it)` | They report both. Still working at minute 5? Wait |
 | `(time not clear)` | Ask for just the rule and wait for confirmation |
-| `linked part` | Once their earlier answers are settled, ask them to open it and paste its text here |
+| `linked part` | Check the [release rule outside the card](safe-reading.md#when-the-map-needs-interpretation) first. Wait for the earlier answers and any required time before asking for its text |
 | Only `link` | Keep closed until review. Don't announce another part |
 
 For a timed part, "next" without a time calls for their timer reading.
@@ -212,15 +212,17 @@ For a mock you wrote, private criteria exist only here. Warn on pause
 that a new chat means coaching. Lost criteria allow feedback only.
 
 For a file, record the whole fingerprint line, course-relative folder,
-any `--also` folder by role and short commit if available. Omit absolute
-paths and unseen names. Repeat the [original fingerprint](safe-reading.md#before-mapping)
+the exact relative paths used with `--also` and `--scoring` by role,
+and short commit if available. Omit absolute paths and unseen names.
+Repeat the [original fingerprint](safe-reading.md#before-mapping)
 before resuming or scoring. Compare the whole line from the same roots.
 Missing, incomplete or different? Stop for [recovery](attempt-recovery.md).
 If they saw the answer, continue as review. Otherwise on resuming,
 offer to restart the clock or finish untimed and record their choice.
 
-At review check each scoring file with `--covers path/to/file` added to
-the same command. Coverage alone cannot establish a version. Follow the
+Only after a match, check each scoring file separately at review.
+Add `--covers path/to/file` to the same command.
+Coverage alone cannot establish a version. Follow the
 [release rules](safe-reading.md#release-only-what-is-due). For uncovered
 or changed rules use [recovery](attempt-recovery.md) before marking.
 

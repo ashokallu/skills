@@ -11,17 +11,19 @@ workflow and its prerequisites.
 
 ## Mentor
 
-**0.1.0** is the first release under the name `mentor`. If you already
-use `study-guide-mentor`, install Mentor and disable the old copy to
-avoid loading both.
+[Mentor v0.2.2](plugins/mentor/README.md) helps you understand a
+subject and use what you learn independently. Ask about mathematics,
+science, AI, programming, interview preparation or any other subject.
 
-[Mentor](plugins/mentor/README.md) helps you
-understand a subject, reconstruct a solution independently and practise
-with feedback. Use it for mathematics, science, AI, programming,
-interview preparation or any other subject you want to learn.
+Start with a question like “Why is the sky blue?” or “Explain Go
+interfaces.” Mentor gives you a complete explanation. If you want to
+work through a problem yourself, ask for a hint, guided practice or a
+blind mock interview.
 
-Ask for a quick explanation, a detailed walkthrough, a single hint
-or a blind practice session. You choose the depth and pace.
+Version 0.2.2 refines how Mentor checks worked examples and
+what it asks an independent reviewer to verify. If you still use
+`study-guide-mentor`, disable the old copy when you install `mentor`
+to avoid loading both.
 
 ### ChatGPT Web
 

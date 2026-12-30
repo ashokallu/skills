@@ -13,7 +13,8 @@ jump between cities and shows every queue entry. It moves the proof after the
 trip, expands the running time analysis and adds a runnable negative-fare
 example.
 
-This is one way to teach. Choose your own examples, voice, length and order.
+This extended walkthrough illustrates a deep treatment. Choose your own
+examples, voice, length and order for the learner's goal.
 
 ## The learner's question
 

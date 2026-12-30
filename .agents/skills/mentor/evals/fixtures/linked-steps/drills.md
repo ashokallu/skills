@@ -9,7 +9,7 @@ each one. The desk is open for 4 hours.
 
 1. How many minutes of writing is that in a day?
 2. How many clerks does the desk need, if they only write?
-3. After answering 1 and 2, open the
+3. At minute 4, after answering 1 and 2, open the
    [next card](cards/two-owners.md).
 4. What must a clerk write down before handing something over?
 
