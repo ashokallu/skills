@@ -2470,6 +2470,77 @@ class Guidance(unittest.TestCase):
                       r"at most two sends", r"never wait indefinitely", r"withhold.*successful review"):
             self.assertRegex(core, guard)
 
+    def check_rules(self, text, rules):
+        """Look for each rule's key terms within a sentence, leaving wording free."""
+        for rule, pattern in rules.items():
+            with self.subTest(rule=rule):
+                self.assertRegex(text, pattern)
+
+    def test_local_checks_cover_the_mistakes_lessons_shipped(self):
+        core = self.core().lower()
+        checks = core.split("## before sending", 1)[1].split("## verifier limits", 1)[0]
+        self.check_rules(checks, {
+            "each version traced alone": r"trace[^.]*pseudocode[^.]*separately",
+            "comments are not behaviour": r"(follow|trace)[^.]*comments",
+            "exits": r"what does each exit establish",
+            "empty is not failure": r"empty result[^.]*absence[^.]*failure",
+            "opening and card stand alone": r"opening[^.]*takeaway[^.]*card[^.]*(alone|separately)",
+            "caveats reach the opening": r"conditions?[^.?]*caveats",
+            "conditions beside examples": r"example[^.]*snippet needs where it appears",
+            "comparison direction": r"compare actual work under the same conditions",
+            "threshold and both sides": r"threshold[^.]*equality[^.]*each side",
+            "lucky answers": r"(wrong step|broken guarantee)[^.]*right answer",
+            "printed values": r"compare[^.]*printed row[^.]*label[^.]*heading",
+            "what a number describes": r"same group, quantity or moment",
+            "drawings": r"drawing connects and which way",
+            "proof obligations": r"base[^.]*cases[^.]*bound direction[^.]*necessary[^.]*sufficient",
+            "edits and deletions": r"replay[^.]*deletion[^.]*through dependent claims",
+            "bounded local runs": r"isolated tests with known termination[^.]*limit",
+            "clean delivery": r"skip[^.]*tool use[^.]*draft notes[^.]*placeholders",
+        })
+
+    def test_teaching_rules_leave_the_form_open(self):
+        core = self.core().lower()
+        self.check_rules(core, {
+            "no set form": r"(no|any) [^.]*headings?[^.]*order|headings?[^.]*order[^.]*(yours|optional)",
+            "short and long both allowed": r"short prompt can deserve a long lesson\..*only one missing step",
+            "checks are no outline": r"checks private\.[^.]*without turning them into a lesson outline",
+            "tempting method followed": r"tempting shortcut[^.]*follow it exactly.*first step that goes wrong.*change one fact",
+            "their attempt stays theirs": r"leave the decision to them if they're trying",
+            "analogy is not the rule": r"analogy could mislead[^.]*limits[^.]*rule clearly without it",
+            "no invented background": r"don't assume[^.]*background for the learner",
+            "risk before action": r"trigger, harm and prevention before a risky action",
+            "advice has a cost": r"recommend[^.]*cost[^.]*change the advice",
+            "timed mock with help": r"coaching, even in a timed mock\..*decline hints[^.]*corrections",
+        })
+
+    def test_independent_review_stays_selective_and_bounded(self):
+        limits = self.core().lower().split("## verifier limits", 1)[1]
+        self.check_rules(limits, {
+            "local by default": r"local checks normally suffice",
+            "who qualifies": r"one targeted independent check when explicitly requested or required, or[^.]*consequential uncertainty",
+            "finite": r"finite budget.*budget ends, stop waiting",
+            "authorized recovery": r"only through authorized host channels[^.]*never[^.]*logs[^.]*session files",
+            "no replacement": r"never retry or replace",
+            "nothing early": r"withhold pending lessons[^.]*while a review is active",
+            "findings are tested": r"reproduce reported defects[^.]*yourself",
+        })
+        # Review must never become the default for ordinary teaching.
+        self.assertNotRegex(limits, r"substantive teaching|(every|all|any) (lesson|repl|answer|explanation)[^.]*(review|verifier)"
+                                    r"|must use (one |a )?(read-only )?verifier")
+        page = " ".join(self.read("references/verification.md").lower().split())
+        self.check_rules(page, {
+            "wait set first": r"finite total wait before dispatch",
+            "every message counts": r"at most two attempted sends[^.]*\.[^.]*count failures[^.]*messages",
+            "authorized recovery": r"only authorized host channels\. never inspect logs, session files, workspace or environment",
+            "bounded tests": r"no stress tests, random sweeps or open-ended searches",
+            "trials are not proof": r"trials can't establish a worst-case bound",
+            "exact version": r"follow the exact version supplied",
+            "shortcut only in scope": r"shortcut[^.]*only if it bears on the claim under review",
+            "hint alone": r"check only the hint without solving ahead",
+            "final text rechecked": r"recheck the final answer.*no unchecked claims",
+        })
+
     def test_known_failure_examples_from_the_printed_inputs(self):
         examples = " ".join(self.read("references/worked-checks.md").split())
         definition, call, expected = re.search(

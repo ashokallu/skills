@@ -11,7 +11,7 @@ workflow and its prerequisites.
 
 ## Mentor
 
-[Mentor v0.2.2](plugins/mentor/README.md) helps you understand a
+[Mentor v0.2.3](plugins/mentor/README.md) helps you understand a
 subject and use what you learn independently. Ask about mathematics,
 science, AI, programming, interview preparation or any other subject.
 
@@ -20,9 +20,10 @@ interfaces.” Mentor gives you a complete explanation. If you want to
 work through a problem yourself, ask for a hint, guided practice or a
 blind mock interview.
 
-Version 0.2.2 refines how Mentor checks worked examples and
-what it asks an independent reviewer to verify. If you still use
-`study-guide-mentor`, disable the old copy when you install `mentor`
+Version 0.2.3 gives Mentor clearer guidance on fitting an explanation
+to your goal. It also tightens the checks Mentor makes on comparisons,
+step-by-step traces and printed results before it replies. If you still
+use `study-guide-mentor`, disable the old copy when you install `mentor`
 to avoid loading both.
 
 ### ChatGPT Web

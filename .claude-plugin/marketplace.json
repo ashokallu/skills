@@ -12,7 +12,7 @@
       "name": "mentor",
       "source": "./plugins/mentor",
       "description": "Learn any subject through clear explanations, worked examples, guided practice, quizzes and feedback at your own pace.",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "category": "education",
       "keywords": [
         "learning",
