@@ -1,0 +1,4 @@
+interface:
+  display_name: "Mentor Max"
+  short_description: "In-depth explanations that follow the reasoning through"
+  default_prompt: "Use $mentor-max to explain something to me in depth, with the reasoning behind each step."

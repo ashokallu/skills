@@ -20,6 +20,19 @@
         "study",
         "interview-preparation"
       ]
+    },
+    {
+      "name": "mentor-max",
+      "source": "./plugins/mentor-max",
+      "description": "Explore a subject in depth. Discover why an idea works, how to check it yourself and where it stops working.",
+      "version": "0.1.0",
+      "category": "education",
+      "keywords": [
+        "education",
+        "learning",
+        "tutoring",
+        "deep-dive"
+      ]
     }
   ]
 }

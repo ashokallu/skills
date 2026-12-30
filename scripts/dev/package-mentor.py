@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Sync the portable mentor and build or check its four public ZIPs."""
+"""Build or check the four portable ZIPs for Mentor or Mentor Max."""
 
 import argparse
 import io
@@ -10,10 +10,6 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-NAME = "mentor"
-SOURCE = ROOT / ".agents" / "skills" / NAME
-PLUGIN = ROOT / "plugins" / NAME
-RUNTIME = PLUGIN / "skills" / NAME
 DIST = ROOT / "dist"
 
 
@@ -28,10 +24,10 @@ def regular_file(path):
     return path.read_bytes()
 
 
-def source_files():
-    files = {"SKILL.md": regular_file(SOURCE / "SKILL.md")}
-    for folder in ("references", "examples"):
-        directory = SOURCE / folder
+def source_files(source, folders):
+    files = {"SKILL.md": regular_file(source / "SKILL.md")}
+    for folder in folders:
+        directory = source / folder
         require(directory.resolve() == directory and directory.is_dir(),
                 f"Invalid source directory: {directory}")
         pages = sorted(p for p in directory.iterdir()
@@ -55,15 +51,15 @@ def archive(files):
     return buffer.getvalue()
 
 
-def packages(files):
-    payload = {f"skills/{NAME}/{name}": data for name, data in files.items()}
+def packages(files, skill, plugin):
+    payload = {f"skills/{skill}/{name}": data for name, data in files.items()}
     outputs = {"gemini": archive(files)}
     versions = set()
     for platform in ("codex", "claude", "antigravity"):
         manifest = f".{platform}-plugin/plugin.json"
-        raw = regular_file(PLUGIN / manifest)
+        raw = regular_file(plugin / manifest)
         metadata = json.loads(raw)
-        require(metadata.get("name") == NAME, f"Wrong name in {manifest}")
+        require(metadata.get("name") == skill, f"Wrong name in {manifest}")
         versions.add(metadata["version"])
         if platform == "codex":
             interface = metadata.get("interface")
@@ -71,20 +67,20 @@ def packages(files):
                     f'{manifest} must set interface.capabilities to ["Read"]')
             outputs["chatgpt"] = archive({
                 manifest: raw,
-                "README.md": regular_file(PLUGIN / "README.md"),
+                "README.md": regular_file(plugin / "README.md"),
                 **payload,
             })
         else:
             outputs[platform] = archive({manifest: raw, **payload})
     require(len(versions) == 1, "Plugin manifest versions disagree")
-    return {DIST / f"{NAME}-{key}.zip": data for key, data in outputs.items()}
+    return {DIST / f"{skill}-{key}.zip": data for key, data in outputs.items()}
 
 
-def check_runtime(files):
-    require(RUNTIME.is_dir(), f"Missing generated runtime: {RUNTIME}")
+def check_runtime(files, runtime):
+    require(runtime.is_dir(), f"Missing generated runtime: {runtime}")
     actual = set()
-    for path in RUNTIME.rglob("*"):
-        name = path.relative_to(RUNTIME).as_posix()
+    for path in runtime.rglob("*"):
+        name = path.relative_to(runtime).as_posix()
         require(not path.is_symlink(), f"Symlink in runtime: {name}")
         if path.is_dir():
             require(name in ("references", "examples"),
@@ -99,20 +95,26 @@ def check_runtime(files):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=("sync", "check"))
+    parser.add_argument("--skill", choices=("mentor", "mentor-max"), default="mentor")
     args = parser.parse_args()
+    skill = args.skill
+    source = ROOT / ".agents" / "skills" / skill
+    plugin = ROOT / "plugins" / skill
+    runtime = plugin / "skills" / skill
+    folders = ("references", "examples") if skill == "mentor" else ("references",)
 
-    for path in (SOURCE, PLUGIN, RUNTIME, DIST):
+    for path in (source, plugin, runtime, DIST):
         require(path.resolve() == path, f"Symlink in package path: {path}")
 
-    files = source_files()
-    outputs = packages(files)
+    files = source_files(source, folders)
+    outputs = packages(files, skill, plugin)
 
     if args.command == "sync":
         # Only this generated skill subtree is replaced.
-        if RUNTIME.exists():
-            shutil.rmtree(RUNTIME)
+        if runtime.exists():
+            shutil.rmtree(runtime)
         for name, data in sorted(files.items()):
-            target = RUNTIME / name
+            target = runtime / name
             target.parent.mkdir(parents=True, exist_ok=True)
             target.write_bytes(data)
 
@@ -124,7 +126,7 @@ def main():
                 path.unlink()
             path.write_bytes(data)
 
-    check_runtime(files)
+    check_runtime(files, runtime)
     for path, data in outputs.items():
         require(regular_file(path) == data, f"Archive differs: {path}")
         print(f"OK  {path.relative_to(ROOT)}")

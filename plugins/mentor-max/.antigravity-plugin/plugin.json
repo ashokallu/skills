@@ -1,0 +1,24 @@
+{
+  "$schema": "https://antigravity.google/schemas/v1/plugin.json",
+  "name": "mentor-max",
+  "displayName": "Mentor Max",
+  "version": "0.1.0",
+  "description": "Explore a subject in depth. Discover why an idea works, how to check it yourself and where it stops working.",
+  "author": {
+    "name": "ashokallu",
+    "url": "https://github.com/ashokallu"
+  },
+  "homepage": "https://github.com/ashokallu/skills/tree/main/plugins/mentor-max",
+  "repository": "https://github.com/ashokallu/skills",
+  "keywords": [
+    "education",
+    "learning",
+    "tutoring",
+    "deep-dive"
+  ],
+  "suggestedPrompts": [
+    "Explain Big O notation in depth.",
+    "Show me why binary search works without skipping steps.",
+    "Give me a deep dive into what happens when a database replica falls behind."
+  ]
+}

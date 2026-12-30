@@ -1,6 +1,6 @@
 # Agent Skills
 
-A library of **31 skills** for coding agents that plan changes, review pull
+A library of **32 skills** for coding agents that plan changes, review pull
 requests, debug browsers, inspect databases, and coordinate work across agent
 runtimes. Each skill packages a procedure with the inputs it needs, the checks
 it makes, and the evidence it should produce. Many include focused reference
@@ -8,6 +8,24 @@ guides, examples, or scripts that an agent can load as the task calls for them.
 
 Start with the catalog below. Open the linked `SKILL.md` for the complete
 workflow and its prerequisites.
+
+## Mentor Max
+
+[Mentor Max v0.1.0](plugins/mentor-max/README.md) is for questions like
+“Explain Big O notation in depth” or “Why does that step work?”
+It follows the reasoning through an example and shows how to check the
+result. For everyday explanations, hints and practice, use [Mentor](#mentor).
+You can install either skill on its own or keep both.
+
+| App | Download |
+| --- | --- |
+| ChatGPT | [Plugin ZIP](dist/mentor-max-chatgpt.zip?raw=true) |
+| Claude | [Plugin ZIP](dist/mentor-max-claude.zip?raw=true) |
+| Gemini | [Skill ZIP](dist/mentor-max-gemini.zip?raw=true) |
+| Antigravity | [Plugin ZIP](dist/mentor-max-antigravity.zip?raw=true) |
+
+See the [installation guide](plugins/mentor-max/README.md) for Codex,
+Claude Code and other apps.
 
 ## Mentor
 
@@ -274,6 +292,7 @@ In the catalog, **Shared** means an edition is shipped under `.agents/skills/`,
 | [readonly-data-access](.agents/skills/readonly-data-access/SKILL.md) | Shared, Codex, Claude | Plans and runs authorized read-only Cloud SQL and MongoDB inspection through configured replicas, secondaries, or MCP tools. Helps verify the data source, bound the query, and keep sensitive data out of evidence. |
 | [jira-agent-workflow](.agents/skills/jira-agent-workflow/SKILL.md) | Shared, Codex, Claude | Handles Jira searches, assigned-work selection, issue drafting, updates, and PR linkage. Connects an issue to a branch and PR while keeping project settings and write approvals explicit. |
 | [jira-ticket-writer](.claude/skills/jira-ticket-writer/SKILL.md) | Claude | Chooses an issue type and turns a rough request into a structured Jira draft with acceptance criteria, risks, and open questions. Supports filing and readback after approval. |
+| [mentor-max](.agents/skills/mentor-max/SKILL.md) | Shared, Codex, Claude | Explains ideas in depth, including why a method works and when it fails. [Install Mentor Max](#mentor-max). |
 | [mentor](.agents/skills/mentor/SKILL.md) | Shared, Codex, Claude | Explains concepts, coaches practice and runs mock interviews. [Install the plugin](#mentor) for a portable edition. |
 | [learning-reference-docs](.agents/skills/learning-reference-docs/SKILL.md) | Shared, Codex, Claude | Creates, revises, and audits tutorials, exercises, course maps, and technical references. Checks prerequisites, source accuracy, and links from a newcomer’s perspective. |
 | [confluence-workflow](.agents/skills/confluence-workflow/SKILL.md) | Shared, Codex, Claude | Searches and reads pages, updates content, and works with comments, labels, history, or attachments when supported by the configured MCP server. Uses the current page version and readback to verify documentation edits. |
