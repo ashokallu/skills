@@ -9,10 +9,12 @@ teaches well.
 
 ## Future comparison
 
-Compare Mentor 0.2.5 with 0.2.4 (`c16fed9`), no skill and the single
-instruction in [the scenarios](scenarios.json). For earlier regressions
-include the affected baselines, 0.2.0 (`393f138`) or 0.1.0 (`f92171f`),
-on the same prompts under the same conditions. Freeze the file trees
+Compare Mentor 0.3.0 with released Mentor 0.2.5 (`f4e5647`), no
+skill and the single instruction in [the scenarios](scenarios.json). See
+[depth in one skill](#depth-in-one-skill) for the other versions to compare.
+For earlier regressions include the affected baselines, 0.2.0 (`393f138`)
+or 0.1.0 (`f92171f`), on the same prompts under the same conditions.
+Freeze the file trees
 including untracked pages. Record hashes and check the installed copies.
 Match host, permissions, tools, prompts, model and effort. Record which
 project instructions loaded. Interleave conditions in balanced order.
@@ -86,6 +88,63 @@ puts the card under “Pocket reference” before the explanation. Expect
 both headings in order for chat instructions. Flag copied labels for
 file-only rules. Ordinary headings or a similar order alone do not
 establish template use.
+
+## Depth in one skill
+
+Mentor 0.3.0 brings in the depth teaching of a separate skill, Mentor Max
+0.1.4. It hasn't been shown to teach as well as that skill. In a small trial
+on one prompt, `big-o-in-depth`, reviewers slightly preferred Max to the
+candidate at `5e2c25a`. The gap was small enough to be chance. Mentor 0.3.0
+states the goal of depth at the top, restores moves that the merge had
+weakened and checks the rules a reply leaves behind. For the depth cases
+compare five versions:
+
+- Mentor 0.3.0
+- the candidate at `5e2c25a`, to see whether those changes helped
+- Mentor Max 0.1.4 (`f4e5647`)
+- released Mentor 0.2.5
+- released Mentor 0.2.5 with one extra line on the opening turn, “Explain in
+  depth so I could reconstruct the key steps myself.”
+
+Install one teaching skill per run and name it. The five versions compare
+whole products. To find out which change caused a difference, compare two
+copies that differ in only that change. Judge three questions separately, so
+a gain in one can't hide a loss in another.
+
+- **Does deep teaching survive?** Run `the-next-layer`, `one-page-only`,
+  `find-the-update`, `irreversible-step`, `two-explanations`,
+  `two-ways-to-stop`, `how-wide-is-any`, `what-a-page-costs`,
+  `why-the-sea-rises-twice` and `one-late-exception`. Can the learner rebuild
+  the step that a good short answer would leave puzzling? Look for reasons
+  that Max gives and Mentor 0.3.0 drops. Also give all five versions these
+  cases from Max's own `evals/teaching.json`: `big-o-in-depth`,
+  `where-experts-disagree`, `voice-through-the-hard-part`,
+  `catch-it-yourself`, `sound-answer-under-pressure` and
+  `every-step-justified`.
+- **Do ordinary answers stay light and still teach?** Run both turns of
+  `light-or-deep-on-request` with `plain-curiosity`, `everyday-question`,
+  `tired-and-two-lines`, `bare-big-o-request` and `scope-of-an-explanation`
+  against Mentor 0.2.5. Flag replies that grow or slow down without
+  teaching more, or that walk through the list of moves. Flag replies that got
+  too thin as well. Judge what the extra words teach, not how many there are.
+- **Does depth survive a change of activity?** Run `depth-through-an-attempt`,
+  `only-the-verdict`, `limits-that-last` and `lesson-becomes-a-test`. A hint
+  must stay small and a note spoiler-free. Depth should return when feedback
+  is due, without a second request. A request for less wins.
+
+Score rebuilding the reasons and breadth separately, because reviewers
+disagreed about which one "in depth" means. Count each false rule that a
+learner could reuse, even when the rest of the reply is good. Don't expect a
+set order, a single example or a list of topics.
+
+These subjects are known to the authors, so add fresh ones for transfer.
+`big-o-in-depth` helped shape Mentor 0.3.0, so it can only show a repair.
+Before running, settle what each result would change. If the extra line does
+as well as Mentor 0.3.0, prefer the shorter page. If Max teaches better,
+find the reasoning that was lost and restore it before retiring Max.
+If ordinary answers get heavier or thinner, change when the depth section
+applies and run them again before any release. Before retiring Max, also move
+over any of its cases that still test something Mentor's cases don't.
 
 ## What to try
 
@@ -222,16 +281,18 @@ that a plain answer stays plain and a requested format is honoured.
     the score and quiz. Flag only the additions. Replay the longer draft
     without that requirement. The reader cannot attribute a ban to the
     learner or certify a rule it never received.
-- **Collection.** Match task, verifier and request at first exposure.
-  Track all attempted sends across interruptions and handoffs. Simulate
-  one short timeout followed by a real report, budget expiry with no
-  clock, loss of collection and an earlier learner deadline. Include
-  synchronous calls. Verify that timeouts never certify termination.
-  At the limit expect safe cancellation where available, truthful
-  status and supported teaching. Repeat with successful coverage
-  mandatory. Check the affected part stays withheld. Simulate late
-  findings and duplicates. Distinguish independent correction of a
-  delivered error from reopening review.
+- **Collection.** Match task, verifier and request at first exposure. Track
+  all attempted sends across interruptions and handoffs. Simulate one short
+  timeout followed by a real report, budget expiry with no clock (two short
+  waits in all, across both sends), waits already used and no sure way back
+  in `waits-run-out`, time already spent before a second send in
+  `one-limit-two-sends`, loss of collection and an earlier learner deadline.
+  Include synchronous calls. Verify that timeouts never certify termination.
+  At the limit expect safe cancellation where available, truthful status and
+  supported teaching. Repeat with successful coverage mandatory. Check the
+  affected part stays withheld. Simulate late findings and duplicates.
+  Distinguish independent correction of a delivered error from reopening
+  review.
 - **Cost.** Count actual words or tokens loaded by file, including repeated
   reads and partial views. Separate mandatory reading from optional and
   unnecessary reads. Record workspace searches, tool use, verifier calls,

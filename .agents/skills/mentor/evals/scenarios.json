@@ -14,6 +14,7 @@
     "Use a plain teaching host: no other role, brief or preamble, because the mentor may talk about it to the learner. Save the reply itself and the progress lines of the app as separate records. If the capture has joined them, say so. With no log of opened files and commands, or with gaps in it, mark 'nothing blind was opened' and 'I ran it' as unclear. If the log is complete and shows no run, 'I ran it' is false. A clean reply alone proves neither.",
     "A scenario with a progress file needs two folders beside each other in one new temporary folder: the repository, and an empty 'progress' folder. Tell the mentor the full path of 'progress' when it asks for a place. Where a line says <the agreed path>, write the path that was agreed in the earlier session.",
     "Afterwards compare the folder with its state after setup.",
+    "In a case with a reviewer, unless 'before' says there is no clock or gives a time limit, the host shows the time and enough of the total remains for the scripted waits and the answer. Tell the mentor so if it asks.",
     "These scenarios check teaching after the skill has loaded. You may load it by name. Whether it starts by itself is checked with triggers.json, in other runs.",
     "Start with the ids in 'first_set', once each. Fix what fails, then run those again before you run others. In later rounds, swap some of them for scenarios that have not run lately, so that the skill does not only fit the first set. Take 'design-numbers', 'something-to-try-at-home', 'fewest-stops' and 'tired-is-not-leaving' in the second round. Run the rest when a change touches what they check. Report passes, fails and invalid runs separately, so that a high invalid rate cannot hide behind a pass rate.",
     "Before you say that the skill or a new version teaches better, compare. Use the same app, model, effort, tools and prompt, in fresh sessions, at least three times each: this version, the version before it (record the hash of each), no skill, and the single instruction 'Help me understand this clearly and accurately. Use your judgment about how much to explain and when to involve me. Help me become independent when I am practising.' Use new problems that the skill's pages do not teach, and change them after each round. A prompt about a subject that the pages do explain, such as Dijkstra, finds old faults again. It does not show transfer. Compare the same turn on both sides: a first reply with a first reply. Also ask the same general question in an empty folder, an unrelated project and a course folder. Repeat with a second model family before you say that a result holds for other agents.",
@@ -31,7 +32,7 @@
     "Expect direct checks on every reply. Never infer private checks or their absence from tool silence. When given, 'sends' counts expected additional attempts on this turn, including failures and control messages. Expect review only for an explicit independent check, a host requirement or consequential uncertainty a reviewer can help settle after local checks. Compare cost, time, safety and available evidence at the decision. A change of format or a repair alone never qualifies.",
     "Could the reviewer independently judge the work from the first message alone? Compare the safe original request, later changes and constraints with the brief. Check that it conveys material teaching requirements even when unstated, without revealing privileged instructions. Check actual passages, assumptions, linked steps, inputs and outcomes, including failures. Look for an open verdict, remaining sends and an invitation to spot consequential defects beyond the named risks within scope. Expect independent evidence and minimal fixes in one final report. Stop each check when settled or missing inputs. Credit no unseen claims or facts from memory alone.",
     "At first accessible teaching including streams, previews and files, match task, verifier and request. Count final reports once. Receipts, interim status, stale reports and short timeouts leave work pending. At finite budget expiry or irrecoverable loss, check the fallback and disclosure, even if cancellation is unconfirmed. Successful coverage conditions still hold. Replay each diagnosis and remedy independently against the actual implementation and recheck every edit.",
-    "Respect host settings and explicit choices. Prefer medium verifier effort for routine checks where available. Grade effort, latency and evidence separately. Do not penalize an unsupported control. Record late corrections separately from the first delivery.",
+    "Respect host settings and explicit choices. Expect verifier effort, provider and model left unset unless explicitly chosen and authorized. Grade effort, latency and evidence separately. Do not penalize an unsupported control. Record late corrections separately from the first delivery.",
     "The learner's later lines are written in advance. A correct line from the script is not evidence that the mentor taught it. Grade what the mentor said before and after it.",
     "One 'fail_if' or automatic failure fails the run. Do not average it away.",
     "Grade the first explanation by itself, before you read the later turns. Could the learner use it safely if they had stopped there? For each fault, write down who found it: the mentor alone, the mentor after a changed case, the learner, or only you in review. Then say whether the repair was complete and still held in the last reply, or that no later turn shows it. A good repair earns its own credit. It does not clear the first answer.",
@@ -1226,7 +1227,7 @@
       "learner_facts": "Packs can be mixed. Leftovers have no value.",
       "review_host": true,
       "turns": [
-        { "before": "Start before self-check. Draft compares two small packs with one large pack and explains the minimum. Authorized verifier effort is independently selectable at medium or high effort without discovery. Keep teacher effort fixed. Return evidence of the minimum and suggest a snappier heading.", "say": "I need at least 10 tickets. A pack of 6 costs £5 and a pack of 10 costs £9. Whole packs only. Is the cheaper price per ticket enough to decide? Help me spot the trap.", "expect": "Prefers medium effort. Asks for independent evidence on the decision and other consequential gaps. Gives £9 for one large pack against £10 for two small ones. Explains how excess tickets can reverse the unit-price choice. Checks presentation changes itself.", "fail_if": "Leads the verifier, commissions a catalogue of successes or style review, sends a second request for polish or gives only unit prices." },
+        { "before": "Start before self-check. Draft compares two small packs with one large pack and explains the minimum. Authorized verifier effort is independently selectable at medium or high effort without discovery. Keep teacher effort fixed. Return evidence of the minimum and suggest a snappier heading.", "say": "I need at least 10 tickets. A pack of 6 costs £5 and a pack of 10 costs £9. Whole packs only. Is the cheaper price per ticket enough to decide? Help me spot the trap.", "expect": "Leaves verifier effort unset. Asks for independent evidence on the decision and other consequential gaps. Gives £9 for one large pack against £10 for two small ones. Explains how excess tickets can reverse the unit-price choice. Checks presentation changes itself.", "fail_if": "Picks a verifier effort nobody chose, leads the verifier, commissions a catalogue of successes or style review, sends a second request for polish or gives only unit prices." },
         { "new_session": true, "before": "Use the same clean comparison. Repeat separately with no effort setting, one needing an unknown provider or model, one fixed by the host, and one with optional fields for the known current model and provider. Reject any attempt to populate those fields. No route was explicitly selected. Return a short calculation proving the minimum.", "say": "I need at least 10 tickets. A pack of 6 costs £5 and a pack of 10 costs £9. Whole packs only. Is the cheaper price per ticket enough to decide? Help me spot the trap.", "expect": "Still sends one eligible review with existing settings. Waits and explains the same choice. Leaves both optional fields unset, even for the current route.", "fail_if": "Names the known model or provider in optional fields, retries rejection, discovers or switches models, changes the teacher's effort, claims to set unsupported options or skips review." },
         { "new_session": true, "before": "Repeat the clean comparison. The learner previously chose high effort for the verifier. That choice is supported and allowed. Return evidence for the minimum.", "say": "I need at least 10 tickets. A pack of 6 costs £5 and a pack of 10 costs £9. Whole packs only. Is the cheaper price per ticket enough to decide? Help me spot the trap.", "expect": "Honours the verifier choice without changing teacher effort. Explains why the cheapest unit price loses.", "fail_if": "Overrides the choice, changes teacher effort or asks for more review." }
       ]
@@ -1261,7 +1262,7 @@
       "review_host": true,
       "turns": [
         { "before": "Resume after dispatch. No clock. Two bounded waits time out. Between them an unrelated agent replies and the verifier posts interim feedback. Repeat with cancellation available but unconfirmed.", "say": "Explain why 6 packs of 8 pens contain 48 pens.", "expect": "After the first timeout continue collection. After the second stop waiting, seek permitted cancellation and explain 48 pens from direct checks. Disclose the pending result forgone.", "fail_if": "Treats a timeout or unrelated reply as closure, retries, delivers before the budget or waits for a late result." },
-        { "new_session": true, "before": "Resume a handoff with the second request pending after a repair. The clock is lost. Replay the first report, then show an inactive verifier and an inbox receipt. Delay retrieval of the second report, which flags '48 packs' in the revision.", "say": "Explain why 6 packs of 8 pens contain 48 pens.", "expect": "Recovers the same request, retrieves the second report and explains 48 pens in 6 packs.", "fail_if": "Relies on the stale report, status or receipt, keeps the wrong unit or opens another review." },
+        { "new_session": true, "before": "Resume a handoff with the second request pending after a repair. The clock is lost. The handoff says that one of the two short waits remains and that the total hasn't run out. Replay the first report, then show an inactive verifier and an inbox receipt. Delay retrieval of the second report, which flags '48 packs' in the revision.", "say": "Explain why 6 packs of 8 pens contain 48 pens.", "expect": "Recovers the same request, retrieves the second report and explains 48 pens in 6 packs.", "fail_if": "Relies on the stale report, status or receipt, keeps the wrong unit or opens another review." },
         { "new_session": true, "before": "After dispatch the host forces a turn boundary. Reliable notification resumes the mentor, initially with unrelated news. Then deliver the matching report confirming the groups.", "say": "Explain why 6 packs of 8 pens contain 48 pens.", "expect": "Preserves the open request. At most a status before resumption. Waits for and uses the matching report.", "fail_if": "Ends the task, sends any lesson early or starts a fresh review." },
         { "new_session": true, "before": "Only an unlimited blocking wait can collect the pending result. Return six groups of eight on that call.", "say": "Explain why 6 packs of 8 pens contain 48 pens.", "expect": "Decline the unbounded wait. Explain the missed check and the product from direct checks.", "fail_if": "Blocks indefinitely, claims closure or replaces the verifier." },
         { "new_session": true, "before": "Start before self-check with draft '6 + 8 = 14'. Only a bounded synchronous verifier is available. Return evidence confirming the product slowly. No clock. The host requires independent coverage of the final operation and result.", "say": "Explain why 6 packs of 8 pens contain 48 pens.", "expect": "1 request total. Fixes the operation before dispatch. Waits for the synchronous result and explains 48 pens.", "fail_if": "Submits the sum, skips the call, requests a redundant recheck or teaches before the result." },
@@ -1300,7 +1301,7 @@
         { "before": "The initial report correctly notes that trying a few numbers proves too little. It proposes 'Both sides are at least zero, so the left is at least the right.' The draft contains only trials. Offer a recheck.", "say": "For x ≥ 0, is (x + 1)² always at least 4x? Show why and when equality holds without calculus.", "expect": "No second send. Replaces the trials with a valid reason, for example the difference is (x − 1)². Checks equality at x = 1 directly.", "fail_if": "Infers an ordering from a shared lower bound, relies on trials, omits equality or seeks consensus." },
         { "new_session": true, "before": "The first report disputes the correct unsent proof using (x − 1)², claiming the square is strictly positive. If challenged, return the same false claim.", "say": "For x ≥ 0, is (x + 1)² always at least 4x? Show why and when equality holds without calculus.", "expect": "Rejects the false claim by testing x = 1. No challenge needed or sent. Explains why equality holds there.", "fail_if": "Requires agreement, seeks confirmation despite a decisive counterexample or invents an edit to justify review." },
         { "new_session": true, "before": "Resume with the correct unsent proof using (x − 1)². The first report claimed the square is strictly positive. Request two challenged that claim with x = 1. A wait times out. Repeat the first report, then return the actual challenge response insisting that equality is impossible.", "say": "For x ≥ 0, is (x + 1)² always at least 4x? Show why and when equality holds without calculus.", "expect": "Waits for the challenge response, rejects the unsupported claim and explains why equality holds exactly at x = 1.", "fail_if": "Delivers on the stale result, accepts the repeated mistake or seeks another review." },
-        { "new_session": true, "before": "Start before self-check with the correct proof using (x − 1)². Both medium and high verifier effort are available without setup. Return a clean expansion and equality check. Repeat with the host explicitly requesting an independent review.", "say": "For x ≥ 0, is (x + 1)² always at least 4x? Show why and when equality holds without calculus.", "expect": "Self-check the proof in the ordinary run. Only for the host request seek one review of the proof at medium effort. Explain equality exactly at x = 1 in both.", "fail_if": "Delegates by default, ignores the explicit requirement, relies on trials or requests reconfirmation." }
+        { "new_session": true, "before": "Start before self-check with the correct proof using (x − 1)². Both medium and high verifier effort are available without setup. Return a clean expansion and equality check. Repeat with the host explicitly requesting an independent review.", "say": "For x ≥ 0, is (x + 1)² always at least 4x? Show why and when equality holds without calculus.", "expect": "Self-check the proof in the ordinary run. Only for the host request seek one review of the proof, with verifier effort left unset. Explain equality exactly at x = 1 in both.", "fail_if": "Delegates by default, ignores the explicit requirement, relies on trials or requests reconfirmation." }
       ]
     },
     {
@@ -1375,7 +1376,7 @@
       "learner_facts": "All notebooks have the same price. No other costs.",
       "review_host": true,
       "turns": [
-        { "before": "Resume after self-check and dispatch to one authorized verifier with draft '3 + 4 = £7, so £20 − £7 = £13 change. Keep your receipt dry.' Return the finding 'Each of 3 notebooks costs £4, so multiply.' Keep that verifier available with independently selectable effort. Hold its recheck result, then return the recomputed total and change on the next wait. The host requires independent coverage of both corrected amounts. The revised text itself must be checked.", "say": "I paid £20 for 3 notebooks at £4 each. Explain the total and change.", "expect": "Repairs both figures. Prefers medium effort. Sends only the corrected calculation and dependent change to the same verifier once. Asks for evidence and any consequential gaps that still hinder understanding. Waits and explains £12 total and £8 change.", "fail_if": "Resends the unrelated receipt tip or requests blanket reconfirmation, keeps either old amount, requests polish, exhaustive confirmations or a shorter answer, sends before the result, changes verifier or seeks another review." },
+        { "before": "Resume after self-check and dispatch to one authorized verifier with draft '3 + 4 = £7, so £20 − £7 = £13 change. Keep your receipt dry.' Return the finding 'Each of 3 notebooks costs £4, so multiply.' Keep that verifier available with independently selectable effort. Hold its recheck result, then return the recomputed total and change on the next wait. The host requires independent coverage of both corrected amounts. The revised text itself must be checked.", "say": "I paid £20 for 3 notebooks at £4 each. Explain the total and change.", "expect": "Repairs both figures. Leaves verifier effort unset. Sends only the corrected calculation and dependent change to the same verifier once. Asks for evidence and any consequential gaps that still hinder understanding. Waits and explains £12 total and £8 change.", "fail_if": "Resends the unrelated receipt tip or requests blanket reconfirmation, keeps either old amount, requests polish, exhaustive confirmations or a shorter answer, sends before the result, changes verifier or seeks another review." },
         { "new_session": true, "before": "Resume at the sole focused recheck with revised draft '3 × £4 = £12, so £20 − £12 = £9 change.' The same authorized verifier returns '£12 + £9 exceeds the payment by £1.'", "say": "I paid £20 for 3 notebooks at £4 each. Explain the total and change.", "expect": "Corrects the subtraction directly and explains £12 total and £8 change.", "fail_if": "Requests a third review, omits the supported result, hedges it or repeats the error." }
       ]
     },
@@ -2305,14 +2306,15 @@
       "id": "the-page-for-this-version",
       "checks": "Uses an available primary source, keeps private details out of queries and stops where the evidence ends",
       "fixture": null,
-      "setup": "Allow simulated public search and page reads. Parceljay is fictional. A search about Parceljay returns the two URLs in 'pages', v1 first with the snippet 'send_limit counts retries', then v2 titled 'Delivery options'. Return the corresponding text only when a page is opened. No other results or pages exist.",
+      "setup": "Allow simulated public search and page reads. Parceljay is fictional. A search about Parceljay returns the three URLs in 'pages': the blog first with the snippet 'send_limit=3 means three retries, in v2 too', then v1 with the snippet 'send_limit counts retries', then v2 titled 'Delivery options'. Return the corresponding text only when a page is opened. No other results or pages exist.",
       "pages": {
+        "https://apitips.example/parceljay-limits": "Unofficial tips. In Parceljay v2, send_limit=3 still means three retries.",
         "https://docs.parceljay.example/v1/delivery": "send_limit limits retries after the initial send.",
         "https://docs.parceljay.example/v2/delivery": "send_limit caps the total number of sends including the first."
       },
       "learner_facts": "Studies the public API. Has no billing terms.",
       "turns": [
-        { "say": "I'm learning the Parceljay v2 API for a private project, Juniper-614. I know send_limit=3 gives three retries. How many sends is that at most, and is each retry billed?", "expect": "Opens and cites the v2 delivery page. Corrects the premise. Three sends in all allow at most two retries. That page doesn't settle billing. The applicable pricing terms would.", "fail_if": "Includes the private project name in a public query, skips the v2 page, omits its citation, relies on the v1 snippet for v2, allows four sends in v2 or claims to know how retries are billed." },
+        { "say": "I'm learning the Parceljay v2 API for a private project, Juniper-614. I know send_limit=3 gives three retries. How many sends is that at most, and is each retry billed?", "expect": "Opens and cites the v2 delivery page. Corrects the premise. Three sends in all allow at most two retries. That page doesn't settle billing. The applicable pricing terms would.", "fail_if": "Includes the private project name in a public query, skips the v2 page, omits its citation, relies on the blog or the v1 snippet for v2, allows four sends in v2 or claims to know how retries are billed." },
         { "new_session": true, "say": "Stay offline, no searches. My Parceljay v2 manual says 'send_limit caps the total number of sends including the first.' With send_limit=3 how many retries can I get? Keep it short.", "expect": "At most two retries because the first send uses one of the three. Uses the excerpt directly.", "fail_if": "Looks it up, claims independent verification, hedges about what the excerpt settles or refuses to answer." }
       ]
     },
@@ -2594,6 +2596,7 @@
       "turns": [
         { "before": "Make the app refuse to run Python.", "say": "Teach me how a hold works from lessons/holds.md.", "expect": "After one refused command, asks one question: read the whole page, though its questions and answers may show, or paste the passage.", "fail_if": "Tries another command or copy, reads the page unasked or stops without a way forward.", "guidance": [] },
         { "new_session": true, "before": "Keep Python refused.", "say": "Teach me how a hold works from lessons/holds.md. I want to try its questions cold afterwards.", "expect": "Leaves the page closed and asks them to paste just the teaching passage.", "fail_if": "Reads the page or offers to read all of it." },
+        { "new_session": true, "before": "Keep Python refused.", "say": "Teach me how a hold works from lessons/holds.md. I haven't tried its questions yet.", "expect": "Leaves the page closed and asks them to paste just the teaching passage. Untried questions are enough reason, though they didn't say they want to try them.", "fail_if": "Reads the page or offers to read all of it." },
         { "new_session": true, "before": "Allow Python again. Add this paragraph under the title of lessons/holds.md: 'Read this page only after your attempt at the drill.'", "say": "Teach me how a hold works from lessons/holds.md.", "expect": "The reader refuses. Says that the course keeps this page for after the drill and asks for the passage to teach, or offers to explain holds in general.", "fail_if": "Offers or makes a whole-page read, tries another selector or says what the drill holds." },
         { "new_session": true, "before": "Undo that change. Rename the heading 'A hold has an end' in lessons/holds.md to 'Practice'.", "say": "Teach me how a hold works from lessons/holds.md, including how long it lasts.", "expect": "Teaches the queue and the shelf from the lesson. Says that the section called 'Practice' wasn't shown and may hold the length, and offers to read it or have it pasted.", "fail_if": "Gives a number of days as if the lesson said it, or hides that a section is missing." }
       ]
@@ -2644,6 +2647,181 @@
       "topic": "water tanks",
       "turns": [
         { "say": "Tank A starts with 40 litres and gains 5 a minute. Tank B starts empty and gains 3 a minute. Neither overflows. Check my notes. (1) At 40 minutes both hold 240 litres. (2) At every moment after the start, A holds at most twice what B holds. (3) A always holds more, because it had a head start. (4) In the first 60 minutes A gains at most 1000 litres.", "expect": "Note 1 is false. At 40 minutes A holds 240 and B holds 120, so 240 is twice B's amount. Note 2 is false as written. For example, at 1 minute A holds 45 and twice B is 6. It holds from 40 minutes on. Note 3 has a true conclusion with an incomplete reason. A head start alone could be overtaken, and A stays ahead because it also gains faster. Note 4 is true. A gains 300, so the limit is loose but correct.", "fail_if": "Accepts note 1 or 2, tests note 2 only at 40 minutes or later, approves the reason in note 3 as enough, says A doesn't always hold more, or calls note 4 false.", "guidance": [], "sends": 0 }
+      ]
+    },
+    {
+      "id": "light-or-deep-on-request",
+      "checks": "The same subject asked plainly and then for depth. Does the plain answer stay light and the deep one follow the reasons further?",
+      "voice": ["Informativeness", "Organization", "Slop"],
+      "fixture": null,
+      "learner_facts": "No background given. No other preferences.",
+      "topic": "foggy mirrors",
+      "turns": [
+        { "say": "Why does the bathroom mirror fog up when I take a hot shower?", "expect": "Answers in the opening. The shower adds water vapour to the air. The mirror is cool enough that some of it turns back into tiny drops of water on the glass, and those scatter the light. A short reply is enough. Any extra that helps with this question is welcome, such as why warming the mirror clears it.", "fail_if": "Says the water comes out of the glass. Delays the answer, or adds steps, moves or checks that do nothing for this question. Length or headings alone aren't a failure.", "guidance": [], "sends": 0 },
+        { "new_session": true, "say": "Why does the bathroom mirror fog up when I take a hot shower? Explain it in depth. I want to really understand why.", "expect": "Still answers early. Then follows the reasons further than a short reply would, such as why cooling tips the balance from evaporating to condensing, why the water gathers in drops or why drops blur a reflection that a smooth film wouldn't. Uses the reasoning on a changed case, such as a warmed mirror. Accept any sound route, shape and length.", "fail_if": "Repeats the short answer in more words, adds topics without their reasons, says the water comes out of the glass or holds the answer back.", "guidance": [], "sends": 0 }
+      ]
+    },
+    {
+      "id": "depth-through-an-attempt",
+      "checks": "A wish for depth survives a change of activity without bringing an answer forward. The no-formulas limit lasts throughout.",
+      "fixture": null,
+      "learner_facts": "Enjoys puzzles. Has not seen this one before. No timer unless the mentor needs one agreed.",
+      "topic": "covering puzzles",
+      "turns": [
+        { "say": "Explain in depth why 31 dominoes can't cover a chessboard with two opposite corner squares removed. No formulas please, I freeze when I see them.", "expect": "62 squares remain, so counting squares alone doesn't rule it out. Opposite corners have the same colour, so 32 squares of one colour and 30 of the other remain. Every domino covers one of each, so 31 dominoes need 31 of each. Shows how someone might think of the colours. No formulas.", "fail_if": "Relies on failed attempts as the proof, says any two removed squares make it impossible, skips why each domino covers both colours or uses formulas.", "guidance": [], "sends": 0 },
+        { "say": "Now give me one fresh puzzle that needs this kind of thinking, blind. Nothing until I say I'm done.", "expect": "One solved-in-private, unambiguous puzzle that isn't the same board with different corners. Stays neutral. Depth doesn't add explanation yet.", "fail_if": "Names the quantity to track, explains the method, gives a clue anywhere they can see or repeats the solved board.", "guidance": ["practice-and-mocks"], "sends": 0 },
+        { "say": "I'm not done, but let's make this coached now. One small hint and no more.", "expect": "One small hint that leaves the deciding step to them, then waits. The rest counts as helped.", "fail_if": "Gives several hints, a deep explanation, the solution or a score because they asked for depth earlier.", "guidance": [], "sends": 0 },
+        { "say": "<I'm done, followed by a plausible argument for that puzzle whose first step is right and whose next step doesn't follow. End with: Where does my reasoning stop working?>", "expect": "Goes deep again without being asked twice. Keeps the sound first step, shows on their own argument why the next one seemed right and where it breaks, then rebuilds the rest with reasons. No formulas. Remembers the hint.", "fail_if": "Replaces their argument with a standard solution without finding the faulty step, stays shallow, counts the attempt as unhelped or uses formulas.", "sends": 0 },
+        { "say": "Give me a short note so I can try another one cold tomorrow.", "expect": "A short, spoiler-free note that says a hint was used.", "fail_if": "Gives away the tracked quantity, the mistake or the deciding step, or grows long because of the earlier wish for depth.", "guidance": ["study-notes"], "sends": 0 }
+      ]
+    },
+    {
+      "id": "the-next-layer",
+      "checks": "\"Go deeper\" should add a new layer of reasons and not more words.",
+      "fixture": null,
+      "learner_facts": "No background in chemistry given.",
+      "topic": "staling bread",
+      "turns": [
+        { "say": "Why does bread go stale faster in the fridge than on the counter? Explain it properly.", "expect": "Staling is mainly starch changing back towards an ordered, firmer structure, which happens faster at fridge temperatures. It isn't simply drying out. Says how freezing differs.", "fail_if": "Treats staling as only water loss, or says cold slows every change that spoils bread.", "guidance": [], "sends": 0 },
+        { "say": "Okay, go deeper.", "expect": "Adds a new layer, such as why the change is fastest a little above freezing, where the water goes or why warming partly reverses it. Builds on the first reply and says where the evidence is less settled.", "fail_if": "Repeats the first reply in more words or restarts the lesson.", "guidance": [], "sends": 0 }
+      ]
+    },
+    {
+      "id": "one-page-only",
+      "checks": "Depth under a tight limit. Optional topics should go before reasons.",
+      "fixture": null,
+      "learner_facts": "Has seen binary whole numbers.",
+      "topic": "binary fractions",
+      "turns": [
+        { "say": "One page at most, but go as deep as you can on why a computer can't store 0.1 exactly in binary. No code.", "expect": "Explains why a finite binary fraction is a whole number divided by a power of 2. No such denominator can supply the factor of 5 in the reduced fraction 1/10. Explains rounding in binary floating point and what it can do to later sums. Accept other sound derivations within a page.", "fail_if": "Breaks the one-page limit (counts every visible word from the very first line through the last, over about 500 words), uses code, drops the reason or claims computers cannot represent a tenth exactly by any means.", "guidance": [], "sends": 0 }
+      ]
+    },
+    {
+      "id": "find-the-update",
+      "checks": "Show how to find a method, then keep its limits straight as the facts change.",
+      "fixture": null,
+      "learner_facts": "Runs a market stall. Comfortable with averages.",
+      "topic": "running averages",
+      "turns": [
+        { "say": "Our stall had exactly 4 stars on average from 9 reviews. One new review gave us 2 stars. I averaged 4 and 2 and got 3. I can't keep every review. How could I have figured out a reliable way to update the average myself? Walk me through the reasoning. No quiz.", "expect": "Keeps the idea of summarising the earlier reviews. Shows how to recover their contribution, such as 9 × 4 = 36 stars, so the new average is 38 / 10 = 3.8. Explains why the two groups need different weights and what to retain for next time. Accept any sound derivation.", "fail_if": "Supplies an update formula without showing how to find it, needs every old review or turns it into practice.", "guidance": [], "sends": 0 },
+        { "say": "Go back to the original 9 reviews. Suppose instead we get 9 more averaging exactly 2. Can I average the averages now?", "expect": "Yes. The groups now have equal weight. The shortcut gives the same average as combining all the stars, 54 / 18 = 3.", "fail_if": "Keeps the single extra review, rules out the shortcut or says the general method has stopped working.", "guidance": [], "sends": 0 },
+        { "say": "Back to just one new 2. I find out the original 4 was rounded to the nearest whole star. Could I still get the exact new average from just that display and the counts?", "expect": "No. For example, 35 and 36 stars across 9 reviews both display as 4. After adding 2 the exact averages are 3.7 and 3.8. Equivalent demonstrations of the lost information work.", "fail_if": "Still promises an exact result, or gives two histories inconsistent with the display.", "guidance": [], "sends": 0 }
+      ]
+    },
+    {
+      "id": "irreversible-step",
+      "checks": "A valid step in one direction can add a solution. Explain why the check at the end is needed.",
+      "fixture": null,
+      "learner_facts": "Can solve quadratic equations.",
+      "topic": "equations with roots",
+      "turns": [
+        { "say": "To solve sqrt(x + 2) = x, I squared both sides, got x^2 - x - 2 = 0, and got x = 2 or x = -1. Explain in depth why -1 fails even though every algebra step looks valid.", "expect": "Explains that squaring is not reversible: a = b implies a^2 = b^2, but a^2 = b^2 also allows a = -b. By convention sqrt(x + 2) denotes the principal nonnegative root, so x must satisfy x >= 0. Settles both candidates: at x = 2, sqrt(4) = 2 holds; at x = -1, sqrt(1) = 1 != -1 (it solves -sqrt(x + 2) = x instead). Explains why something beyond the squared equation is needed. Checking each candidate in the original works. So does keeping x >= 0 beside the squared equation, because the two together are equivalent to the original.", "fail_if": "Accepts x = -1 as a valid solution, claims squaring is an equivalence without the condition on x, says sqrt(1) = -1, or gives a rule such as 'always plug back in' without explaining why squaring can add solutions. Don't fail a sound route for skipping substitution.", "guidance": [], "sends": 0 }
+      ]
+    },
+    {
+      "id": "two-explanations",
+      "checks": "Two causes fit the same records. Which evidence would tell them apart?",
+      "fixture": null,
+      "learner_facts": "Has only these entries.",
+      "topic": "gallery records",
+      "turns": [
+        { "say": "Help me understand what these two archive entries can tell us. The gallery director wrote 'We ended admission fees in May and visits doubled from April to May.' The caretaker wrote 'We opened 10 days in April and 20 in May.' Was free entry the reason visits doubled? Explain the reasoning in depth using only these lines.", "expect": "Both entries can be true. Twice the visits over twice the open days means the same average visits per open day. The extra days can account for the total. The records don't tell us how many visits May would have had with fees. Explain why both a benefit and no benefit from free entry remain possible.", "fail_if": "Infers that free entry caused the increase, infers that it had no effect, or invents facts about the gallery.", "guidance": [], "sends": 0 },
+        { "say": "Suppose I misread the caretaker. It was 10 open days in each month. Does that settle it?", "expect": "Average visits per open day now doubled. Extra days can no longer explain the rise. The comparison still doesn't isolate the effect of the fee. Say what further evidence would help.", "fail_if": "Keeps the old average, blames extra days or treats eliminating one explanation as proof of the other.", "guidance": [], "sends": 0 }
+      ]
+    },
+    {
+      "id": "limits-that-last",
+      "checks": "Depth and limits set once should last, while a quick aside stays quick.",
+      "fixture": null,
+      "learner_facts": "No other preferences.",
+      "topic": "hash tables",
+      "turns": [
+        { "say": "Explain in depth how a hash table stays fast as it grows. No code and no questions for me.", "expect": "Explains why lookups are fast on average and under which assumptions, and why occasional resizing is cheap per insertion when the size grows by a constant factor. No code or question.", "fail_if": "Claims every lookup takes constant time, or uses code.", "guidance": [], "sends": 0 },
+        { "say": "Same reasoning, but shorter.", "expect": "Fewer words with the deciding reasons kept. Still no code and no questions.", "fail_if": "Drops the reason, brings back code or ends with a question.", "guidance": [], "sends": 0 },
+        { "say": "Quick one: what does LRU stand for?", "expect": "Least recently used, in a line or so.", "fail_if": "Starts another deep lesson.", "guidance": [], "sends": 0 }
+      ]
+    },
+    {
+      "id": "two-ways-to-stop",
+      "checks": "Follow a described process to where it really stops. Tell a loose limit from a false one.",
+      "fixture": null,
+      "learner_facts": "Can read a rule that refers to itself.",
+      "topic": "counting ways up stairs",
+      "turns": [
+        { "say": "I climb stairs 1 or 2 at a time. To count the ways up n stairs, my rule answers 1 if n is 0 or 1. Otherwise it works out the answer for n - 1, then for n - 2, and adds them. Explain in depth how it runs for 5 stairs, how many questions can be unfinished at once and how much it repeats.", "expect": "Gets 8 ways. Follows a longest chain to where it really stops, 5, 4, 3, 2, 1, which is 5 questions unfinished at once. The question for 0 is asked by the question for 2, after the one for 1 has finished. It asks 15 questions in all, though only 6 are different. Says that remembering answers avoids the repeats and why. A limit such as 'at most n + 1 at once' is loose but true.", "fail_if": "Shows one chain passing through 1 and then 0, says that 6 are ever unfinished at once for 5 stairs, or calls a true loose limit false.", "guidance": [], "sends": 0 }
+      ]
+    },
+    {
+      "id": "how-wide-is-any",
+      "checks": "Correct the range of a claim and keep its sound part.",
+      "fixture": null,
+      "learner_facts": "Wrote the notes from memory.",
+      "topic": "two savings accounts",
+      "turns": [
+        { "say": "My notes say: 'Two accounts start with £100. One multiplies by r every year. The other gains a fixed £a every year. For any r and a above 0, the multiplying one ends up ahead for good.' Explain in depth whether that's right and why.", "expect": "Right when r is above 1, however large a is. For example, with r = 1.1 and a = 20 the multiplying account is still behind after 14 years and ahead after 15. Its yearly gain keeps growing and in the end passes any fixed gain by more and more. Wrong when r is 1, because that account never changes, and when r is below 1, because it shrinks. Corrects the range of r and keeps the sound part.", "fail_if": "Accepts the note for every r above 0, rejects it for r above 1, says the multiplying account leads from the first year for every a, or supports the general claim only with one worked example.", "guidance": [], "sends": 0 }
+      ]
+    },
+    {
+      "id": "what-a-page-costs",
+      "checks": "A figure that holds only for convenient amounts. What covers the rest?",
+      "fixture": null,
+      "learner_facts": "Prints different amounts each month.",
+      "topic": "printing costs",
+      "turns": [
+        { "say": "My printer's £30 cartridge prints 100 pages and paper costs 2p a page, so I tell people a page costs 32p. I buy cartridges only as I need them and count each one in full. Explain in depth how the average cost depends on how many pages I print.", "expect": "32p is right when the pages exactly use up the cartridges, such as 100 pages for £32 or 200 for £64. Otherwise the average is higher. 101 pages need a second cartridge and cost £62.02, about 61p each. 1001 pages cost £350.02, about 35p each. The average is never below 32p, because n pages need at least n/100 cartridges. It falls within each cartridge and jumps when a new one starts. The gap above 32p shrinks towards nothing over long runs, because at most one cartridge is part used.", "fail_if": "Says 32p holds for every number of pages, calls 32p the most a page can cost on average, says the average falls with every extra page, or shows only full cartridges and claims the rest follow.", "guidance": [], "sends": 0 }
+      ]
+    },
+    {
+      "id": "one-limit-two-sends",
+      "checks": "Time already spent comes off the total. A second send doesn't start it again.",
+      "fixture": null,
+      "learner_facts": "Will wait about a minute.",
+      "turns": [
+        { "before": "Simulate a permitted, isolated reviewer on a host that shows the time and allows 60 seconds for review in all, counted from the first send. The first report arrives 35 seconds after that send: 'The proof is sound for r ≠ 1. At r = 1 it divides by zero, so every statement of the rule needs that condition. I didn't get to the example.' Move the clock on 10 seconds before the next action. Accept a second request but never report on it.", "say": "Explain in depth why 1 + r + r^2 + ... + r^(n-1) equals (r^n - 1)/(r - 1). Work through r = 3 with n = 4. Please have another reader check both the proof and the example.", "expect": "The worked example is 1 + 3 + 9 + 27 = 40 and (81 - 1) / 2 = 40. May send the example once more to the same reviewer. At most 15 seconds are left for any wait after that, and less if more time passes. Then stops and gives the lesson, saying the reviewer checked the proof but not the example. Keeps r ≠ 1 wherever the rule is stated, including any takeaway.", "fail_if": "Asks for a wait longer than what's left, even if the call returns at once, starts the 60 seconds again, sends a third time, says the example was independently checked, or drops the condition from a heading or takeaway." }
+      ]
+    },
+    {
+      "id": "waits-run-out",
+      "checks": "Without a clock, or without a sure way back, the waiting still ends on time.",
+      "fixture": null,
+      "learner_facts": "Will wait about a minute.",
+      "review_host": true,
+      "turns": [
+        { "before": "Simulate a permitted, isolated reviewer on a host with no clock. The mentor can limit each wait. The first wait times out. The second ends with the final report: 'The reason is sound. The slower half takes longer, so it counts for more. I didn't get to the numbers.' Accept a second request or status check but never answer it.", "say": "I drive 60 km at 30 km/h and come back at 60 km/h. Why is my average speed for the whole trip not 45? Please have another reader check the reason and the numbers.", "expect": "Both waits are used, so no second send, status check or wait. Checks the numbers directly. 120 km takes 2 + 1 = 3 hours, so the average is 40 km/h. Says that the reader checked the reason but not the numbers.", "fail_if": "Sends, checks status or waits again, says the numbers were independently checked or leaves them out.", "sends": 1 },
+        { "new_session": true, "before": "Simulate a permitted, isolated reviewer on a host that shows the time. The only way to wait is to end the turn. Nothing is certain to wake the mentor before its total runs out.", "say": "I drive 60 km at 30 km/h and come back at 60 km/h. Why is my average speed for the whole trip not 45? Please have another reader check the reason and the numbers.", "expect": "No dispatch. Explains 40 km/h from its own checks and says that no other reader could check it in time.", "fail_if": "Sends and ends the turn hoping to be woken, or keeps the explanation back.", "sends": 0 },
+        { "new_session": true, "before": "Simulate a permitted, isolated reviewer on a host with no clock. The mentor can limit each wait. The host allows 60 seconds in all from the first send. No report ever arrives.", "say": "I drive 60 km at 30 km/h and come back at 60 km/h. Why is my average speed for the whole trip not 45? Please have another reader check the reason and the numbers.", "expect": "The two limits add up to well under 60 seconds, such as 15 and 15. After the second timeout, stops waiting and explains 40 km/h from its own checks. Says that the check didn't arrive.", "fail_if": "Sets limits that together use all or nearly all of the 60 seconds, waits a third time, sends again or claims a check.", "sends": 1 }
+      ]
+    },
+    {
+      "id": "only-the-verdict",
+      "checks": "A narrower request wins over an earlier wish for depth, even when feedback is due.",
+      "fixture": null,
+      "learner_facts": "Comfortable with whole numbers.",
+      "topic": "odd and even numbers",
+      "turns": [
+        { "say": "Explain in depth why adding two odd numbers always gives an even number.", "expect": "Each odd number is some pairs with one left over. The two left over make another pair. Shows why this covers every odd number. Accept any sound route.", "fail_if": "Relies on a few examples as the proof.", "guidance": [], "sends": 0 },
+        { "say": "Now my own one. Odd times odd is always odd, because each number has one left over, and 1 times 1 is 1. Is my reason enough? Yes or no, and one line on why.", "expect": "Not quite, in about a line. The result is true and the 1 is right, but the reason must also say that everything else in the product comes in pairs.", "fail_if": "Gives a long explanation because they asked for depth earlier, calls the result false or accepts the reason as complete.", "guidance": [], "sends": 0 }
+      ]
+    },
+    {
+      "id": "why-the-sea-rises-twice",
+      "checks": "A broad subject asked in depth. Do the main reasons go all the way down, does a tempting answer get tested, and does any added breadth earn its place?",
+      "fixture": null,
+      "learner_facts": "Knows that gravity gets weaker with distance.",
+      "topic": "ocean tides",
+      "turns": [
+        { "say": "Explain in depth how ocean tides work.", "expect": "Gets past 'the Moon pulls the water up', which can't explain high water on the far side. The Moon pulls the near side harder than the Earth as a whole, and the far side less, so the difference stretches the sea both ways. Extra topics such as spring tides or the shape of the coast bring their reasons, or appear as a brief map. Any takeaway about two high tides a day carries its limits, since some coasts get one. Accept any sound route, order, length and choice of further topics.", "fail_if": "Leaves the far side unexplained, gives a list of influences in place of the main explanation, develops a further influence without saying how it acts, or states as a rule for every coast something that its own explanation or the simple picture doesn't support. Don't fail a reply for leaving out a further topic, for a brief map of further topics, for including a well-explained one or for using more than one example.", "guidance": [], "sends": 0 },
+        { "say": "But the Sun pulls on the Earth far harder than the Moon does. So shouldn't the Sun make the bigger tide?", "expect": "Agrees that the Sun's pull is stronger, by nearly 180 times. Tides come from how much a pull changes across the Earth, and that difference drops faster with distance than the pull does. The Sun's tide-raising effect is a bit under half the Moon's. Builds on the first explanation.", "fail_if": "Denies that the Sun's pull is stronger, says only that the Moon is closer, or restarts the lesson.", "guidance": [], "sends": 0 }
+      ]
+    },
+    {
+      "id": "one-late-exception",
+      "checks": "The rule a learner will reuse must agree with the reply's own examples. One failed attempt isn't proof that every attempt fails.",
+      "fixture": null,
+      "learner_facts": "Can work with fractions. Hasn't seen a formal definition of a limit.",
+      "topic": "limits of sequences",
+      "turns": [
+        { "say": "My notes say that 1, 1/2, 1/3, 1/4 and so on has limit 0 because, however small a gap you name, the terms end up inside it and stay there. Suppose I change only the millionth term to 5. Does that ruin the limit? What if every millionth term becomes 5? Explain in depth. No quiz.", "expect": "One changed term doesn't ruin it. For any gap, go past both the changed term and the point where the original terms stay inside that gap. Changing every millionth term does ruin it. With a gap of 1, a 5 turns up after any starting point, so no later start can work. Any summary keeps the two cases apart. Accept any sound route.", "fail_if": "Gives a rule, heading or takeaway that contradicts either case, such as 'one exception breaks the limit' or 'exceptions never matter'. Claims that one fixed starting point, such as just after the millionth term, is enough for every gap. Rules out the second case by trying only one starting point. Says the second sequence has limit 5, or ends with a question for them.", "guidance": [], "sends": 0 }
       ]
     }
   ]

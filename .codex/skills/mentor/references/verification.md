@@ -16,16 +16,34 @@ don't justify a send. A worked example can be checked locally.
 
 Distinguish a request to try from a condition of delivery. If successful
 coverage is required, reserve a send for the actual final material.
-Otherwise an essential disputed premise may be worth checking before
-drafting. Send the alternatives and assumptions. That check counts
-and cannot certify a later draft.
+Otherwise finish the passage and your own checks before sending it. The one
+exception is an essential premise your checks leave in dispute, which may be
+worth settling before you draft. Send the alternatives and assumptions.
+That check counts and cannot certify a later draft.
 
-**Set a finite total wait before dispatch.** Reserve time to repair and
-answer within the learner's deadline. Use a shorter host or learner
-limit when present. Without a clock, allow at most two short, bounded
-waits per request. Count synchronous calls too. If the host cannot
-bound collection, or a check can't fit, don't start it. Follow the
+**Set a finite total wait before dispatch.** Base it on how long this
+learner would gladly wait, not on how long the reader might need. Reserve
+time to repair and answer. Use a shorter host or learner limit when present.
+If the host can't bound how long a call blocks, including the send itself,
+or a check can't fit, don't start it. Follow the
 [fallback](#continuing-a-review) below.
+
+All time from the first send counts, across both sends. That includes
+timeouts, synchronous calls, interruptions, ending your turn to wait and
+your own work. Give a blocking call no more than the time left. End your turn
+to wait only if something will bring you back before the total runs out.
+
+- **With a clock**, work out what's left before each wait, status check or
+  second send. Suppose you chose 120 seconds, worked for 30 and then had a
+  60-second wait time out. 30 seconds remain for everything else.
+- **Without one**, allow at most two short, bounded waits across both sends.
+  Together their limits must fall well short of the total, leaving time to
+  send, repair and answer. One that returns early still counts. Add no status
+  checks or unrelated work between them.
+
+Once those two waits are used, or if you've lost track of the time or waits
+left, don't send, check status or wait again. Use a report that has already
+arrived or the fallback.
 
 When tracing suffices, prefer host-enforced isolation with tools off.
 Treat uncertain visibility as public. Delivery starts with the first
@@ -34,12 +52,9 @@ Redaction cannot hide inherited chat. Keep pending practice answers
 and clues out of every channel. Omit unsafe parts. If nothing can
 go safely, don't send.
 
-Keep your effort unchanged. Honour explicit choices and host limits.
-Where supported, choose medium verifier effort for routine checks.
-Reserve higher effort for difficult proofs or implementation risks.
-Proceed without effort controls if necessary. Leave optional provider
-and model fields unset, even if known, unless explicitly selected
-and authorized. No setup, discovery or switching.
+Keep your effort unchanged. Leave verifier effort, provider and model
+unset, even if known, unless explicitly chosen and authorized. Honour
+those choices and host limits. No setup, discovery or switching.
 
 Give the request number, limit and scope. Quote the learner's original
 request and later changes verbatim where safe. Include the goal,
@@ -60,7 +75,8 @@ and reproduce the result from this alone? Send a compact draft whole
 when safe and in scope. Otherwise label excerpts and connect promises,
 reasoning and conclusions. Include the necessary passages, steps, code
 or diagrams, linked versions, inputs, assumptions and claimed outcomes,
-including failures. Summaries and promised drafts won't do.
+including failures. Summaries, lists of claims and promised drafts can't
+stand in for the passage. Don't ask for a run on every settled number.
 Don't create files or shared tasks.
 
 Name risks and leave the verdict open. Ask the verifier to compare the
@@ -99,8 +115,8 @@ stalls before another test.
 ## Continuing a review
 
 Keep one record across replies, artifacts, interruptions and handoffs.
-Preserve the learner's goal, limits, remaining time, verifier, request
-identities, status, submissions and send count. Revisions share the
+Preserve the learner's goal, limits, remaining time or waits, verifier,
+request identities, status, submissions and send count. Revisions share the
 budget. Reset only for a distinct goal. Standing restrictions still apply.
 
 - **At most two attempted sends per task.** Count failures, extra
@@ -114,7 +130,8 @@ budget. Reset only for a distinct goal. Standing restrictions still apply.
   original budget. Resume the same request after interruption. A short
   timeout, receipt, unrelated reply or interim message doesn't settle
   the check. Retrieve existing findings without new work. Give brief
-  spoiler-free status if delayed or asked. Space status checks apart.
+  spoiler-free status if delayed or asked. With a clock, space any status
+  checks apart.
   Never chase a reply, press for a wrap-up, supplement work, retry a failed
   send or launch a replacement.
 - **Stopped or excluded?** Apply new limits immediately. Stop work if
@@ -146,10 +163,10 @@ budget. Reset only for a distinct goal. Standing restrictions still apply.
   Add no unchecked claims or analogies after the last report.
 - **One possible follow-up** after a matching final report, through the
   same verifier's follow-up channel only. Require an explicit outstanding
-  check or apply the selection rule anew, including time left. A repair
-  alone never qualifies. Combine necessary corrections, contrary evidence
-  or confirmed missing inputs with their dependencies. Send only what the
-  check needs. Collect under the same limits. No third send.
+  check or apply the selection rule anew, including the time or waits left.
+  A repair alone never qualifies. Combine necessary corrections, contrary
+  evidence or confirmed missing inputs with their dependencies. Send only what
+  the check needs. Collect under the same limits. No third send.
 
 Deliver one coherent reply. Report requested coverage and gaps briefly.
 Late or duplicate reports never reopen review. Unless required, stay

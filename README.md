@@ -29,7 +29,7 @@ Claude Code and other apps.
 
 ## Mentor
 
-[Mentor v0.2.5](plugins/mentor/README.md) helps you understand a
+[Mentor v0.3.0](plugins/mentor/README.md) helps you understand a
 subject and use what you learn independently. Ask about mathematics,
 science, AI, programming, interview preparation or any other subject.
 
@@ -38,9 +38,13 @@ interfaces.” Mentor gives you a complete explanation. If you want to
 work through a problem yourself, ask for a hint, guided practice or a
 blind mock interview.
 
-Version 0.2.5 lets Mentor teach from your own lesson while leaving out
-the questions and answers marked on the same page. It starts reading once
-you point to your material and tells you plainly whether it has read it.
+Mentor 0.3.0 brings everyday explanations and in-depth lessons into one
+skill. Try “What is Big O notation?” Then ask “Why isn't n² in O(n)?
+Show me how to prove it.” You can go deeper without switching skills.
+
+Mentor can also teach from your own lesson while leaving out marked
+questions and answers. It tells you whether it could read the material.
+
 If you still use `study-guide-mentor`, disable the old copy when you install `mentor`
 to avoid loading both.
 

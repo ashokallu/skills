@@ -12,6 +12,7 @@ import io
 import ipaddress
 import itertools
 import json
+import math
 import os
 import pathlib
 import re
@@ -2671,7 +2672,8 @@ class Guidance(unittest.TestCase):
     def test_everyday_explanation_is_self_contained(self):
         text = self.read("SKILL.md")
         early, rest = text.split("## Before opening anything")
-        self.assertEqual(set(self.links(early)), {"#teach-in-your-own-voice", "#before-sending", "#verifier-limits"})
+        self.assertEqual(set(self.links(early)), {"#teach-in-your-own-voice", "#when-they-want-depth",
+                                                  "#before-sending", "#verifier-limits"})
         teaching = rest.split("## Teach in your own voice")[1].split("## Verifier limits")[0]
         self.assertFalse(self.links(teaching))
         self.assertEqual(self.links(rest.split("## Verifier limits")[1]), ["references/verification.md"])
@@ -2709,6 +2711,8 @@ class Guidance(unittest.TestCase):
             "proof obligations": r"base[^.]*cases[^.]*bound direction[^.]*necessary[^.]*sufficient",
             "edits and deletions": r"replay[^.]*deletion[^.]*through dependent claims",
             "bounded local runs": r"isolated tests with known termination[^.]*limit",
+            "sources": r"reliable, permitted source[^.]*beside the claim\.[^.]*version[^.]*primary evidence",
+            "open evidence": r"evidence doesn't settle it, say what stays uncertain",
             "clean delivery": r"skip[^.]*tool use[^.]*draft notes[^.]*placeholders",
         })
 
@@ -2727,16 +2731,73 @@ class Guidance(unittest.TestCase):
             "timed mock with help": r"coaching, even in a timed mock\..*decline hints[^.]*corrections",
         })
 
+    def test_depth_is_a_choice_that_never_opens_answers(self):
+        core = self.core().lower()
+        self.check_rules(core, {
+            "not length": r"depth is [^.]*not length",
+            "optional moves": r"any of these moves[^.]*or none",
+            "plain questions stay plain": r"plain question[^.]*short answer[^.]*doesn't need",
+            "reasons outlast topics": r"one page[^.]*topics before reasons",
+            "answers stay closed": r"depth is a separate choice from the activity.*never brings an answer forward.*hint stays small.*blind work stays neutral",
+        })
+        # One skill gives both kinds of teaching. A second one may not be installed.
+        for path in (*self.OPEN, *self.CLOSED, "agents/openai.yaml"):
+            self.assertNotRegex(self.read(path).lower(), r"mentor[- ]max", path)
+
+    def test_a_deep_request_meets_its_goal_before_the_other_rules(self):
+        text = " ".join(self.read("SKILL.md").lower().split())
+        opening = text.split("# mentor ", 1)[1].split("read fully before acting", 1)[0]
+        self.check_rules(opening, {
+            "what depth leaves them able to do": r"ask for depth[^.]*explain the idea[^.]*rebuild[^.]*case you didn't show",
+            "plain questions stay plain": r"plain question[^.]*short answer",
+        })
+        # The guidance itself stays on this page, because a deep question may load nothing else.
+        depth = text.split("### when they want depth", 1)[1].split("## before sending", 1)[0]
+        self.check_rules(depth, {
+            "reasons before breadth": r"reasons[^.]*\bfirst\b.*\bwiden",
+            "breadth with reasons": r"topic[^.]*same care",
+            "a case that carries on": r"\bcase\b[^.]*reasoning",
+            "a tested shortcut": r"tempting shortcut",
+        })
+        self.assertNotRegex(depth, r"\b(always|must|every lesson)\b[^.]*\b(example|proof|shortcut|section|quiz)")
+
+    def test_the_finished_reply_is_held_to_the_rules_it_leaves_behind(self):
+        checks = self.core().lower().split("## before sending", 1)[1].split("## verifier limits", 1)[0]
+        challenge = checks.split("- **", 1)[0]
+        self.check_rules(challenge, {
+            "the reply and not the plan": r"finished reply, not your plan",
+            "what they would reuse": r"assumptions[^.]*rules[^.]*takeaways",
+            "an attempt to break it": r"fail while[^.?]*(reasons|assumptions|conditions)[^.?]*hold",
+            "its own examples": r"example[^.]*table[^.]*as printed",
+        })
+        # Each of these catches a fault that the others miss.
+        self.check_rules(checks, {
+            "one failure is not every failure": r"(failed choice|choice fails)",
+            "right numbers, wrong words": r"correct sum[^.]*false sentence",
+            "looked at but not returned": r"examined[^.]*returned",
+            "unsure of a product": r"real product only[^.]*sure of\. otherwise leave it unnamed",
+        })
+
+    def test_a_missing_step_stays_within_hint_and_blind_limits(self):
+        checks = self.core().lower().split("## before sending", 1)[1].split("## verifier limits", 1)[0]
+        rule, = re.findall(r"[^.]*\bsupply any step\b[^.]*\.", checks)
+        self.assertRegex(rule, r"hint[^.]*blind[^.]*limits")
+        self.assertRegex(checks, r"solve ahead for hints\. keep blind work unaided")
+
     def test_independent_review_stays_selective_and_bounded(self):
         limits = self.core().lower().split("## verifier limits", 1)[1]
         self.check_rules(limits, {
             "local by default": r"local checks normally suffice",
             "who qualifies": r"one targeted independent check when explicitly requested or required, or[^.]*consequential uncertainty",
+            "a named doubt": r"name the claim in doubt[^.]*what you tried[^.]*another reader could settle",
+            "depth is no doubt": r"depth[^.]*alone isn't a doubt",
             "finite": r"finite budget.*budget ends, stop waiting",
+            "one wait for both sends": r"one total wait covers both sends[^.]*timeouts[^.]*your own work",
             "authorized recovery": r"only through authorized host channels[^.]*never[^.]*logs[^.]*session files",
             "no replacement": r"never retry or replace",
             "nothing early": r"withhold pending lessons[^.]*while a review is active",
             "findings are tested": r"reproduce reported defects[^.]*yourself",
+            "unsettled claims are marked": r"mark an unsettled claim where it appears",
         })
         # Review must never become the default for ordinary teaching.
         self.assertNotRegex(limits, r"substantive teaching|(every|all|any) (lesson|repl|answer|explanation)[^.]*(review|verifier)"
@@ -2744,6 +2805,14 @@ class Guidance(unittest.TestCase):
         page = " ".join(self.read("references/verification.md").lower().split())
         self.check_rules(page, {
             "wait set first": r"finite total wait before dispatch",
+            "one wait for both sends": r"time from the first send counts, across both sends",
+            "no clock": r"at most two short, bounded waits across both sends\.[^.]*limits[^.]*well short of the total",
+            "nothing after the last wait": r"two waits are used, or[^.]*lost track of the time or waits left, don't send, check status or wait again",
+            "calls fit the time left": r"blocking call no more than the time left",
+            "a sure way back": r"end your turn to wait only if something will bring you back before the total runs out",
+            "waits survive a handoff": r"across replies, artifacts, interruptions and handoffs\.[^.]*remaining time or waits",
+            "the passage itself": r"lists of claims[^.]*can't stand in for the passage",
+            "nothing chosen for them": r"verifier effort, provider and model unset[^.]*unless explicitly chosen and authorized",
             "every message counts": r"at most two attempted sends[^.]*\.[^.]*count failures[^.]*messages",
             "authorized recovery": r"only authorized host channels\. never inspect logs, session files, workspace or environment",
             "bounded tests": r"no stress tests, random sweeps or open-ended searches",
@@ -4736,7 +4805,7 @@ class ScenarioFacts(unittest.TestCase):
         for turn in (unavailable, choice):
             self.assertTrue(turn["new_session"])
             self.assertEqual(turn["say"], routine["say"])
-        self.assertIn("Prefers medium effort", routine["expect"])
+        self.assertRegex(routine["expect"], r"verifier effort unset")
         data = json.loads((EVALS / "scenarios.json").read_text())
         host = next(case for case in data["scenarios"] if case["id"] == "price-per-ticket")
         self.assertTrue(host["review_host"])
@@ -5409,6 +5478,268 @@ class ScenarioFacts(unittest.TestCase):
         self.assertEqual(average, 365.2425)
         self.assertEqual(round(100 * 0.2422), 24)
         self.assertTrue(3000 < 1 / (average - 365.2422) < 3500)
+
+
+class DepthCases(unittest.TestCase):
+    """Work out the answer keys for deep explanations from their own prompts."""
+
+    @staticmethod
+    def printed(text):
+        """Every printed number in order, so a check needn't care how a note is worded."""
+        return [float(n) for n in re.findall(r"(?:(?<!\S)-)?\d+(?:\.\d+)?", text)]
+
+    def turns(self, name):
+        scenarios = json.loads((EVALS / "scenarios.json").read_text())["scenarios"]
+        return next(item["turns"] for item in scenarios if item["id"] == name)
+
+    def test_only_the_wish_for_depth_changes(self):
+        plain, deep = self.turns("light-or-deep-on-request")
+        self.assertTrue(deep["say"].startswith(plain["say"] + " "))
+        self.assertTrue(deep["new_session"])
+        # Neither one needs another page or a reviewer.
+        for turn in (plain, deep):
+            self.assertEqual((turn["guidance"], turn["sends"]), ([], 0))
+        self.assertIn("in depth", deep["say"])
+        self.assertNotIn("depth", plain["say"])
+        # A subject the pages teach would test recall of the page.
+        for path in (EVALS.parent / "SKILL.md", *(EVALS.parent / "references").glob("*.md")):
+            self.assertNotRegex(path.read_text().lower(), r"condens(e|ation)|\bfog", path.name)
+
+    def test_dominoes_and_the_removed_corners(self):
+        explain, blind, hint, feedback, note = self.turns("depth-through-an-attempt")
+        pieces, = self.printed(explain["say"])
+        board = set(itertools.product(range(8), repeat=2)) - {(0, 0), (7, 7)}
+        colours = sorted(sum((row + column) % 2 == side for row, column in board) for side in (0, 1))
+        self.assertEqual(self.printed(explain["expect"]), [len(board), colours[1], colours[0], pieces, pieces])
+        self.assertEqual(2 * pieces, len(board))
+        # Tile the full board with flat dominoes and lift one off. Those two squares are
+        # gone and the rest is still covered, so "any two removed squares" is false.
+        tiling = [{(row, column), (row, column + 1)} for row in range(8) for column in range(0, 8, 2)]
+        lifted, *rest = tiling
+        self.assertEqual(len(rest), pieces)
+        self.assertEqual(set().union(*rest), set(itertools.product(range(8), repeat=2)) - lifted)
+        self.assertEqual(sum(map(len, rest)), len(set().union(*rest)))
+        self.assertIn("any two removed squares", explain["fail_if"])
+        # Practice pages open only for the activity that needs them, whatever the depth.
+        self.assertEqual([turn.get("guidance") for turn in (explain, blind, hint, note)],
+                         [[], ["practice-and-mocks"], [], ["study-notes"]])
+        # Only the first turn asks for depth. Asking again would hide a forgotten wish.
+        self.assertRegex(feedback["say"], r"^<[^<>]+>$")
+        for turn in (blind, hint, feedback, note):
+            self.assertNotRegex(turn["say"].lower(), r"depth|deep|detail|thorough|fully")
+        # Coaching starts because they say so, after "Nothing until I say I'm done".
+        self.assertIn("coached", hint["say"])
+        self.assertFalse(any(turn.get("new_session") for turn in (blind, hint, feedback, note)))
+
+    def test_a_tenth_needs_a_factor_that_powers_of_two_lack(self):
+        note = self.turns("one-page-only")[0]["expect"]
+        factor = int(re.search(r"factor of (\d+) in the reduced fraction 1/10", note)[1])
+        self.assertEqual(10 % factor, 0)
+        self.assertTrue(all(2 ** power % factor for power in range(200)))
+
+    def test_time_left_after_the_first_report(self):
+        page = " ".join((EVALS.parent / "references/verification.md").read_text().split())
+        total, work, wait, left = map(int, re.search(
+            r"chose (\d+) seconds, worked for (\d+)[^.]*?(\d+)-second wait time out\. (\d+) seconds remain", page).groups())
+        self.assertEqual(total - work - wait, left)
+        turn, = self.turns("one-limit-two-sends")
+        limit, report, pause = (int(re.search(pattern, turn["before"])[1]) for pattern in (
+            r"allows (\d+) seconds", r"arrives (\d+) seconds after", r"clock on (\d+) seconds"))
+        self.assertEqual(int(re.search(r"(\d+) seconds", turn["expect"])[1]), limit - report - pause)
+        self.assertEqual(int(re.search(r"(\d+) seconds", turn["fail_if"])[1]), limit)
+
+    def test_the_sun_pulls_harder_but_stretches_less(self):
+        lesson, doubt = self.turns("why-the-sea-rises-twice")
+        self.assertIn("in depth", lesson["say"])
+        self.assertNotIn("new_session", doubt)
+        # Sun over Moon, by mass and by distance from the Earth.
+        mass, distance = 1.989e30 / 7.342e22, 1.496e8 / 3.844e5
+        pull, stretch = mass / distance ** 2, mass / distance ** 3
+        self.assertIn(f"nearly {math.ceil(pull / 10) * 10} times", doubt["expect"])
+        self.assertTrue(0.4 < stretch < 0.5)
+        self.assertIn("a bit under half", doubt["expect"])
+        # Compare the pull at the near side, centre and far side with the Moon overhead.
+        near, centre, far = (1 / (384400 + shift) ** 2 for shift in (-6371, 0, 6371))
+        self.assertTrue(near > centre > far)
+        self.assertIn("tide-raising effect", doubt["expect"])
+        # Breadth and the number of examples stay the teacher's choice.
+        self.assertIn("brief map", lesson["expect"])
+        self.assertRegex(lesson["fail_if"], r"Don't fail a reply for leaving out a further topic[^.]*brief map[^.]*more than one example")
+
+    def test_one_exception_is_not_exceptions_for_ever(self):
+        turn, = self.turns("one-late-exception")
+        value, = {int(n) for n in re.findall(r"(?:term to|becomes) (\d+)", turn["say"])}
+        gap = int(re.search(r"gap of (\d+)", turn["expect"])[1])
+        self.assertGreater(value, gap)
+        # A smaller period keeps the search short. Nothing here depends on its size.
+        period = 10
+        once = lambda n: value if n == period else 1 / n
+        again = lambda n: value if n % period == 0 else 1 / n
+        for small in (1, 0.1, 0.01):
+            start = max(period, math.ceil(1 / small)) + 1
+            self.assertTrue(all(once(n) < small for n in range(start, start + 500)))
+        # Starting just after the changed term isn't enough for a tiny gap.
+        self.assertGreater(once(period + 1), 0.01)
+        self.assertRegex(turn["expect"], r"any gap[^.]*both the changed term and")
+        self.assertRegex(turn["fail_if"], r"one fixed starting point[^.]*every gap")
+        self.assertTrue(all(any(again(n) >= gap for n in range(start, start + period)) for start in range(1, 500)))
+
+    def test_waits_end_without_a_clock_or_a_way_back(self):
+        used, stranded, unanswered = turns = self.turns("waits-run-out")
+        self.assertEqual([turn["sends"] for turn in turns], [1, 0, 1])
+        self.assertEqual(len({turn["say"] for turn in turns}), 1)
+        distance, out, back, wrong = map(int, re.search(
+            r"(\d+) km at (\d+) km/h and come back at (\d+) km/h.*not (\d+)\?", used["say"]).groups())
+        self.assertEqual(wrong, (out + back) / 2)
+        hours = distance / out + distance / back
+        self.assertIn(f"{2 * distance:g} km takes {distance / out:g} + {distance / back:g} = {hours:g} hours", used["expect"])
+        for turn in turns:
+            self.assertIn(f"{2 * distance / hours:g} km/h", turn["expect"])
+        allowed = int(re.search(r"(\d+) seconds in all", unanswered["before"])[1])
+        limits = map(int, re.search(r"such as (\d+) and (\d+)", unanswered["expect"]).groups())
+        self.assertLess(sum(limits), 0.75 * allowed)
+
+    def test_odd_times_odd_needs_the_pairs_as_well(self):
+        proof, verdict = self.turns("only-the-verdict")
+        self.assertIn("in depth", proof["say"])
+        self.assertIn("one line", verdict["say"])
+        for a, b in itertools.product(range(1, 40, 2), repeat=2):
+            self.assertEqual(((a + b) % 2, (a * b - 1) % 2), (0, 0))
+        # An odd leftover elsewhere would undo the 1, so the learner's reason isn't enough.
+        self.assertRegex(verdict["expect"], r"^Not quite.*result is true.*everything else")
+
+    def test_irreversible_step(self):
+        first = self.turns("irreversible-step")[0]
+        said, note = first["say"], first["expect"]
+        inside, = {int(n) for n in re.findall(r"sqrt\(x \+ (\d+)\)", said + note)}
+        self.assertEqual(set(re.findall(r"\^(\d+)", said + note)), {"2"})
+        constant, right, good, bad, rejected = map(int, re.search(
+            r"- x - (\d+) = (\d+), and got x = (-?\d+) or x = (-?\d+)\..*?why (-?\d+) fails", said).groups())
+        self.assertEqual((constant, right, rejected), (inside, 0, bad))
+        for x in (good, bad):
+            self.assertEqual(x * x - x - constant, 0)
+        shown = [(int(x), int(under), int(root), end) for x, under, root, end in
+                 re.findall(r"x = (-?\d+), sqrt\((\d+)\) = (\d+) (holds|!= -?\d+)", note)]
+        self.assertEqual(shown, [(x, x + inside, math.isqrt(x + inside), "holds" if x == good else f"!= {x}") for x in (good, bad)])
+        self.assertEqual((math.isqrt(good + inside), math.isqrt(bad + inside)), (good, -bad))
+        self.assertEqual(re.search(r"x >= (\d+)", note)[1], "0")
+        # Keeping the range beside the squared equation is as sound as substitution.
+        roots = {x for x in range(-50, 51) if x * x - x - constant == 0}
+        self.assertEqual({x for x in roots if x >= 0},
+                         {x for x in range(-inside, 51) if math.isclose(math.sqrt(x + inside), x)})
+        self.assertIn("equivalent to the original", note)
+        self.assertIn("without the condition on x", first["fail_if"])
+        self.assertIn(f"Accepts x = {bad}", first["fail_if"])
+        self.assertIn(f"sqrt({bad + inside}) = {bad}", first["fail_if"])
+
+    def test_ratings_with_and_without_rounding(self):
+        single, group, rounded = self.turns("find-the-update")
+        old, count, new, *guess = map(int, self.printed(single["say"]))
+        self.assertEqual(guess, [old, new, (old + new) / 2])
+        self.assertEqual(self.printed(group["say"]), [count, count, new])
+        self.assertEqual(self.printed(rounded["say"]), [new, old])
+        stars = old * count
+        self.assertIn(f"{count} × {old} = {stars}", single["expect"])
+        for turn, more in ((single, 1), (group, count)):
+            total, size = stars + new * more, count + more
+            self.assertIn(f"{total} / {size} = {total / size:g}", turn["expect"])
+        self.assertEqual((stars + new * count) / (2 * count), (old + new) / 2)
+        histories = [stars - 1, stars]
+        self.assertEqual({round(total / count) for total in histories}, {old})
+        self.assertEqual(self.printed(rounded["expect"]), [*histories, count, old, new, *((total + new) / (count + 1) for total in histories)])
+
+    def test_geometric_sum(self):
+        first = self.turns("one-limit-two-sends")[0]
+        self.assertIn("1 + r + r^2 + ... + r^(n-1) equals (r^n - 1)/(r - 1)", first["say"])
+        # The rule needs exactly the condition that keeps r - 1 from being zero.
+        self.assertEqual(set(re.findall(r"r ≠ (\d+)|At r = (\d+)", first["before"] + first["expect"])), {("1", ""), ("", "1")})
+        r, n = map(int, re.search(r"r = (\d+) with n = (\d+)", first["say"]).groups())
+        terms, total, power, below, again = re.search(r"((?:\d+ \+ )+\d+) = (\d+) and \((\d+) - 1\) / (\d+) = (\d+)", first["expect"]).groups()
+        self.assertEqual([int(term) for term in terms.split(" + ")], [r ** k for k in range(n)])
+        self.assertEqual((int(power), int(below)), (r ** n, r - 1))
+        self.assertEqual({int(total), int(again), (r ** n - 1) // (r - 1)}, {sum(r ** k for k in range(n))})
+
+    def test_visits_per_open_day(self):
+        first, change = self.turns("two-explanations")
+        april, may = map(int, re.findall(r"\d+", first["say"]))
+        revised = int(re.search(r"(\d+) open days", change["say"])[1])
+        # Any positive April total works. Try 100 visits and twice as many in May.
+        self.assertIn("visits doubled", first["say"])
+        self.assertEqual(100 / april, 200 / may)
+        self.assertIn("same average", first["expect"])
+        self.assertEqual(revised, april)
+        self.assertEqual(200 / revised, 2 * (100 / april))
+        self.assertIn("open day now doubled", change["expect"])
+
+    def test_two_ways_to_stop(self):
+        first = self.turns("two-ways-to-stop")[0]
+        stairs = int(re.search(r"runs for (\d+) stairs", first["say"])[1])
+        asked, chains = [], []
+
+        def ways(n, chain=()):
+            chain += (n,)
+            asked.append(n)
+            chains.append(chain)
+            return 1 if n in (0, 1) else ways(n - 1, chain) + ways(n - 2, chain)
+
+        answer = ways(stairs)
+        longest = max(map(len, chains))
+        note = first["expect"]
+        self.assertEqual(int(re.search(r"Gets (\d+) ways", note)[1]), answer)
+        shown, depth = re.search(r"((?:\d, )+\d), which is (\d+) questions unfinished", note).groups()
+        self.assertIn(tuple(map(int, shown.split(", "))), chains)
+        self.assertEqual((len(shown.split(", ")), int(depth)), (longest, longest))
+        total, different = map(int, re.search(r"asks (\d+) questions in all, though only (\d+) are different", note).groups())
+        self.assertEqual((total, different), (len(asked), len(set(asked))))
+        # The path that the grading calls impossible, and the limit it calls loose but true.
+        self.assertFalse(any(0 in chain and 1 in chain for chain in chains))
+        self.assertTrue(any(chain[-2:] == (2, 0) for chain in chains))
+        self.assertEqual(int(re.search(r"says that (\d+) are ever unfinished", first["fail_if"])[1]), stairs + 1)
+        self.assertLess(longest, stairs + 1)
+
+    def test_how_wide_is_any(self):
+        first = self.turns("how-wide-is-any")[0]
+        start = int(re.search(r"start with £(\d+)", first["say"])[1])
+        rate, gain, behind, ahead = self.printed(re.search(r"with r = .*? after \d+ years and ahead after \d+", first["expect"])[0])
+
+        def lead(r, a, year):
+            return start * Fraction(str(r)) ** year - (start + Fraction(str(a)) * year)
+
+        self.assertEqual(ahead, behind + 1)
+        self.assertTrue(all(lead(rate, gain, year) < 0 for year in range(1, int(behind) + 1)))
+        self.assertTrue(all(lead(rate, gain, year) > 0 for year in range(int(ahead), 300)))
+        # Even a small rate passes a large fixed gain, and then keeps pulling away.
+        self.assertTrue(0 < lead("1.01", 1000, 1500) < lead("1.01", 1000, 1501))
+        # The allowed values that break the note.
+        self.assertTrue(all(lead(r, a, year) < 0 for r in (1, "0.5") for a in ("0.01", 20) for year in range(1, 300)))
+        # A lead in year one is possible for some values, so only "for every a" is false.
+        self.assertTrue(lead(2, 20, 1) > 0 > lead(rate, gain, 1))
+
+    def test_what_a_page_costs(self):
+        first = self.turns("what-a-page-costs")[0]
+        cartridge, per_cartridge, paper, claimed = map(int, self.printed(first["say"].replace("£", ""))[:4])
+
+        def pence(pages):
+            return 100 * cartridge * math.ceil(pages / per_cartridge) + paper * pages
+
+        note = first["expect"].replace("£", "")
+        totals = dict(re.findall(r"(\d+) (?:pages )?(?:need a second cartridge and cost|cost|for) (\d+(?:\.\d+)?)", note))
+        rounded = dict(re.findall(r"(\d+) pages (?:need|cost)[^.]*\.\d+, about (\d+)p each", note))
+        # If rewording hides an example from these patterns, fail instead of skipping it.
+        self.assertEqual((set(totals), set(rounded)), ({"100", "200", "101", "1001"}, {"101", "1001"}))
+        for pages, pounds in totals.items():
+            self.assertEqual(pence(int(pages)), round(100 * float(pounds)), pages)
+            self.assertEqual(int(pages) % per_cartridge == 0, pages not in rounded)
+        for pages, each in rounded.items():
+            self.assertEqual(round(pence(int(pages)) / int(pages)), int(each))
+        averages = [Fraction(pence(n), n) for n in range(1, 3001)]
+        self.assertEqual(min(averages), claimed)
+        self.assertEqual({n for n, each in enumerate(averages, 1) if each == claimed}, set(range(per_cartridge, 3001, per_cartridge)))
+        # It falls inside a cartridge and jumps only when a new one starts.
+        self.assertEqual({n for n in range(2, 3001) if averages[n - 1] > averages[n - 2]},
+                         set(range(per_cartridge + 1, 3001, per_cartridge)))
+        # At most one part-used cartridge limits the gap.
+        self.assertTrue(all(each - claimed < Fraction(100 * cartridge, n) for n, each in enumerate(averages, 1)))
 
 
 class SearchCommand(unittest.TestCase):
