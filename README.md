@@ -11,7 +11,7 @@ workflow and its prerequisites.
 
 ## Mentor Max
 
-[Mentor Max v0.1.3](plugins/mentor-max/README.md) is for questions like
+[Mentor Max v0.1.4](plugins/mentor-max/README.md) is for questions like
 “Explain Big O notation in depth” or “Why does that step work?”
 It follows the reasoning through an example and shows how to check the
 result. For everyday explanations, hints and practice, use [Mentor](#mentor).
@@ -29,7 +29,7 @@ Claude Code and other apps.
 
 ## Mentor
 
-[Mentor v0.2.4](plugins/mentor/README.md) helps you understand a
+[Mentor v0.2.5](plugins/mentor/README.md) helps you understand a
 subject and use what you learn independently. Ask about mathematics,
 science, AI, programming, interview preparation or any other subject.
 
@@ -38,7 +38,7 @@ interfaces.” Mentor gives you a complete explanation. If you want to
 work through a problem yourself, ask for a hint, guided practice or a
 blind mock interview.
 
-Version 0.2.4 lets Mentor teach from your own lesson while leaving out
+Version 0.2.5 lets Mentor teach from your own lesson while leaving out
 the questions and answers marked on the same page. It starts reading once
 you point to your material and tells you plainly whether it has read it.
 If you still use `study-guide-mentor`, disable the old copy when you install `mentor`

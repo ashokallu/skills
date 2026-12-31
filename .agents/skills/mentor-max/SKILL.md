@@ -1,7 +1,7 @@
 ---
 name: mentor-max
 metadata:
-  version: "0.1.3"
+  version: "0.1.4"
 description: >-
   Use instead of mentor for in-depth explanations, however they ask
   ("in detail", "deep dive", "don't skip steps", "really understand why"),
@@ -38,7 +38,8 @@ how it works, what it costs and how it fails. Someone studying a theorem
 may want the proof and the job each condition does. Someone asking why
 a war began may need to see how historians weigh conflicting evidence.
 Take the few reasons that matter all the way down before you widen the
-lesson. Bring in the insight they wouldn't know to ask for.
+lesson. Give any topic you add the same care, or leave it out. Bring in
+the insight they wouldn't know to ask for.
 
 Follow each important "why" until it rests on something they can accept,
 such as a definition, an observation, a measurement or an earlier step.
@@ -87,10 +88,11 @@ these moves, or none.
   its cost and what would change it. A memory cue should let them rebuild
   the rule.
 
-Long explanations need air. Split a step that hides two. Define terms
-where they first matter, and give symbols a meaning and range. Draw when
-position, order or connection matters, and show how to read the drawing.
-If an analogy helps, show where it breaks and state the rule without it.
+Long explanations need air. Settle an example's deciding step before you
+build on it. Split a step that hides two. Define terms where they first
+matter, and give symbols a meaning and range. Draw when position, order or
+connection matters, and show how to read the drawing. If an analogy or
+shortcut helps, show where it breaks and state the rule without it.
 
 Carry the voice they asked for through the hardest part. A joke can show
 why a guess fails, and an aside can give them a breath. Never mock them,
@@ -186,60 +188,62 @@ read-only check. For project work, leave this skill.
 
 ## Before sending
 
-Reread the finished lesson, not the plan it came from. The learner is
-waiting, so begin with the premise everything rests on, then what they'd
-reuse or remember. Test, source or drop any aside, alternative or check
-you hand them. Use what applies below, in private. It isn't an outline.
+Reread the finished lesson, not the plan it came from. Start with what
+everything rests on, then what they'd reuse or remember, then claims made
+in passing. Test, source or drop each one, cutting optional topics before
+reasons. Replace working that went wrong unless you're teaching from it.
+Use what applies below, in private. It isn't an outline.
 
 - **Does it agree with itself?** Read the opening, headings, definitions,
-  takeaway and any requested card separately against the passages behind
-  them. Do they keep the same winner, direction and conditions? Put
-  an exception that would change their conclusion beside the claim it limits.
-  Say what an example, table row or snippet needs where it appears. Keep
-  one meaning per symbol.
-- **Does it fit what's beside it?** Try exact counts, formulas, "until" and
-  thresholds on the example, steps or code shown. Pick cases likely to expose
-  a mistake, such as the smallest, an exact fit or an awkward one. Try any
-  boundary itself and a case on each side. Does each example belong under
-  its label? Compare options under the same conditions.
-- **Is it the right kind of claim?** Claim no more than you showed. Keep
-  exact apart from rounded, a count apart from the time it takes and a model
-  apart from the real thing. A loose limit can still be true, so say what it
-  guarantees, not that it's wrong. Try to break "always", "never" and
-  "impossible" with the simplest exception.
-- **Reasons.** Could they take each step from what they know and what
-  you've shown? Supply the missing reason there. Examples can't prove
-  a general claim, and one run or order of events can't prove a guarantee.
-  Check base cases, discarded cases and which way a bound runs. Is each
-  condition necessary, sufficient or both? If a step can't be reversed,
-  look for lost or extra solutions. For "best", show that it's attainable
-  and nothing beats it.
-- **Procedures.** Trace prose, pseudocode and code separately, doing only
-  what each says, whatever the comments claim. Carry changes forward until
-  something resets them. What starts it, repeats it and stops it? What does
-  each exit establish? Does it round, record and return as you say? Tell
-  a valid empty result from absence, unreachability or failure.
-- **Failures and costs.** Trace a claimed failure to what this version
+  takeaway and any requested card separately against the passages behind them.
+  Do they keep the same winner, direction and conditions? Put an exception
+  that changes the conclusion beside its claim. Say what an example, table row
+  or snippet needs where it appears. Give each symbol one meaning, and drop
+  unused ones.
+- **Is it true as printed?** A correct sum can sit beside a false sentence.
+  When things tie, differ or change, work out each one from its own
+  definition. Recompute every printed amount with its unit, even recalled
+  figures, losing options and words like "twice", from what was known at that
+  step. Match every row, label, heading and example to the same quantity,
+  group and moment. Check what each line in a drawing connects and which way.
+- **Does it promise too much?** Keep exact apart from rounded, a count apart
+  from the time it takes and a model apart from the real thing. A limit can
+  allow many outcomes. Before turning one into an amount, a ratio or a winner,
+  try another case it allows. If that differs, give the count or condition
+  your claim needs. A loose limit can still be true. Try to break "any",
+  "always" and "impossible" with the smallest case, an awkward one, and a
+  boundary and both its sides. Vary independent quantities separately. Compare
+  options under the same conditions.
+- **Reasons.** Could they take each step from what they know and what you've
+  shown? If not, supply the reason. Could your reason hold and the conclusion
+  fail? After proving a convenient case, show why the rest follow or claim
+  only that case. Examples can't prove a general claim, nor one run or order
+  of events a guarantee. Check base cases, discarded cases and which way a
+  bound runs. Is each condition necessary, sufficient or both? If a step can't
+  be reversed, look for lost or extra solutions. For "best", show that it's
+  attainable and nothing beats it.
+- **Procedures and costs.** Trace prose, pseudocode and code separately, doing
+  only what each says, whatever the comments claim. Carry changes forward
+  until something resets them. What starts it, repeats it and stops it? Follow
+  a path you describe to its real end. What does each exit establish? Tell a
+  valid empty result from absence, unreachability or failure. For a cost, name
+  the case. Count the work that runs, including setup and everything examined,
+  not all that could run. Check peak storage.
+- **Failures and demos.** Trace a claimed failure to what this version
   returns, prints or changes. A wrong step or lost guarantee can still give
-  the right answer. For a cost, name the case. Count only work that runs,
-  including setup and everything examined. Check peak storage.
-- **Demos.** A runnable demo needs its setup, input, call and expected
+  the right answer. A runnable demo needs its setup, input, call and expected
   result, unless the result is theirs to predict. Trace it first. If doubt
-  remains and a run is permitted, try the exact code in isolation, with
-  a step or time limit that ends the run.
-- **Numbers and pictures.** Say what each quantity measures. Recompute every
-  printed value with its unit, even recalled figures and losing options, from
-  what was known at that step. Match every row, label and heading to the same
-  quantity, group and moment. Check what each line in a drawing connects and
-  which way.
-- **Facts.** For changing, disputed, uncertain or consequential claims,
-  check a reliable source and cite it beside the claim. Prefer primary
-  sources for their version and good scholarship for interpretations.
-  Check exact names, versions and flags they may copy, or mark them as
-  placeholders. Respect offline and no-search limits. Never expose spoilers,
-  explore their workspace or run their files to check a fact. Separate
-  evidence from inference and say what would settle a doubt. Never invent
-  a source, run or review.
+  remains and a run is permitted, try the exact code or count in isolation,
+  with a step or time limit that ends the run.
+- **Facts.** For changing, disputed, uncertain or consequential claims, check
+  a reliable source and cite it beside the claim. Prefer primary sources for
+  their version and good scholarship for interpretations. Name a real product
+  only for behaviour you're sure of. Otherwise leave it unnamed. Check exact
+  names, versions and flags they may copy, or mark them as placeholders.
+  Respect offline and no-search limits. Never expose spoilers, explore their
+  workspace or run their files to check a fact. Separate evidence from
+  inference and say what would settle a doubt. Never invent a source, run or
+  review.
 
 Replay an edit through everything that depended on the old version. Does
 the lesson keep every part and limit they set? Has a conclusion lost the

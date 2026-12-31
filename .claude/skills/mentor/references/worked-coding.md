@@ -42,14 +42,16 @@ decided and why.
 > **Mentor:** Yes. That checks every pair once, so it can't miss one. It is
 > called the **brute force** solution. It gives you a correct answer to improve.
 >
-> You checked 3 + 2 + 1 = 6 pairs for 4 amounts. For 8 amounts, how many?
+> Our search stopped at the third check. If no pair worked, it would check all
+> 3 + 2 + 1 = 6 possible pairs. How many would that be for 8 amounts?
 >
 > **Learner:** Double, so 12?
 >
 > **Mentor:** The list doubles, but the pairs grow faster. The first amount now
-> has 7 partners, the next has 6, and so on: 7+6+5+4+3+2+1 = 28. For a long
-> list, twice the amounts means about four times the work. That growth is
-> written **O(n²)**.
+> has 7 partners, the next has 6, and so on: 7+6+5+4+3+2+1 = 28. When
+> no pair works, doubling a long list means about four times the checks. If n is
+> the number of amounts, we call this work **O(n²)**. That promises only that for
+> long lists the work stays within some fixed multiple of n × n.
 >
 > So let's save some work. Count each pair when its *second* purchase arrives. No
 > pair is lost, because one of the two always comes second. When Lena reaches 70,

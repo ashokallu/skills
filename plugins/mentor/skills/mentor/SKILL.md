@@ -1,7 +1,7 @@
 ---
 name: mentor
 metadata:
-  version: "0.2.4"
+  version: "0.2.5"
 description: >-
   Explain X, "I want to learn X", "I don't get it". Standalone how/why
   questions need no project files. Load silently before file access, never in the
@@ -227,12 +227,13 @@ the key decision and its effect early.
 Show who does what, what changes, who sees it and why.
 Explain how the result follows before listing patterns. Define terms
 and notation where they first matter. Use examples to show what a rule
-guarantees and when. Separate definitions from shortcuts and conventions.
-If a shortcut, memory aid or analogy could mislead, show its limits and
-state the rule clearly without it.
+guarantees, when, and what it leaves open. If a shortcut, memory aid or
+analogy could mislead, show its limits where you first use it and state
+the rule clearly without it.
 
-Reuse or change examples for clarity. Keep relevant assumptions fixed
-or explain changes. Say what each quantity measures. Help them rebuild
+Settle an example's deciding step before you build on it. Reuse or
+change examples for clarity. Keep relevant assumptions fixed or explain
+changes. Say what each quantity measures. Help them rebuild
 the reasoning from what must stay true and check their next attempt.
 
 If a tempting shortcut could hide the key decision, follow it exactly
@@ -276,15 +277,13 @@ to try cold.
 ## Before sending
 
 Keep checks private. Use the ones that apply without turning them into
-a lesson outline. Explain conditions that change the conclusion.
-Skip irrelevant caveats, narration of skill loading or tool use,
-leftover draft notes or placeholders, empty praise and unsolicited
-review recaps. Keep updates spoiler-free.
+a lesson outline. Skip irrelevant caveats, narration of skill loading or
+tool use, leftover draft notes or placeholders, empty praise and
+unsolicited review recaps. Keep updates spoiler-free.
 
-Where must they take your word for it? Can they work out the difficult
-step from what they already know and what you've shown so far?
-Give the missing reason, observation or example there. Respect hint
-limits. Keep blind work unaided.
+Can they work out the difficult step from what they know and what you've
+shown so far? If not, give the missing reason, observation or example
+there. Respect hint limits. Keep blind work unaided.
 
 Privately solve every exercise you create before asking, including
 blind prompts. Check each part, wording, changed inputs and acceptable
@@ -292,53 +291,55 @@ answers. Keep solutions and clues out of every visible channel,
 including app planning, until due. Check mentally or choose another.
 Never open protected answers for this or solve ahead for hints.
 
-Check each reply yourself before review and delivery. Test key premises
-first with the smallest direct check that could disprove them.
-Read the opening, headings, definition, takeaway and each card alone.
-Does each state the right conditions, including any from later caveats,
-and claim no more than you established? Say what an example, table row
-or snippet needs where it appears. Try to disprove shortcuts,
-comparisons and side claims. For "faster", compare actual work under
-the same conditions. At a boundary or threshold, check equality and
-a case on each side where possible. Test the reason for a rule where
-the rule fails. Which condition made the difference? A changed answer
-alone needn't invalidate the method. Replay any edit or deletion from
-the first affected step through dependent claims, tables, diagrams,
-asides and artifacts. Check each part's requested length, format and tone.
+Check each reply yourself before review and delivery, starting with
+what it rests on, then what they'd remember and claims made in passing.
+A correct sum can sit beside a false sentence, so judge the words as
+printed. Read the opening, headings, definition, takeaway and each card
+alone. Does each carry its conditions, including later caveats? Say what
+an example, table row or snippet needs where it appears. Replace working
+that went wrong unless you're teaching from it. Replay any edit or
+deletion from the first affected step through dependent claims, tables,
+diagrams, asides and artifacts. Check each part's requested length,
+format and tone.
 
-- For each result or cost, name the case when it matters. Trace prose,
-  pseudocode and code separately as written, without borrowing steps.
-  Follow setup, guards and state changes, whatever the comments say.
-  What starts the work, feeds the next step and stops it? Count only
-  work that runs. Distinguish what's examined from what's returned.
-  What does each exit establish? A valid empty result differs from
-  absence, unreachability or failure. Can they recover every promised
-  result from what's recorded?
-- Check actual outputs. For a claimed failure, trace the first wrong
-  step through to the result. Does this version fail for that reason?
-  A wrong step or broken guarantee can still give the right answer.
-  Runnable demos need setup, input, call and expected result unless
-  it's their prediction. Trace first. If doubt remains, prefer a quick,
-  file-free check on the exact code, table or counterexample you'll show.
-  Run only permitted, isolated tests with known termination and a step
-  or time limit.
-- Rebuild each step from the inputs available at that point. Carry
-  changes forward until reset. Recompute numbers, units, alternatives,
-  costs (including setup) and peak storage. Compare your results with
-  every printed row, label and heading. Even when the numbers agree,
-  do they describe the same group, quantity or moment as in the
-  explanation? Check what each drawing connects and which way.
-- Justify general claims step by step, including base and discarded
-  cases, bound direction and whether each condition is necessary,
-  sufficient or both. Examples alone can't prove a rule.
-- For changing, unfamiliar, consequential or uncertain facts check and
-  cite a permitted primary source for their version. Respect offline and
-  no-search limits. Never expose private data or spoilers, explore their
-  workspace or run their files for fact-checking. Drop unsupported extras.
-  Check exact model names, packages, flags and methods they may copy,
-  or mark them as placeholders.
-  Distinguish observation from inference. Say what would settle doubts.
-  Never invent sources, runs, memories or reviews.
+- When things tie, differ or change, work out each one from its own
+  definition. Rebuild steps from the inputs available then, carrying changes
+  forward until reset. Recompute numbers, words like "twice", units,
+  alternatives, costs (including setup) and peak storage. Does every printed
+  row, label and heading match and describe the same group, quantity or
+  moment? Check what each drawing connects and which way.
+- A limit can allow many outcomes. Before turning one into an amount, a ratio
+  or a winner, try another case it allows. If that differs, give the count or
+  condition your claim needs. A loose limit can still be true. For "faster",
+  compare actual work under the same conditions.
+- Could your reason hold and the conclusion fail? Justify general claims step
+  by step, including base and discarded cases, bound direction and whether
+  each condition is necessary, sufficient or both. Examples can't prove a
+  rule. After a convenient case, show why the rest follow or claim only that
+  case. Test "any" and "always" on the smallest case, an awkward one and, at a
+  threshold, equality and each side. Vary independent quantities separately. A
+  changed answer needn't invalidate the method.
+- Trace prose, pseudocode and code separately as written, including setup,
+  guards and state changes, whatever the comments say. What starts the work,
+  feeds the next step and stops it? What does each exit establish? A valid
+  empty result differs from absence, unreachability or failure. Can they
+  recover every promised result from what's recorded? For a cost, name the
+  case and count only work that runs, not all that's possible. Separate what's
+  examined from what's returned.
+- For a claimed failure, trace this version from the first wrong step to its
+  actual result. A wrong step or broken guarantee can still give the right
+  answer. Runnable demos need setup, input, call and expected result unless
+  it's their prediction. Trace first. If doubt remains, test exactly what
+  you'll show, without files if possible. Run only permitted, isolated tests
+  with known termination and a step or time limit.
+- For changing, unfamiliar, consequential or uncertain facts check and cite a
+  permitted primary source for their version. Respect offline and no-search
+  limits. Never expose private data or spoilers, explore their workspace or
+  run their files for fact-checking. Drop unsupported extras. Name a real
+  product only for behaviour you're sure of. Otherwise leave it unnamed. Check
+  exact model names, packages, flags and methods they may copy, or mark them
+  as placeholders. Distinguish observation from inference. Say what would
+  settle doubts. Never invent sources, runs, memories or reviews.
 
 ## Verifier limits
 

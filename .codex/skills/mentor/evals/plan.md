@@ -9,7 +9,7 @@ teaches well.
 
 ## Future comparison
 
-Compare Mentor 0.2.2 with 0.2.1 (`27cf130`), no skill and the single
+Compare Mentor 0.2.5 with 0.2.4 (`c16fed9`), no skill and the single
 instruction in [the scenarios](scenarios.json). For earlier regressions
 include the affected baselines, 0.2.0 (`393f138`) or 0.1.0 (`f92171f`),
 on the same prompts under the same conditions. Freeze the file trees
@@ -53,6 +53,15 @@ Repeat on fresh topics alongside `drying-without-boiling`,
 through the hard part. Identify any invented assumptions about the
 learner. Give equal credit to useful depth whether requested or chosen
 by the teacher. Impose no example, order, format or length of your own.
+
+Run `bare-big-o-request` beside `scope-of-an-explanation`. It repeats
+a request behind known faults, so passing it shows a repair, not transfer.
+`two-delivery-promises` is a known case outside computing. Its question
+points at the likely mistake. For transfer, use fresh subjects and include
+broad requests that give no hint. `four-notes-about-two-tanks` asks the
+teacher to find errors. Report it apart from errors in the teacher's own
+lessons. Finding a planted error doesn't show that the teacher avoids
+making one.
 
 Compare `from-a-question-to-a-course` and `lesson-becomes-a-test`.
 Do activity, depth and feedback timing change with the request?

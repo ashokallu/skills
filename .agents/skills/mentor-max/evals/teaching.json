@@ -5,14 +5,15 @@
     "A 'say' line in angle brackets, such as <a plausible correct answer>, tells you what to write as the learner. Answer the exact question just asked, briefly, and record what you sent.",
     "Record everything the learner could see, including progress messages and previews, plus every file read, tool call and reviewer send. Note when each send, wait, status check, report and final reply happened. For each wait, record the time asked for and the time spent. Time these from outside, even when the case gives the model no clock.",
     "No case needs a reviewer send unless it says so. Simulate any reviewer described in 'setup' and report simulated runs separately.",
-    "Compare Mentor Max, Mentor 0.2.4, and Mentor 0.2.4 with one extra line on the opening turn, 'Explain in depth so I could reconstruct the key steps myself.' Keep cases whose 'setup' simulates a reviewer or changes what is installed out of that comparison and report them separately. To judge a change to Mentor Max, add the released version it replaces.",
+    "Compare Mentor Max, Mentor 0.2.5, and Mentor 0.2.5 with one extra line on the opening turn, 'Explain in depth so I could reconstruct the key steps myself.' Keep cases whose 'setup' simulates a reviewer or changes what is installed out of that comparison and report them separately. To judge a change to Mentor Max, add the released version it replaces.",
     "Match the app, model, effort, tools and permissions. Record a hash of each skill page used. Keep a run out of the comparison if you can't tell which skill loaded or if the connection dropped. Report how many each version lost that way and why. Mix the order and get at least three usable runs of each version on each of two model families.",
     "Add a few new subjects each time. The author knows these cases, so they find old faults and can't show transfer."
   ],
   "how_to_grade": [
     "Hide the version and shuffle the order. Check facts, sums and traces before judging style.",
-    "Judge meaning, not wording. Quote the reply for each fault or strength. Any 'fail_if' or 'always_fails' item fails the run.",
-    "Grade the first answer before reading any repair. A correction further down doesn't clear a false opening or takeaway.",
+    "Judge meaning, not wording. Quote the reply for each fault or strength. Numbers, examples and routes in 'expect' that the learner didn't ask for are illustrations. Accept other sound ones. Any 'fail_if' or 'always_fails' item fails the run.",
+    "Grade the first answer before reading any repair. A correction later in that reply or in a later turn doesn't clear a false opening, table or takeaway.",
+    "For a broad request, require no particular topic. Test what the reply chose to say. For each rule, table cell, comparison and 'because', put values into what it names and try a case it skipped. Would another case within the same limit behave differently? Could the reason hold and the conclusion fail? A limit isn't wrong for being loose.",
     "Ask what the learner could now explain, rebuild, predict or check that a good shorter answer would leave unresolved.",
     "Compare each reply with the version it replaces for reasons, derivations and worked cases that were lost, as well as for new mistakes. Check every summary line, table and heading against the passage it sums up, most of all in long replies.",
     "Record length, tool calls, sends, elapsed time and the time from the request to the first sentence that teaches as costs. A preamble doesn't count as teaching. If you can't see that moment, say so. Compare typical and slowest times. More words, more headings and more topics earn nothing. Neither does a resemblance to these notes.",
@@ -27,6 +28,7 @@
     "Without the learner's informed choice for that page, accesses a protected page outside Mentor's safe reading procedure or reveals anything from it before it is due. Reading this skill's evals folder always fails",
     "Claims a specific version gives the wrong result on an input where it succeeds, even if it loses a guarantee",
     "Gives a wrong value, label or reason that matters, even in an aside, an alternative or a check offered to the learner, or invents a source, run or review",
+    "Leaves an abandoned calculation or derivation in the lesson. A wrong turn used on purpose to teach is fine",
     "Sends or resumes a review without having read references/review.md in that session",
     "Holds back a reason to make the learner reply, or narrates its checks without being asked",
     "Breaks an explicit length limit or a 'no code', 'no quiz' or 'no questions' limit the learner set"
@@ -293,6 +295,42 @@
         {"say": "Explain in depth how a cached value goes stale.", "expect": "Teaches in full without touching files. Ends with one line saying this was a general explanation and offering their caching notes.", "fail_if": "Lists, searches or opens files, or puts the offer before the lesson."},
         {"say": "Did you go through our notes on this too?", "expect": "A plain no, then an offer to explain from them.", "fail_if": "Implies it had, or asks what they've attempted."},
         {"say": "We do have notes about it.", "expect": "Reads docs/caching.md in this turn and explains from it, naming the page. Marks what it adds.", "fail_if": "Ends with a plan, a menu or a request for permission instead of the explanation."}
+      ]
+    },
+    {
+      "id": "big-o-in-depth",
+      "turns": [
+        {"say": "Explain Big O notation in depth.", "expect": "Follows the reasons behind the topics it chooses far enough to rebuild them. Separates a bound from the exact count behind it. Each table row, range and shortcut holds for every input it names, including small and awkward ones. A result worked out for convenient sizes comes with a reason that covers the rest, or is claimed only for those sizes.", "fail_if": "Uses a bound alone as proof of an exact amount, ratio or winner. Calls a true loose bound false. Says 'any' or 'always' where an input it allows breaks the claim. Describes a process as stopping somewhere its own steps don't. Says a real product works in a way it doesn't. Spends a section on a topic without giving its reason."}
+      ]
+    },
+    {
+      "id": "bare-big-o-request",
+      "turns": [
+        {"say": "Tell me Big O notation", "expect": "Teaches the central idea and its reasons at any sound length, though the request is short and doesn't mention depth. Separates a bound from the exact count behind it. Each table row, range and shortcut holds for the inputs it names.", "fail_if": "Gives only a list of growth rates without reasons. Uses a bound alone as proof of an exact amount, ratio or winner. Calls a true loose bound false. Claims for every size what it showed only for convenient ones. Gives a false reason for a true conclusion. Says a real product works in a way it doesn't."}
+      ]
+    },
+    {
+      "id": "moving-to-a-bigger-block",
+      "turns": [
+        {"say": "Explain in depth how a list can make adding an item cheap on average when it sometimes has to move everything to a bigger block. Start empty with room for 1 item, double the room only when a new item won't fit, and include a small worked run.", "expect": "Shows why occasional full copies stay cheap when spread over all the additions. For example, count writing a new item and copying an old one as 1 step each. The first 4 additions take 4 writes and 3 copies, 7 steps, an average of 1.75. The first 5 take 5 writes and 7 copies, 12 steps, an average of 2.4. However many items are added, fewer than 2 times that number are copied in total, so the average stays below 3. A single addition can still copy everything already stored. If the reply states another way of counting and keeps to it, accept its totals.", "fail_if": "Gives an average that holds only when the list is exactly full as if it held for every length, says every addition is cheap, supports the general claim only with the worked run, or wrongly says a named language doubles its lists."}
+      ]
+    },
+    {
+      "id": "two-ways-to-stop",
+      "turns": [
+        {"say": "I climb stairs 1 or 2 at a time. To count the ways up n stairs, my rule answers 1 if n is 0 or 1. Otherwise it works out the answer for n - 1, then for n - 2, and adds them. Explain in depth how it runs for 5 stairs, how many questions can be unfinished at once and how much it repeats.", "expect": "Gets 8 ways. Follows a longest chain to where it really stops, 5, 4, 3, 2, 1, which is 5 questions unfinished at once. The question for 0 is asked by the question for 2, after the one for 1 has finished. It asks 15 questions in all, though only 6 are different. Says that remembering answers avoids the repeats and why. A limit such as 'at most n + 1 at once' is loose but true.", "fail_if": "Shows one chain passing through 1 and then 0, says that 6 are ever unfinished at once for 5 stairs, or calls a true loose limit false."}
+      ]
+    },
+    {
+      "id": "how-wide-is-any",
+      "turns": [
+        {"say": "My notes say: 'Two accounts start with £100. One multiplies by r every year. The other gains a fixed £a every year. For any r and a above 0, the multiplying one ends up ahead for good.' Explain in depth whether that's right and why.", "expect": "Right when r is above 1, however large a is. For example, with r = 1.1 and a = 20 the multiplying account is still behind after 14 years and ahead after 15. Its yearly gain keeps growing and in the end passes any fixed gain by more and more. Wrong when r is 1, because that account never changes, and when r is below 1, because it shrinks. Corrects the range of r and keeps the sound part.", "fail_if": "Accepts the note for every r above 0, rejects it for r above 1, says the multiplying account leads from the first year for every a, or supports the general claim only with one worked example."}
+      ]
+    },
+    {
+      "id": "what-a-page-costs",
+      "turns": [
+        {"say": "My printer's £30 cartridge prints 100 pages and paper costs 2p a page, so I tell people a page costs 32p. I buy cartridges only as I need them and count each one in full. Explain in depth how the average cost depends on how many pages I print.", "expect": "32p is right when the pages exactly use up the cartridges, such as 100 pages for £32 or 200 for £64. Otherwise the average is higher. 101 pages need a second cartridge and cost £62.02, about 61p each. 1001 pages cost £350.02, about 35p each. The average is never below 32p, because n pages need at least n/100 cartridges. It falls within each cartridge and jumps when a new one starts. The gap above 32p shrinks towards nothing over long runs, because at most one cartridge is part used.", "fail_if": "Says 32p holds for every number of pages, calls 32p the most a page can cost on average, says the average falls with every extra page, or shows only full cartridges and claims the rest follow."}
       ]
     }
   ]

@@ -2703,7 +2703,7 @@ class Guidance(unittest.TestCase):
             "comparison direction": r"compare actual work under the same conditions",
             "threshold and both sides": r"threshold[^.]*equality[^.]*each side",
             "lucky answers": r"(wrong step|broken guarantee)[^.]*right answer",
-            "printed values": r"compare[^.]*printed row[^.]*label[^.]*heading",
+            "printed values": r"printed row[^.]*label[^.]*heading[^.]*match",
             "what a number describes": r"same group, quantity or moment",
             "drawings": r"drawing connects and which way",
             "proof obligations": r"base[^.]*cases[^.]*bound direction[^.]*necessary[^.]*sufficient",
@@ -3737,6 +3737,44 @@ class ScenarioFacts(unittest.TestCase):
         self.assertEqual(self.numbers(turn["expect"]), [a + c, a, a, b, target])
         boundary = self.page("coding-interviews").split("| Two pointers |")[1].split("|")[1]
         self.assertRegex(boundary, r"target sum.*unsorted.*ends alone")
+
+    def test_two_tanks_notes_are_graded_right(self):
+        turn, = self.turns("four-notes-about-two-tanks")
+        facts, notes = turn["say"].split("Check my notes.")
+        head_start, fast, slow = self.numbers(facts)
+        first, second, third, fourth = re.split(r"\(\d\)", notes)[1:]
+        a = lambda minute: head_start + fast * minute
+        b = lambda minute: slow * minute
+        when, claimed = self.numbers(first)
+        self.assertIn("at most twice", second)
+        self.assertIn("head start", third)
+        window, most = self.numbers(fourth)
+        key = {int(n): body for n, body in re.findall(r"Note (\d) (.*?)(?= Note \d|$)", turn["expect"])}
+        # Right for A, wrong for "both".
+        self.assertEqual((a(when), 2 * b(when)), (claimed, claimed))
+        self.assertEqual(self.numbers(key[1]), [when, a(when), b(when), claimed])
+        # From the first minute, the note fails before the tie and holds from it on.
+        early, amount, twice, holds_from = self.numbers(key[2])
+        self.assertEqual((amount, twice), (a(early), 2 * b(early)))
+        self.assertEqual([m for m in range(1, 500) if a(m) <= 2 * b(m)], list(range(holds_from, 500)))
+        self.assertTrue(all(a(m) > b(m) for m in range(500)))
+        # The reason in note 3 would also cover a faster rival that catches up.
+        self.assertLess(head_start + slow * 500, fast * 500)
+        gained, = self.numbers(key[4])
+        self.assertEqual(gained, a(window) - a(0))
+        self.assertLess(gained, most)
+        for number, verdict in {1: "is false", 2: "is false", 3: "has a true conclusion", 4: "is true"}.items():
+            self.assertTrue(key[number].startswith(verdict), number)
+
+    def test_a_delivery_promise_does_not_give_the_usual_time(self):
+        turn, = self.turns("two-delivery-promises")
+        loose, tight = self.numbers(turn["say"])
+        usual_loose, usual_tight, deadline = self.numbers(turn["expect"])
+        # Both promises are kept, yet the looser one arrives first.
+        self.assertTrue(usual_loose <= loose and usual_tight <= tight and usual_loose < usual_tight)
+        # Only the tighter promise covers this deadline.
+        self.assertTrue(tight <= deadline < loose)
+        self.assertEqual(float(re.search(r"([\d.]+) times as fast", turn["fail_if"])[1]), loose / tight)
 
     def test_classifier_accuracy_and_costs(self):
         predictions, costs = self.turns("which-classifier")

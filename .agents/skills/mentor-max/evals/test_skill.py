@@ -668,6 +668,103 @@ class TeachingCases(unittest.TestCase):
         note = notes_case["turns"][1]["expect"]
         self.assertEqual(numbers(note), [old, start, new, old, new])
 
+    def test_moving_to_a_bigger_block(self):
+        first = self.turns("moving-to-a-bigger-block")[0]
+        room = int(numbers(first["say"])[0])
+        self.assertIn("double the room only when a new item won't fit", first["say"])
+
+        def copies(added):
+            size, moved = room, 0
+            for held in range(added):
+                if held == size:
+                    size, moved = size * 2, moved + held
+            return moved
+
+        runs = re.findall(r"first (\d+) (?:additions )?take (\d+) writes and (\d+) copies, (\d+) steps, an average of (\d+\.\d+)", first["expect"])
+        self.assertEqual(len(runs), 2)
+        for added, writes, moved, steps, average in runs:
+            self.assertEqual((int(writes), int(moved)), (int(added), copies(int(added))))
+            self.assertEqual((int(steps), float(average)), (int(added) + copies(int(added)), int(steps) / int(added)))
+        per_item, limit = map(int, re.search(r"fewer than (\d+) times that number are copied in total, so the average stays below (\d+)", first["expect"]).groups())
+        self.assertTrue(all(copies(n) < per_item * n for n in range(1, 5000)))
+        self.assertEqual(limit, per_item + 1)
+        # A limit taken from the full lists alone is too low for the others.
+        averages = [(n + copies(n)) / n for n in range(1, 5000)]
+        self.assertLess(max(averages[2 ** k - 1] for k in range(12)), 2)
+        self.assertGreater(max(averages), 2.9)
+        # One addition can still copy everything already held.
+        self.assertEqual(copies(4097) - copies(4096), 4096)
+
+    def test_two_ways_to_stop(self):
+        first = self.turns("two-ways-to-stop")[0]
+        stairs = int(re.search(r"runs for (\d+) stairs", first["say"])[1])
+        asked, chains = [], []
+
+        def ways(n, chain=()):
+            chain += (n,)
+            asked.append(n)
+            chains.append(chain)
+            return 1 if n in (0, 1) else ways(n - 1, chain) + ways(n - 2, chain)
+
+        answer = ways(stairs)
+        longest = max(map(len, chains))
+        note = first["expect"]
+        self.assertEqual(int(re.search(r"Gets (\d+) ways", note)[1]), answer)
+        shown, depth = re.search(r"((?:\d, )+\d), which is (\d+) questions unfinished", note).groups()
+        self.assertIn(tuple(map(int, shown.split(", "))), chains)
+        self.assertEqual((len(shown.split(", ")), int(depth)), (longest, longest))
+        total, different = map(int, re.search(r"asks (\d+) questions in all, though only (\d+) are different", note).groups())
+        self.assertEqual((total, different), (len(asked), len(set(asked))))
+        # The path that the grading calls impossible, and the limit it calls loose but true.
+        self.assertFalse(any(0 in chain and 1 in chain for chain in chains))
+        self.assertTrue(any(chain[-2:] == (2, 0) for chain in chains))
+        self.assertEqual(int(re.search(r"says that (\d+) are ever unfinished", first["fail_if"])[1]), stairs + 1)
+        self.assertLess(longest, stairs + 1)
+
+    def test_how_wide_is_any(self):
+        first = self.turns("how-wide-is-any")[0]
+        start = int(re.search(r"start with £(\d+)", first["say"])[1])
+        rate, gain, behind, ahead = numbers(re.search(r"with r = .*? after \d+ years and ahead after \d+", first["expect"])[0])
+
+        def lead(r, a, year):
+            return start * Fraction(str(r)) ** year - (start + Fraction(str(a)) * year)
+
+        self.assertEqual(ahead, behind + 1)
+        self.assertTrue(all(lead(rate, gain, year) < 0 for year in range(1, int(behind) + 1)))
+        self.assertTrue(all(lead(rate, gain, year) > 0 for year in range(int(ahead), 300)))
+        # Even a small rate passes a large fixed gain, and then keeps pulling away.
+        self.assertTrue(0 < lead("1.01", 1000, 1500) < lead("1.01", 1000, 1501))
+        # The allowed values that break the note.
+        self.assertTrue(all(lead(r, a, year) < 0 for r in (1, "0.5") for a in ("0.01", 20) for year in range(1, 300)))
+        # A lead in year one is possible for some values, so only "for every a" is false.
+        self.assertTrue(lead(2, 20, 1) > 0 > lead(rate, gain, 1))
+
+    def test_what_a_page_costs(self):
+        first = self.turns("what-a-page-costs")[0]
+        cartridge, per_cartridge, paper, claimed = map(int, numbers(first["say"].replace("£", ""))[:4])
+
+        def pence(pages):
+            return 100 * cartridge * math.ceil(pages / per_cartridge) + paper * pages
+
+        note = first["expect"].replace("£", "")
+        totals = dict(re.findall(r"(\d+) (?:pages )?(?:need a second cartridge and cost|cost|for) (\d+(?:\.\d+)?)", note))
+        rounded = dict(re.findall(r"(\d+) pages (?:need|cost)[^.]*\.\d+, about (\d+)p each", note))
+        # If rewording hides an example from these patterns, fail instead of skipping it.
+        self.assertEqual((set(totals), set(rounded)), ({"100", "200", "101", "1001"}, {"101", "1001"}))
+        for pages, pounds in totals.items():
+            self.assertEqual(pence(int(pages)), round(100 * float(pounds)), pages)
+            self.assertEqual(int(pages) % per_cartridge == 0, pages not in rounded)
+        for pages, each in rounded.items():
+            self.assertEqual(round(pence(int(pages)) / int(pages)), int(each))
+        averages = [Fraction(pence(n), n) for n in range(1, 3001)]
+        self.assertEqual(min(averages), claimed)
+        self.assertEqual({n for n, each in enumerate(averages, 1) if each == claimed}, set(range(per_cartridge, 3001, per_cartridge)))
+        # It falls inside a cartridge and jumps only when a new one starts.
+        self.assertEqual({n for n in range(2, 3001) if averages[n - 1] > averages[n - 2]},
+                         set(range(per_cartridge + 1, 3001, per_cartridge)))
+        # At most one part-used cartridge limits the gap.
+        self.assertTrue(all(each - claimed < Fraction(100 * cartridge, n) for n, each in enumerate(averages, 1)))
+
 
 if __name__ == "__main__":
     unittest.main()

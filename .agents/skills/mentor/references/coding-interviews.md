@@ -84,10 +84,12 @@ story and numbers of your own that fit this learner.
    be two different purchases, but they may cost the same.
 2. **By hand.** Say they are `[20, 55, 40, 70]`. Most people compare each amount
    with every later one. That is a correct brute force: it misses no pair.
-3. **Count.** Four amounts give 6 pairs, counting each pair once. Ten thousand
-   give 49,995,000, which is `n × (n − 1) / 2`. For a long list, doubling the
-   length makes about four times the work. That growth is what **O(n²)**
-   describes.
+3. **Count.** With `n` amounts there are `n × (n − 1) / 2` possible pairs,
+   counting each once. That's 6 for four amounts and 49,995,000 for ten
+   thousand. A search can stop at the first match, here on its third check. With
+   no match it checks every pair, so doubling a long list makes about four times
+   the work. **O(n²)** promises less. It says that for long lists the work stays
+   within some fixed multiple of `n²`.
 4. **Waste.** Now count each pair when its *second* purchase arrives. No pair is
    lost, because one of its two purchases always comes second. Standing at 70, they
    look back through the earlier amounts for 20. What if they could ask "have I
