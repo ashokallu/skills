@@ -1663,6 +1663,219 @@ class QuestionMap(unittest.TestCase):
         page = self.page("## How many servers?\n\nEach takes 100 a second.\n\n### Answer\n\nSECRET\n")
         self.assertIn("How many servers?", self.ask(page, "drill:1"))
 
+    def test_study_teaches_a_lesson_without_its_checks(self):
+        lesson = FIXTURES / "checked-lessons/lessons/holds.md"
+        out = self.ask(lesson, "study")
+        # Prose, headings, code and rhetorical questions stay, in order.
+        parts = ["## From a request to an answer", "**hold shelf**", "Would a note on the book",
+                 "return queue[1] if days_waited", "The date decides. See\nthe desk rules for", "## Where to go next"]
+        self.assertEqual(sorted(parts, key=out.index), parts)
+        for hidden in ("SPOILER", "Dina", "Check yourself", "What does it print", "Compare your", "markdownlint"):
+            self.assertNotIn(hidden, out)
+        self.assertEqual(out.count("[lines "), 2, out)
+        self.assertIn("closed panel", out)
+        self.assertIn("practice section", out)
+        self.assertTrue(out.endswith("[end of the lesson]\n"))
+        # The learner's own course map and drill keep their protection.
+        for page in ("checked-lessons/README.md", "checked-lessons/drill.md", "shared-answers/bakery.md",
+                     "staged-page/drills.md", "linked-mock/question-bank.md", "mapped-course/practice/drill-1.md"):
+            refused = self.ask(FIXTURES / page, "study")
+            self.assertTrue(refused.startswith("UNSAFE: "), page)
+            self.assertNotIn("SPOILER", refused)
+
+    def test_study_never_shows_a_marked_answer(self):
+        lesson = "# Queues\n\n## The idea\n\nA queue holds work.\n\n{}\n\n## Next\n\nWorkers take one item each.\n"
+        for name, text in {
+            "question as a fold title": "<details>\n<summary>What may you claim?</summary>\n\nSECRET\n\n</details>",
+            "nested folds": "<details>\n<summary>One</summary>\n<details>\n<summary>Two</summary>\nSECRET\n</details>\nSECRET\n</details>",
+            "open fold": "<details open>\n<summary>Notes</summary>\n\nSECRET\n\n</details>",
+            "fold on one line": "<details><summary>Why?</summary>SECRET</details>",
+            "code in a fold": "<details>\n<summary>Run it</summary>\n\n```text\nSECRET\n```\n\n</details>",
+            "warning in a fold": "<details>\n<summary>Why?</summary>\n\nSpoiler: SECRET\n\n</details>",
+            "answer heading": "### Answer\n\nSECRET",
+            "labelled pair": "**Question.** How many wait?\n\n**Answer.** SECRET",
+            "pair on one line": "How many wait? **Answer:** SECRET",
+            "short labels": "Q: How many wait?\n\nA: SECRET",
+            "answer without a label": "Q: How many wait?\n\nSECRET",
+            "numbered questions, then answers": "1. How many wait?\n2. Who goes first?\n\nSECRET",
+            "exercise": "## Exercise: count them\n\nHow many wait?\n\nSECRET",
+            "try it": "## Try it yourself\n\nSECRET",
+            "deeper heading in a check": "## Check yourself\n\nHow many wait?\n\n### Then\n\nSECRET",
+            "answer in a comment": "```python\nprint(len(queue))\n# Answer: SECRET\n```",
+            "output in a comment": "```python\nprint(len(queue))  # expected output SECRET\n```",
+            "answer table": "| Question | Answer |\n| --- | --- |\n| How many wait? | SECRET |",
+            "reply table": "| Question | Better reply |\n| --- | --- |\n| How many wait? | SECRET |",
+            "inline link target": "See [the notes](SECRET.md) later.",
+            "wrapped link": "See [the\nnotes](SECRET.md) later.",
+            "reference link": "See [the notes][n].\n\n[n]: SECRET.md\n    'SECRET'",
+            "HTML comment": "<!-- SECRET -->",
+            "bold label with a full stop": "How many wait? **Answer.** SECRET",
+            "bold label after a task": "Count the queue. **Answer.** SECRET",
+            "answer that starts a sentence": "How many wait?\n\nAnswer fifteen SECRET",
+            "answer on the next line": "How many wait?\nanswers include SECRET",
+            "route title after a task": "## Your turn\n\nWrite a headline.\n\n## From a prompt to a model answer\n\nSECRET",
+            "bare change": "## Change\n\nSECRET",
+            "bare follow-up": "## Follow-up\n\nSECRET",
+            "numbered exercise label": "**Exercise 1.** Count the queue.\n\nSECRET",
+            "your turn label": "**Your turn.** Count the queue.\n\nSECRET",
+            "quick check in italics": "*Quick check: how many wait?*\n\nSECRET",
+            "expected result": "**Expected result:**\n\n```text\nSECRET\n```",
+            "result in a comment": "What does it print?\n\n```python\nprint(len(queue))  # prints SECRET\n```",
+            "answer quality with criteria": "**Answer quality:** SECRET",
+            "task, then solution": "## Problem\n\nDesign a queue.\n\n## Solution\n\nSECRET",
+            "short answer to a question": "How many wait?\n\nShort answer: SECRET",
+            "numbered answer table": "| # | Answer |\n| --- | --- |\n| 1 | SECRET |",
+            "link target with code in its label": "See [the `queue`](SECRET.md) later.",
+            "checkpoint with a question": "## Checkpoint\n\nHow many wait?\n\nSECRET",
+            **{title: f"## {title}\n\nSECRET" for title in (
+                "One last exercise", "Lesson 3 exercise", "Recap questions", "Test your understanding",
+                "Check for understanding", "End-of-chapter questions", "1.2 Quiz", "Section 3 exercises",
+                "Your task", "Task 1", "Think about it", "Reveal", "Practice (10 min)", "Predict the output")},
+        }.items():
+            with self.subTest(name):
+                out = self.ask(self.page(lesson.format(text)), "study")
+                self.assertNotIn("SECRET", out)
+                self.assertIn("A queue holds work.", out)
+                self.assertIn("Workers take one item each.", out)
+
+    def test_study_refuses_a_page_it_cannot_divide(self):
+        start = "# Queues\n\nA queue holds work.\n\n"
+        for name, text in {
+            "unclosed fold": start + "<details>\n<summary>Why?</summary>\n\nSECRET\n",
+            "stray end": start + "</details>\n\nSECRET\n",
+            "unclosed code": start + "```text\n<b>\n\nSECRET\n",
+            "fold inside code": start + "```text\n<details>\nSECRET\n</details>\n```\n",
+            "drill": start + "## Drill A: SECRET\n\nHow many wait?\n",
+            "drill title": "# Queue drills\n\nSECRET\n",
+            "timed change": start + "### Change at minute 5\n\nSECRET\n",
+            "timed fold": start + "<details>\n<summary>Open at minute 5</summary>\n\nSECRET\n\n</details>\n",
+            "spoiler warning": start + "Skip the picture below until you've finished the drill.\n\nSECRET\n",
+            "gives it away": start + "This table gives the answer away.\n\nSECRET\n",
+            "told to read later": start + "Only read this section after your attempt.\n\nSECRET\n",
+            "next section waits": start + "Do not read the next section until after the exercise.\n\nSECRET\n",
+            "change at a time": start + "### Change at 5 minutes\n\nSECRET\n",
+            "fold ends before it starts": start + "<details>\n<summary>A</summary>\n</details></details><details>\n\nSECRET\n",
+            "MkDocs fold": start + '??? question "Why?"\n\n    SECRET\n',
+            "Obsidian fold": start + "> [!TIP]- Answer\n> SECRET\n",
+            "component fold": start + '<Accordion title="Why?">\n\nSECRET\n\n</Accordion>\n',
+            "only questions": "# Queues\n\nQ: How many wait?\n\nSECRET\n",
+        }.items():
+            with self.subTest(name):
+                out = self.ask(self.page(text), "study")
+                self.assertTrue(out.startswith("UNSAFE: "), out)
+                self.assertNotIn("SECRET", out)
+        page = self.folder / "queue-drills.md"
+        page.write_text(start + "SECRET\n")
+        out = self.ask(page, "study")
+        self.assertTrue(out.startswith("UNSAFE: ") and "queue" not in out, out)
+        page = self.page(start)
+        self.assertTrue(self.ask(page, "study:99").startswith("UNSAFE: "))
+        for extra in ("release=yes", "elapsed=5", "finished=yes"):
+            self.assertEqual(self.cli(page, "show=study", extra)[0], 1)
+
+    def test_a_long_lesson_continues_without_a_gap(self):
+        sections = [f"## Part {n}\n\n" + "\n\n".join(f"Fact {n}.{k} " + "word " * 40 for k in range(20)) for n in range(1, 13)]
+        page = self.page("# Queues\n\n" + "\n\n".join(sections) + "\n\n## Check yourself\n\nSECRET\n")
+        show, seen, turns = "study", "", 0
+        while show:
+            out = self.ask(page, show)
+            self.assertLess(len(out), 28_000)
+            seen, turns = seen + out, turns + 1
+            more = re.search(r"use -v show=(study:\d+)\]\n$", out)
+            show = more and more[1]
+        self.assertGreater(turns, 1)
+        facts = [f"{n}.{k}" for n in range(1, 13) for k in range(20)]
+        self.assertEqual(re.findall(r"Fact (\d+\.\d+) ", seen), facts)
+        self.assertEqual(re.findall(r"^## Part (\d+)$", seen, re.M), [str(n) for n in range(1, 13)])
+        self.assertNotIn("SECRET", seen)
+
+    def test_a_lesson_continues_only_from_a_whole_part(self):
+        # One section, longer than a page, with every block that must stay whole.
+        blocks = [f"Fact {k} " + "word " * 40 for k in range(300)]
+        blocks[150] = "See [the\nqueue notes](SECRET.md) and\nmore."
+        blocks[151] = "- One item\n\n  Its second paragraph.\n- Two"
+        blocks[152] = "```text\none\n\ntwo\n```"
+        source = "# Queues\n\n" + "\n\n".join(blocks) + "\n"
+        page = self.page(source)
+        show, shown = "study", []
+        while show:
+            out = self.ask(page, show)
+            self.assertLess(len(out), 23_000)
+            more = re.search(r"\[the lesson continues: use -v show=(study:\d+)\]\n$", out)
+            shown.append(out[:more.start()] if more else out.removesuffix("[end of the lesson]\n"))
+            show = more and more[1]
+        self.assertGreater(len(shown), 2)
+        self.assertEqual("".join(shown), source.replace("[the\nqueue notes](SECRET.md)", "the\nqueue notes"))
+        # A line inside a link, list or block of code could show what the whole page hides.
+        lines = source.split("\n")
+        for text in ("queue notes](SECRET.md) and", "more.", "  Its second paragraph.", "two", "", "- Two"):
+            n = lines.index(text) + 1
+            with self.subTest(text):
+                self.assertTrue(self.ask(page, f"study:{n}").startswith("UNSAFE: "))
+
+    def test_study_keeps_ordinary_teaching(self):
+        """Titles and labels that only look like checks are part of the lesson."""
+        lesson = "# Queues\n\nA queue holds work.\n\n{}\n\n## Next\n\nWorkers take one item each.\n"
+        for text in (
+            "- **Answer caching** saves money. TEACH", "Simple solution: store the order. TEACH",
+            "```python\n# correct way to open it\nopen(name)  # TEACH\n```", "```python\n# expected status is 200 TEACH\n```",
+            "Use a `<details>` tag for the notes. TEACH", "## Problem\n\nThe queue grows.\n\n## Solution: add a worker\n\nTEACH",
+            "| Request | Answer |\n| --- | --- |\n| stock | TEACH |", "| Topic | Spoilers |\n| --- | --- |\n| queue | TEACH |",
+            "Two habits give an answer away in interviews. TEACH", "Keep the outcome open until you know the result. TEACH",
+            "Leave them out until you need them. TEACH", "Keep it until the last attempt expires. TEACH",
+            "```python\nprint(3)  # prints TEACH\n```",
+            "Why does it matter? Because work waits. TEACH", "**Predict.** How many wait?\n\nTEACH",
+            "Planning is over after two\nanswers. TEACH", "## Checkpoints\n\nA checkpoint saves state. TEACH",
+            *(f"## {title}\n\nTEACH" for title in (
+                "Practice in production", "Challenges at scale", "Questions this answers", "Predict load with arithmetic",
+                "A timeout is not an answer", "Words that score", "How a change spreads", "Changes after a deploy",
+                "From a question to a cited answer"))):
+            with self.subTest(text):
+                out = self.ask(self.page(lesson.format(text)), "study")
+                self.assertIn("TEACH", out)
+                self.assertNotIn("not shown", out)
+
+    def test_study_resumes_after_a_check_and_names_no_hidden_part(self):
+        out = self.ask(self.page(
+            "# Queues\n\nA queue holds work. Try [the SECRET check](#check-yourself).\n\n## Workers\n\n**Your turn.** Count them.\n\n"
+            "SECRET\n\n### Two workers\n\nEach takes one.\n\n## Check yourself\n\nSECRET\n"), "study")
+        self.assertIn("Each takes one.", out)
+        self.assertNotIn("SECRET", out)
+
+    def test_teaching_rules_do_not_loosen_the_other_selectors(self):
+        """A subject in a lesson can still be the answer on a page for practice."""
+        page = self.page("# Drill 1\n\nHow would you make a retry safe?\n\n**Answer quality:** Full credit for SECRET.\n")
+        self.assertIn("5: ANSWER", self.ask(page))
+        self.assertNotIn("SECRET", self.everything(page))
+        page = self.page("# Writing\n\n## Your turn\n\nWrite a headline.\n\n## From a prompt to a model answer\n\n"
+                         "Q: Why did we choose SECRET?\n")
+        self.assertIn("7: ANSWER", self.ask(page))
+        self.assertNotIn("SECRET", self.everything(page))
+        self.assertNotIn("SECRET", self.ask(page, "study"))
+
+    def test_route_lists_lessons_and_nothing_else(self):
+        course = FIXTURES / "checked-lessons"
+        self.assertTrue(self.ask(course / "README.md", "study").startswith("UNSAFE: "))
+        out = self.ask(course / "README.md", "route")
+        self.assertTrue(out.startswith("lessons/holds.md (How a hold works)\n"), out)
+        self.assertNotIn("drill", out)
+        self.assertNotIn("SPOILER", out)
+        page = self.page(
+            "# Queues\n\nSECRET words. Start with [the first lesson](docs/first.md#top).\n\n"
+            "| Page | Use |\n| --- | --- |\n| [Workers](docs/workers.md) | SECRET |\n"
+            "| [Lookup](docs/SECRET1.md) | Contains answers |\n| [Set 1](docs/SECRET2-drills.md) | An hour |\n"
+            "| [Mock SECRET](docs/three.md) | An hour |\n\n"
+            "Skip the [SECRET picture](docs/SECRET4.md) until you've done the drills.\n\n"
+            "Later, compare [the picture](docs/SECRET4.md).\n\n"
+            "## Practice\n\n[SECRET](docs/SECRET5.md)\n\n<details>\n<summary>More</summary>\n\n[SECRET](docs/SECRET6.md)\n\n</details>\n\n"
+            "## Sources\n\n[SECRET site](https://example.com/SECRET.md) and [SECRET code](SECRET.py)\n")
+        self.assertEqual(self.ask(page, "route").splitlines()[:-1],
+                         ["docs/first.md (the first lesson)", "docs/workers.md (Workers)"])
+        for text in ("# Queues\n\nNo links.\n", "# Queues\n\n[The drill](drill.md)\n", "# Queue drills\n\n[One](SECRET.md)\n"):
+            out = self.ask(self.page(text), "route")
+            self.assertTrue(out.startswith("UNSAFE: ") and "SECRET" not in out, out)
+        self.assertEqual(self.cli(page, "show=route", "release=yes")[0], 1)
+
     def test_a_prompt_is_not_cut_at_the_word_answer(self):
         for text in ("Which fact would change your\nanswer? Say why.", "Which fact would change your\nanswer, and why?", "Which fact would change your\n**answer**? Say why.", "Describe the simplest\nsolution. Then count its steps.", "Write down your\nanswer\nbefore looking."):
             self.assertEqual(self.opened(f"# Drill 1\n\n{text}\n"), "", text)
@@ -2603,6 +2816,16 @@ class Guidance(unittest.TestCase):
         self.assertRegex(self.core(), r"(?i)separate file.*only if asked")
         self.assertRegex(self.core(), r"(?i)question map.*complete part due now.*no spares")
         self.assertIn("Search only when", self.read("references/finding-material.md"))
+
+    def test_the_lesson_command_works_as_printed(self):
+        command, = re.findall(r"^python3 <skill>/(\S+) (.*show=study) \S+$", self.read("SKILL.md"), re.M)
+        lesson = FIXTURES / "checked-lessons/lessons/holds.md"
+        code, out = run(sys.executable, "-B", EVALS.parent / command[0], *command[1].split(), lesson)
+        self.assertEqual(code, 0, out)
+        self.assertIn("hold shelf", out)
+        self.assertNotIn("SPOILER", out)
+        # Markdown-only packages rely on this sentence. The packager checks it too.
+        self.assertIn("If this installation has no `scripts/` folder", self.read("SKILL.md"))
 
     def test_no_page_lets_private_output_excuse_opening_the_file(self):
         for name in self.OPEN:

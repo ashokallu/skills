@@ -1,4 +1,4 @@
-# Mentor Max 0.1.1
+# Mentor Max 0.1.3
 
 Ask for a detailed explanation of any subject. Try “Explain in depth
 why doubling the number of wedding guests roughly quadruples the number
@@ -9,9 +9,16 @@ everyday explanations, practice and hints. Ask Mentor Max to follow the
 reasoning further. If the app doesn't select it automatically, choose
 Mentor Max by name. A second reader is optional and depends on the host.
 
-Version 0.1.1 asks the teacher to check the worked example as written.
-When a second reader is needed, the teacher shares the passage in question
-and counts all review time against one waiting limit.
+Version 0.1.3 can explain from your own lesson. Ask “Explain our caching
+notes in depth.” It starts reading once you point to them. If the lesson
+also holds questions and answers, Mentor Max uses Mentor's helper to leave
+out those it recognises. The [Mentor guide][mentor-helpers] says which
+editions have it. Without it, Mentor Max asks once whether to read a whole
+ordinary lesson or explain a part you paste. If you still want to try the
+questions, it asks for just the part to explain.
+
+It also checks that the summary, headings and worked steps of a long
+explanation agree with each other before you see it.
 
 ## Install
 
@@ -42,6 +49,8 @@ For a host that imports skill folders, use the
 [portable folder](https://github.com/ashokallu/skills/tree/main/plugins/mentor-max/skills/mentor-max).
 Keep SKILL.md and references/review.md together. The portable edition
 omits the development evaluations and host-specific UI metadata.
+
+[mentor-helpers]: https://github.com/ashokallu/skills/tree/main/plugins/mentor#lessons-with-questions-and-answers
 
 ## Rebuild from the repository root
 

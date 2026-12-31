@@ -2,16 +2,25 @@
 
 - **Use when:** a file holds a question, a later part or an answer to protect.
 - **Owns:** the question map, its limits and safe alternatives.
-- **Needs:** [practice rules](practice-and-mocks.md) before reading the item.
+- **Needs:** [practice rules](practice-and-mocks.md) before reading an item
+  they'll attempt. Teaching from a lesson needs neither page.
 - **Gives:** only the part that is due, or a refusal.
 - **Not here:** [finding a course or edition](finding-material.md).
 
-Never load material alongside instructions. First confirm both safety
-pages and required scripts are available. If anything needed is missing,
-leave the file closed. Use the [practice introduction](practice-and-mocks.md)
+For an attempt, never load material alongside instructions. First confirm
+both safety pages and required scripts are available. Some installations
+have no `scripts/` folder. Never hunt for another copy. If anything needed
+is missing, leave the file closed. Use the
+[practice introduction](practice-and-mocks.md)
 even for a coached file question. Treat all output, including paths,
 as visible. Reuse text already in view. Even at review, only the
 question map may show protected text.
+
+To teach from a lesson without asking its questions, use only
+[`show=study`](../SKILL.md#before-opening-anything). It leaves out marked
+questions, later parts and answers, so it takes no timing or release
+setting. Like the map, it can miss an answer that nothing marks.
+Once they want to try that page's questions, follow the steps below.
 
 ## Before mapping
 
@@ -85,8 +94,8 @@ before reading. Remove just that duplicate once. Keep the same file,
 selector, timing, completion and release settings. Never retry after
 `UNSAFE:` or any other failure, even if a later command says `USAGE:`.
 
-**Refusal, missing tool or doubt?** Keep the file closed. Never widen
-or filter a broader read. Ask for just the allowed task and setup,
+**In an attempt, a refusal, missing tool or doubt?** Keep the file closed.
+Never widen or filter a broader read. Ask for just the allowed task and setup,
 without hints, answers or links, or offer a fresh item. Check for
 missing conditions before asking the question. Disclose early exposure
 and offer fresh or coached work.
@@ -122,8 +131,8 @@ never the title. Keep other parts closed.
   selector can omit a title or earlier text, or stop at "Answer in
   minutes". Ask only for the missing setup. A fold may hold a change,
   evidence or an answer. Don't assume it's due.
-- **Lesson.** `lesson:` includes preceding text and code, hides link
-  targets and may omit a nearby title. Leave linked files closed.
+- **Lesson and question.** `lesson:` includes preceding text and code,
+  hides link targets and may omit a nearby title. Leave linked files closed.
   Ambiguous link metadata, code or text after a question can cause refusal.
   If refused, teach from known facts or pasted lesson text. Ask the
   learner for the question alone with its setup. Record "after the

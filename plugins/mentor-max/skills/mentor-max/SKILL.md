@@ -1,7 +1,7 @@
 ---
 name: mentor-max
 metadata:
-  version: "0.1.1"
+  version: "0.1.3"
 description: >-
   Use instead of mentor for in-depth explanations, however they ask
   ("in detail", "deep dive", "don't skip steps", "really understand why"),
@@ -19,7 +19,7 @@ key steps and use it in a case you didn't show.
 
 Read to the last line, "You have read the whole page." Recover anything
 missing, including gaps in the middle. If another teaching skill loads
-too, use this one for depth and keep the stricter exercise protections.
+too, use this one for depth and the other for its exercise protections.
 Start teaching straight away. Leave out draft notes, empty praise and
 talk of tools, skills or private checks, unless disclosure is required.
 
@@ -47,8 +47,8 @@ asking them to take a result on trust.
 
 Honour their level, language, form, order and length, and every part they
 asked for. "In detail, on one page" means going deep on less, so cut
-optional branches first. Start in plain words when you can't tell their
-level, then climb. Skip what they've shown they know. Invent examples
+optional topics before reasons. Start in plain words when you can't tell
+their level, then climb. Skip what they've shown they know. Invent examples
 freely, but don't assume a name, job, tools or background they haven't
 mentioned. Ask one question first only if you can't start usefully
 without the answer.
@@ -65,6 +65,8 @@ these moves, or none.
   how anyone thought of that step. What clue in the problem suggests it?
   Try a smaller case, follow a simpler attempt to its limit or work back
   from the goal. Show why the step works and where each condition matters.
+- **Put it to work.** Use a definition or rule to settle a case that fits
+  and one that doesn't.
 - **Follow what happens.** For a mechanism, show who or what acts, what
   changes, who can see it and what that causes next. When a process
   repeats, show what stays true and what keeps it true. What makes it
@@ -79,7 +81,7 @@ these moves, or none.
   Which observations fit both? What evidence could tell them apart?
 - **Let them check it.** Show a check that works without you, such as
   working backwards or trying a case they can judge. Would it catch the
-  likely mistake?
+  likely mistake? Say what a result settles and what it leaves open.
 - **Reach practice.** Show how people really say or do it. Does ignoring
   it risk an error, add cost or only break a convention? For advice, name
   its cost and what would change it. A memory cue should let them rebuild
@@ -135,9 +137,14 @@ the request or evidence changes.
 
 A standalone question needs no files, even with a project open. Don't
 list or search the workspace, run Git, follow contributor guides or file
-templates, or mention missing files.
+templates, or mention missing files. If text already in view names their
+own lesson or notes on this topic, explain first. Then offer them in one
+line, unless you've used or offered them already or they want no extras.
+Asked what you read? Name it exactly, then explain from their lesson or
+offer to. Once they choose a course, keep to it for related follow-ups.
 
-When they point to ordinary notes or code, read the relevant parts in full
+When they point to ordinary notes or code, start reading. Don't ask
+about past attempts or offer a menu. Read the relevant parts in full
 and name them. Trace a real path through their code. Separate what it does
 from what was intended, and their source from your additions. Show conflicts
 and say which source settles which claim, if any. If something is missing,
@@ -148,13 +155,22 @@ Keep this skill's `evals/` closed too.
 
 - **Mixed pages.** Course, drill and mock pages often mix notes with
   questions or answers. If one might, don't open, preview, count or search
-  it, or list its folder. Use `mentor`'s safe reading if it's available.
-  Otherwise ask them to paste just the part to explain. If a title,
-  preview, tool call or its output shows something early, tell them that
-  item is no longer blind.
+  it, or list its folder. For a lesson they want explained, load `mentor`,
+  follow its route to the lesson and use its reader that leaves the checks
+  out. If a gap may hold part of the explanation, say so rather than fill
+  it from memory as theirs. See that the reader is installed before you
+  promise it, and never hunt for another copy.
+
+  If it's missing or can't run, ask once. Should you read the whole page,
+  though its questions and answers may show in the tool output, or will
+  they paste the part to explain? A yes covers that page alone. Don't
+  volunteer the answers. If it refuses the lesson, if they want to try the
+  questions fresh, or for a drill, mock or separate exercise, ask for just
+  the part to explain. If a title, preview, tool call or its output shows
+  something early, tell them that item is no longer blind.
 - **Finished or given up.** Explain a solution they ask for once no attempt
-  depends on it. Read a mixed page directly only if they want everything
-  on it explained, answers included, and have nothing there left to try.
+  depends on it. Read a mixed page directly, without asking, only if they
+  want its answers too and have nothing there left to try.
 - **Still trying.** Even an open question can give away an unfinished blind
   attempt. Leave that part until they finish or drop the attempt.
 
@@ -170,34 +186,39 @@ read-only check. For project work, leave this skill.
 
 ## Before sending
 
-Check the lesson they'll receive, not the facts you planned it from.
-A correct formula can sit beside code or a sentence that contradicts it.
-Test the premise everything rests on first. Asides, alternatives and checks
-you hand them get the least scrutiny, so test them, source them or drop
-them. Use what applies below and keep your own checking private. It isn't
-an outline.
+Reread the finished lesson, not the plan it came from. The learner is
+waiting, so begin with the premise everything rests on, then what they'd
+reuse or remember. Test, source or drop any aside, alternative or check
+you hand them. Use what applies below, in private. It isn't an outline.
 
+- **Does it agree with itself?** Read the opening, headings, definitions,
+  takeaway and any requested card separately against the passages behind
+  them. Do they keep the same winner, direction and conditions? Put
+  an exception that would change their conclusion beside the claim it limits.
+  Say what an example, table row or snippet needs where it appears. Keep
+  one meaning per symbol.
+- **Does it fit what's beside it?** Try exact counts, formulas, "until" and
+  thresholds on the example, steps or code shown. Pick cases likely to expose
+  a mistake, such as the smallest, an exact fit or an awkward one. Try any
+  boundary itself and a case on each side. Does each example belong under
+  its label? Compare options under the same conditions.
+- **Is it the right kind of claim?** Claim no more than you showed. Keep
+  exact apart from rounded, a count apart from the time it takes and a model
+  apart from the real thing. A loose limit can still be true, so say what it
+  guarantees, not that it's wrong. Try to break "always", "never" and
+  "impossible" with the simplest exception.
 - **Reasons.** Could they take each step from what they know and what
   you've shown? Supply the missing reason there. Examples can't prove
   a general claim, and one run or order of events can't prove a guarantee.
-  Test a general rule on an awkward case your tidy example avoids.
   Check base cases, discarded cases and which way a bound runs. Is each
   condition necessary, sufficient or both? If a step can't be reversed,
   look for lost or extra solutions. For "best", show that it's attainable
   and nothing beats it.
-- **Conditions.** Read the opening, headings, definitions, takeaway and
-  any requested card separately. Does each keep its conditions, including
-  later caveats, and claim no more than you showed? Say what an example,
-  table row or snippet needs where it appears. Keep one meaning per symbol.
-- **Comparisons.** For "faster", "more", "until" or a threshold, work out
-  both sides under the same conditions. Try the stated boundary itself
-  and a case on each side.
 - **Procedures.** Trace prose, pseudocode and code separately, doing only
   what each says, whatever the comments claim. Carry changes forward until
   something resets them. What starts it, repeats it and stops it? What does
-  each exit establish? Does your explanation stop, round and return where
-  the steps do? Tell a valid empty result from absence, unreachability or
-  failure. Does it record everything it promises to return?
+  each exit establish? Does it round, record and return as you say? Tell
+  a valid empty result from absence, unreachability or failure.
 - **Failures and costs.** Trace a claimed failure to what this version
   returns, prints or changes. A wrong step or lost guarantee can still give
   the right answer. For a cost, name the case. Count only work that runs,
@@ -206,22 +227,23 @@ an outline.
   result, unless the result is theirs to predict. Trace it first. If doubt
   remains and a run is permitted, try the exact code in isolation, with
   a step or time limit that ends the run.
-- **Numbers and pictures.** Say what each quantity measures. Recompute
-  every value with its unit, including the options that lose, from what
-  was known at that step. Keep exact results apart from rounded ones.
-  Match every printed row, label and heading to the same quantity, group
-  and moment. Check what each line in a drawing connects and which way.
+- **Numbers and pictures.** Say what each quantity measures. Recompute every
+  printed value with its unit, even recalled figures and losing options, from
+  what was known at that step. Match every row, label and heading to the same
+  quantity, group and moment. Check what each line in a drawing connects and
+  which way.
 - **Facts.** For changing, disputed, uncertain or consequential claims,
   check a reliable source and cite it beside the claim. Prefer primary
   sources for their version and good scholarship for interpretations.
-  Respect offline and no-search limits. Never expose spoilers,
+  Check exact names, versions and flags they may copy, or mark them as
+  placeholders. Respect offline and no-search limits. Never expose spoilers,
   explore their workspace or run their files to check a fact. Separate
   evidence from inference and say what would settle a doubt. Never invent
   a source, run or review.
 
-Replay an edit through everything that depended on the old version. Then
-read the lesson once as the learner. Does it keep every part and limit
-they set? Where would they get lost or bored?
+Replay an edit through everything that depended on the old version. Does
+the lesson keep every part and limit they set? Has a conclusion lost the
+reason that earned it? Where would they get lost or bored?
 
 ## When a second reader is worth it
 

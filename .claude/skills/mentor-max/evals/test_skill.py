@@ -110,7 +110,7 @@ class Package(unittest.TestCase):
             (review, "reviewer scope", r"rule out edits, delegation, research[^.]*session access"),
             (review, "reviewer runs", r"permitted run needs[^.]*limit that ends the job"),
             (review, "host defaults", r"effort, model and provider unset unless[^.]*authorized"),
-                        (review, "calls that can't be bounded", r"can't limit how long a call blocks[^.]*the send itself, don't send"),
+            (review, "calls that can't be bounded", r"can't limit how long a call blocks[^.]*the send itself, don't send"),
             (review, "with a clock", r"what's left before each wait, status check or second send"),
             (review, "without a clock", r"at most two short waits across both sends"),
             (review, "early returns", r"returns early still counts"),
@@ -465,6 +465,103 @@ class TeachingCases(unittest.TestCase):
         self.assertEqual((sum(map(int, str(number))), nine * factor, digits % nine), (digits, number, 0))
         places = re.search(r"(\d+(?:, \d+)+) is one more", first["expect"])[1]
         self.assertEqual({int(place) % 9 for place in places.split(", ")}, {1})
+
+    def test_knockout_rounds(self):
+        note = self.note("formula-beside-the-steps")
+
+        def rounds(players):
+            count = 0
+            while players > 1:
+                players, count = (players + 1) // 2, count + 1
+            return count
+
+        for players in range(1, 300):
+            self.assertEqual(rounds(players), next(r for r in itertools.count() if 2 ** r >= players))
+        shown = re.search(r"(\d+) players need (\d+) rounds, (\d+) need (\d+), (\d+) needs (\d+)", note)
+        eight, a, nine, b, one, c = map(int, shown.groups())
+        self.assertEqual([rounds(n) for n in (eight, nine, one)], [a, b, c])
+        self.assertIn("rounded up", note)
+        self.assertRegex(note, r"doublings from 1\b")
+        # A power of two and its neighbour are what separate the rule from the near miss.
+        self.assertEqual((nine - eight, eight & (eight - 1), one), (1, 0, 1))
+        near_miss = math.floor(math.log2(eight)) + 1
+        self.assertNotEqual(near_miss, rounds(eight))
+        self.assertEqual(near_miss, rounds(nine))
+        self.assertIn(f"{near_miss} rounds for {eight} players", self.turns("formula-beside-the-steps")[0]["fail_if"])
+
+    def test_phone_plans(self):
+        first = self.turns("takeaway-matches-the-working")[0]
+        fee, rate_a, rate_b = map(int, numbers(first["say"]))
+
+        def cost(minutes):
+            return fee + Fraction(rate_a * minutes, 100), Fraction(rate_b * minutes, 100)
+
+        tie, each, low, low_a, low_b, high, high_a, high_b, gain = numbers(first["expect"])
+        self.assertEqual(cost(int(tie)), (each, each))
+        self.assertEqual((cost(int(low)), cost(int(high))), ((low_a, low_b), (high_a, high_b)))
+        self.assertTrue(low < tie < high and low_b < low_a and high_a < high_b)
+        self.assertEqual(gain, rate_b - rate_a)
+        self.assertRegex(first["expect"], r"B is cheaper below[^.]*A above")
+
+    def test_loose_limit(self):
+        first = self.turns("loose-is-not-wrong")[0]
+        trips, most, limit, counted = map(int, numbers(first["say"]))
+        self.assertEqual(trips * most, limit)
+        self.assertLess(counted, limit)
+        full, size, light, small, closer = map(int, re.search(r"(\d+) × (\d+) \+ (\d+) × (\d+) = (\d+)", first["expect"]).groups())
+        self.assertEqual((full + light, size, full * size + light * small), (trips, most, closer))
+        self.assertTrue(counted <= closer < limit)
+        self.assertRegex(first["expect"], rf"\b{light} of the loads held at most {small}\b")
+        self.assertRegex(first["expect"], rf"no load can exceed {most}\b")
+        self.assertLessEqual(set(numbers(first["expect"])), {limit, most, counted, light, small, full})
+        self.assertEqual(set(numbers(first["fail_if"])), {limit, counted})
+
+    def test_digit_check(self):
+        first = self.turns("what-a-match-leaves-open")[0]
+
+        def root(n):
+            return n if n < 10 else root(sum(map(int, str(n))))
+
+        a, b, product, x, y, xy, left, again, right = map(int, numbers(first["say"]))
+        self.assertEqual((a * b, root(a), root(b), x * y, root(xy)), (product, x, y, xy, left))
+        self.assertEqual((again, root(product), right), (product, left, left))
+        self.assertEqual(set(re.findall(r"(?:multiple of|division by) (\d+)", first["expect"])), {"9"})
+        wrong, same = map(int, re.search(r"wrong answer (\d+) also gives (\d+)", first["expect"]).groups())
+        self.assertNotEqual(wrong, product)
+        self.assertEqual((root(wrong), same), (left, left))
+        # The second check offered has to catch the mistake that the first one misses.
+        low, other, floor, small = map(int, re.search(r"(\d+) × (\d+) is already (\d+), so (\d+) is too small", first["expect"]).groups())
+        self.assertEqual((low * other, other, small), (floor, b, wrong))
+        self.assertTrue(low < a and wrong < floor < product)
+
+    def test_heating_costs(self):
+        first = self.turns("long-lesson-own-recap")[0]
+        electricity, gas, percent = numbers(first["say"])
+        a, share, b, tie, low, low_cost, boiler, high, high_cost = numbers(first["expect"])
+        self.assertEqual((a, b), (electricity, gas))
+        self.assertAlmostEqual(share, percent / 100)
+        self.assertAlmostEqual(tie, electricity * share / gas)
+        self.assertAlmostEqual(boiler, gas / share, places=2)
+        self.assertEqual((low_cost, high_cost), (electricity / low, electricity / high))
+        self.assertTrue(low < tie < high and high_cost < boiler < low_cost)
+        self.assertRegex(first["expect"], rf"At {low:g} [^.]*so the boiler is cheaper")
+        self.assertRegex(first["expect"], rf"At {high:g} [^.]*so the heat pump is cheaper")
+        self.assertIn(f"{percent:g}%", first["fail_if"])
+
+    def test_made_up_timings(self):
+        note = self.note("made-up-timings")
+        self.assertIn("n(n − 1) / 2 pairs", note)
+        few, few_pairs, many, many_pairs, growth, stamps, pair, stamp, *times = numbers(note.split("For example,")[1])
+        for cards, pairs in ((few, few_pairs), (many, many_pairs)):
+            self.assertEqual(len(list(itertools.combinations(range(int(cards)), 2))), pairs)
+        self.assertEqual((growth, stamps), (many_pairs / few_pairs, many / few))
+        self.assertEqual(times, [few_pairs * pair, many_pairs * pair, few * stamp, many * stamp])
+
+    def test_tide_times(self):
+        day, day_minutes, half, half_minutes = numbers(self.note("voice-through-the-hard-part"))
+        self.assertEqual(2 * (half * 60 + half_minutes), day * 60 + day_minutes)
+        # The Moon returns to the same phase in about 29.53 days, so it gains one turn in that time.
+        self.assertAlmostEqual(day + day_minutes / 60, 24 * 29.53 / 28.53, places=1)
 
     def test_compound_interest(self):
         start, rate, *grown, simple = map(int, re.search(

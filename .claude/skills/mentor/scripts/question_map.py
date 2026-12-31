@@ -7,6 +7,9 @@
     python3 question_map.py -v show=opening page.md
     python3 question_map.py -v show=drill:18 page.md
     python3 question_map.py -v show=lesson:27 page.md
+    python3 question_map.py -v show=study page.md
+    python3 question_map.py -v show=study:120 page.md
+    python3 question_map.py -v show=route README.md
     python3 question_map.py -v show=later:24 -v elapsed=5 -v finished=yes page.md
     python3 question_map.py -v show=answer:40 -v release=yes page.md
 
@@ -21,6 +24,11 @@ Use the mapped line for a standalone question. For a numbered opening
 question with shared setup use item:NUMBER with the requested question
 number. A later heading opens a whole stage. For one standalone later
 question use its own later:LINE when due. Never widen a refusal.
+study shows a whole lesson for teaching. It leaves out the folds, check
+sections and labelled answers that it recognises, and marks each gap. A long
+lesson stops between paragraphs and gives the study:LINE that continues it.
+route lists only the lessons that a README or course map links to. It leaves
+out practice pages and links that the page asks the reader to save for later.
 
 Pass one UTF-8 page, or - for standard input. All selectors use the same
 page guards. A refused selection prints only UNSAFE and its reason and
@@ -781,6 +789,7 @@ class Page:
                     break
         fence = ""
         comment = html = False
+        self.unclosed = False
         paragraph = ""
         for i in self.indices:
             line, prev = lines[i], lines[i - 1]
@@ -827,6 +836,8 @@ class Page:
                   and blank(lines[i - 2].low) and "|" not in prev.low and not is_heading(prev.low) and not is_item(prev.low)):
                 prev.low = ("# " if t.startswith("=") else "## ") + prev.low
                 line.kind = "hidden"
+
+        self.unclosed = bool(fence or comment)
 
     def block(self, i):
         """Return the paragraph or list item and its last line."""
@@ -2063,6 +2074,466 @@ def prose_without_targets(s):
     return re.sub(r"https?:[^\s>]*", "[link]", s, flags=re.I)
 
 
+# Teaching from a lesson. Nothing below changes what the other selectors show.
+COUNT = r"([0-9]+|[a-h]|one|two|three|four|five|six)"
+LEADS = (r"(([0-9]+(\.[0-9]+)*[.)]?|(lesson|section|chapter|module|unit|part|week|day) [0-9]+(\.[0-9]+)*[:.]?|"
+         r"an?|the|your|one|two|three|four|five|some|more|another|first|next|last|final|quick|short|small|mini|extra|"
+         r"bonus|optional|recap|review|revision|practi[cs]e|warm-?up|lesson|section|chapter|unit|module|interview|"
+         r"coding|hands-on|knowledge|end[- ]of[- ](chapter|lesson|section|unit|module)) )*")
+# The words must end the title or stand before a subtitle. "Practice in
+# production" and "Questions this answers" name subjects.
+TITLE_END = (r"( " + COUNT + r")?([^a-z0-9 ]*$| *[*_]*(:|\(|–|—| - )|[.!?][*_ ]*| (for (you|this|practice|review)|"
+             r"to (try|answer|practi[cs]e|ask yourself|think about)|on this|about this)( |$))")
+CHECKS = re.compile(
+    r"^[^a-z0-9]*" + LEADS + r"((exercises?|quiz(zes)?|questions?|practi[cs]e|drills?|mocks?|challenges?|homework|"
+    r"assignments?|labs?|katas?|(self|quick|knowledge)[- ]?(checks?|tests?|assessment|quiz)|your (task|turn)|"
+    r"task " + COUNT + r"|reveal|predict|try (it|this|these)( (yourself|out|now))?|think about it|"
+    r"check for understanding)" + TITLE_END +
+    r"|(check|test) your(self| (understanding|knowledge|answers?|work|learning|reasoning|recall|memory|predictions?))|"
+    r"try (it|this|these) (yourself|before)|challenge yourself|practi[cs]e explaining|"
+    r"predict (the (output|result|answer|outcome)|what|which|how|before))")
+# A label can open a paragraph instead. "Predict" is left out on purpose. In a
+# lesson the text after it is the teaching, not an answer kept apart.
+CHECK_LABEL = re.compile(
+    r"^[^a-z0-9]*((one|a|an|the|last|quick|final|another) )*((exercise|drill|quiz)( " + COUNT + r")?|"
+    r"(question|challenge|problem|task) " + COUNT + r"|your (turn|task)|try (it|this)( (yourself|out|now))?|(check|test) (yourself|your understanding)|(self|quick)[- ]check)"
+    r"[^a-z0-9 ]*( *[:(–—]|$)")
+# These also name ordinary subjects, such as a saved checkpoint.
+MAYBE_CHECKS = re.compile(r"^[^a-z0-9]*" + LEADS + r"(checkpoints?|tasks?|problems?|tests?|checks?)[^a-z0-9]*$")
+# "Model answer" and "Compare your answers" name an answer. "A timeout is not
+# an answer" names a subject.
+ANSWER_TITLE = re.compile(
+    r"^[^a-z0-9]*" + LEADS + r"(((level|case|step|stage|problem|question|task|exercise|drill) " + COUNT + r"[:,]?|worked|core|"
+    r"model|sample|correct|right|strong|full|whole|good|better|best|suggested|possible|expected|reference|complete|"
+    r"example|detailed|spoken|written|[a-z]+-(second|minute)) )*"
+    r"(answers?|solutions?|hints?|scoring|scores?|rubrics?|explanations?|debriefs?)"
+    r"([^a-z0-9 -]|$|[ -]*([^a-z0-9 -]|$)| (" + COUNT + r"|to|for|of|and|in|key|keys|sheet|guide|cues|notes?|walkthrough|sketch|"
+    r"code|outline|explained|below)([^a-z]|$))|"
+    r"^[^a-z0-9]*(compare|check|reveal|see|show|review|open|mark|score|grade)[^a-z].*(answers?|solutions?|hints?)([^a-z]|$)|"
+    r"(rubric|scoring|debrief|answer key)[^a-z0-9]*$")
+PRACTICE_PAGE = re.compile(
+    r"^[^a-z0-9]*" + LEADS + r"(labs?|answers?|solutions?|quiz(zes)?|exams?|mocks?|exercise|drill)( " + COUNT + r")?([^a-z0-9 ]|$)|"
+    r"(^|[^a-z])(drills|drill " + COUNT + r"|katas?|exercises|exercise [0-9]+|mock (interviews?|exams?|rounds?|tests?)|"
+    r"question bank|interview questions|problem set|answer key|rubric)([^a-z]|$)|[^a-z](drill|quiz)( *[:(–—]|[^a-z0-9]*$)")
+PRACTICE_NAME = re.compile(
+    r"(^|[^a-z])(drills?|mocks?|quiz(zes)?|exercises?|katas?|answers|solutions|answer-?key|rubrics?|"
+    r"question[-_ ]bank|(interview|practice|review)[-_ ]questions?)([^a-z]|$)|(^|/)practice/")
+ASKED = r"^[^a-z0-9|]*(q|question) ?[0-9]*[*_]*[:.)]"
+KEY = r"(answers?|ans|solutions?|hints?|spoilers?)( [0-9]+)?"
+INLINE_ANSWER = (rf"(^|[^a-z]){KEY}[*_)]*(:|=)|[*_]{KEY}[*_]*\.|\?[^a-z0-9]*(the )?{KEY}[*_)]*(\.|–|—| - )|"
+                 r"\?.*[^a-z0-9]a[0-9]*[*_]*:")
+# "Short answer: it depends" is prose unless a question comes before it.
+PLAIN_SUMMARY = (r"^[^a-z0-9]*((the|a|an|one) )?(simple|simplest|short|shortest|quick|naive|easy|common|usual|obvious|"
+                 r"cheap|cheapest|long|longer) (answer|solution)[*_]*:")
+EXPECTED = r"^[^a-z0-9]*(the )?expected (outputs?|results?|values?|answers?)[*_]*[:.]"
+CODE_ANSWER = (
+    r"(#|//|--|/\*|;|%)[^a-z0-9]*((the|correct|expected|model|worked) )*"
+    r"(answers?|ans|solutions?|hints?|spoilers?|(expected|correct) (outputs?|results?|values?|choice|option)|"
+    r"(expected|correct) *[:=])([^a-z]|$)|"
+    r"^[^a-z0-9]*((the|correct|model|worked) )*(answers?|solutions?|hints?|spoilers?|expected (outputs?|results?|values?)) *:"
+)
+CODE_RESULT = r"(#|//|--|/\*|;|%) *(it )?(prints?|outputs?|gives|returns|result|=>|->|→)([^a-z]|$)"
+# Folds that this script can't match with their end.
+OTHER_FOLDS = re.compile(
+    r"^[ >\t]*(([-*+]|[0-9]+[.)]) +)?(\?\?\?\+?( |$)|<(accordion|collaps|expand|spoiler|reveal|toggle|dialog|flashcard)|"
+    r"(:::+|```+|~~~+) *\{?\.?(details|spoiler|collaps|toggle|dropdown|solution|answer|hint|exercise)|"
+    r"\{% *(spoiler|details|collaps|expand|accordion))|\[![a-z -]+\][-+]|(^|[ (])>![^ ].*!<|"
+    r"class *= *[\"'][^\"']*(spoiler|answer|solution|hidden|collaps|reveal|toggle)")
+# Someone's own try. "Until you know" is not one, and nor is a job's attempt.
+TRIED = (r"((you|ve|learner|reader|student|they)( [a-z0-9]+){0,3} (tried|try|tries|attempts?|attempted|finish|finished|done|"
+         r"answers?|answered|solved?|completed?|written|predicted|spoken|sketched)|"
+         r"(your|an|a|one|each)( (own|first|blind|full|honest|serious))* (attempts?|try|answers?|mock|drill|exercise|quiz)|"
+         r"(the|that|both|those|these) (exercises?|drills?|mocks?|quiz|challenge))")
+UNTIL = rf"( [a-z0-9]+){{0,14}} (until|till|before|for after)( [a-z0-9]+){{0,6}} {TRIED} "
+AFTER = rf"( [a-z0-9]+){{0,6}} (after|once|when)( [a-z0-9]+){{0,4}} {TRIED} "
+OPEN = r"(read|open|show|reveal|unfold|use)"
+WAITS = (
+    rf" (skip|leave|avoid|save|(do not|don t|never) (read|open|look|scroll|peek|unfold|reveal|continue|go)){UNTIL}",
+    rf" keep( [a-z0-9]+){{0,8}} (closed|shut|folded|hidden|covered|for){UNTIL}",
+    rf" (only {OPEN}|{OPEN}( [a-z0-9]+){{0,4}} only){AFTER}",
+    rf" {OPEN} (this|these|(the|this) (next|rest|following|section|part|page|table|file|notes?|picture)){AFTER}",
+    r" (contains?|has|have|major|mild) (the )?spoilers? | spoilers? (ahead|below|warning|alert|follow|follows) ",
+    r" ((this|these|the (next|following)|the [a-z]+ below)( [a-z]+)?|the (table|page|file|section|map|list|picture|summary|readme|titles?|links?)) "
+    r"(can |will |may |also )*(gives? (the |an |any |some |its |all )*([a-z]+ )?(answers?|solutions?|drills?)( [a-z0-9]+)? away|"
+    r"gives? away (the |an |any |some |its |all )*([a-z]+ )?(answers?|solutions?|drills?)) ",
+)
+SENTENCE = r"[.!?]+[*_)\"]*(?: |$)"
+STUDY_SIZE = 20000  # Characters, so that a host doesn't cut the output short.
+
+
+def asks_to_wait(block):
+    """Say whether a sentence tells the reader to save something for later."""
+    block = re.sub(r"`[^`]*`|\]\([^)]*\)", " ", block)
+    return any(search(rule, words(s)) for s in re.split(SENTENCE, block) for rule in WAITS)
+
+
+def label_text(t):
+    """Return the words of a label that opens a paragraph, if it has one."""
+    t = item_text(t).lstrip(" >\t")
+    match = search(r"^(\*{1,3}|_{1,3})([^*_]+)\1(.?)", t)
+    if match and (search(r"[.:?!)] *$", match[2]) or search(r"^[a-z0-9 -]{3,24}:", match[2]) or match[3] in ("", ":", ".")):
+        return match[2]
+    match = search(r"^[a-z0-9 -]{3,40}[:.]( |$)", t)
+    return match[0] if match else ""
+
+
+def anchor(text):
+    text = re.sub(r"\]\([^)]*\)", "", lower(text).lstrip("# "))
+    return re.sub(" ", "-", re.sub(r"[^\w\- ]", "", text).strip())
+
+
+class Lesson(Page):
+    """A page opened to teach from, where questions are not being attempted.
+
+    Leave out a part with a clear end. Refuse the page when it has none.
+    """
+
+    def __init__(self, text, path="-"):
+        self.name = lower("/".join(re.split(r"[/\\]", path)[-2:]))
+        super().__init__(text)
+        self.gaps = None
+
+    def prepare(self):
+        super().prepare()
+        for line in self.lines:
+            if line.kind != "code" and "`" in line.low and not search(r"^[ >\t]*<", line.low):
+                # A tag named in code is not a fold.
+                line.low = re.sub(r"`[^`]*`", lambda m: re.sub(r"<(/?(details|summary))", r"\1", m[0]), line.low)
+
+    def line_kind(self, i):
+        kind = super().line_kind(i)
+        if kind == "ANSWER" and self.ordinary(i):
+            return "heading" if is_heading(self.lines[i].low) else ""
+        return kind
+
+    def ordinary(self, i):
+        """Recognise a subject whose name only looks like an answer label."""
+        line = self.lines[i]
+        t = line.low
+        if is_heading(t):
+            if self.practice_above(i):
+                return False
+            return not ANSWER_TITLE.search(t.lstrip("# ")) or (
+                bool(search(r"^#+ *(the |a |our )?solutions?([^a-z0-9 ]|$)", t)) and self.after_problem(i))
+        if not self.fresh_line(i) and search(r"^[ >\t]*[a-z]", line.text) and not search(r"^[^a-z0-9]*[a-z]+ ?[0-9]* *[:=] *[^ ]", t):
+            # A wrapped sentence can start a line with "answers".
+            start = i
+            while not self.fresh_line(start):
+                start -= 1
+            return "?" not in " ".join(row.low for row in self.lines[start:i])
+        # "Answer quality" and "answer-generation calls" name parts of a system.
+        t = item_text(t)
+        return bool(search(r"^[^a-z0-9]*(answer|rubric|hint|solution)s?[ -][\"“']?(?!(is|are|was|key|keys|sheet|to|for|below|here|and)[^a-z])[a-z]{2,}", t)
+                    and not search(r"^[^a-z0-9]*[a-z -]{1,40}[*_]*([:=]|–|—| - )", t)
+                    and not search(r"^[^a-z0-9]*[a-z -]{1,24}[*_]*\.", t)
+                    and not self.wondering(i) and not self.practice_above(i))
+
+    def practice_above(self, i):
+        return any(search(ASKED, line.low) or line.heading() and self.is_check(j)
+                   for j, line in enumerate(self.lines[1:i], 1))
+
+    def after_problem(self, i):
+        """Tell a stated problem and its solution from a task and its answer."""
+        top = level(self.lines[i].low)
+        for j in range(i - 1, 0, -1):
+            line = self.lines[j]
+            if line.heading() and level(line.low) <= top:
+                stated = search(r"^#+ *(the |a |our )?(problem|issue|symptom|limitation)s?([^a-z0-9 ]|$)", line.low)
+                return level(line.low) == top and bool(stated) and not self.wondering(i)
+            if self.fresh_line(j) and line.kind != "code" and is_task(line.low):
+                return False
+        return False
+
+    def wondering(self, i):
+        """Say whether this section has already asked the reader something."""
+        for j in range(i - 1, 0, -1):
+            line = self.lines[j]
+            if line.kind != "code" and (search(r"\?[^a-z0-9|]*(\||$)", line.low) or search(ASKED, line.low)
+                                        or search(r"(^|[.:!] )[^a-z0-9]*(predict|guess|work out) ", line.low)):
+                return True
+            if line.heading():
+                return False
+        return False
+
+    def is_check(self, i):
+        line = self.lines[i]
+        title = line.low.lstrip("# ")
+        if CHECKS.search(title) or section_name(line) or plain_name(line.text):
+            return True
+        if not MAYBE_CHECKS.search(title):
+            return False
+        block = self.block(self.next_text(i + 1, skip_hidden=True))[0]
+        return bool(search(r"\?[^a-z0-9]*$", block)) or is_task(block)
+
+    def later_section(self, i):
+        t = self.lines[i].low
+        title = words(t.lstrip("# "))
+        return (later_label(t) or timed_label(t) or self.told_to_wait(i)
+                or search(r"^ ((the|a|first|second|third|next|new|final|last) )?(change|twist|curveball|follow ?ups?|"
+                          rf"new requirement|complication|escalation)( {COUNT})? $", title))
+
+    def check_whole_page(self):
+        """Refuse a page when a part to leave out has no clear end."""
+        lines = self.lines
+        if PRACTICE_NAME.search(self.name if self.name.startswith("practice/") else self.name.rpartition("/")[2]):
+            raise Unsafe("the file name says that this page is for practice")
+        if self.unclosed:
+            raise Unsafe("a code block or comment never ends")
+        first = next((i for i in self.indices if lines[i].heading()), 0)
+        if first and PRACTICE_PAGE.search(lines[first].low.lstrip("# ")):
+            raise Unsafe("this page is for practice, not only a lesson")
+        depth = 0
+        for i in self.indices:
+            line = lines[i]
+            t = line.low
+            opens_code = line.kind == "code" and t.lstrip(" >\t").startswith(("`", "~"))
+            if (line.kind != "code" or opens_code) and OTHER_FOLDS.search(lower(line.text)):
+                raise Unsafe(f"line {i} opens a closed panel that this reader can't divide")
+            if line.kind == "code":
+                # Some renderers would treat this as a real fold.
+                if search(r"</?(details|summary)", t):
+                    raise Unsafe(f"the code at line {i} may hide a fold")
+                continue
+            for tag in re.findall(r"</?details", t):
+                depth += -1 if "/" in tag else 1
+                if depth < 0:
+                    raise Unsafe("the folds do not match up")
+            if line.heading() and new_drill(line) and not line.depth:
+                raise Unsafe("this page holds a drill, not only a lesson")
+            label = self.fold_label(i) if "<details" in t else t.lstrip("# ") if line.kind == "later part" else ""
+            if label and (search(rf" minute ({NUMBER}) ", words(label)) or start_minute(words(label))[0] >= 0):
+                raise Unsafe(f"a timed part starts at line {i}")
+        if depth:
+            raise Unsafe("the folds do not match up")
+
+    def check_waiting(self):
+        for i in self.indices:
+            line = self.lines[i]
+            if (line.depth or line.kind in ("code", "hidden") or "details" in line.kind or blank(line.low)
+                    or not (line.kind == "TABLE" or self.fresh_line(i))):
+                continue
+            block = line.low if line.kind == "TABLE" else self.block(i)[0]
+            # A check may say when to open its own panel. That part is left out already.
+            if asks_to_wait(block) and (not self.gaps[i] or search(r" (next|below|rest|following|past|further|ahead|page|file|lesson) ", words(block))):
+                raise Unsafe(f"the page asks to keep something for after an attempt, at line {i}")
+
+    def find_gaps(self):
+        """Give the reason that each line is left out, or an empty string."""
+        lines = self.lines
+        self.gaps = gaps = [""] * (self.size + 2)
+        section = asked = 0
+        section_why = ""
+        current = 6
+        i = 1
+        while i <= self.size:
+            line = lines[i]
+            t, k = line.low, line.kind
+            start = i
+            if k == "code":
+                while i < self.size and lines[i + 1].kind == "code" and not lines[i].fence_end:
+                    i += 1
+            elif k == "TABLE":
+                while i < self.size and lines[i + 1].kind in ("TABLE", "question in table"):
+                    i += 1
+            elif line.heading():
+                current = level(t)
+                section = 0 if current <= section else section
+                asked = 0 if current <= asked else asked
+                if not section and self.is_check(i):
+                    section, section_why = current, "practice section"
+                elif not section and self.later_section(i):
+                    section, section_why = current, "later part"
+            fold = line.depth or search(r"</?details", t) and k != "code"
+            if not section and not fold and k not in ("code", "TABLE", "hidden") and self.starts_check(i):
+                # An answer without a label may follow, so wait for a new section.
+                # After a label such as "Your turn", any heading resumes the lesson.
+                asked = asked or (6 if CHECK_LABEL.search(label_text(t)) else current)
+            why = ""
+            if section:
+                why = section_why
+            elif fold:
+                why = "closed panel"
+            elif line.guard == "answer":
+                why = "possible answer"
+            elif asked:
+                why = "question and what follows"
+            elif k == "code" and self.code_answers(start, i) or k == "TABLE" and self.table_answers(start, i):
+                why = "possible answer"
+            elif k not in ("code", "TABLE") and self.fresh_line(i) and search(EXPECTED, item_text(t)):
+                # The value can stand in the next paragraph or block of code.
+                why = "possible answer"
+                i = self.next_text(self.block(i)[1] + 1)
+                if i > self.size or lines[i].heading() or lines[i].kind.startswith(EDGES):
+                    i = self.block(start)[1]
+                elif lines[i].kind == "code":
+                    while i < self.size and lines[i + 1].kind == "code" and not lines[i].fence_end:
+                        i += 1
+                else:
+                    i = self.block(i)[1]
+            elif k != "code" and DEFINITION.match(line.text):
+                # A definition owns the lines up to a gap, and indented ones after it.
+                while i < self.size and (not blank(lines[i + 1].low) or lines[i + 1].text.startswith("    ")):
+                    if DEFINITION.match(lines[i + 1].text) or lines[i + 1].heading():
+                        break
+                    i += 1
+                why = "link details"
+            gaps[start:i + 1] = [why] * (i + 1 - start)
+            i += 1
+
+    def starts_check(self, i):
+        """Recognise a question or label whose answer may follow."""
+        line = self.lines[i]
+        t, k = line.low, line.kind
+        if k == "linked part" or k.startswith("question"):
+            return True
+        if self.fresh_line(i) and not line.heading():
+            label = label_text(t)
+            if (search(ASKED, t) or k == "later part" and (later_label(t) or timed_label(t))
+                    or label and CHECK_LABEL.search(label)):
+                return True
+        prose = re.sub(r"`[^`]*`|\]\([^)]*\)", " ", t)
+        if not search(INLINE_ANSWER, prose):
+            return False
+        return (line.heading() and k != "heading" or not line.heading()) and not (
+            search(PLAIN_SUMMARY, item_text(prose)) and not self.wondering(i) and not self.practice_above(i))
+
+    def code_answers(self, start, end):
+        rows = [line.low for line in self.lines[start:end + 1]]
+        return (any(search(CODE_ANSWER, t) for t in rows)
+                or any(search(CODE_RESULT, t) for t in rows) and self.wondering(start))
+
+    def table_answers(self, start, end):
+        cells = [cell.strip(" *_") for cell in self.lines[start].low.strip(" |").split("|")]
+        rows = self.lines[start:end + 1]
+        answers = [c for c in cells if search(r"^((the|correct|model|sample|worked|better) )?(answers?|solutions?|answer key)$", c)]
+        if answers:
+            # "Request | Answer" can record what a system did.
+            facts = cells[0] in ("request", "input", "customer", "caller", "service", "system", "model", "source", "route",
+                                 "issue", "symptom", "symptoms", "error", "failure", "cause")
+            return (not facts or answers not in (["answer"], ["solution"]) or any("?" in row.low for row in rows)
+                    or self.wondering(start) or self.practice_above(start))
+        return any(row.kind == "question in table" for row in rows) and any(
+            search(r"(^|[^a-z])(answers?|solutions?|repl(y|ies)|responses?|expected|results?|correct|key|"
+                   r"explanations?|why)([^a-z]|$)", c) for c in cells)
+
+    def starts_part(self, i):
+        """Say whether a lesson can stop before this line and continue from it."""
+        line, above = self.lines[i], self.lines[i - 1]
+        if self.gaps[i] or line.kind in ("code", "TABLE", "hidden") or blank(line.low):
+            return False
+        if line.heading() or i == 1:
+            return True
+        # Keep a paragraph, list, quotation, table or block of code whole.
+        return not above.text.strip() and not search(r"^([ \t>|]|[-*+] |[0-9]+[.)] )", line.text)
+
+    def study(self, start=0):
+        """Show a lesson without the folds, checks and answers it recognises."""
+        self.check_whole_page()
+        self.find_gaps()
+        self.check_waiting()
+        lines, gaps = self.lines, self.gaps
+        if start and (start > self.size or start != 1 and not self.starts_part(start)):
+            raise Unsafe(f"no part of the lesson starts at line {start}. Use show=study, or the line it gives")
+        if not any(not gaps[i] and lines[i].kind != "hidden" and not lines[i].heading()
+                   and not blank(lines[i].low) for i in self.indices):
+            raise Unsafe("no lesson text stands apart from its questions")
+        left_out = {anchor(lines[i].text) for i in self.indices if gaps[i] and lines[i].heading()}
+        out = []
+        size = 0
+        i = start or 1
+        while i <= self.size:
+            line = lines[i]
+            if size > STUDY_SIZE and self.starts_part(i):
+                out.append(f"[the lesson continues: use -v show=study:{i}]")
+                break
+            end = i
+            if gaps[i]:
+                while end < self.size and (gaps[end + 1] == gaps[i]
+                                           or (lines[end + 1].space() and gaps[min(end + 2, self.size)] == gaps[i])):
+                    end += 1
+                piece = f"[lines {i}-{end} not shown: {gaps[i]}]"
+            elif line.kind == "hidden":
+                i += 1
+                continue
+            elif line.kind == "code" or blank(line.low):
+                piece = line.text
+            else:
+                # Clean a whole paragraph because a link or code can wrap.
+                while (end < self.size and not gaps[end + 1] and not lines[end + 1].heading()
+                       and lines[end + 1].kind not in ("code", "hidden") and not blank(lines[end + 1].low)
+                       and not line.heading()):
+                    end += 1
+                try:
+                    piece = study_text("\n".join(row.text for row in lines[i:end + 1]), left_out)
+                except Unsafe:
+                    piece = f"[lines {i}-{end} not shown: a link that cannot be hidden]"
+            out.append(piece)
+            size += len(piece) + 1
+            i = end + 1
+        else:
+            out.append("[end of the lesson]")
+        return "\n".join(out) + "\n"
+
+    def route(self):
+        """List the lessons that a README or course map links to, and nothing else."""
+        lines = self.lines
+        self.check_whole_page()
+        self.find_gaps()
+        found, saved = {}, set()
+        left_out = 0
+        for i in self.indices:
+            line = lines[i]
+            if line.kind in ("code", "hidden") or blank(line.low) or line.low.count("`") % 2:
+                continue
+            start = i
+            while line.kind != "TABLE" and start > 1 and not self.fresh_line(start):
+                start -= 1
+            block = line.low if line.kind == "TABLE" else self.block(start)[0]
+            wait = asks_to_wait(block)
+            closed = line.depth or self.gaps[i] in ("practice section", "closed panel", "later part")
+            for label, target in re.findall(r"(?<![!\]\w])\[([^][]+)\]\(([^()\\\s<>\"']*)\)", line.text):
+                target = target.partition("#")[0]
+                if not search(r"^[^:?%]+\.md$", target) or target.startswith("/"):
+                    continue
+                if closed or wait or search(r"(answers|solutions?|hints?|spoilers?)([^a-z]|$)", line.low):
+                    saved.add(target)
+                elif PRACTICE_NAME.search(lower(target)) or PRACTICE_NAME.search(lower(label)):
+                    left_out += 1
+                else:
+                    found.setdefault(target, re.sub("[*`]", "", label))
+        out = [f"{target} ({label})" for target, label in found.items() if target not in saved]
+        if not out:
+            raise Unsafe("no lesson link stands apart from the practice links")
+        if saved or left_out:
+            out.append("[links to practice, answers or material to keep for later are not listed]")
+        return "\n".join(out) + "\n"
+
+    def select(self, show="", **_):
+        if show == "route":
+            return self.route()
+        return self.study(parse_number(show[6:]) if ":" in show else 0)
+
+
+def study_text(s, left_out=()):
+    """Hide link targets in one paragraph. Code in backticks is shown as it is."""
+    def name(match):
+        if s.count("`", 0, match.start()) % 2:
+            return match[0]
+        return "a part that is not shown" if match[2][:1] == "#" and match[2][1:] in left_out else match[1]
+
+    s = re.sub(r"(?<![!\]\w])\[((?:[^][`]|`[^`]*`)+)\]\(([^()\\\s<>\"'`]*)\)", name, s)
+    spans = s.split("`")
+    if len(spans) % 2 == 0 or "``" in s:
+        raise Unsafe("cannot isolate inline code")
+    for i, span in enumerate(spans):
+        if i % 2:
+            if search(r"\]\(|\b(?:href|src)\s*=", span, re.I):
+                raise Unsafe("cannot isolate a link inside code")
+        else:
+            spans[i] = prose_without_targets(re.sub(r"<https?://[^\s<>]*>", "[link]", span))
+    return "`".join(spans)
+
+
 def check_settings(settings):
     """Refuse ambiguous scope before opening a file or consuming stdin."""
     show = settings.get("show", "")
@@ -2070,7 +2541,7 @@ def check_settings(settings):
         raise Unsafe("use item:NUMBER alone for one numbered opening question")
     if not all(settings.values()):
         raise Unsafe("empty setting")
-    if not show or show == "opening" or re.fullmatch(r"(?:(drill|lesson|item):)?[0-9]+", show):
+    if not show or show in ("opening", "study", "route") or re.fullmatch(r"(?:(drill|lesson|item|study):)?[0-9]+", show):
         if settings.keys() - {"show"}:
             raise Unsafe("timing and release do not apply to this selection")
         return
@@ -2149,7 +2620,11 @@ def main(args):
         else:
             with open(path, "rb") as source:
                 data = source.read()
-        page = Page(data.decode("utf-8"))
+        text = data.decode("utf-8")
+        if re.match("study|route", settings.get("show", "")):
+            page = Lesson(text, path)
+        else:
+            page = Page(text)
         output = page.positions(guide=True) if guide else page.select(**settings)
     except Unsafe as exc:
         print(f"UNSAFE: {exc}")

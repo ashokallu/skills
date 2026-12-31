@@ -26,10 +26,22 @@ Stop at the first step that gives you a page that fits.
 1. **What the learner gave you:** pasted text, a file, a heading, a link you can
    open. For a blind item in a file, use [the safe route](safe-reading.md)
    before you open it.
-2. **The repository's own route.** Read its entry page, usually a README, index,
-   table of contents or course map. Follow its links to the topic's own map.
+2. **The repository's own route.** Start from its entry page, usually a README,
+   index, table of contents or course map. Follow its links to the topic's own
+   map.
    Use its order, prerequisites, times and "start here" advice. The author
    knows the material better than a search does.
+
+   A map or topic README can hold answers too, or parts its author wants left
+   until after the drills. Even its first lines can show one, so don't read it
+   by line range. If it may hold either, run the question map with
+   [`show=route`](../SKILL.md#before-opening-anything). That prints only links
+   to lessons, with paths relative to the page. Follow the main README to the
+   topic's README, then to the lesson. If you also need the map's times or
+   advice, try `show=study` on it. A refusal there is no reason to ask for
+   the whole map. If the script can't run or lists no lesson, ask for
+   the lesson's path. Then read the lesson with `show=study` if it may hold
+   checks.
 3. **A search,** if there is no map or the map does not mention the topic.
    Search titles and headings first, then text. Try the learner's word, its full
    name and one synonym ("LB", "load balancer", "proxy"). Say that the page came

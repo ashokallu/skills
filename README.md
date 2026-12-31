@@ -11,7 +11,7 @@ workflow and its prerequisites.
 
 ## Mentor Max
 
-[Mentor Max v0.1.1](plugins/mentor-max/README.md) is for questions like
+[Mentor Max v0.1.3](plugins/mentor-max/README.md) is for questions like
 “Explain Big O notation in depth” or “Why does that step work?”
 It follows the reasoning through an example and shows how to check the
 result. For everyday explanations, hints and practice, use [Mentor](#mentor).
@@ -29,7 +29,7 @@ Claude Code and other apps.
 
 ## Mentor
 
-[Mentor v0.2.3](plugins/mentor/README.md) helps you understand a
+[Mentor v0.2.4](plugins/mentor/README.md) helps you understand a
 subject and use what you learn independently. Ask about mathematics,
 science, AI, programming, interview preparation or any other subject.
 
@@ -38,10 +38,10 @@ interfaces.” Mentor gives you a complete explanation. If you want to
 work through a problem yourself, ask for a hint, guided practice or a
 blind mock interview.
 
-Version 0.2.3 gives Mentor clearer guidance on fitting an explanation
-to your goal. It also tightens the checks Mentor makes on comparisons,
-step-by-step traces and printed results before it replies. If you still
-use `study-guide-mentor`, disable the old copy when you install `mentor`
+Version 0.2.4 lets Mentor teach from your own lesson while leaving out
+the questions and answers marked on the same page. It starts reading once
+you point to your material and tells you plainly whether it has read it.
+If you still use `study-guide-mentor`, disable the old copy when you install `mentor`
 to avoid loading both.
 
 ### ChatGPT Web
@@ -90,13 +90,20 @@ agy plugin install ./plugins/mentor
 
 ### Which edition should I use?
 
-The portable packages include the teaching instructions, references
-and examples. For protected exercises, paste only the question and
-necessary setup or request a fresh exercise.
+Every edition includes the teaching instructions, references and examples.
 
-The [original full skill][mentor-full] also includes Python helpers
-for safely reading supported exercise files and checking whether
-material changed between attempts.
+The Claude, Codex and Antigravity plugins also include two Python helpers.
+One reads a lesson or exercise without the answers it recognises. The other
+checks whether material changed between attempts. They need Python 3 and
+permission to run commands. We haven't yet confirmed that they run from
+the Codex plugin.
+
+The ChatGPT and Gemini ZIPs leave the helpers out. There, Mentor asks
+whether to read a whole ordinary lesson or explain a part you paste. For
+a protected exercise, paste only the question and necessary setup, or
+request a fresh one.
+
+The [original full skill][mentor-full] adds the evaluation files.
 
 See the [installation and usage guide](plugins/mentor/README.md)
 for platform-specific instructions and examples.

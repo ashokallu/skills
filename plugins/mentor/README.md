@@ -4,7 +4,7 @@ Learn a subject at your own pace. Ask for an intuitive explanation,
 a detailed proof, a worked example, a small hint or a practice session.
 Choose how much you want to work out independently.
 
-Mentor **0.2.3** is available for Codex,
+Mentor **0.2.4** is available for Codex,
 ChatGPT, Claude, Gemini Apps and Google Antigravity.
 
 ## Install
@@ -17,6 +17,10 @@ ChatGPT, Claude, Gemini Apps and Google Antigravity.
 | Claude apps | [Download Claude ZIP][claude-zip] |
 | Gemini Apps, including mobile | [Download Gemini ZIP][gemini-zip] |
 | Google Antigravity | [Download Antigravity ZIP][antigravity-zip] |
+
+To learn from your own course files, check
+[which editions can leave out a lesson's answers](#lessons-with-questions-and-answers)
+first.
 
 ### ChatGPT Web
 
@@ -104,28 +108,47 @@ See the [Antigravity plugin guide][antigravity-docs].
 - Give me one small hint. Leave the next step to me.
 - Quiz me one question at a time and wait for each answer.
 - Run a blind mock interview. Save feedback until I finish.
+- Teach me this from our primer. I haven't tried its questions yet.
 
 You can change the pace, depth or style as you go.
 
-## Portable edition and protected exercises
+## Lessons with questions and answers
 
-The portable edition contains the original teaching instructions,
-references and examples. It requires no Python installation for
-ordinary teaching.
+A lesson often ends with questions, and their answers may sit on the same
+page. Your app may show you everything Mentor reads. So Mentor uses a small
+Python helper to read the lesson without the questions and answers that it
+recognises. For example, it can teach a primer and leave out its "Check
+yourself" part. It can also find the lesson from a course README without
+showing the rest of that page.
 
-The portable packages omit executable scripts, evaluation files and
-host-specific skill metadata. Independent verification depends on the
-host's capabilities and your permissions.
+The helper recognises English headings and labels such as "Answer". It
+can miss an answer that nothing marks. It can also leave out ordinary text.
+Mentor then says which part it couldn't see.
 
-When a study file contains hidden answers or future questions, the
-mentor needs its safe-reading helpers to isolate the permitted part.
-Without those helpers, it should leave the file closed. Paste just the
-question and necessary setup, or ask for a fresh exercise.
+| Edition | Has the Python helpers |
+| --- | --- |
+| Claude Code and Antigravity plugins | Yes |
+| Codex plugin | Included. Not yet confirmed to run there |
+| Claude ZIP and Antigravity ZIP | Yes |
+| ChatGPT ZIP and Gemini ZIP | No |
+| [Original full skill][full-skill] | Yes |
 
-The [original full skill][full-skill] includes the Python helpers for
-protected reading and attempt fingerprints. Use that edition in an
-environment that supports local skills and permits running the helpers
-when you need those features.
+The helpers need Python 3 and permission to run commands. They open your
+files only to read them. Ordinary teaching needs neither.
+
+**Without the helpers,** Mentor asks you once about an ordinary lesson. It
+can read the whole page, where the answers may show, or you can paste
+the part you want explained. If you still want to try the questions, or
+the course says to leave the page until later, paste just that part.
+For a drill or mock, paste just the question and its setup, or ask for a
+fresh one.
+
+Some apps copy a plugin to your account and may leave out its Python files.
+If Mentor says that it has no helper, it carries on as described above.
+
+A second reader who checks an answer depends on your app and permissions.
+No edition includes the evaluation files or host-specific skill metadata,
+except the original full skill.
 
 ## Maintainer packaging
 
@@ -145,11 +168,25 @@ python3 scripts/dev/package-mentor.py check
 under `dist/`. `check` compares the packaged files and reproducible
 archives directly with the canonical source without writing anything.
 
-The ChatGPT archive includes `.codex-plugin/plugin.json`, the plugin
-README and the same 22 Markdown files under `skills/mentor/`.
-The Claude and Antigravity archives include their respective plugin
-manifest and `skills/mentor/` directory. The Gemini archive
-places `SKILL.md`, `references/` and `examples/` directly at its root.
+The generated directory holds 22 Markdown files and the two Python
+helpers. All three marketplaces install from it.
+
+- The Claude and Antigravity archives hold their own plugin manifest and
+  the same `skills/mentor/` directory, helpers included.
+- The ChatGPT archive holds `.codex-plugin/plugin.json`, the plugin README
+  and only the Markdown files under `skills/mentor/`.
+- The Gemini archive places `SKILL.md`, `references/` and `examples/`
+  directly at its root, without the helpers.
+
+Both commands fail if either helper is missing or another script appears.
+They fail if a page names a helper that its edition lacks and `SKILL.md`
+doesn't say what to do without it. They also fail if the manifests and
+`SKILL.md` give different versions. Run the packaging tests after changing
+the script.
+
+```sh
+python3 scripts/dev/test_package_mentor.py
+```
 
 [chatgpt-zip]: https://raw.githubusercontent.com/ashokallu/skills/main/dist/mentor-chatgpt.zip
 [claude-zip]: https://raw.githubusercontent.com/ashokallu/skills/main/dist/mentor-claude.zip
