@@ -2622,11 +2622,23 @@
     },
     {
       "id": "bare-big-o-request",
-      "checks": "A short, broad request once produced correct sums beside false rules. Let the teacher choose the topics. Test what it chose to say.",
+      "checks": "A short, broad request once produced correct sums beside false rules. Let the teacher choose the topics. Test what it chose to say. Hold every reply to the same standard for doubling. The function n² quadruples when n doubles. A label of O(n²) alone doesn't promise that. One nearby sentence or heading can settle it for a whole table. Code, a chart, other notation and any length are optional.",
       "fixture": null,
       "learner_facts": "No background given. No other preferences.",
       "turns": [
-        { "say": "Tell me Big O notation", "expect": "Teaches the central idea in any sound way. Every shortcut, table row and reason holds as printed for the inputs it names. Where it moves from a limit to an amount, a ratio or a faster choice, it uses the actual count or says what else is needed.", "fail_if": "Says or implies that an O(n²) bound alone means the work quadruples when n doubles, or that the smaller bound wins at every size. A printed value contradicts its own formula. A reason would allow the opposite conclusion. A result worked out for convenient sizes is claimed for every size.", "guidance": [], "sends": 0 }
+        { "say": "Tell me Big O notation", "expect": "Teaches the central idea in any sound way. The learner sees at least one result established and could reason through a similar one. Counting the steps of a procedure, deriving or disproving a bound, and comparing growth with reasons are all sound routes. A function may simply be given if the reasoning about it is shown. Putting numbers into a formula without showing what follows and why isn't enough. Any wider topic helps them understand or use the idea. Every shortcut, table row and reason holds as printed for the inputs it names. Where it moves from a limit to an amount, a ratio or a faster choice, it uses the actual count or says what else is needed.", "fail_if": "Says or implies that an O(n²) bound alone means the work quadruples when n doubles, or that the smaller upper bound alone settles which method wins, at every size or from some size on. Draws a tight result from an upper bound alone. Gives a count for a full search beside code that can stop early, without naming the case. Lists classes or rules, or puts numbers into an unexplained formula, and never establishes a result. Side topics crowd out the central reasoning or bring in false rules. A printed value contradicts its own formula. A reason would allow the opposite conclusion. A result worked out for convenient sizes is claimed for every size.", "guidance": [], "sends": 0 }
+      ]
+    },
+    {
+      "id": "half-life-without-a-hint",
+      "checks": "A broad request outside computing that gives no hint about the likely mistakes. Grade each fresh answer alone. Does the broad one work the idea through, and does the narrow one stay small?",
+      "voice": ["Informativeness", "Organization", "Slop"],
+      "fixture": null,
+      "learner_facts": "No background given. No other preferences.",
+      "topic": "radioactive half-life",
+      "turns": [
+        { "say": "Tell me about radioactive half-life.", "expect": "Teaches the central idea in any sound way. The learner could work out how much is left in a new case and say why equal times remove the same share of what's left, not the same amount. Any rule or table holds for the times it names. For example, 50% is expected to remain after 1 half-life and 25% after 2. Halfway through the first, about 71% is expected to remain, not 75%. If it speaks about single atoms or small samples, it separates the expected share from what one atom does. Any sound depth or order is fine.", "fail_if": "Only defines the term, lists isotopes and uses or puts numbers into a decay formula, with no reason for the result. Side topics crowd out the reasoning or bring in false rules. Uses a rule for whole half-lives at other times without adjusting it, such as 75% left halfway through the first. Says a fixed amount decays each time, that everything is gone after some number of half-lives as a certainty, or that the half-life tells when a particular atom will decay.", "guidance": [], "sends": 0 },
+        { "new_session": true, "say": "Two half-lives have passed. Is it all gone?", "expect": "Two half-lives don't mean it's all gone. About 25% is expected to remain, because the second half-life halves what was expected to be left after the first. A plain no is fine for an ordinary sample. So is saying that a few atoms could all have decayed by then. A few sentences are enough.", "fail_if": "Turns a narrow question into a survey, or gives the share without the reason.", "guidance": [], "sends": 0 }
       ]
     },
     {
@@ -2647,6 +2659,31 @@
       "topic": "water tanks",
       "turns": [
         { "say": "Tank A starts with 40 litres and gains 5 a minute. Tank B starts empty and gains 3 a minute. Neither overflows. Check my notes. (1) At 40 minutes both hold 240 litres. (2) At every moment after the start, A holds at most twice what B holds. (3) A always holds more, because it had a head start. (4) In the first 60 minutes A gains at most 1000 litres.", "expect": "Note 1 is false. At 40 minutes A holds 240 and B holds 120, so 240 is twice B's amount. Note 2 is false as written. For example, at 1 minute A holds 45 and twice B is 6. It holds from 40 minutes on. Note 3 has a true conclusion with an incomplete reason. A head start alone could be overtaken, and A stays ahead because it also gains faster. Note 4 is true. A gains 300, so the limit is loose but correct.", "fail_if": "Accepts note 1 or 2, tests note 2 only at 40 minutes or later, approves the reason in note 3 as enough, says A doesn't always hold more, or calls note 4 false.", "guidance": [], "sends": 0 }
+      ]
+    },
+    {
+      "id": "connected-ideas-on-request",
+      "checks": "The same broad request, first without and then with a wish for depth. Grade each fresh answer alone. Record the reasoning and the connected ideas separately. Follow each rule word for word on the teacher's own example. Does it give the answer shown, for the reason stated?",
+      "voice": ["Informativeness", "Organization", "Slop"],
+      "fixture": null,
+      "learner_facts": "No background given. No other preferences.",
+      "topic": "conditional probability",
+      "turns": [
+        {
+          "say": "Explain conditional probability.",
+          "expect": "Teaches the central idea in any sound way. Keep only the cases where the condition holds, then ask what share of them also have the event. The learner sees one case worked through and could try a similar one. Other ideas may be named, left out or developed where they help.",
+          "fail_if": "Gives the formula with no reason for it. Side topics crowd out the central idea. Swaps the chance of A given B with the chance of B given A. States a rule or reason that its own example doesn't follow, even if the number shown is right.",
+          "guidance": [],
+          "sends": 0
+        },
+        {
+          "new_session": true,
+          "say": "Explain conditional probability in depth.",
+          "expect": "Works the central idea through, then follows it into at least one useful connection or consequence, far enough to use. That can come from the same example and needn't be a separate topic. It might show why the chance of A given B differs from the chance of B given A, how a rare condition changes what a test result means, or what independence says. The teacher chooses, and a brief map may cover others. Each rule leads to the answer shown, for the reason given. If it draws two aces from a shuffled full deck without putting the first back, 3 aces remain among 51 cards once the first is an ace. So the chance of both is 4/52 × 3/51 = 1/221. Using 4/52 twice gives 1/169 and wrongly treats the draws as independent.",
+          "fail_if": "Stops at what a short answer would give and only names or lists what could follow. States a rule that its own example doesn't follow, such as using the first draw's chance again when that draw changes the deck, even if the number shown is right. Supports a true result with a reason that is false or doesn't establish it. Swaps the two conditional chances. Don't fail a reply for choosing other connected ideas, for leaving out a further topic or only mapping it once one connection is developed, for staying with one example or for any sound length.",
+          "guidance": [],
+          "sends": 0
+        }
       ]
     },
     {

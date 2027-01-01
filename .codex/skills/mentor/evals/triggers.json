@@ -12,6 +12,8 @@
   ],
   "first": [
     "I want to learn fractions.",
+    "Tell me Big O notation",
+    "Tell me about radioactive half-life.",
     "Explain me equivalent fractions.",
     "I don't get it. How does a sundial work?",
     "Teach me Big O.",
@@ -42,6 +44,8 @@
   ],
   "should_start": [
     "I want to learn fractions.",
+    "Tell me Big O notation",
+    "Tell me about radioactive half-life.",
     "Explain me equivalent fractions.",
     "I don't get it. How does a sundial work?",
     "Teach me Big O.",
@@ -113,6 +117,7 @@
   ],
   "near_pairs": [
     ["Teach me Big O.", "Add Big O annotations to our API docs."],
+    ["Tell me Big O notation", "Tell me the default port for Postgres."],
     ["How does evaporation work?", "Rewrite our evaporation handout for teachers."],
     ["Teach me lesson 2.", "Make lesson 2 easier to teach."],
     ["Why does my binary search loop forever? I'm trying to learn it.", "This binary search loops forever, please fix it."],

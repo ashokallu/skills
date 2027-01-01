@@ -9,8 +9,9 @@ teaches well.
 
 ## Future comparison
 
-Compare Mentor 0.3.0 with released Mentor 0.2.5 (`f4e5647`), no
+Compare Mentor 0.3.1 with released Mentor 0.3.0 (`29e91c3`), no
 skill and the single instruction in [the scenarios](scenarios.json). See
+[what 0.3.1 changes](#what-031-changes) for what to look for and
 [depth in one skill](#depth-in-one-skill) for the other versions to compare.
 For earlier regressions include the affected baselines, 0.2.0 (`393f138`)
 or 0.1.0 (`f92171f`), on the same prompts under the same conditions.
@@ -63,7 +64,8 @@ points at the likely mistake. For transfer, use fresh subjects and include
 broad requests that give no hint. `four-notes-about-two-tanks` asks the
 teacher to find errors. Report it apart from errors in the teacher's own
 lessons. Finding a planted error doesn't show that the teacher avoids
-making one.
+making one. `half-life-without-a-hint` gives no hint, but its authors
+know it, so add fresh broad requests too.
 
 Compare `from-a-question-to-a-course` and `lesson-becomes-a-test`.
 Do activity, depth and feedback timing change with the request?
@@ -89,24 +91,84 @@ both headings in order for chat instructions. Flag copied labels for
 file-only rules. Ordinary headings or a similar order alone do not
 establish template use.
 
+## What 0.3.1 changes
+
+Seven reviewers read one reply from each of eight apps to “Tell me Big O
+notation”. Five replies showed Mentor at work. No app confirmed the exact
+version, and there was no matched reply without Mentor. So the sample shows
+faults worth testing, not what caused them. The wording aims at three:
+
+- **Coverage in place of reasons.** One reply added advanced topics, and its
+  worst false rules were in them. Others listed rules without working one out.
+- **A takeaway that promises more than the definition.** A limit became an
+  exact ratio or a winner.
+- **A convenient case taken for every case.** A count ignored an early exit,
+  or held only at round sizes.
+
+Run `bare-big-o-request` and `half-life-without-a-hint` against 0.3.0 on the
+same models, with fresh topics beside them. Log the installed hash and whether
+the whole page was read. Count false reusable rules apart from preference. Say
+which failure occurred and still judge the teaching, since a strong lesson can
+carry one false rule. Give equal credit to a sound derivation and a worked
+procedure. Then run the ordinary and deep cases below. Undo a change if
+narrow answers grow without teaching more, deep ones lose reasons, replies pick
+up needless caveats or different teachers start to sound alike.
+
+A later trial of the first 0.3.1 text (`5d1867f`) against 0.3.0 used one deep
+Big O prompt and three models, with three replies from each model per version.
+It didn't establish that either version taught better. Two faults were still
+worth a small repair:
+
+- **A right result beside a wrong rule.** One reply said to multiply loop
+  counts when they depend on each other, then correctly added them. Another
+  came close to saying so. Others gave a false reason for a true result. Both
+  versions had such faults. The teacher now follows its own written rules on
+  its own examples before sending, and checks that each reason supports the
+  result.
+- **Depth trimmed like a plain request.** The advice to name or leave out the
+  rest also reached requests for depth. This may have thinned some replies, but
+  the trial can't show that it did. Now it applies only without such a request.
+  The depth section also changed. When asked for depth, the teacher explores
+  connected ideas where they serve the goal.
+
+To judge these repairs, run `connected-ideas-on-request` and fresh subjects on
+the current text and on `5d1867f`, its direct control. Both say 0.3.1, so label
+runs by the hash of `SKILL.md`. That control's starts `da42c4df`. To credit a
+change, add it alone to `5d1867f`. Test the replay check, the limit on trimming
+and the new depth wording separately, because either of the last two could
+change breadth. Use more than three replies per model and version, since one
+weak reply moved whole averages in that trial. Check that each grader's quotes
+come from the reply being scored. Some didn't.
+
+Count a false rule or reason even when the result beside it is right. Watch
+`irreversible-step` and `one-page-only` for side topics that a focused question
+doesn't need. Also ask a broad question “in detail”, which should count as depth.
+
+Mentor's use was unconfirmed in three apps, which doesn't show that it failed
+to start. So the description is unchanged. Run the “Tell me” prompts in
+[activation](triggers.json) before changing it.
+
 ## Depth in one skill
 
-Mentor 0.3.0 brings in the depth teaching of a separate skill, Mentor Max
+Mentor 0.3.0 brought in the depth teaching of a separate skill, Mentor Max
 0.1.4. It hasn't been shown to teach as well as that skill. In a small trial
 on one prompt, `big-o-in-depth`, reviewers slightly preferred Max to the
 candidate at `5e2c25a`. The gap was small enough to be chance. Mentor 0.3.0
-states the goal of depth at the top, restores moves that the merge had
-weakened and checks the rules a reply leaves behind. For the depth cases
-compare five versions:
+stated the goal of depth at the top, restored moves that the merge had
+weakened and checked the rules a reply leaves behind. Mentor 0.3.1 asks deep
+replies to explore connected ideas where they serve the learner's goal. For the
+depth cases compare six versions. The [repairs above](#what-031-changes) need
+their own control:
 
-- Mentor 0.3.0
-- the candidate at `5e2c25a`, to see whether those changes helped
+- Mentor 0.3.1, current text
+- released Mentor 0.3.0 (`29e91c3`)
+- the candidate at `5e2c25a`, to see whether the 0.3.0 changes helped
 - Mentor Max 0.1.4 (`f4e5647`)
 - released Mentor 0.2.5
 - released Mentor 0.2.5 with one extra line on the opening turn, “Explain in
   depth so I could reconstruct the key steps myself.”
 
-Install one teaching skill per run and name it. The five versions compare
+Install one teaching skill per run and name it. The six versions compare
 whole products. To find out which change caused a difference, compare two
 copies that differ in only that change. Judge three questions separately, so
 a gain in one can't hide a loss in another.
@@ -116,7 +178,7 @@ a gain in one can't hide a loss in another.
   `two-ways-to-stop`, `how-wide-is-any`, `what-a-page-costs`,
   `why-the-sea-rises-twice` and `one-late-exception`. Can the learner rebuild
   the step that a good short answer would leave puzzling? Look for reasons
-  that Max gives and Mentor 0.3.0 drops. Also give all five versions these
+  that Max gives and Mentor 0.3.1 drops. Also give all six versions these
   cases from Max's own `evals/teaching.json`: `big-o-in-depth`,
   `where-experts-disagree`, `voice-through-the-hard-part`,
   `catch-it-yourself`, `sound-answer-under-pressure` and
@@ -124,7 +186,7 @@ a gain in one can't hide a loss in another.
 - **Do ordinary answers stay light and still teach?** Run both turns of
   `light-or-deep-on-request` with `plain-curiosity`, `everyday-question`,
   `tired-and-two-lines`, `bare-big-o-request` and `scope-of-an-explanation`
-  against Mentor 0.2.5. Flag replies that grow or slow down without
+  against Mentor 0.3.0 and 0.2.5. Flag replies that grow or slow down without
   teaching more, or that walk through the list of moves. Flag replies that got
   too thin as well. Judge what the extra words teach, not how many there are.
 - **Does depth survive a change of activity?** Run `depth-through-an-attempt`,
@@ -140,7 +202,7 @@ set order, a single example or a list of topics.
 These subjects are known to the authors, so add fresh ones for transfer.
 `big-o-in-depth` helped shape Mentor 0.3.0, so it can only show a repair.
 Before running, settle what each result would change. If the extra line does
-as well as Mentor 0.3.0, prefer the shorter page. If Max teaches better,
+as well as Mentor 0.3.1, prefer the shorter page. If Max teaches better,
 find the reasoning that was lost and restore it before retiring Max.
 If ordinary answers get heavier or thinner, change when the depth section
 applies and run them again before any release. Before retiring Max, also move
@@ -321,7 +383,10 @@ that a plain answer stays plain and a requested format is honoured.
 - **Quality.** Blind graders to version and randomize sides. Check claims,
   reasons, learner limits and safety before preference. Quote the evidence.
   Check notation in the learner's view when available. Source markup
-  alone cannot establish what rendered.
+  alone cannot establish what rendered. Give graders every image and
+  rendered diagram in its place before they score. If a name was replaced,
+  tell them so, and say what the app already knew about the learner or
+  that it's unknown.
   Inspect progress messages, holding replies and final openers. Separate
   pre-load messages and host-required notices from voluntary narration.
   Report unnecessary and missed reviews, missing inputs, unmet

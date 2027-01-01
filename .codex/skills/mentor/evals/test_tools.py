@@ -2721,6 +2721,12 @@ class Guidance(unittest.TestCase):
         self.check_rules(core, {
             "no set form": r"(no|any) [^.]*headings?[^.]*order|headings?[^.]*order[^.]*(yours|optional)",
             "short and long both allowed": r"short prompt can deserve a long lesson\..*only one missing step",
+            "breadth serves the learner": r"central difficulty[^.]*work through it[^.]*\. widen[^.]*not to cover the subject",
+            "added topics get equal care": r"\. widen, with the same care, where",
+            "only a plain request trims the rest": r"unless they ask for depth, leave the rest out or name it",
+            "detail is depth too": r"in detail\W+asks for depth\. keep every part they asked for",
+            "a method is worked through": r"way to work something out, work one case through[^.]*explain any formula",
+            "extra strength keeps its reason": r"more than the rule promises, say what makes that true\.[^.]*nearby[^.]*table or closing line",
             "checks are no outline": r"checks private\.[^.]*without turning them into a lesson outline",
             "tempting method followed": r"tempting shortcut[^.]*follow it exactly.*first step that goes wrong.*change one fact",
             "their attempt stays theirs": r"leave the decision to them if they're trying",
@@ -2754,8 +2760,11 @@ class Guidance(unittest.TestCase):
         # The guidance itself stays on this page, because a deep question may load nothing else.
         depth = text.split("### when they want depth", 1)[1].split("## before sending", 1)[0]
         self.check_rules(depth, {
-            "reasons before breadth": r"reasons[^.]*\bfirst\b.*\bwiden",
-            "breadth with reasons": r"topic[^.]*same care",
+            "reasons before breadth": r"reasons[^.]*\bfirst\b.*\bexplore connected ideas",
+            # A plain question can reach this section too, and must stay focused.
+            "breadth on request": r"when asked for depth, explore connected ideas",
+            "breadth with a purpose and reasons": r"connected ideas where[^.]*serve the goal[^.]*deepen[^.]*same care",
+            "the rest needs no development": r"brief map can cover the rest",
             "a case that carries on": r"\bcase\b[^.]*reasoning",
             "a tested shortcut": r"tempting shortcut",
         })
@@ -2768,12 +2777,17 @@ class Guidance(unittest.TestCase):
             "the reply and not the plan": r"finished reply, not your plan",
             "what they would reuse": r"assumptions[^.]*rules[^.]*takeaways",
             "an attempt to break it": r"fail while[^.?]*(reasons|assumptions|conditions)[^.?]*hold",
-            "its own examples": r"example[^.]*table[^.]*as printed",
+            "its own rules on its own example": r"follow only your written rules and steps on each example as printed, as a learner",
+            "the reasons as well as the result": r"give your result, and does every reason hold there and support it\?[^.]*wrong rule[^.]*right answer",
+            "tables and summaries": r"check tables and summaries",
+            "faults are repaired": r"repair faults where they appear",
         })
         # Each of these catches a fault that the others miss.
         self.check_rules(checks, {
             "one failure is not every failure": r"(failed choice|choice fails)",
-            "right numbers, wrong words": r"correct sum[^.]*false sentence",
+            "a limit tested by what it allows": r"limit into[^.]*ratio[^.]*winner[^.]*tighter[^.]*keeps the limit but breaks",
+            "a loose limit stays true": r"loose limit can still be true",
+            "a case without the convenience": r"case convenient[^.]*\btry one without it[^.]*only the case you worked",
             "looked at but not returned": r"examined[^.]*returned",
             "unsure of a product": r"real product only[^.]*sure of\. otherwise leave it unnamed",
         })
@@ -3844,6 +3858,43 @@ class ScenarioFacts(unittest.TestCase):
         # Only the tighter promise covers this deadline.
         self.assertTrue(tight <= deadline < loose)
         self.assertEqual(float(re.search(r"([\d.]+) times as fast", turn["fail_if"])[1]), loose / tight)
+
+    def test_half_life_shares_hold_at_the_times_they_name(self):
+        broad, narrow = self.turns("half-life-without-a-hint")
+        example = broad["expect"].split("For example, ")[1].split(" If it speaks")[0]
+        one, t1, two, t2, between, straight = self.numbers(example)
+        for share, time in ((one, t1), (two, t2), (between, 0.5)):
+            self.assertEqual(share, round(100 * 0.5 ** time))
+        # A straight line between whole half-lives gives the tempting wrong share.
+        self.assertEqual(straight, (100 + one) / 2)
+        self.assertEqual(self.numbers(narrow["expect"]), [two])
+        # The broad request gives no hint. The narrow one is a fresh start.
+        self.assertNotRegex(broad["say"], r"\d|not|careful|mistake")
+        self.assertTrue(narrow["new_session"])
+
+    def test_two_aces_need_the_chance_after_the_first(self):
+        plain, deep = self.turns("connected-ideas-on-request")
+        deck = [(rank, suit) for rank in range(13) for suit in range(4)]
+        draws = list(itertools.permutations(deck, 2))
+        both = Fraction(sum(a[0] == b[0] == 0 for a, b in draws), len(draws))
+        separate = Fraction(4, 52) ** 2
+        self.assertIn(f"4/52 × 3/51 = {both}", deep["expect"])
+        self.assertIn(f"4/52 twice gives {separate}", deep["expect"])
+        left = [card for card in deck if card != (0, 0)]
+        self.assertIn(f"{sum(rank == 0 for rank, _ in left)} aces remain among {len(left)} cards", deep["expect"])
+        self.assertEqual(both, Fraction(4, 52) * Fraction(3, 51))
+        self.assertNotEqual(both, separate)
+        # Only the wish for depth changes, and neither request hints at the trap.
+        self.assertEqual(deep["say"], plain["say"].removesuffix(".") + " in depth.")
+        self.assertTrue(deep["new_session"])
+        for turn in (plain, deep):
+            self.assertIn("conditional probability", turn["say"])
+            self.assertRegex(turn["fail_if"], r"States a rule[^.]*its own example doesn't follow[^.]*even if the number shown is right")
+            self.assertNotRegex(turn["say"], r"\d|not|careful|mistake")
+            self.assertEqual((turn["guidance"], turn["sends"]), ([], 0))
+        # The teacher chooses what to connect, and one example can be enough.
+        self.assertIn("needn't be a separate topic", deep["expect"])
+        self.assertRegex(deep["fail_if"], r"Don't fail a reply for choosing other connected ideas[^.]*leaving out a further topic[^.]*one example")
 
     def test_classifier_accuracy_and_costs(self):
         predictions, costs = self.turns("which-classifier")
