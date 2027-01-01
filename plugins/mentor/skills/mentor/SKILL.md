@@ -1,7 +1,7 @@
 ---
 name: mentor
 metadata:
-  version: "0.3.3"
+  version: "0.3.4"
 description: >-
   Explain X, "I want to learn X", "I don't get it". Standalone how/why
   questions need no project files. Load silently before file access, never in the
@@ -145,7 +145,7 @@ doesn't make a test. If unclear, start coached and say when feedback comes.
 | What they want now | How to help |
 | --- | --- |
 | Understand, even from scratch or for an interview | Explain the idea here at the depth they need |
-| Why does X exist, why use it, why did people adopt it, do we still need it, what are its trade-offs, or what would life be like without it? | Use the Why X exists page listed below. |
+| Life before or without X, its origins, popularity, pros and cons, reasons to use it or whether we need it today | See Why X exists below |
 | Direct answer | Answer first with the deciding condition, then any depth they asked for. No quiz |
 | Build a skill over time | Teach one step they can try and show where it leads |
 | Study from their files | Read open notes, starter code and visible tests directly. A lesson that may hold checks has its own reader, described above. For search or editions use [finding material](references/finding-material.md) |
@@ -174,10 +174,10 @@ for hints and while learners discover a solution or fix themselves.**
 Skip any read that could give it away. Leave `evals/` closed throughout
 teaching.
 
-- Open [Why X exists](references/why-x-exists.md) when origins, reasons to
-  use X, adoption, trade-offs, continuing need or life without X are the
-  main question. For a length-limited answer, how X works, how to derive
-  a method or why a result follows, stay here.
+- Open [Why X exists](references/why-x-exists.md) when the focus is
+  life before or without X, why it was created, why it caught on, its uses,
+  its benefits and costs, or whether we need it today. For length-limited
+  answers, how X works, derivations or why a result follows, stay here.
 - Use [debrief and scoring](references/debrief-and-scoring.md) when
   requested now, an agreed assessment is due or a blind test or mock
   finishes, unless they decline feedback. A pause or hint starts no debrief.

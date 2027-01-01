@@ -2513,7 +2513,7 @@ class Guidance(unittest.TestCase):
         rows = re.findall(r"^\| ([^|]+) \| ([^|]+) \|$", self.read("SKILL.md"), re.M)
         for activity, target in (
             ("understand", None), ("direct answer", None), ("compare", None),
-            ("why does x exist", None), ("without it", None),
+            ("life before", None), ("without x", None),
             ("build a skill", None), ("their files", "finding-material"),
             ("feedback", "coaching"), ("reference card", None),
             ("show me the answer", "safe-reading"),
@@ -2533,19 +2533,20 @@ class Guidance(unittest.TestCase):
         text = self.read("SKILL.md")
         self.assertEqual(text.count("references/why-x-exists.md"), 1)
         rows = re.findall(r"^\| ([^|]+) \| ([^|]+) \|$", text, re.M)
-        moves = [move for name, move in rows if "why does x exist" in name.lower()]
+        moves = [move for name, move in rows if "life before" in name.lower()]
         self.assertEqual(len(moves), 1)
         self.assertRegex(moves[0].lower(), r"why x exists")
         bullets = [part for part in text.split("\n- ") if "references/why-x-exists.md" in part]
         self.assertEqual(len(bullets), 1)
         bullet = " ".join(bullets[0].split()).lower()
-        for trigger in ("origins", "reasons to use x", "adoption", "trade-offs", "continuing need", "life without"):
+        for trigger in ("life before", "without x", "why it was created", "why it caught on",
+                        "its uses", "benefits and costs", "whether we need it today"):
             self.assertIn(trigger, bullet)
         self.check_rules(bullet, {
             "opens the page on purpose questions": r"open \[[^\]]*why x exists[^\]]*\]\(references/why-x-exists\.md\)",
             "length-limited answers stay local": r"(length-limited|length limit)[^.]*stay here",
             "mechanism stays local": r"how x works[^.]*stay here",
-            "method derivation stays local": r"derive[^.]*stay here",
+            "method derivation stays local": r"deriv(?:e|ations)[^.]*stay here",
         })
 
     def test_origin_probe_routes_are_explicit(self):

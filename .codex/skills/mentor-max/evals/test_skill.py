@@ -54,6 +54,12 @@ class Package(unittest.TestCase):
         self.assertEqual(text.splitlines()[-1], mark)
         self.assertEqual(text.splitlines().count(mark), 1)
 
+    def test_why_x_exists_route(self):
+        route = flat("SKILL.md").split("](references/why-x-exists.md)", 1)[1].split(".", 1)[0]
+        for trigger in ("life before", "without X", "why it was created", "why it caught on",
+                        "benefits and costs", "whether we need it today"):
+            self.assertIn(trigger, route)
+
     def test_it_works_when_installed_alone(self):
         self.assertIn("](references/why-x-exists.md)", flat("SKILL.md"))
         for page in ("SKILL.md", "references/review.md", "references/why-x-exists.md"):

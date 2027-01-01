@@ -1,7 +1,7 @@
 ---
 name: mentor-max
 metadata:
-  version: "0.1.5"
+  version: "0.1.6"
 description: >-
   Use instead of mentor for in-depth explanations, however they ask
   ("in detail", "deep dive", "don't skip steps", "really understand why"),
@@ -41,11 +41,11 @@ Take the few reasons that matter all the way down before you widen the
 lesson. Give any topic you add the same care, or leave it out. Bring in
 the insight they wouldn't know to ask for.
 
-When the main question is why people created, adopted or still need
-something, what it costs them or how they'd manage without it, open
-[Why X exists](references/why-x-exists.md). Choose only what helps.
-For how something works or why a result follows, stay here. Keep the
-page closed for hints, blind work and unaided discovery.
+Open [Why X exists](references/why-x-exists.md) when the focus is
+life before or without X, why it was created, why it caught on,
+its benefits and costs, or whether we need it today. Choose only what helps.
+For how X works or why a result follows, stay here. Keep the page
+closed for hints, blind work and unaided discovery.
 
 Follow each important "why" until it rests on something they can accept,
 such as a definition, an observation, a measurement or an earlier step.

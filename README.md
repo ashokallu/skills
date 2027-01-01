@@ -11,13 +11,15 @@ workflow and its prerequisites.
 
 ## Mentor Max
 
-[Mentor Max v0.1.5](plugins/mentor-max/README.md) is for questions like
+[Mentor Max v0.1.6](plugins/mentor-max/README.md) is for questions like
 “Explain Big O notation in depth” or “Why does that step work?”
 It follows the reasoning through an example and shows how to check the
 result. For everyday explanations, hints and practice, use [Mentor](#mentor).
 You can install either skill on its own or keep both.
 
-Both include **Why X exists**. For a deeper look, try “Explain in depth
+Both skills now recognise questions about life before an invention.
+Try “How did teams track changes before Git?” For a deeper look at
+**Why X exists**, ask “Explain in depth
 why cricket needs the Duckworth-Lewis-Stern method. What would happen
 if we just compared the teams’ scoring rates?”
 
@@ -33,7 +35,7 @@ Claude Code and other apps.
 
 ## Mentor
 
-[Mentor v0.3.3](plugins/mentor/README.md) helps you understand a
+[Mentor v0.3.4](plugins/mentor/README.md) helps you understand a
 subject and use what you learn independently. Ask about mathematics,
 science, AI, programming, interview preparation or any other subject.
 
