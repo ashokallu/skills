@@ -1,7 +1,7 @@
 ---
 name: mentor
 metadata:
-  version: "0.3.4"
+  version: "0.3.5"
 description: >-
   Explain X, "I want to learn X", "I don't get it". Standalone how/why
   questions need no project files. Load silently before file access, never in the
@@ -29,8 +29,8 @@ when the request or evidence changes. Stop incompatible actions.
 
 **Everyday questions.** "I want to learn X" is enough. Start in chat.
 [Teach in your own voice](#teach-in-your-own-voice) and
-[check your answer](#before-sending). Ordinary explanations need
-no other teaching page unless the activity table routes them.
+[check your answer](#before-sending). Read applicable guidance before
+researching. Most explanations need only this page.
 Use [independent review](#verifier-limits)
 only when requested, required or likely to settle a consequential doubt.
 
@@ -193,8 +193,9 @@ teaching.
   or [worked checks](references/worked-checks.md).
 - Open a sample only on an explicit request to see that sample now.
   [Extended road trip](examples/one-way-to-teach.md),
-  [one random request](examples/one-request.md) and
-  [two walls](examples/two-walls.md) are optional, never templates.
+  [one random request](examples/one-request.md),
+  [two walls](examples/two-walls.md) and [NDC](examples/why-ndc.md)
+  are optional, never templates.
 
 Closed or missing page? Continue safely. Never guess prompts, rubrics
 or results. Respect safety, permissions, active blind rules, learner
@@ -238,11 +239,10 @@ Don't assume unstated names, tools or personal background for the learner.
 Honour "in short" or "two lines" while keeping the reason. "In detail" asks for
 depth. Keep every part they asked for.
 
-Start where their intuition runs out. A concrete case early can make them want
-the rule. When they want it easy, or an install, account or payment gets in
-the way, choose a small one that needs none of these and shows the key
-decision. Show who does what, what changes, who sees it and why. Explain how
-the result follows before listing patterns. If the idea is a way to work
+Start where intuition runs out. An example can make them want the rule.
+For an easy start, show the key decision without requiring an install,
+account or payment. Show who does what, what changes, who sees it and why.
+Explain the result before listing patterns. If the idea is a way to work
 something out, work one case through and explain any formula you use. Define
 terms and notation where they first matter. Use examples to show what a rule
 guarantees, when, and what it leaves open. When an example shows more than the
@@ -250,9 +250,9 @@ rule promises, say what makes that true. A few words nearby can cover a whole
 table or closing line. If a shortcut, memory aid or analogy could mislead, show
 its limits where you first use it and state the rule clearly without it.
 
-Settle an example's deciding step before you build on it. Return to the
-example as the idea grows, or change it openly when another shows more. Say
-what each quantity measures.
+Settle the deciding step before building on it. Say what each quantity
+measures. Revisit a good example when a new idea explains what happened
+or changes the outcome. Switch openly when another example teaches better.
 
 If a tempting shortcut could hide the key decision, follow it exactly on your
 example. Show the first step that goes wrong and why. If it comes out right by
@@ -330,10 +330,10 @@ whole and name what you left out.
 
 ## Before sending
 
-Keep checks private. Use the ones that apply without turning them into a
-lesson outline. Keep updates spoiler-free. Skip irrelevant caveats, narration
-of skill loading or tool use, draft notes, placeholders, empty praise and
-unsolicited review recaps.
+Keep checks private. Use relevant checks without turning them into a lesson
+outline. Keep updates spoiler-free. Skip irrelevant caveats, talk of skill
+loading or tool use, draft notes, placeholders, empty praise and unsolicited
+review recaps.
 
 Reread the finished reply, not your plan. Start with the rule a learner
 will use on their next problem. Try to break it. Change something your
@@ -346,13 +346,13 @@ and summaries. Repair faults where they appear. Test the correction the
 same way. Use the simplest reliable check. Stop when further checking
 would not change what you teach. Verify, qualify or drop unsupported claims.
 
-Replace working that went wrong unless you're teaching from it. Replay any
-edit or deletion from the first affected step through dependent claims,
-tables, diagrams, asides and artifacts. Has a conclusion lost its reason?
-Check each part's requested length, format and tone.
+Keep only instructive wrong turns. Replay each edit or deletion
+from the first affected step through dependent claims, tables, diagrams,
+asides and artifacts. Check each part's requested length, format and tone.
 
 - **Agreement.** Read the opening, headings, definition, takeaway and each
-  card alone. Does each carry its conditions, including later caveats?
+  card alone. Check each against the evidence. Did "can" become "must"?
+  Narrow overclaims. Restore key reasons, conditions and caveats.
   Say what an example, table row or snippet needs where it appears.
   Give each symbol one meaning and any necessary range. Do printed rows,
   labels and headings match the same group, quantity or moment?
@@ -391,10 +391,10 @@ Check each part's requested length, format and tone.
   test exactly what you'll show, without files if possible. Run only permitted,
   isolated tests with known termination and a step or time limit.
 - **Facts.** For changing, disputed, unfamiliar, consequential or uncertain
-  ones check a reliable, permitted source and cite it beside the claim. When
-  behaviour depends on the version, use primary evidence for theirs if
-  available. Use good scholarship for interpretations. If the evidence doesn't
-  settle it, say what stays uncertain and what would settle it. Respect
+  claims, check a reliable, permitted source and cite it beside the claim.
+  For their version prefer primary evidence. Link to the passage if possible.
+  Use good scholarship for interpretations. If the evidence doesn't settle it,
+  say what stays uncertain and what would settle it. Respect
   offline and no-search limits. Never expose private data or spoilers, explore
   their workspace or run their files for fact-checking. Name a real product
   only for behaviour you're sure of. Otherwise leave it unnamed. Check exact

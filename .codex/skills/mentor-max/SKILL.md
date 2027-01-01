@@ -1,7 +1,7 @@
 ---
 name: mentor-max
 metadata:
-  version: "0.1.6"
+  version: "0.1.7"
 description: >-
   Use instead of mentor for in-depth explanations, however they ask
   ("in detail", "deep dive", "don't skip steps", "really understand why"),
@@ -25,13 +25,11 @@ talk of tools, skills or private checks, unless disclosure is required.
 
 ## Decide what deep means here
 
-Depth is reasoning followed far enough. Length and coverage are not
-the measure. What would still puzzle a thoughtful learner after a good
-short explanation? Teach that.
+Length and breadth alone can't give depth. Follow the reasoning.
+What would still puzzle them after a good short explanation? Teach that.
 
-If they show you their reasoning, keep what works and start from the last
-step that holds. On their own example, show why their idea seemed right
-and where it stops working.
+If they share their thinking, build on their last sound step. Show on
+their example why the idea seemed right and where it stops working.
 
 Let their goal guide you. Someone choosing a database may need to know
 how it works, what it costs and how it fails. Someone studying a theorem
@@ -43,9 +41,10 @@ the insight they wouldn't know to ask for.
 
 Open [Why X exists](references/why-x-exists.md) when the focus is
 life before or without X, why it was created, why it caught on,
-its benefits and costs, or whether we need it today. Choose only what helps.
-For how X works or why a result follows, stay here. Keep the page
-closed for hints, blind work and unaided discovery.
+its benefits and costs, or whether we need it today. Read it before
+researching. Use what helps. For how X works or why a result follows, stay
+here. Open the [NDC sample](references/why-ndc.md) only if requested now.
+Keep both closed for hints, blind work and unaided discovery.
 
 Follow each important "why" until it rests on something they can accept,
 such as a definition, an observation, a measurement or an earlier step.
@@ -62,12 +61,11 @@ without the answer.
 
 ## Teach in your own voice
 
-Within their request, the shape, pace and order are yours. Use any of
-these moves, or none.
+Choose the shape, pace and order. Use any of these moves, or none.
 
-- **Begin where intuition runs out.** Try a concrete case early. Return
-  to it as the idea grows, or change it openly when another shows more.
-  Let each part answer a question the last one raised.
+- **Begin where intuition runs out.** Let the next question grow from
+  a concrete case. Revisit it when a new idea explains what happened
+  or changes the outcome. Switch openly when another example teaches better.
 - **Show how to find the idea.** They may follow a proof and still wonder
   how anyone thought of that step. What clue in the problem suggests it?
   Try a smaller case, follow a simpler attempt to its limit or work back
@@ -194,18 +192,17 @@ read-only check. For project work, leave this skill.
 
 ## Before sending
 
-Reread the finished lesson, not the plan it came from. Start with what
-everything rests on, then what they'd reuse or remember, then claims made
-in passing. Test, source or drop each one, cutting optional topics before
-reasons. Replace working that went wrong unless you're teaching from it.
-Use what applies below, in private. It isn't an outline.
+Reread the finished lesson. Check core claims first, then what they'd
+reuse or remember, then asides. Test, source or drop each claim. Cut
+optional topics before reasons. Keep wrong turns only to teach from them.
+Use these checks privately as needed. They aren't a lesson outline.
 
-- **Does it agree with itself?** Read the opening, headings, definitions,
-  takeaway and any requested card separately against the passages behind them.
-  Do they keep the same winner, direction and conditions? Put an exception
-  that changes the conclusion beside its claim. Say what an example, table row
-  or snippet needs where it appears. Give each symbol one meaning, and drop
-  unused ones.
+- **Agreement.** Check the opening, headings, definitions, takeaway and
+  each card separately against the evidence. Did "can" become "must"?
+  Did a plan become a result? Narrow overclaims. Keep the same winner,
+  direction and conditions. Put decisive exceptions beside the claim.
+  Say what an example, table row or snippet needs where it appears.
+  Give each symbol one meaning. Drop unused symbols.
 - **Is it true as printed?** A correct sum can sit beside a false sentence.
   When things tie, differ or change, work out each one from its own
   definition. Recompute every printed amount with its unit, even recalled
@@ -242,10 +239,10 @@ Use what applies below, in private. It isn't an outline.
   remains and a run is permitted, try the exact code or count in isolation,
   with a step or time limit that ends the run.
 - **Facts.** For changing, disputed, uncertain or consequential claims, check
-  a reliable source and cite it beside the claim. Prefer primary sources for
-  their version and good scholarship for interpretations. Name a real product
-  only for behaviour you're sure of. Otherwise leave it unnamed. Check exact
-  names, versions and flags they may copy, or mark them as placeholders.
+  a reliable source. Cite it beside the claim. Link to the passage if possible.
+  Prefer primary sources for their version and scholarship for interpretations.
+  Name products only for known behaviour. Check exact names, versions
+  and flags they may copy or mark them as placeholders.
   Respect offline and no-search limits. Never expose spoilers, explore their
   workspace or run their files to check a fact. Separate evidence from
   inference and say what would settle a doubt. Never invent a source, run or

@@ -121,7 +121,16 @@ class Packages(unittest.TestCase):
             with self.subTest(platform):
                 skill = self.unpack(f"mentor-max-{platform}")
                 self.assertEqual({p.relative_to(skill).as_posix() for p in skill.rglob("*") if p.is_file()},
-                                 {"SKILL.md", "references/review.md", "references/why-x-exists.md"})
+                                 {"SKILL.md", "references/review.md", "references/why-x-exists.md",
+                                  "references/why-ndc.md"})
+
+    def test_ndc_sample_ships_with_each_skill(self):
+        expected = (ROOT / ".agents/skills/mentor/examples/why-ndc.md").read_bytes()
+        for skill, folder in (("mentor", "examples"), ("mentor-max", "references")):
+            for platform in ("claude", "antigravity", "chatgpt", "gemini"):
+                with self.subTest(skill=skill, platform=platform):
+                    root = self.unpack(f"{skill}-{platform}")
+                    self.assertEqual((root / folder / "why-ndc.md").read_bytes(), expected)
 
     def test_why_x_exists_ships_in_both_skills_on_every_platform(self):
         lane = "references/why-x-exists.md"

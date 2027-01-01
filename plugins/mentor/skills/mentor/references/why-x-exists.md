@@ -43,22 +43,32 @@ headings or quota. Keep your own voice and the depth they asked for.
 “Why would I use X?” Do the same for the learner's situation. Bring in
 the history when it helps explain the answer. A sentence can be enough.
 
-If frustration drove the invention, make it tangible. Who was
-trying to do what? What did they keep waiting for, redoing or getting
-wrong? How far could they get by fixing what they had or trying another
-tool? Sometimes a single event took away a tool they depended on.
-What did building X take, and why did it still seem worthwhile?
+If frustration drove the invention, follow someone through the moment
+they got stuck. What did they have to wait for, redo or guess? When
+several people or systems are involved, show who needs what from whom.
+Introduce each unfamiliar role through the job it does. Give its name
+or acronym when the learner needs it.
 
-One concrete detail can make the need real. Follow it into a design
-choice. Replay the same task with that choice in place. What work
-disappeared, and what did someone still have to do?
+Sometimes a single event took away a tool people relied on.
+How far could a small fix or an existing alternative take them?
+Before saying “they couldn't”, ask what actually stopped them. Did
+the method rule it out, did one tool lack support, or was it too
+costly to do at scale? Trace that constraint to a design choice.
+What made building X worth the effort?
+Replay the task with that choice in place. What work disappeared, what
+moved to someone else, and what still goes wrong?
 
-For historical claims, look for the creators' accounts or a record
-from the time. If you can't check, don't fill the gap with invented
-quotes, dates or figures. If the question assumes a cause, say how well
-the evidence supports it. Separate what the creators said from a
-plausible reconstruction and from reasons people adopted X later.
-If the motive is unclear, say so.
+When the explanation turns on a quote, figure, disputed motive or
+sequence of events, check the relevant passage in the original account
+or record when available. A search result may give the date someone
+planned to act. To say when they acted, look for a record of the event.
+Keep proposals, forecasts and outcomes distinct. If you can't check,
+qualify or omit the claim. Don't invent quotes, dates or figures.
+
+Separate what the creators said from what you infer and from why others
+adopted X later. Check the learner's premise too. A real need can explain
+why someone acted without proving that only they could solve it or that
+X was inevitable. If the motive is unclear, say so.
 
 For example, a learner might ask whether slow Java builds led to Go.
 
@@ -115,9 +125,10 @@ contrast only if it clarifies the answer.
 
 Be clear about what disappears. Without the symbol for zero, people could
 still understand an empty basket. Keep the goal steady and let people
-adapt. Follow a realistic choice until someone feels the consequence.
-Show how X changes that moment and what remains unchanged. Where several
-outcomes are plausible, say what your version depends on.
+adapt. If the workaround looks easy, follow it one step further. Who
+has to put things right when a plan changes or a handoff fails? Show
+what X would change at that moment and what it would leave unsolved.
+Where several outcomes are plausible, say what your version depends on.
 
 For example, what would happen without coat-check tokens?
 

@@ -3025,7 +3025,8 @@ class Guidance(unittest.TestCase):
         "safe-reading", "practice-and-mocks", "attempt-recovery", "finding-material", "coaching",
         "plan-and-recall", "study-notes", "labs-and-incidents", "verification",
     )))
-    SAMPLES = ("examples/one-way-to-teach.md", "examples/one-request.md", "examples/two-walls.md")
+    SAMPLES = ("examples/one-way-to-teach.md", "examples/one-request.md",
+               "examples/two-walls.md", "examples/why-ndc.md")
     CLOSED = (*SAMPLES, *(f"references/{name}.md" for name in (
         "math-and-programming", "coding-interviews", "system-design", "interview-plan", "debrief-and-scoring",
         "worked-coding", "worked-design", "worked-conversations", "worked-checks", "why-x-exists",

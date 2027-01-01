@@ -1,4 +1,4 @@
-# Mentor Max 0.1.6
+# Mentor Max 0.1.7
 
 Ask for a detailed explanation of any subject. Try “Explain in depth
 why doubling the number of wedding guests roughly quadruples the number
@@ -7,12 +7,17 @@ of possible pairs.” Then ask “How could I check the answer myself?”
 The **Why X exists** guide is included. Try “Explain in depth why
 Google created Go. Why couldn’t better build tools solve the problem?”
 
+In the [optional airline example](skills/mentor-max/references/why-ndc.md),
+the same booking reveals how a missing discount can change which
+airline wins the sale. Mentor Max can follow a case like this or choose
+a different approach to suit your question.
+
 Mentor Max works on its own. With both skills installed, use Mentor for
 everyday explanations, practice and hints. Ask Mentor Max to follow the
 reasoning further. If the app doesn't select it automatically, choose
 Mentor Max by name. A second reader is optional and depends on the host.
 
-Version 0.1.6 can explain from your own lesson. Ask “Explain our caching
+Version 0.1.7 can explain from your own lesson. Ask “Explain our caching
 notes in depth.” It starts reading once you point to them. If the lesson
 also holds questions and answers, Mentor Max uses Mentor's helper to leave
 out those it recognises. The [Mentor guide][mentor-helpers] says which
@@ -50,7 +55,7 @@ claude plugin install mentor-max@ashokallu-skills
 
 For a host that imports skill folders, use the
 [portable folder](https://github.com/ashokallu/skills/tree/main/plugins/mentor-max/skills/mentor-max).
-Keep SKILL.md and references/review.md together. The portable edition
+Keep `SKILL.md` and the whole `references/` folder together. The portable edition
 omits the development evaluations and host-specific UI metadata.
 
 [mentor-helpers]: https://github.com/ashokallu/skills/tree/main/plugins/mentor#lessons-with-questions-and-answers

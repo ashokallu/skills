@@ -62,6 +62,7 @@ class Package(unittest.TestCase):
 
     def test_it_works_when_installed_alone(self):
         self.assertIn("](references/why-x-exists.md)", flat("SKILL.md"))
+        self.assertIn("](references/why-ndc.md) only if requested now.", flat("SKILL.md"))
         for page in ("SKILL.md", "references/review.md", "references/why-x-exists.md"):
             text = (ROOT / page).read_text(encoding="utf8")
             for link in re.findall(r"\]\(([^)]+)\)", text):
