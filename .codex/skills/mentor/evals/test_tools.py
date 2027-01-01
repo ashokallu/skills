@@ -2513,6 +2513,7 @@ class Guidance(unittest.TestCase):
         rows = re.findall(r"^\| ([^|]+) \| ([^|]+) \|$", self.read("SKILL.md"), re.M)
         for activity, target in (
             ("understand", None), ("direct answer", None), ("compare", None),
+            ("why does x exist", None), ("without it", None),
             ("build a skill", None), ("their files", "finding-material"),
             ("feedback", "coaching"), ("reference card", None),
             ("show me the answer", "safe-reading"),
@@ -2527,6 +2528,73 @@ class Guidance(unittest.TestCase):
                 self.assertEqual(links, [f"references/{target}.md"] if target else [])
                 if activity == "show me the answer":
                     self.assertIn("references/safe-reading.md#release-only-what-is-due", self.links(action))
+
+    def test_origin_route_preserves_the_short_path(self):
+        text = self.read("SKILL.md")
+        self.assertEqual(text.count("references/why-x-exists.md"), 1)
+        rows = re.findall(r"^\| ([^|]+) \| ([^|]+) \|$", text, re.M)
+        moves = [move for name, move in rows if "why does x exist" in name.lower()]
+        self.assertEqual(len(moves), 1)
+        self.assertRegex(moves[0].lower(), r"why x exists")
+        bullets = [part for part in text.split("\n- ") if "references/why-x-exists.md" in part]
+        self.assertEqual(len(bullets), 1)
+        bullet = " ".join(bullets[0].split()).lower()
+        for trigger in ("origins", "reasons to use x", "adoption", "trade-offs", "continuing need", "life without"):
+            self.assertIn(trigger, bullet)
+        self.check_rules(bullet, {
+            "opens the page on purpose questions": r"open \[[^\]]*why x exists[^\]]*\]\(references/why-x-exists\.md\)",
+            "length-limited answers stay local": r"(length-limited|length limit)[^.]*stay here",
+            "mechanism stays local": r"how x works[^.]*stay here",
+            "method derivation stays local": r"derive[^.]*stay here",
+        })
+
+    def test_origin_probe_routes_are_explicit(self):
+        section = self.read("evals/plan.md").split("\n## Why X exists\n", 1)[1].split("\n## ", 1)[0]
+        header, _, *rows = re.findall(r"^\| ([^|]+) \| ([^|]+) \| ([^|]+) \|$", section, re.M)
+        self.assertEqual(header, ("Learner question", "Guidance", "What to check"))
+        routes = {question: json.loads(guidance) for question, guidance, _ in rows}
+        self.assertEqual(len(routes), len(rows))
+        local, page = [], ["why-x-exists"]
+        self.assertTrue(all(route in (local, page) for route in routes.values()))
+        for kind, pattern, route in (
+            ("mechanism", r"^why does .* work\?", local),
+            ("derivation", r"how might i have invented", local),
+            ("limit on the explanation", r"without equations", local),
+            ("hint", r"one hint", local),
+            ("length limit", r"two sentences", local),
+            ("origin", r"^why did \w+ (create|build)", page),
+            ("reasons to use", r"^why use ", page),
+            ("adoption", r"catch on", page),
+            ("trade-offs", r"gain and lose", page),
+            ("life without", r"world be without", page),
+        ):
+            with self.subTest(kind=kind):
+                found = [r for question, r in routes.items() if re.search(pattern, question.lower())]
+                self.assertTrue(found)
+                self.assertTrue(all(r == route for r in found))
+
+    def test_origin_examples_add_up(self):
+        page = self.read("references/why-x-exists.md")
+        hourly = next(part for part in page.split("\n\n") if re.search(r"on\s+the\s+hour", part))
+        minute = int(re.search(r"\d+:(\d+)", hourly)[1])
+        self.assertEqual(int(re.search(r"(\d+)\s+minutes", hourly)[1]), 60 - minute)
+        row = next(line for line in self.read("evals/plan.md").splitlines() if "slow search box" in line)
+        seconds = re.search(r"\b(a|\d+) seconds?\b", row)[1].replace("a", "1")
+        delay, saving = map(int, re.findall(r"(\d+) milliseconds", row))
+        self.assertEqual(saving, int(seconds) * 1000 - delay)
+
+    def test_origin_questions_stay_private_and_optional(self):
+        page = self.read("references/why-x-exists.md")
+        questions = page.split("\n## Questions to consider privately\n", 1)[1].split("\n## ", 1)[0]
+        self.assertEqual(re.findall(r"^- \*\*([^*]+)\.\*\*", questions, re.M), [
+            "Before X", "Origins", "The breakthrough", "Adoption", "A world without X",
+            "Benefits and costs", "Relevance today and tomorrow", "Independent intuition",
+        ])
+        self.check_rules(" ".join(page.split()).lower(), {
+            "kept out of the lesson": r"leave this list out of the lesson",
+            "no required shape": r"no order, headings or quota",
+            "no invented history": r"don't[^.]*invent[^.]*quotes, dates or figures",
+        })
 
     def test_interview_planning_has_both_routes(self):
         plan = self.read("references/interview-plan.md")
@@ -2959,7 +3027,7 @@ class Guidance(unittest.TestCase):
     SAMPLES = ("examples/one-way-to-teach.md", "examples/one-request.md", "examples/two-walls.md")
     CLOSED = (*SAMPLES, *(f"references/{name}.md" for name in (
         "math-and-programming", "coding-interviews", "system-design", "interview-plan", "debrief-and-scoring",
-        "worked-coding", "worked-design", "worked-conversations", "worked-checks",
+        "worked-coding", "worked-design", "worked-conversations", "worked-checks", "why-x-exists",
     )))
 
     def test_answer_bearing_routes_are_gated(self):
@@ -3203,6 +3271,19 @@ class Activation(unittest.TestCase):
         self.assertLessEqual(set(first), set(start + stay))
         self.assertTrue(set(first) & set(stay))
         self.assertTrue(all(len(pair) == 2 for pair in self.triggers["near_pairs"]))
+
+    def test_origin_questions_start_but_bare_dates_do_not(self):
+        origin, without, date = r"^why did \w+ create", r"world be without", r"^what year was"
+        has = lambda group, pattern: any(re.search(pattern, text.lower()) for text in self.triggers[group])
+        for group, patterns in (("first", (origin, without, date)), ("should_start", (origin, without)),
+                                ("should_not_start", (date,))):
+            for pattern in patterns:
+                with self.subTest(group=group, pattern=pattern):
+                    self.assertTrue(has(group, pattern))
+        self.assertFalse(has("should_start", date))
+        self.assertFalse(has("should_not_start", origin) or has("should_not_start", without))
+        self.assertTrue(any(re.search(origin, yes.lower()) and re.search(date, no.lower())
+                            for yes, no in self.triggers["near_pairs"]))
 
     def test_one_prompt_is_a_regression_and_not_the_design(self):
         """The prompt that once failed to start the skill stays, exactly once."""

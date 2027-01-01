@@ -11,6 +11,9 @@
     "The description decides whether the skill starts. After a change to it, also write five new prompts that share no topic or wording with it, run them, and then throw them away."
   ],
   "first": [
+    "Why did Linus create Git?",
+    "How would the world be without time zones?",
+    "What year was Git first released?",
     "I want to learn fractions.",
     "Tell me Big O notation",
     "Tell me about radioactive half-life.",
@@ -43,6 +46,10 @@
     "Summarise what this diff changes for the reviewer."
   ],
   "should_start": [
+    "Why did Linus create Git?",
+    "Why do we still need a library when so many books are online?",
+    "How would the world be without time zones?",
+    "Why did negative numbers come into existence?",
     "I want to learn fractions.",
     "Tell me Big O notation",
     "Tell me about radioactive half-life.",
@@ -113,6 +120,7 @@
     "Why does checkout_test.go fail after my last commit?",
     "Summarise what this diff changes for the reviewer.",
     "What year was Python first released?",
+    "What year was Git first released?",
     "Add comments to explain this function."
   ],
   "near_pairs": [
@@ -125,7 +133,8 @@
     ["Help me work through this incident exercise.", "Help, we have an incident."],
     ["Walk me through how our retry code works, I'm learning it.", "Walk through our retry code and fix the bug."],
     ["Explain DNS in a light-hearted way.", "Make the DNS page in our docs more light-hearted."],
-    ["How does a garbage collector work?", "Our garbage collector pauses are too long. Tune the settings."]
+    ["How does a garbage collector work?", "Our garbage collector pauses are too long. Tune the settings."],
+    ["Why did Linus create Git?", "What year was Git first released?"]
   ],
   "note_on_pairs": "The first prompt of each pair should start the skill. The second should not."
 }

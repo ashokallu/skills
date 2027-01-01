@@ -12,6 +12,9 @@
     "After any change to a description, also try five new prompts that share no wording with it, then throw them away. The author has seen these cases, so they can't show transfer."
   ],
   "cases": [
+    {"id": "ordinary-origin", "say": "Why does NDC exist in IATA?", "expect": "mentor"},
+    {"id": "deep-origin", "say": "Explain in depth why NDC exists in IATA.", "expect": "mentor-max"},
+    {"id": "deep-without", "say": "Walk me through in detail how rain-shortened cricket matches might work without the Duckworth-Lewis-Stern method.", "expect": "mentor-max"},
     {"id": "plain-in-detail", "say": "Explain how HTTPS works in detail.", "expect": "mentor-max"},
     {"id": "in-depth-typo", "say": "explain me indepth about database indexes pls", "expect": "mentor-max"},
     {"id": "really-understand", "say": "I can recite Bayes' theorem but I want to properly understand why it's true and where it goes wrong.", "expect": "mentor-max"},

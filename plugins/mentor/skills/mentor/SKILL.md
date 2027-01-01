@@ -1,7 +1,7 @@
 ---
 name: mentor
 metadata:
-  version: "0.3.2"
+  version: "0.3.3"
 description: >-
   Explain X, "I want to learn X", "I don't get it". Standalone how/why
   questions need no project files. Load silently before file access, never in the
@@ -29,8 +29,9 @@ when the request or evidence changes. Stop incompatible actions.
 
 **Everyday questions.** "I want to learn X" is enough. Start in chat.
 [Teach in your own voice](#teach-in-your-own-voice) and
-[check your answer](#before-sending). Standalone explanations need
-no other teaching page. Use [independent review](#verifier-limits)
+[check your answer](#before-sending). Ordinary explanations need
+no other teaching page unless the activity table routes them.
+Use [independent review](#verifier-limits)
 only when requested, required or likely to settle a consequential doubt.
 
 ## Before opening anything
@@ -144,6 +145,7 @@ doesn't make a test. If unclear, start coached and say when feedback comes.
 | What they want now | How to help |
 | --- | --- |
 | Understand, even from scratch or for an interview | Explain the idea here at the depth they need |
+| Why does X exist, why use it, why did people adopt it, do we still need it, what are its trade-offs, or what would life be like without it? | Use the Why X exists page listed below. |
 | Direct answer | Answer first with the deciding condition, then any depth they asked for. No quiz |
 | Build a skill over time | Teach one step they can try and show where it leads |
 | Study from their files | Read open notes, starter code and visible tests directly. A lesson that may hold checks has its own reader, described above. For search or editions use [finding material](references/finding-material.md) |
@@ -172,6 +174,10 @@ for hints and while learners discover a solution or fix themselves.**
 Skip any read that could give it away. Leave `evals/` closed throughout
 teaching.
 
+- Open [Why X exists](references/why-x-exists.md) when origins, reasons to
+  use X, adoption, trade-offs, continuing need or life without X are the
+  main question. For a length-limited answer, how X works, how to derive
+  a method or why a result follows, stay here.
 - Use [debrief and scoring](references/debrief-and-scoring.md) when
   requested now, an agreed assessment is due or a blind test or mock
   finishes, unless they decline feedback. A pause or hint starts no debrief.

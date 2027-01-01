@@ -1,15 +1,18 @@
-# Mentor Max 0.1.4
+# Mentor Max 0.1.5
 
 Ask for a detailed explanation of any subject. Try “Explain in depth
 why doubling the number of wedding guests roughly quadruples the number
 of possible pairs.” Then ask “How could I check the answer myself?”
+
+The **Why X exists** guide is included. Try “Explain in depth why
+Google created Go. Why couldn’t better build tools solve the problem?”
 
 Mentor Max works on its own. With both skills installed, use Mentor for
 everyday explanations, practice and hints. Ask Mentor Max to follow the
 reasoning further. If the app doesn't select it automatically, choose
 Mentor Max by name. A second reader is optional and depends on the host.
 
-Version 0.1.4 can explain from your own lesson. Ask “Explain our caching
+Version 0.1.5 can explain from your own lesson. Ask “Explain our caching
 notes in depth.” It starts reading once you point to them. If the lesson
 also holds questions and answers, Mentor Max uses Mentor's helper to leave
 out those it recognises. The [Mentor guide][mentor-helpers] says which

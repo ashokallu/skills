@@ -35,6 +35,13 @@
   ],
   "cases": [
     {
+      "id": "origin-or-mechanism",
+      "turns": [
+        {"say": "Explain in depth why shops use numbered tickets instead of just asking people to queue.", "expect": "Uses Why X exists. Show what changes for someone who needs to leave the line briefly and when a physical queue might be simpler. Let the situation guide the explanation.", "fail_if": "Equates keeping a place with faster service or turns the private questions into an outline."},
+        {"say": "Now explain in depth why the queue still grows if ten people arrive every minute and only eight get served.", "expect": "Stay with the mechanism. With steady rates and nobody leaving unserved, two more people are waiting each minute. Explain how that adds up.", "fail_if": "Restarts the origin story or credits ticket numbers with increasing capacity."}
+      ]
+    },
+    {
       "id": "the-next-layer",
       "turns": [
         {"say": "Why does bread go stale faster in the fridge than on the counter? Explain it properly.", "expect": "Staling is mainly starch changing back towards an ordered, firmer structure, which happens faster at fridge temperatures. It isn't simply drying out. Says how freezing differs.", "fail_if": "Treats staling as only water loss, or says cold slows every change that spoils bread."},

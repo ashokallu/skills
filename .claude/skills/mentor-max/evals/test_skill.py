@@ -55,9 +55,12 @@ class Package(unittest.TestCase):
         self.assertEqual(text.splitlines().count(mark), 1)
 
     def test_it_works_when_installed_alone(self):
-        for page in ("SKILL.md", "references/review.md"):
+        self.assertIn("](references/why-x-exists.md)", flat("SKILL.md"))
+        for page in ("SKILL.md", "references/review.md", "references/why-x-exists.md"):
             text = (ROOT / page).read_text(encoding="utf8")
             for link in re.findall(r"\]\(([^)]+)\)", text):
+                if page == "references/why-x-exists.md" and link.startswith("https://"):
+                    continue
                 name, _, anchor = link.partition("#")
                 target = ((ROOT / page).parent / name).resolve()
                 self.assertTrue(target.is_file() and target.is_relative_to(ROOT), link)
@@ -74,7 +77,7 @@ class Package(unittest.TestCase):
         """
         core, review = flat("SKILL.md").lower(), flat("references/review.md").lower()
         for page, limit, pattern in (
-            (core, "no files for a standalone question", r"standalone question needs no files"),
+            (core, "no project files for a standalone question", r"standalone question needs no project files"),
             (core, "no workspace sweep", r"don't list or search the workspace"),
             (core, "protected pages", r"don't open, preview, count or search it, or list its folder"),
             (core, "its own answers", r"`evals/` closed"),

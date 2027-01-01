@@ -1,7 +1,7 @@
 ---
 name: mentor-max
 metadata:
-  version: "0.1.4"
+  version: "0.1.5"
 description: >-
   Use instead of mentor for in-depth explanations, however they ask
   ("in detail", "deep dive", "don't skip steps", "really understand why"),
@@ -40,6 +40,12 @@ a war began may need to see how historians weigh conflicting evidence.
 Take the few reasons that matter all the way down before you widen the
 lesson. Give any topic you add the same care, or leave it out. Bring in
 the insight they wouldn't know to ask for.
+
+When the main question is why people created, adopted or still need
+something, what it costs them or how they'd manage without it, open
+[Why X exists](references/why-x-exists.md). Choose only what helps.
+For how something works or why a result follows, stay here. Keep the
+page closed for hints, blind work and unaided discovery.
 
 Follow each important "why" until it rests on something they can accept,
 such as a definition, an observation, a measurement or an earlier step.
@@ -137,7 +143,7 @@ clues out of every visible channel, including app planning, until due.
 Before using a tool, decide what must stay unseen. Decide again when
 the request or evidence changes.
 
-A standalone question needs no files, even with a project open. Don't
+A standalone question needs no project files. Don't
 list or search the workspace, run Git, follow contributor guides or file
 templates, or mention missing files. If text already in view names their
 own lesson or notes on this topic, explain first. Then offer them in one

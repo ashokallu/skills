@@ -11,11 +11,15 @@ workflow and its prerequisites.
 
 ## Mentor Max
 
-[Mentor Max v0.1.4](plugins/mentor-max/README.md) is for questions like
+[Mentor Max v0.1.5](plugins/mentor-max/README.md) is for questions like
 “Explain Big O notation in depth” or “Why does that step work?”
 It follows the reasoning through an example and shows how to check the
 result. For everyday explanations, hints and practice, use [Mentor](#mentor).
 You can install either skill on its own or keep both.
+
+Both include **Why X exists**. For a deeper look, try “Explain in depth
+why cricket needs the Duckworth-Lewis-Stern method. What would happen
+if we just compared the teams’ scoring rates?”
 
 | App | Download |
 | --- | --- |
@@ -29,7 +33,7 @@ Claude Code and other apps.
 
 ## Mentor
 
-[Mentor v0.3.2](plugins/mentor/README.md) helps you understand a
+[Mentor v0.3.3](plugins/mentor/README.md) helps you understand a
 subject and use what you learn independently. Ask about mathematics,
 science, AI, programming, interview preparation or any other subject.
 
@@ -38,11 +42,10 @@ interfaces.” Mentor gives you a complete explanation. If you want to
 work through a problem yourself, ask for a hint, guided practice or a
 blind mock interview.
 
-In 0.3.2, Mentor tests the rule you might reuse on a different example.
-Before ruling out another answer, it checks whether both could be true.
-Try “What is Big O notation?” Then ask “If I double the input,
-does an O(n²) algorithm always take four times as long? Show me why.”
-You can go deeper without switching skills.
+Ask “Why did Linus create Git when version control systems already
+existed?” Mentor can trace the problem people faced, what they tried
+and what changed. Ask “Would my team have the same problem?” to see
+whether the original trade-off still matters.
 
 Mentor can also teach from your own lesson while leaving out marked
 questions and answers. It tells you whether it could read the material.

@@ -121,7 +121,15 @@ class Packages(unittest.TestCase):
             with self.subTest(platform):
                 skill = self.unpack(f"mentor-max-{platform}")
                 self.assertEqual({p.relative_to(skill).as_posix() for p in skill.rglob("*") if p.is_file()},
-                                 {"SKILL.md", "references/review.md"})
+                                 {"SKILL.md", "references/review.md", "references/why-x-exists.md"})
+
+    def test_why_x_exists_ships_in_both_skills_on_every_platform(self):
+        lane = "references/why-x-exists.md"
+        expected = (ROOT / ".agents/skills/mentor" / lane).read_bytes()
+        for skill in ("mentor", "mentor-max"):
+            for platform in ("claude", "antigravity", "chatgpt", "gemini"):
+                with self.subTest(skill=skill, platform=platform):
+                    self.assertEqual((self.unpack(f"{skill}-{platform}") / lane).read_bytes(), expected)
 
     def test_a_page_cannot_name_a_missing_helper_in_silence(self):
         page, helper = b"Run `scripts/question_map.py` first.", "scripts/question_map.py"

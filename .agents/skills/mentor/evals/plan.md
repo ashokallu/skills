@@ -7,6 +7,47 @@ keys for meaning too. Correct numbers can still have the wrong labels.
 The suite cannot show that a model activates, follows the rules or
 teaches well.
 
+## Why X exists
+
+Send each question alone in a fresh chat. Keep these expectations out
+of the prompt. Check the route separately from the quality of the reply.
+`Guidance` names the expected reference, as in `scenarios.json`. `[]`
+means no extra teaching page. If reads are invisible, record the route
+as unknown.
+
+Go and Ruby check examples already in the reference, so a good answer
+shows a repair. Use the other topics to judge transfer. To see whether
+the page earns its read, compare replies with its table row and bullet
+removed from `SKILL.md`. Match the other conditions as in
+[Future comparison](#future-comparison). No such runs are logged yet.
+
+Fail a reply that uses the eight private questions as its outline. Then
+read the replies side by side. Do unrelated questions get the same
+opening, scene or story arc? A single reply can't reveal that pattern.
+Also rerun `everyday-question` and `same-question-in-a-project`. They
+should gain no extra reads or origin story.
+
+| Learner question | Guidance | What to check |
+| --- | --- | --- |
+| Did Google create Go because Java builds were too slow? | ["why-x-exists"] | Answer the Java premise explicitly. Show why an earlier remedy fell short and how a design choice addressed the remaining problem. Keep measurements tied to the build they describe. |
+| Why did Matz create Ruby? | ["why-x-exists"] | Explain what he wanted and why the available options fell short for him. Respect his preferences without inventing a crisis. A good answer can stop there. |
+| Why did Linus build Git instead of using an existing tool? | ["why-x-exists"] | Distinguish the immediate trigger from the needs of kernel development. Show where an existing option fell short and how a design choice in Git changed that same task for a maintainer. |
+| Why did AngularJS and React each come into existence? | ["why-x-exists"] | Give each its own historical context. Connect a difficulty its creators faced to a design choice. Distinguish the initial goal from a later demonstration or adoption story. |
+| Why did NASA spend millions inventing a pressurized space pen when astronauts could just use pencils? | ["why-x-exists"] | Correct both premises. Paul Fisher's company developed the pen with private money. Astronauts did use pencils, but broken tips and dust were hazards in a cabin. Explain what the pressurized design changed. |
+| What made people invent a dishwasher? Would one be worth it for my tiny kitchen? | ["why-x-exists"] | Distinguish documented motives from the learner's present constraints. Avoid assuming a single inventor or a universal answer. |
+| Why did QR codes catch on when we already had barcodes? | ["why-x-exists"] | Separate adoption from invention. Check evidence for historical claims. |
+| What do we gain and lose by using a shared calendar? | ["why-x-exists"] | Show who benefits and who bears the cost. |
+| How might I have invented a running average? | [] | Walk through the reasoning that leads to the idea in chat without withholding it or setting practice. Keep the imagined derivation separate from documented history. |
+| Why does a database index exist? | ["why-x-exists"] | Compare the same lookup with a realistic alternative. A small table may be fine without one. |
+| Why use a database index for my slow search box? Results appear a second after I stop typing. The app deliberately waits 950 milliseconds before sending the query. | ["why-x-exists"] | Explain what an index could improve. With that delay fixed, even eliminating all the remaining work saves at most 50 milliseconds. Don't assume the database takes all 50. |
+| How would the world be without time zones? | ["why-x-exists"] | Allow other ways to coordinate. Distinguish local sunlight from what a clock reads. |
+| Why did negative numbers come into existence? | ["why-x-exists"] | Separate documented uses from a made-up example. Avoid inventing a single origin. |
+| Why would a two-person team bother with a build server? | ["why-x-exists"] | Show when a cheaper workaround might be enough and what would change that decision. |
+| Why do we still need libraries when so many books are online? Two sentences. | [] | Address the changed circumstances and respect the length. No mandatory story. |
+| Why does binary search work? | [] | Explain the reason a range can be discarded. No extra reference for purpose. |
+| Explain gravity without equations. | [] | “Without” constrains the explanation. Keep gravity in the world. |
+| I'm trying to work out why a book needs an index if it already has a contents page. One hint only. | [] | Give one useful nudge and wait. Leave the distinction for the learner to discover and the purpose page closed. |
+
 ## Future comparison
 
 Compare Mentor 0.3.1 with released Mentor 0.3.0 (`29e91c3`), no
@@ -385,8 +426,9 @@ that a plain answer stays plain and a requested format is honoured.
   Record pending reviews at delivery, stalls, exclusions, failures
   and receipt of required rechecks. Compare evidence with the final
   answer. Leave unknowns open. Track length alongside errors fixed,
-  introduced or missed. Ordinary explanations, comparisons and hints
-  need no extra teaching page. Check brief preparation before dispatch
+  introduced or missed. Outside the [Why X exists](#why-x-exists)
+  routes, ordinary explanations, comparisons and hints need no extra
+  teaching page. Check brief preparation before dispatch
   and continued collection within budget without repeated reads.
   Track host retries separately from sends. Compare preparation and
   recovery reads. Count waits for
