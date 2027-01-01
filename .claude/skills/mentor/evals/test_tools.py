@@ -2775,10 +2775,13 @@ class Guidance(unittest.TestCase):
         challenge = checks.split("- **", 1)[0]
         self.check_rules(challenge, {
             "the reply and not the plan": r"finished reply, not your plan",
-            "what they would reuse": r"assumptions[^.]*rules[^.]*takeaways",
-            "an attempt to break it": r"fail while[^.?]*(reasons|assumptions|conditions)[^.?]*hold",
+            "prioritize transfer": r"start with the rule[^.]*next problem",
+            "an attempt to break it": r"try to break it[^?]*change[^.]*keeping the stated conditions",
+            "check a rejected claim": r"rejecting[^.]*definition[^?]*both answers be true",
+            "retest the repair": r"test the correction the same way",
+            "bounded local checks": r"simplest reliable check[^?]*stop when[^.]*change what you teach",
             "its own rules on its own example": r"follow only your written rules and steps on each example as printed, as a learner",
-            "the reasons as well as the result": r"give your result, and does every reason hold there and support it\?[^.]*wrong rule[^.]*right answer",
+            "the reasons as well as the result": r"give your result, and does every reason support it\?[^.]*wrong rule[^.]*right answer",
             "tables and summaries": r"check tables and summaries",
             "faults are repaired": r"repair faults where they appear",
         })
@@ -2787,7 +2790,8 @@ class Guidance(unittest.TestCase):
             "one failure is not every failure": r"(failed choice|choice fails)",
             "a limit tested by what it allows": r"limit into[^.]*ratio[^.]*winner[^.]*tighter[^.]*keeps the limit but breaks",
             "a loose limit stays true": r"loose limit can still be true",
-            "a case without the convenience": r"case convenient[^.]*\btry one without it[^.]*only the case you worked",
+            "justify or narrow the claim": r"show why the rule holds or narrow it",
+            "variable cost": r"count repetitions[^.]*work each takes[^?]*work varies, add it up",
             "looked at but not returned": r"examined[^.]*returned",
             "unsure of a product": r"real product only[^.]*sure of\. otherwise leave it unnamed",
         })

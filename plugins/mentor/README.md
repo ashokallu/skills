@@ -4,7 +4,7 @@ Learn a subject at your own pace. Ask for an intuitive explanation,
 a detailed proof, a worked example, a small hint or a practice session.
 Choose how much you want to work out independently.
 
-Mentor **0.3.1** is available for Codex,
+Mentor **0.3.2** is available for Codex,
 ChatGPT, Claude, Gemini Apps and Google Antigravity.
 
 ## Install

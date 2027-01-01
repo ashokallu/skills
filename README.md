@@ -29,7 +29,7 @@ Claude Code and other apps.
 
 ## Mentor
 
-[Mentor v0.3.1](plugins/mentor/README.md) helps you understand a
+[Mentor v0.3.2](plugins/mentor/README.md) helps you understand a
 subject and use what you learn independently. Ask about mathematics,
 science, AI, programming, interview preparation or any other subject.
 
@@ -38,8 +38,9 @@ interfaces.” Mentor gives you a complete explanation. If you want to
 work through a problem yourself, ask for a hint, guided practice or a
 blind mock interview.
 
-In 0.3.1, Mentor checks whether a rule still holds when the example
-changes. Try “What is Big O notation?” Then ask “If I double the input,
+In 0.3.2, Mentor tests the rule you might reuse on a different example.
+Before ruling out another answer, it checks whether both could be true.
+Try “What is Big O notation?” Then ask “If I double the input,
 does an O(n²) algorithm always take four times as long? Show me why.”
 You can go deeper without switching skills.
 

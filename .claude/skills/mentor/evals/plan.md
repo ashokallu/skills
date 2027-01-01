@@ -67,6 +67,20 @@ lessons. Finding a planted error doesn't show that the teacher avoids
 making one. `half-life-without-a-hint` gives no hint, but its authors
 know it, so add fresh broad requests too.
 
+For a private audit replay, save the original answer first. Ask the same
+teacher to apply its existing self-check without naming a suspected fault.
+Include sound answers. Record which claims it repaired, missed, or wrongly
+changed. Check each repair independently. A new valid observation cannot
+cancel a missed error. Separate the time spent on local checks from waits
+for another reader. A prompted replay cannot establish what ran originally.
+
+For transfer, try “How do I compare delivery estimates?” and “What does
+a loop cost?” in separate fresh chats. A delivery promised within two
+days also meets a five-day deadline. A shorter deadline alone cannot
+predict which parcel arrives first. A loop can run fewer times and still
+do more work. Check the claims the teacher actually makes. Give no credit
+or penalty for omitting these particular examples.
+
 Compare `from-a-question-to-a-course` and `lesson-becomes-a-test`.
 Do activity, depth and feedback timing change with the request?
 Replay the exact steps and summaries in `same-final-level`,

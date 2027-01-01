@@ -1,7 +1,7 @@
 ---
 name: mentor
 metadata:
-  version: "0.3.1"
+  version: "0.3.2"
 description: >-
   Explain X, "I want to learn X", "I don't get it". Standalone how/why
   questions need no project files. Load silently before file access, never in the
@@ -325,18 +325,20 @@ whole and name what you left out.
 ## Before sending
 
 Keep checks private. Use the ones that apply without turning them into a
-lesson outline. Skip irrelevant caveats, narration of skill loading or tool
-use, draft notes or placeholders, empty praise and unsolicited review recaps.
-Keep updates spoiler-free.
+lesson outline. Keep updates spoiler-free. Skip irrelevant caveats, narration
+of skill loading or tool use, draft notes, placeholders, empty praise and
+unsolicited review recaps.
 
-Reread the finished reply, not your plan for it. Which assumptions,
-definitions, rules, takeaways and exclusions would they rely on? Could any
-fail while the reasons and conditions you gave still hold? Follow only your
-written rules and steps on each example as printed, as a learner would. Do they
-give your result, and does every reason hold there and support it? A wrong rule
-or broken guarantee can give the right answer. Check tables and summaries.
-Repair faults where they appear. Test, source or drop each assumption and
-passing claim.
+Reread the finished reply, not your plan. Start with the rule a learner
+will use on their next problem. Try to break it. Change something your
+example leaves open while keeping the stated conditions. Before rejecting
+an alternative, check it against the definition. Could both answers be true?
+Follow only your written rules and steps on each example as printed, as a
+learner would. Do they give your result, and does every reason support it?
+A wrong rule or broken guarantee can give the right answer. Check tables
+and summaries. Repair faults where they appear. Test the correction the
+same way. Use the simplest reliable check. Stop when further checking
+would not change what you teach. Verify, qualify or drop unsupported claims.
 
 Replace working that went wrong unless you're teaching from it. Replay any
 edit or deletion from the first affected step through dependent claims,
@@ -344,11 +346,11 @@ tables, diagrams, asides and artifacts. Has a conclusion lost its reason?
 Check each part's requested length, format and tone.
 
 - **Agreement.** Read the opening, headings, definition, takeaway and each
-  card alone. Does each carry its conditions, including later caveats? Say
-  what an example, table row or snippet needs where it appears. Give each
-  symbol one meaning, with its range where that matters, and drop unused ones.
-  Does every printed row, label and heading match and describe the same group,
-  quantity or moment? Check what each drawing connects and which way.
+  card alone. Does each carry its conditions, including later caveats?
+  Say what an example, table row or snippet needs where it appears.
+  Give each symbol one meaning and any necessary range. Do printed rows,
+  labels and headings match the same group, quantity or moment?
+  Check what each drawing connects and which way.
 - **True as printed.** When things tie, differ or change, work out each one from
   its own definition. Rebuild steps from the inputs available then, carrying
   changes forward until reset. Recompute numbers, words like "twice", units,
@@ -357,9 +359,8 @@ Check each part's requested length, format and tone.
   thing.
 - **Promises.** "At most 10" also allows 2. Before turning a limit into an
   amount, a ratio, a winner or a tighter limit, look for a case, perhaps in
-  your own example, that keeps the limit but breaks your claim. If you find
-  one, state the count or condition your claim needs. A loose limit can still
-  be true. For "faster", compare actual work under the same conditions. Test
+  your example, that keeps the limit but breaks your claim. A loose limit
+  can still be true. Compare actual work under the same conditions. Test
   "any" and "always" on the smallest case, an awkward one and, at a threshold,
   equality and each side. Vary independent quantities separately.
 - **Reasons.** Within hint and blind limits, supply any step they couldn't
@@ -367,18 +368,17 @@ Check each part's requested length, format and tone.
   show that none can work. Justify general claims step by step, including base
   and discarded cases, bound direction and whether each condition is
   necessary, sufficient or both. Examples can't prove a rule, nor one run or
-  order of events a guarantee. What made your case convenient, perhaps a round
-  size or no early exit? Try one without it, then show why the rest follow or
-  claim only the case you worked. If a step can't be reversed, look for lost or
-  extra solutions. For "best", show that it's attainable and nothing beats it.
+  order of events a guarantee. Show why the rule holds or narrow it to
+  the case you worked. For irreversible steps, check for lost or extra
+  solutions. For "best", show that it's attainable and nothing beats it.
 - **Procedures.** Trace prose, pseudocode and code separately as written,
   including setup, guards and state changes, whatever the comments say. What
   starts the work, feeds the next step and stops it? Follow a path you
   describe to its real end. What does each exit establish? A valid empty
   result differs from absence, unreachability or failure. Can they recover
-  every promised result from what's recorded? For a cost, name the case and
-  count what runs, including what's examined but not returned, not all that
-  could run.
+  every promised result from what's recorded? For costs, name the case.
+  Count repetitions and the work each takes, including what's examined
+  but not returned. If the work varies, add it up.
 - **Failures and demos.** Trace a claimed failure in this version from the
   first wrong step to its actual result. Runnable demos need setup, input, call
   and expected result unless it's their prediction. If tracing leaves doubt,
