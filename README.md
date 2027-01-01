@@ -11,7 +11,7 @@ workflow and its prerequisites.
 
 ## Mentor Max
 
-[Mentor Max v0.1.8](plugins/mentor-max/README.md) is for questions like
+[Mentor Max v0.1.9](plugins/mentor-max/README.md) is for questions like
 “Explain Big O notation in depth” or “Why does that step work?”
 It follows the reasoning through an example and shows how to check the
 result. For everyday explanations, hints and practice, use [Mentor](#mentor).
@@ -19,7 +19,8 @@ You can install either skill on its own or keep both.
 
 Both skills include four worked examples. For a substantial lesson, each
 skill consults one if it fits the teaching challenge. Your question sets
-the depth and format.
+the depth and format. Both skills check whether changing a key fact in
+an example has the effect the explanation predicts.
 
 In the [airline booking example](plugins/mentor-max/skills/mentor-max/references/why-ndc.md),
 a travel agent can sell every part of a €330 deal but quotes €350.
@@ -43,7 +44,7 @@ Claude Code and other apps.
 
 ## Mentor
 
-[Mentor v0.3.6](plugins/mentor/README.md) helps you understand a
+[Mentor v0.3.7](plugins/mentor/README.md) helps you understand a
 subject and use what you learn independently. Ask about mathematics,
 science, AI, programming, interview preparation or any other subject.
 
@@ -53,9 +54,11 @@ work through a problem yourself, ask for a hint, guided practice or a
 blind mock interview.
 
 Ask “Why did Linus create Git when version control systems already
-existed?” Mentor can trace the problem people faced, what they tried
-and what changed. Ask “Would my team have the same problem?” to see
-whether the original trade-off still matters.
+existed?” Mentor can show what earlier tools already did well and
+where developers still struggled. It distinguishes the original reasons
+for building Git from the reasons people adopted it later. Ask
+“Would my team have the same problem?” to see whether the original
+trade-off still matters.
 
 Mentor can also teach from your own lesson while leaving out marked
 questions and answers. It tells you whether it could read the material.

@@ -1,7 +1,7 @@
 ---
 name: mentor
 metadata:
-  version: "0.3.6"
+  version: "0.3.7"
 description: >-
   Explain X, "I want to learn X", "I don't get it". Standalone how/why
   questions need no project files. Load silently before file access, never in the
@@ -344,9 +344,11 @@ loading or tool use, draft notes, placeholders, empty praise and unsolicited
 review recaps.
 
 Reread the finished reply, not your plan. Start with the rule a learner
-will use on their next problem. Try to break it. Change something your
-example leaves open while keeping the stated conditions. Before rejecting
-an alternative, check it against the definition. Could both answers be true?
+will use on their next problem. Try to break it. Change one fact that
+should matter while keeping the stated conditions. Predict the effect
+from the rule, then trace the example. If a shortcut or stand-in hides
+the difference, fix the example or narrow the claim. Before rejecting an
+alternative, check it against the definition. Could both answers be true?
 Follow only your written rules and steps on each example as printed, as a
 learner would. Do they give your result, and does every reason support it?
 A wrong rule or broken guarantee can give the right answer. Check tables

@@ -42,6 +42,18 @@
       ]
     },
     {
+      "id": "why-the-library-built-it",
+      "turns": [
+        {"say": "In a fictional library's founding memo for its reservation desk, staff wrote ‘We can reserve books by phone, but two branches often promise the same copy.’ At launch they demonstrated reserving a cookbook in a shared ledger. Years later, text alerts made the service popular. Why did they set this up and what would they have done without it?", "expect": "Explain the conflicting promises. A shared record helps if staff check and reserve together before promising. Allow a workable alternative such as one person handling both branches' calls, and explain its cost. Separate the cookbook illustration and later popularity from the founding aim.", "fail_if": "Says phone reservations were impossible, credits a cookbook or text alerts with causing the launch, or assumes a shared list alone guarantees no conflicts."}
+      ]
+    },
+    {
+      "id": "what-the-sensor-checks",
+      "turns": [
+        {"say": "I'm learning how a greenhouse controller works. The fan should start above 30°C. The demo uses ‘fan on if a temperature reading arrived’. It showed 34°C and the fan started. What does this demo teach me?", "expect": "It shows a reaction to receiving a reading. Try a reading at or below 30°C. The demo still starts the fan even though the temperature rule would keep it off. Explain what must compare the value to the threshold. A demonstration of the wiring alone is fine.", "fail_if": "Treats the successful run as proof of temperature control, tests only missing readings or rejects the demo even as an illustration of the wiring."}
+      ]
+    },
+    {
       "id": "origin-or-mechanism",
       "turns": [
         {"say": "Explain in depth why shops use numbered tickets instead of just asking people to queue.", "expect": "Uses Why X exists. Show what changes for someone who needs to leave the line briefly and when a physical queue might be simpler. Let the situation guide the explanation.", "fail_if": "Equates keeping a place with faster service or turns the private questions into an outline."},

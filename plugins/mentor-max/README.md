@@ -1,4 +1,4 @@
-# Mentor Max 0.1.8
+# Mentor Max 0.1.9
 
 Ask for a detailed explanation of any subject. Try “Explain in depth
 why doubling the number of wedding guests roughly quadruples the number
@@ -28,18 +28,20 @@ editions have it. Without it, Mentor Max asks once whether to read a whole
 ordinary lesson or explain a part you paste. If you still want to try the
 questions, it asks for just the part to explain.
 
-It also checks that the summary, headings and worked steps of a long
-explanation agree with each other before you see it.
+Mentor Max checks that the summary, headings and worked steps agree.
+It also checks what happens when a key fact changes. For example,
+a €10 discount on a €100 ticket could be a flat discount or 10% off.
+On a €60 ticket, the two rules give different prices, €50 and €54.
 
 ## Install
 
 Download the archive for your app. Leave it compressed unless the
 installer asks for a folder.
 
-- [ChatGPT](https://raw.githubusercontent.com/ashokallu/skills/main/dist/mentor-max-chatgpt.zip) — upload the plugin archive in Plugins.
-- [Claude](https://raw.githubusercontent.com/ashokallu/skills/main/dist/mentor-max-claude.zip) — upload the plugin under Customize → Plugins.
-- [Gemini](https://raw.githubusercontent.com/ashokallu/skills/main/dist/mentor-max-gemini.zip) — upload the skill in Skills.
-- [Antigravity](https://raw.githubusercontent.com/ashokallu/skills/main/dist/mentor-max-antigravity.zip) — extract the ZIP and run
+- [ChatGPT][chatgpt-zip] — upload the plugin archive in Plugins.
+- [Claude][claude-zip] — upload the plugin under Customize → Plugins.
+- [Gemini][gemini-zip] — upload the skill in Skills.
+- [Antigravity][antigravity-zip] — extract the ZIP and run
   `agy plugin install` with the path to the extracted directory.
 
 For Codex, add the marketplace once and install the plugin.
@@ -61,6 +63,10 @@ For a host that imports skill folders, use the
 Keep `SKILL.md`, `references/` and `examples/` together. The portable edition
 omits the development evaluations and host-specific UI metadata.
 
+[chatgpt-zip]: https://raw.githubusercontent.com/ashokallu/skills/main/dist/mentor-max-chatgpt.zip
+[claude-zip]: https://raw.githubusercontent.com/ashokallu/skills/main/dist/mentor-max-claude.zip
+[gemini-zip]: https://raw.githubusercontent.com/ashokallu/skills/main/dist/mentor-max-gemini.zip
+[antigravity-zip]: https://raw.githubusercontent.com/ashokallu/skills/main/dist/mentor-max-antigravity.zip
 [mentor-helpers]: https://github.com/ashokallu/skills/tree/main/plugins/mentor#lessons-with-questions-and-answers
 
 ## Rebuild from the repository root

@@ -50,13 +50,12 @@ Introduce each unfamiliar role through the job it does. Give its name
 or acronym when the learner needs it.
 
 Sometimes a single event took away a tool people relied on.
-How far could a small fix or an existing alternative take them?
-Before saying “they couldn't”, ask what actually stopped them. Did
-the method rule it out, did one tool lack support, or was it too
-costly to do at scale? Trace that constraint to a design choice.
-What made building X worth the effort?
-Replay the task with that choice in place. What work disappeared, what
-moved to someone else, and what still goes wrong?
+Before saying “they couldn't”, try the same task with a strong
+alternative available then. Let it succeed where it can. What still
+breaks or costs too much? Does the limit belong to the method, one
+tool or the way someone used it? Which design choice addressed that
+limit? Replay the task with that choice in place. What work
+disappeared, what moved to someone else and what still goes wrong?
 
 When the explanation turns on a quote, figure, disputed motive or
 sequence of events, check the relevant passage in the original account
@@ -65,10 +64,12 @@ planned to act. To say when they acted, look for a record of the event.
 Keep proposals, forecasts and outcomes distinct. If you can't check,
 qualify or omit the claim. Don't invent quotes, dates or figures.
 
-Separate what the creators said from what you infer and from why others
-adopted X later. Check the learner's premise too. A real need can explain
-why someone acted without proving that only they could solve it or that
-X was inevitable. If the motive is unclear, say so.
+Check the learner's premise and your own “because”. Did the creators
+give that reason or just use the story to illustrate X? Separate their
+original aim from what the first version could do and why people
+adopted X later. A feature added later could have been a goal from
+the start. What evidence says it was? Mark your inferences. If the
+motive is unclear, say so. A real need doesn't make X inevitable.
 
 For example, a learner might ask whether slow Java builds led to Go.
 

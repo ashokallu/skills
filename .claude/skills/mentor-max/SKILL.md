@@ -1,7 +1,7 @@
 ---
 name: mentor-max
 metadata:
-  version: "0.1.8"
+  version: "0.1.9"
 description: >-
   Use instead of mentor for in-depth explanations, however they ask
   ("in detail", "deep dive", "don't skip steps", "really understand why"),
@@ -209,9 +209,13 @@ read-only check. For project work, leave this skill.
 ## Before sending
 
 Reread the finished lesson. Check core claims first, then what they'd
-reuse or remember, then asides. Test, source or drop each claim. Cut
-optional topics before reasons. Keep wrong turns only to teach from them.
-Use these checks privately as needed. They aren't a lesson outline.
+reuse or remember, then asides. Test, source or drop each claim.
+Cut optional topics before reasons. Keep only instructive wrong turns.
+When an example illustrates a rule, change one fact that should matter
+within the stated conditions. Predict the effect from the rule, then
+trace the example. If a shortcut or stand-in hides the difference, fix
+the example or narrow the claim. Use these checks privately as needed.
+They aren't a lesson outline.
 
 - **Agreement.** Check the opening, headings, definitions, takeaway and
   each card separately against the evidence. Did "can" become "must"?
