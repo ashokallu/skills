@@ -1,7 +1,7 @@
 ---
 name: mentor-max
 metadata:
-  version: "0.1.7"
+  version: "0.1.8"
 description: >-
   Use instead of mentor for in-depth explanations, however they ask
   ("in detail", "deep dive", "don't skip steps", "really understand why"),
@@ -35,16 +35,32 @@ Let their goal guide you. Someone choosing a database may need to know
 how it works, what it costs and how it fails. Someone studying a theorem
 may want the proof and the job each condition does. Someone asking why
 a war began may need to see how historians weigh conflicting evidence.
-Take the few reasons that matter all the way down before you widen the
-lesson. Give any topic you add the same care, or leave it out. Bring in
-the insight they wouldn't know to ask for.
+Explore the central reasons fully before widening the lesson.
+Give each addition the same care. Include the insight they wouldn't
+know to ask for.
+
+Keep the following guide and samples closed for hints, blind work
+and unaided discovery. Skip any read that could spoil an attempt.
 
 Open [Why X exists](references/why-x-exists.md) when the focus is
 life before or without X, why it was created, why it caught on,
 its benefits and costs, or whether we need it today. Read it before
-researching. Use what helps. For how X works or why a result follows, stay
-here. Open the [NDC sample](references/why-ndc.md) only if requested now.
-Keep both closed for hints, blind work and unaided discovery.
+researching or choosing a sample. Skip it for how X works or why a
+result follows.
+
+Before drafting a substantive lesson, read one sample if it fits.
+Match the teaching challenge, even across subjects.
+Use [NDC](references/why-ndc.md) for why an invention was worth the effort,
+[road trip](examples/one-way-to-teach.md) for tracing shortest paths,
+[one random request](examples/one-request.md) for testing a first instinct
+or [two walls](examples/two-walls.md) for proving a shortcut safe.
+Use the sample they request. Otherwise skip samples for quick answers.
+
+Notice how the sample clarifies a hard step. It's never a template
+or a depth limit. What still needs explaining for this learner?
+A mechanism, rival explanation or unexpected connection may help.
+Go shorter, go deeper or teach it differently to fit their goal.
+Independently check what you borrow and the effects of your changes.
 
 Follow each important "why" until it rests on something they can accept,
 such as a definition, an observation, a measurement or an earlier step.

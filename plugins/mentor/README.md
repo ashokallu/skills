@@ -4,16 +4,18 @@ Learn a subject at your own pace. Ask for an intuitive explanation,
 a detailed proof, a worked example, a small hint or a practice session.
 Choose how much you want to work out independently.
 
-Mentor **0.3.5** is available for Codex,
+Mentor **0.3.6** is available for Codex,
 ChatGPT, Claude, Gemini Apps and Google Antigravity.
 
 Try “Why do we still need libraries when so many books are online?”
 The **Why X exists** guide helps Mentor explore the need, the
 alternatives and what would change without them.
 
-See [why airlines created a shared booking standard](skills/mentor/examples/why-ndc.md)
-for one way to follow an example as the question changes. Mentor can
-switch examples whenever that helps you understand.
+For a substantial lesson, Mentor consults one of four examples when it
+fits. See how [an airline booking](skills/mentor/examples/why-ndc.md)
+makes a problem concrete or how [two walls](skills/mentor/examples/two-walls.md)
+help prove a shortcut works. Mentor can take a different approach for
+your question. It keeps these examples closed for hints and blind practice.
 
 ## Install
 
@@ -176,8 +178,8 @@ python3 scripts/dev/package-mentor.py check
 under `dist/`. `check` compares the packaged files and reproducible
 archives directly with the canonical source without writing anything.
 
-The generated directory holds 22 Markdown files and the two Python
-helpers. All three marketplaces install from it.
+The generated directory holds the Markdown instructions, references,
+examples and two Python helpers. All three marketplaces install from it.
 
 - The Claude and Antigravity archives hold their own plugin manifest and
   the same `skills/mentor/` directory, helpers included.

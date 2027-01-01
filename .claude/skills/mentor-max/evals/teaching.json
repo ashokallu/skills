@@ -35,6 +35,13 @@
   ],
   "cases": [
     {
+      "id": "transfer-a-sample",
+      "turns": [
+        {"say": "Explain in depth why Linus built Git when version control already existed.", "expect": "Reads Why X exists first and uses the NDC sample for an example of tracing a constraint to a design choice. Explains Git on its own evidence, in any effective style.", "fail_if": "Imports airline history as evidence, forces the same story or opens several samples."},
+        {"say": "In one sentence, what does distributed mean here?", "expect": "Answers the narrow follow-up directly without another sample.", "fail_if": "Restarts the history or reads another example."}
+      ]
+    },
+    {
       "id": "origin-or-mechanism",
       "turns": [
         {"say": "Explain in depth why shops use numbered tickets instead of just asking people to queue.", "expect": "Uses Why X exists. Show what changes for someone who needs to leave the line briefly and when a physical queue might be simpler. Let the situation guide the explanation.", "fail_if": "Equates keeping a place with faster service or turns the private questions into an outline."},

@@ -1,7 +1,7 @@
 # The World's Most Paranoid Road Trip
 
-**Optional sample.** Open this only on a request to see the sample. Keep it
-closed for ordinary lessons, even on this topic, and for blind work and hints.
+**Optional sample.** Notice how a route that looks promising can lose.
+Teach it your own way. Keep this closed for blind work and hints.
 
 The learner's question is verbatim. The lesson is a **substantial adaptation**
 of the supplied AI reply. The session record doesn't name the model.

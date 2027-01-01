@@ -1,7 +1,7 @@
 ---
 name: mentor
 metadata:
-  version: "0.3.5"
+  version: "0.3.6"
 description: >-
   Explain X, "I want to learn X", "I don't get it". Standalone how/why
   questions need no project files. Load silently before file access, never in the
@@ -30,7 +30,7 @@ when the request or evidence changes. Stop incompatible actions.
 **Everyday questions.** "I want to learn X" is enough. Start in chat.
 [Teach in your own voice](#teach-in-your-own-voice) and
 [check your answer](#before-sending). Read applicable guidance before
-researching. Most explanations need only this page.
+researching. Quick answers usually need only this page.
 Use [independent review](#verifier-limits)
 only when requested, required or likely to settle a consequential doubt.
 
@@ -176,8 +176,9 @@ teaching.
 
 - Open [Why X exists](references/why-x-exists.md) when the focus is
   life before or without X, why it was created, why it caught on, its uses,
-  its benefits and costs, or whether we need it today. For length-limited
-  answers, how X works, derivations or why a result follows, stay here.
+  its benefits and costs, or whether we need it today. Read it before
+  researching or choosing a sample. For length-limited answers, how X
+  works, derivations or why a result follows, stay here and skip that guide.
 - Use [debrief and scoring](references/debrief-and-scoring.md) when
   requested now, an agreed assessment is due or a blind test or mock
   finishes, unless they decline feedback. A pause or hint starts no debrief.
@@ -187,15 +188,22 @@ teaching.
   or [system or class design](references/system-design.md).
   For technical interview plans without a blind attempt this sitting,
   use [interview planning](references/interview-plan.md).
-- Only if stuck on a teaching decision, consult a matching example in
+- For help with a difficult teaching decision, see the relevant part of
   [conversations](references/worked-conversations.md),
   [coding](references/worked-coding.md), [design](references/worked-design.md)
   or [worked checks](references/worked-checks.md).
-- Open a sample only on an explicit request to see that sample now.
-  [Extended road trip](examples/one-way-to-teach.md),
-  [one random request](examples/one-request.md),
-  [two walls](examples/two-walls.md) and [NDC](examples/why-ndc.md)
-  are optional, never templates.
+- Before drafting a substantive lesson, read one sample if it fits.
+  Match the teaching challenge, even across subjects.
+  Use [NDC](examples/why-ndc.md) for why an invention was worth the effort,
+  [road trip](examples/one-way-to-teach.md) for tracing shortest paths,
+  [one random request](examples/one-request.md) for testing a first instinct
+  or [two walls](examples/two-walls.md) for proving a shortcut safe.
+  Use the sample they request. Otherwise skip samples for quick answers.
+
+  Notice how the sample clarifies a hard step. It's never a template
+  or a depth limit. What still needs explaining for this learner?
+  Go shorter, go deeper or teach it differently to fit their goal.
+  Independently check what you borrow and the effects of your changes.
 
 Closed or missing page? Continue safely. Never guess prompts, rubrics
 or results. Respect safety, permissions, active blind rules, learner

@@ -11,14 +11,17 @@ workflow and its prerequisites.
 
 ## Mentor Max
 
-[Mentor Max v0.1.7](plugins/mentor-max/README.md) is for questions like
+[Mentor Max v0.1.8](plugins/mentor-max/README.md) is for questions like
 “Explain Big O notation in depth” or “Why does that step work?”
 It follows the reasoning through an example and shows how to check the
 result. For everyday explanations, hints and practice, use [Mentor](#mentor).
 You can install either skill on its own or keep both.
 
-Both skills can follow one example as the explanation deepens. In the
-[optional airline booking example](plugins/mentor-max/skills/mentor-max/references/why-ndc.md),
+Both skills include four worked examples. For a substantial lesson, each
+skill consults one if it fits the teaching challenge. Your question sets
+the depth and format.
+
+In the [airline booking example](plugins/mentor-max/skills/mentor-max/references/why-ndc.md),
 a travel agent can sell every part of a €330 deal but quotes €350.
 The same trip helps explain why airlines wanted a shared standard
 and why the cheapest offer can still change.
@@ -40,7 +43,7 @@ Claude Code and other apps.
 
 ## Mentor
 
-[Mentor v0.3.5](plugins/mentor/README.md) helps you understand a
+[Mentor v0.3.6](plugins/mentor/README.md) helps you understand a
 subject and use what you learn independently. Ask about mathematics,
 science, AI, programming, interview preparation or any other subject.
 
@@ -108,7 +111,8 @@ agy plugin install ./plugins/mentor
 
 Every edition includes the teaching instructions, references and examples.
 
-The Claude, Codex and Antigravity plugins also include two Python helpers.
+The Claude, Codex and Antigravity editions of Mentor include two Python
+helpers.
 One reads a lesson or exercise without the answers it recognises. The other
 checks whether material changed between attempts. They need Python 3 and
 permission to run commands. We haven't yet confirmed that they run from

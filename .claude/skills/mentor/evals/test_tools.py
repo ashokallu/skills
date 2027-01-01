@@ -2556,14 +2556,18 @@ class Guidance(unittest.TestCase):
         routes = {question: json.loads(guidance) for question, guidance, _ in rows}
         self.assertEqual(len(routes), len(rows))
         local, page = [], ["why-x-exists"]
-        self.assertTrue(all(route in (local, page) for route in routes.values()))
+        with_sample = page + ["why-ndc"]
+        self.assertEqual({q for q, r in routes.items() if r == with_sample}, {
+            "Why did IATA create NDC?", "Why did Linus build Git instead of using an existing tool?",
+        })
+        self.assertTrue(all(route in (local, page, with_sample) for route in routes.values()))
         for kind, pattern, route in (
             ("mechanism", r"^why does .* work\?", local),
             ("derivation", r"how might i have invented", local),
             ("limit on the explanation", r"without equations", local),
             ("hint", r"one hint", local),
             ("length limit", r"two sentences", local),
-            ("origin", r"^why did \w+ (create|build)", page),
+            ("origin", r"^why did matz create", page),
             ("reasons to use", r"^why use ", page),
             ("adoption", r"catch on", page),
             ("trade-offs", r"gain and lose", page),
@@ -2620,7 +2624,7 @@ class Guidance(unittest.TestCase):
         valid = {page.stem for page in self.references()}
         samples = {pathlib.Path(path).stem for path in self.SAMPLES}
         for item in cases:
-            allowed = valid | samples if item["id"] in ("the-sample-is-only-a-sample", "only-the-requested-sample") else valid
+            allowed = valid | samples if item["id"] in ("funny-dijkstra", "the-sample-is-only-a-sample", "only-the-requested-sample") else valid
             for turn in item["turns"]:
                 if "guidance" in turn:
                     self.assertLessEqual(set(turn["guidance"]), allowed, item["id"])
@@ -2629,6 +2633,7 @@ class Guidance(unittest.TestCase):
                             ("one-small-hint-only", 1), ("save-the-sample-for-later", 1),
                             ("begin-a-course", -1)):
             self.assertEqual(turns[name][index]["guidance"], [], name)
+        self.assertEqual(turns["funny-dijkstra"][0]["guidance"], ["one-way-to-teach"])
         coach, blind, grade = ["coaching"], ["practice-and-mocks"], ["debrief-and-scoring"]
         for name, reads in (
             ("the-sample-is-only-a-sample", [["one-way-to-teach"], []]),
@@ -3052,13 +3057,17 @@ class Guidance(unittest.TestCase):
             closed = [p.name for p in targets if p in protected]
             self.assertEqual(closed, ["debrief-and-scoring.md"] if path.endswith("practice-and-mocks.md") else [], path)
 
-    def test_only_explicit_requests_open_samples(self):
+    def test_route_to_a_relevant_sample_inside_the_attempt_guard(self):
         core = self.read("SKILL.md")
         # Check access before opening a sample. No sample can grant its own permission.
         closed = core.split("closed before and during blind work,", 1)[1].split("\n\nClosed or missing", 1)[0]
         self.assertRegex(" ".join(closed.split()), r"^for hints and while learners discover a solution or fix")
         route, = (part for part in closed.split("\n- ") if "](examples/" in part)
-        self.assertRegex(" ".join(route.lower().split()), r"only on an explicit request to see that sample now")
+        rule = " ".join(route.lower().split())
+        self.assertRegex(rule, r"before drafting.*read one sample if it fits")
+        self.assertIn("quick answers", rule)
+        self.assertIn("never a template", rule)
+        self.assertNotIn("only on an explicit request", rule)
         self.assertCountEqual(self.links(route), self.SAMPLES)
         for path in self.SAMPLES:
             with self.subTest(page=path):

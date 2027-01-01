@@ -133,9 +133,9 @@ def main():
     source = ROOT / ".agents" / "skills" / skill
     plugin = ROOT / "plugins" / skill
     runtime = plugin / "skills" / skill
-    folders = {"references": ".md"}
+    folders = {"references": ".md", "examples": ".md"}
     if skill == "mentor":
-        folders |= {"examples": ".md", "scripts": ".py"}
+        folders["scripts"] = ".py"
 
     for path in (source, plugin, runtime, DIST):
         require(path.resolve() == path, f"Symlink in package path: {path}")

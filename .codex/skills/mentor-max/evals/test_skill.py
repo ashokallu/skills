@@ -62,7 +62,17 @@ class Package(unittest.TestCase):
 
     def test_it_works_when_installed_alone(self):
         self.assertIn("](references/why-x-exists.md)", flat("SKILL.md"))
-        self.assertIn("](references/why-ndc.md) only if requested now.", flat("SKILL.md"))
+        core = flat("SKILL.md")
+        guard = core.index("closed for hints, blind work and unaided discovery")
+        route = core.index("Before drafting a substantive lesson, read one sample if it fits")
+        self.assertLess(guard, core.index("](references/why-x-exists.md)"))
+        self.assertLess(core.index("](references/why-x-exists.md)"), route)
+        for path in ("references/why-ndc.md", "examples/one-way-to-teach.md",
+                     "examples/one-request.md", "examples/two-walls.md"):
+            self.assertGreater(core.index(f"]({path})"), route)
+        self.assertIn("quick answers", core[route:])
+        self.assertIn("never a template", core[route:])
+        self.assertNotIn("only if requested now", core[route:])
         for page in ("SKILL.md", "references/review.md", "references/why-x-exists.md"):
             text = (ROOT / page).read_text(encoding="utf8")
             for link in re.findall(r"\]\(([^)]+)\)", text):
