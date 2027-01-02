@@ -1,0 +1,336 @@
+# Dijkstra’s Algorithm, explained by a friend who refuses to pay 7 minutes for a 5-minute biryani
+
+**The one-sentence version:** **Dijkstra’s algorithm finds the shortest (lowest total cost) path from one starting node to every other reachable node in a graph where no road has a negative cost.** It is a classic algorithm from **DSA** (**Data Structures and Algorithms** — how to organize data and write step-by-step procedures to solve problems efficiently).
+
+Think of Dijkstra as **that one friend who turns buying train tickets into a research project**: 14 tabs open, spreadsheet running, refusing to commit to a price until every cheaper possibility has been ruled out. Annoying at dinner. Correct on every graph with non-negative weights.
+
+*(Fun true story: Edsger Dijkstra, the Dutch computer scientist it’s named after, came up with it in 1956 while sitting on a café terrace in Amsterdam drinking coffee with his fiancée Ria. He called it “a 20-minute invention” that he worked out in his head without pen or paper, and published it in 1959 — [CWI](https://www.cwi.nl/en/about/history/e-w-dijkstra-brilliant-colourful-and-opinionated/), [Cornell CS](https://www.cs.cornell.edu/courses/JavaAndDS/shortestPath/01shortestPathHistory.pdf). Meanwhile, some of us need 20 minutes just to find our other sock.)*
+
+---
+
+## 1. The problem: why your first two instincts lose
+
+Suppose you are at `Home` and urgently want to reach `Biryani House`. Here are two sensible-sounding plans that fail:
+
+- **Bad Plan A — “Just take the direct road, obviously.”**
+  There is a direct road from `Home` to `Biryani House` that takes **7 minutes**.
+  Sounds unbeatable. Except a 3-road route exists that takes **2 + 1 + 2 = 5 minutes**.
+  The “obvious straight road” loses by 2 whole minutes of hot, crispy biryani.
+- **Bad Plan B — “The first time I hear a price for a place, lock it in forever.”**
+  From `Home`, the direct road to `Gym` is **5 minutes**.
+  If you freeze `Gym` at 5 minutes immediately, you never discover that going `Home → Chai Stall → Gym` costs **2 + 1 = 3 minutes**.
+  Your first estimate is just the first estimate — not the best one.
+
+**The general lesson:** the cheapest *whole trip* is not always made of the cheapest *single roads*, and the *first* route you find to a place is not guaranteed to be the *cheapest* route to that place. Dijkstra solves both without brute-forcing every possible route.
+
+## 2. The vocabulary (30 seconds, zero jargon left behind)
+
+Here are the exact terms DSA uses, defined plainly:
+
+- **Graph:** a set of dots connected by lines. Think places and roads — not a bar chart.
+- **Node** (also called a **vertex**): one dot in the graph. Here, one place (`Home`, `Gym`, etc.).
+- **Edge:** one line connecting two nodes. Here, a road between two places.
+- **Neighbor:** a node directly connected to this node by an edge (a place you can drive to on a single road).
+- **Weight:** the number written on an edge — its cost. Here, how many **minutes** that road takes. (Weights can also be toll money, distance in km, or network latency.)
+- **Undirected graph:** a graph where every edge is a two-way road — you can drive either way for the same weight. (In a **directed graph**, edges are one-way arrows and only work in the arrow’s direction.)
+- **Source:** the starting node you measure distances from. Here, `Home`.
+- **Single-source shortest path problem:** finding the minimum-total-weight path from one source node to every other reachable node. “Shortest” means *smallest total weight*, not necessarily *fewest stops* — our winning biryani route uses 3 roads and beats a 1-road route!
+
+Here is our map. **All road times are invented for this example.** Every line is a two-way road, and the number is how many minutes it takes:
+
+```
+    +----------------------------- 7 min (direct road) -------------------------------+
+    |                                                                                 |
+    |                                                                                 |
+    |                        +-------------------- 8 min ---------------------+       |
+    |                        |                                                |       |
+    |         2 min          |            1 min               2 min           |       |
++---+--+              +------+-----+              +-----+               +-----+-------+-+
+| Home |--------------| Chai Stall |--------------| Gym |---------------| Biryani House |
++---+--+              +------------+              +--+--+               +---------------+
+    |                                                |
+    |                                                |
+    +-------------------- 5 min ---------------------+
+```
+
+So the 6 two-way roads are:
+
+| Road | Minutes |
+| --- | --- |
+| `Home` ↔ `Chai Stall` | 2 |
+| `Chai Stall` ↔ `Gym` | 1 |
+| `Gym` ↔ `Biryani House` | 2 |
+| `Home` ↔ `Gym` | 5 |
+| `Home` ↔ `Biryani House` (the “just go straight” road) | 7 |
+| `Chai Stall` ↔ `Biryani House` | 8 |
+
+## 3. How Dijkstra works: the rule and the equipment
+
+**The general rule:** Dijkstra keeps a current best-known total cost for every node, repeatedly picks the **unfinalized node with the smallest best-known cost**, declares that cost **final**, and checks whether going *through* that node gives any of its neighbors a better deal. Repeat until you reach your target (or run out of reachable nodes).
+
+That strategy — “always grab the best-looking available option right now, and never undo it” — is called a **greedy** strategy in DSA. Greedy algorithms are sometimes wrong. Dijkstra’s is provably right **as long as every edge weight is ≥ 0** (proof below).
+
+Dijkstra carries four pieces of equipment:
+
+- **`best[node]` (also written `dist`) — the sticky notes.**
+  - *Rule:* `best[node]` stores the smallest total cost from `Home` found **so far**. It only ever goes **down**, never up. Start with `best[Home] = 0` and `best = ∞` (**infinity**, meaning “I don’t know any route to this place yet”) for every other node.
+  - *Analogy:* a sticky note on each door saying, “Best way to get here I’ve heard about so far: X minutes.”
+- **`prev[node]` — the breadcrumbs.**
+  - *Rule:* whenever `best[node]` improves by going through another node `u`, record `prev[node] = u` (“I reached `node` by coming from `u`”). Set `prev = None` (nothing) for the source.
+  - *Why it exists:* `best` only tells you the *time* (5 minutes). `prev` lets you reconstruct the actual *route* at the end by walking backwards through who-connected-to-who.
+  - *Analogy:* writing “Priya told me about this shortcut” on the back of each sticky note, so you can trace the gossip chain back to its source.
+- **A min-priority queue (usually a binary min-heap) — the sorted VIP line.**
+  - *Rule:* a **priority queue** is a queue where you remove the item with the highest priority first — and in a **min-priority queue**, “highest priority” means the **smallest number** (here, smallest `best` minutes). A **binary heap** is the common tree-shaped data structure that implements this efficiently. Each queue item is a pair `(cost, node)` — let’s call it a **ticket**.
+  - *Analogy:* a normal queue serves whoever showed up first. Dijkstra’s queue is run by an extremely stingy maître d’: **whoever currently promises the smallest number of minutes gets called next.**
+- **The `locked` set (also called `settled` or `visited`) — the laminate machine.**
+  - *Rule:* once a node is popped from the queue and its `best` is declared final, add it to `locked`. Never lock the same node twice, and never update a locked node’s `best`.
+  - *Analogy:* printing the route, laminating it, and refusing to hear a single word against it ever again.
+
+### The loop (4 steps, repeated)
+
+1. **Pop the smallest ticket** `(cost, place)` from the priority queue.
+2. **If `place` is already in `locked`, throw this ticket in the bin and go back to step 1.**
+   - *Why expired tickets exist:* our version is the **lazy** version — when a cheaper route is found, we push a **new** ticket into the heap instead of reaching inside to edit the old ticket. So old, expensive tickets are still sitting in the heap.
+   - *Analogy:* finding an expired 40%-off pizza coupon in your jacket pocket. You don’t eat the pizza; you squint at the date, sigh, and throw it away. These skipped tickets are called **stale entries**.
+3. **Otherwise, lock it:** add `place` to `locked` and write down that `cost` is its final shortest distance from `Home`.
+   - *(Shortcut for one destination: if `place` is the single destination you care about, you can **stop right here**. Step 3 is the moment its distance becomes final.)*
+4. **Relax every neighbor of `place`:**
+   For each road out of `place` to a neighbor `nxt` taking `mins` minutes, compute `new_cost = cost + mins` (your arrival time at `place` plus the road to `nxt`).
+   - **If `new_cost < best[nxt]`:** you found a strictly better route! Update `best[nxt] = new_cost`, update `prev[nxt] = place`, and push the new ticket `(new_cost, nxt)` into the priority queue.
+   - **If `new_cost >= best[nxt]`** (equal or worse): **do nothing.** Keep the existing sticky note and ticket.
+
+**What is “relaxation”?** Step 4’s update is the famous DSA word **relaxation** (or **edge relaxation**). Mathematicians call lowering an overly high estimated upper limit “relaxing an upper bound.” Programmers mean: `if going_via_here_is_cheaper: update_the_note`. In plain words, it is the algorithm knocking on a neighbor’s door and saying: *“Cute route you’ve got there. Going through me saves you time. Update your note.”*
+
+## 4. Full trace: Operation Biryani
+
+Let’s run those exact 4 steps on our map. No shortcuts, no magic numbers.
+
+**Before anything starts:**
+- `best`: `Home` = 0; `Chai Stall`, `Gym`, `Biryani House` = `∞`.
+- `prev`: all `None` (shown as `—`).
+- Priority queue: `(0, Home)`. `locked` set: empty.
+
+### Round 1 — Pop `(0, Home)`. Lock `Home` at 0.
+
+`Home` is not locked, so lock it (`cost = 0`). Now relax `Home`’s three roads:
+
+- Road to `Chai Stall` (2 min): `0 + 2 = 2 < ∞` → `best[Chai Stall] = 2`, `prev = Home`. Push ticket `(2, Chai Stall)`.
+- Road to `Gym` (5 min): `0 + 5 = 5 < ∞` → `best[Gym] = 5`, `prev = Home`. Push ticket `(5, Gym)`.
+- Road to `Biryani House` (7 min): `0 + 7 = 7 < ∞` → `best[Biryani House] = 7`, `prev = Home`. Push ticket `(7, Biryani House)`.
+
+- **Queue now holds:** `(2, Chai Stall)`, `(5, Gym)`, `(7, Biryani House)`.
+- **Locked:** `Home` (0).
+
+### Round 2 — Pop `(2, Chai Stall)`. Lock `Chai Stall` at 2.
+
+`2` is the smallest ticket in the queue, so `Chai Stall` goes next (`cost = 2`).
+
+- Road to `Home` (2 min): `2 + 2 = 4`, which is **not** `< 0` (and `Home` is locked anyway) → no change.
+- Road to `Gym` (1 min): `2 + 1 = 3 < 5` → **relaxation!**
+  - Cross out 5 on `Gym`’s sticky note, write **3**.
+  - Change `prev[Gym]` from `Home` to **`Chai Stall`**.
+  - Push new ticket `(3, Gym)`.
+  - Leave the old ticket `(5, Gym)` sitting in the heap — it is now **stale**.
+- Road to `Biryani House` (8 min): `2 + 8 = 10`, which is **not** `< 7` → **do nothing!**
+  - Going straight from `Chai Stall` to `Biryani House` costs 10 minutes total, which loses to our known 7. Biryani’s note stays at 7.
+
+- **Queue now holds:** `(3, Gym)`, `(5, Gym)` *(stale)*, `(7, Biryani House)`.
+- **Locked:** `Home` (0), `Chai Stall` (2).
+
+### Round 3 — Pop `(3, Gym)`. Lock `Gym` at 3.
+
+`3` beats `7` and the old `5`, so we pop `(3, Gym)`.
+
+**“Wait a second,” you shout. “I asked how to get to BIRYANI. Why is this algorithm going to the GYM? Nobody gets abs on the way to biryani!”**
+
+Fair question. Two answers:
+
+- `Gym` is just a junction with a misleading name. It has the **smallest unlocked ticket** (`3`), so it goes next.
+- Going through `Gym` is *literally how you reach the biryani in 5 minutes*. Dijkstra is not making a fitness detour; it is expanding outward from `Home` in rings of cheapest *proven* arrival time until every place’s time is proven.
+
+And locking `Gym` at 3 is 100% safe. Here is **why**, stated as a rule and then proved in 4 steps:
+
+**General rule (correctness of the greedy choice):** When all edge weights are `≥ 0`, the node `X` popped from the priority queue with the smallest `best[X]` among unlocked nodes has `best[X]` equal to its **true** shortest-path cost from `Home`. No undiscovered route can ever beat it.
+
+**Why (the checkpoint argument):**
+
+1. Suppose some sneaky route from `Home` to `X` costs **less** than `best[X]`. Follow that route from `Home`. `Home` is locked and `X` is still unlocked, so this route must at some point **step from a locked node into an unlocked node for the first time**. Call that first unlocked node `Y` (`Y` could be `X` itself, or a detour node on the way to `X`).
+2. Look at the node right before `Y` on that route — call it `p`. That predecessor `p` **is locked**. Every node locked before `X` was locked at its true shortest cost from `Home` (by this exact same argument applied one lock earlier — and the very first lock, `Home` at 0, is obviously unbeatable when roads cost `≥ 0`). So the locked cost `best[p]` is at most the cost of reaching `p` along the sneaky route. And the moment we locked `p`, we relaxed its road to `Y`, setting `best[Y]` to at most `best[p] + road(p, Y)` — and `best[Y]` has only shrunk (or stayed the same) since then. So `Y`’s sticky note `best[Y]` is **no bigger than** the total cost of reaching `Y` along that sneaky route.
+3. Because `X` was popped as the **smallest** unlocked note, `best[X] ≤ best[Y]`.
+4. Every road *after* `Y` on the sneaky route has weight `≥ 0`, so driving from `Y` to `X` adds **zero or more**, never negative. Therefore: **cost of sneaky route ≥ best[Y] ≥ best[X]**.
+
+So the “cheaper” route is mathematically incapable of being cheaper. Put the laminator away — it’s already true.
+
+Now relax `Gym`’s three roads (`cost = 3`):
+
+- Road to `Home` (5 min): `3 + 5 = 8`, not `< 0` → no change.
+- Road to `Chai Stall` (1 min): `3 + 1 = 4`, not `< 2` → no change (going back to `Chai Stall` via `Gym` costs 4 minutes instead of 2).
+- Road to `Biryani House` (2 min): `3 + 2 = 5 < 7` → **relaxation!**
+  - Update `best[Biryani House]` from 7 to **5**.
+  - Update `prev[Biryani House]` from `Home` to **`Gym`**.
+  - Push new ticket `(5, Biryani House)`. The old `(7, Biryani House)` ticket is now **stale** too.
+
+- **Queue now holds:** `(5, Biryani House)` *(fresh!)*, `(5, Gym)` *(stale!)*, `(7, Biryani House)` *(stale!)*.
+- **Locked:** `Home` (0), `Chai Stall` (2), `Gym` (3).
+
+### Round 4 — Pop `Biryani House`’s 5-minute ticket. Lock `Biryani House` at 5.
+
+The smallest cost left in the queue is **5** — shared by the fresh `(5, Biryani House)` ticket and the stale `(5, Gym)` ticket.
+
+- *Small tie detail so you don’t get confused:* if your queue hands you stale `(5, Gym)` first, step 2 immediately bins it because `Gym` is already locked, and then `(5, Biryani House)` comes right out. *(In the Python code below, `heapq` breaks ties between equal costs by comparing place names alphabetically, and `"Biryani House"` sorts before `"Gym"`.)* Either way, **`Biryani House` locks at 5**.
+
+Two ways to finish from here:
+
+- **If you only wanted `Home` to `Biryani House`:** stop right now! Because `Biryani House` was just popped as the smallest unlocked node, **5 minutes is final and optimal**. Going on won’t improve it.
+- **If you want shortest distances to every node** (running until the queue is empty):
+  - Relax `Biryani House`’s neighbors (`cost = 5`): to `Home` gives `5 + 7 = 12` (not `< 0`), to `Chai Stall` gives `5 + 8 = 13` (not `< 2`), to `Gym` gives `5 + 2 = 7` (not `< 3`) → zero changes.
+  - The remaining queue tickets `(5, Gym)` and `(7, Biryani House)` pop next and are both **skipped as stale** because both places are already locked. Queue is now empty → algorithm ends.
+
+Here is the whole sticky-note story in one table. Each cell is **`best` (`prev`)**:
+
+| Moment | `Home` | `Chai Stall` | `Gym` | `Biryani House` |
+| --- | --- | --- | --- | --- |
+| Before Round 1 (start) | `0 (—)` | `∞ (—)` | `∞ (—)` | `∞ (—)` |
+| After locking `Home` at 0 | `0 (—)` | `2 (Home)` | `5 (Home)` | `7 (Home)` |
+| After locking `Chai Stall` at 2 | `0 (—)` | `2 (Home)` | `3 (Chai Stall)` | `7 (Home)` |
+| After locking `Gym` at 3 | `0 (—)` | `2 (Home)` | `3 (Chai Stall)` | `5 (Gym)` |
+| After locking `Biryani House` at 5 | `0 (—)` | `2 (Home)` | `3 (Chai Stall)` | `5 (Gym)` |
+
+### How we get the actual road-by-road route (following `prev`)
+
+`best` gave us **5 minutes**. To get the turn-by-turn directions, use the rule: **start at the destination, follow `prev` backwards until you hit `Home`, then reverse the list.**
+
+1. `prev[Biryani House]` = `Gym`
+2. `prev[Gym]` = `Chai Stall`
+3. `prev[Chai Stall]` = `Home`
+4. `prev[Home]` = `None` → stop!
+
+Backward chain: `Biryani House ← Gym ← Chai Stall ← Home`.
+Reversed: **`Home → Chai Stall → Gym → Biryani House`**.
+
+Check the sum from the map: **2 + 1 + 2 = 5 minutes**.
+We beat the 7-minute direct road *and* the 10-minute (`2 + 8`) road from Chai Stall. Our spreadsheet friend takes a bow.
+
+**Final shortest times from `Home` to all reachable nodes:** `Home` = 0, `Chai Stall` = 2, `Gym` = 3, `Biryani House` = 5.
+
+**Where the analogy stops (so you don’t carry it too far):**
+In real gossip, Priya might lie, forget, or text you random numbers. In Dijkstra, a sticky note only becomes a finite number because some already-reached node offered an actual road of known weight to it. And while weights are `≥ 0`, once a note is **locked**, it is mathematically impossible for any route through the remaining unlocked places to beat it. The sticky note never lies about a locked value.
+
+## 5. The catch: when Dijkstra’s laminator explodes (negative weights)
+
+Everything above leaned on one sentence: *“Every road after `Y` adds 0 or more.”*
+
+What if an edge has a **negative weight** — a road that *subtracts* cost? For example, a cashback route where taking a detour earns you money back, or a discount applied on one specific road. Then a path that looks *more* expensive now (5 instead of 2) can become *much cheaper* after taking that negative edge (5 − 4 = 1)!
+
+Here is a tiny 3-node **directed graph** (one-way arrows, so you can only travel in the direction of each arrow) that breaks Dijkstra:
+
+```
+Start ──(2)──► X
+  │            ▲
+ (5)           │ (−4)
+  ▼            │
+  Y ───────────┘
+```
+
+- `Start → X` costs `2`.
+- `Start → Y` costs `5`.
+- `Y → X` costs `−4` (a magic road that refunds 4 units of cost).
+
+Run Dijkstra from `Start`:
+
+1. **Pop `Start` (0), lock it.** Relax neighbors: `best[X] = 2` (`prev = Start`, push `(2, X)`) and `best[Y] = 5` (`prev = Start`, push `(5, Y)`).
+2. **Pop `X` (2), lock it.** Queue had `2` and `5`, and `2` is smaller. `X` has no outgoing arrows, so nothing relaxes. **`X` is laminated at 2.**
+3. **Pop `Y` (5), lock it.** Relax `Y → X` (`−4`): `5 + (−4) = 1`.
+   - A route to `X` costing **1** (`Start → Y → X`, costing `5 − 4 = 1`) has just appeared.
+   - But `X` is **already locked**. Standard Dijkstra does not update locked nodes (or even if you forced the note to change, `X` was already declared final and any neighbors you relaxed from it earlier used the wrong cost).
+
+**Result:** Dijkstra reports `best[X] = 2`, when the true shortest cost is **1**. Dijkstra doesn’t merely run slower on negative weights — it can confidently hand you a wrong answer.
+
+### What to use instead (and when Dijkstra is overkill)
+
+In the table below, `V` = number of nodes (vertices) and `E` = number of edges (roads/connections).
+
+| What your graph looks like | Use this algorithm | How it works and what it costs you |
+| --- | --- | --- |
+| Every edge has the **same non-negative weight** (e.g. unweighted roads where each hop costs 1, or all roads cost exactly 10) | **BFS (Breadth-First Search)** | Visits nodes in order of *fewest hops* using a normal **first-in, first-out (FIFO)** queue (whoever joins first gets served first). Fewer hops × equal cost per hop = cheapest path. Runs in **O(V + E)** time without needing a heap. |
+| **Non-negative** weights (`w ≥ 0`), starting from one source | **Dijkstra** | Locks the smallest current `best` safely. Runs in **O((V + E) log V)** time with a binary heap (breakdown in Optional below). |
+| **Negative** edge weights are allowed, and no negative cycle is reachable | **Bellman-Ford** | Never locks a node early. Repeatedly relaxes **every edge in the graph** `V − 1` times. Slower — **O(V × E)** time — but handles negative edges correctly and can detect negative cycles on an extra pass. |
+
+*(A **negative cycle** is a loop whose edge weights add up to a negative number. If you can reach one, “shortest path” stops making sense altogether: you could drive around that loop forever and keep subtracting cost — arriving with infinite cashback. Bellman-Ford’s extra pass checks whether any edge can still be relaxed after `V − 1` rounds; if one can, a negative cycle is reachable.)*
+
+**Pocket mantra to remember Dijkstra:**
+> **Smallest unlocked ticket out. Lock it, relax the neighbors. Toss expired tickets. Never trust it with negative weights.**
+
+---
+
+## Optional: Python you can run right now
+
+This uses Python’s built-in `heapq` module, which is a binary min-heap (smallest item always pops first). Paste the whole block into a file or Python prompt and run it — it uses the exact map from above:
+
+```python
+import heapq
+
+# graph[place] = list of (neighbour, minutes) roads
+graph = {
+    "Home":          [("Chai Stall", 2), ("Gym", 5), ("Biryani House", 7)],
+    "Chai Stall":    [("Home", 2), ("Gym", 1), ("Biryani House", 8)],
+    "Gym":           [("Home", 5), ("Chai Stall", 1), ("Biryani House", 2)],
+    "Biryani House": [("Home", 7), ("Chai Stall", 8), ("Gym", 2)],
+}
+
+def dijkstra(graph, start, goal):
+    best = {place: float("inf") for place in graph}  # sticky notes; inf = unknown
+    prev = {place: None for place in graph}          # previous stop on best route
+    best[start] = 0
+    heap = [(0, start)]                              # (minutes so far, place)
+    locked = set()                                   # places whose best time is final
+
+    while heap:
+        cost, place = heapq.heappop(heap)
+        if place in locked:
+            continue                                 # stale ticket: skip it
+        locked.add(place)
+        if place == goal:
+            break                                    # goal's shortest time is final
+        for nxt, mins in graph[place]:
+            new_cost = cost + mins
+            if new_cost < best[nxt]:                  # relaxation
+                best[nxt] = new_cost
+                prev[nxt] = place
+                heapq.heappush(heap, (new_cost, nxt))
+
+    if goal not in locked:
+        return None                                  # goal is unreachable from start
+
+    path, cur = [], goal
+    while cur is not None:
+        path.append(cur)
+        cur = prev[cur]
+    return best[goal], path[::-1]                    # [::-1] reverses the list
+
+print(dijkstra(graph, "Home", "Biryani House"))
+```
+
+Output you will see:
+
+```text
+(5, ['Home', 'Chai Stall', 'Gym', 'Biryani House'])
+```
+
+One dictionary rule when typing your own graph: every node in your graph — including `start`, every neighbor, and every dead end — must appear as a key in `graph`. A node with no outgoing roads simply maps to an empty list `[]`.
+
+Notice the code does not even need `if nxt in locked:` inside the loop: for any already-locked neighbor, `new_cost` is at least `cost`, which is already `>= best[nxt]`, so `new_cost < best[nxt]` is automatically false. If a node is **unreachable** from `start`, its `best` stays `inf`, it never gets locked, and the function returns `None`.
+
+## Optional: What Dijkstra costs in time and memory (the DSA interview numbers)
+
+- `V` = number of **vertices** (nodes); `E` = number of **edges**. **Big-O notation** (like `O(V log V)`) describes how runtime grows as `V` and `E` grow large, ignoring constant multipliers.
+- **No heap (simple list scan):** each round scans all `V` sticky notes to find the smallest unlocked one, over at most `V` rounds → **O(V²)** time. Fine for small maps with lots of roads; painful for 100,000 intersections.
+- **Binary heap (the code above):** inserting or removing an item from a binary heap of size `H` takes **O(log H)** time.
+  - Every popped ticket removes one entry from the heap, and the loop stops either when the heap is empty or early when the goal is locked — so total **pops never exceed total pushes** (early stopping leaves some tickets unpopped). Each node is locked at most once, and with non-negative weights at most one end of each edge can produce a successful relaxation, so across the whole run there are at most `E` successful relaxations plus the 1 initial push → at most `E + 1` pushes and at most `E + 1` pops. Setting up the `best` and `prev` tables takes O(V). So total time is **O((V + E) log V)**: each heap operation costs at most `O(log E)` (heap size never exceeds `E + 1`), and for simple graphs with `E ≥ 1` (no duplicate parallel roads between the same pair of nodes, so `E ≤ V²`) `log E = O(log V)`. For a connected graph (every node reachable from `Home`, so `E ≥ V − 1`), this simplifies to **O(E log V)**.
+- **Heap memory trap (people get this wrong in interviews):** our lazy code pushes a new ticket on every improvement and leaves stale tickets in the heap until popped. So at peak, the heap can hold up to **O(E)** tickets — **not just O(V)** (one per node)! Storing the graph itself as adjacency lists (each node keeping a list of its neighbors and road weights) also takes **O(V + E)** memory.
+- **Heap with decrease-key:** a fancier heap that *edits an existing ticket in place* instead of pushing a duplicate keeps at most **O(V)** tickets in the heap and also achieves **O((V + E) log V)** time. Python’s built-in `heapq` does **not** support decrease-key — which is why the code above pushes fresh tickets and skips stale ones.
+
+## Optional: Where Dijkstra is quietly running your life right now
+
+- **Network routing (OSPF):** **OSPF (Open Shortest Path First)** is a **link-state routing protocol** — a protocol routers use inside a network (such as a large company or internet provider network) to decide where to send data packets. Each router keeps a map of routers and their links with non-negative link costs, and runs Dijkstra’s algorithm with *itself* as the starting root to build a **shortest-path tree** (the set of shortest paths to all destinations from that router). When forwarding a packet, a router mainly uses the **next hop** — the very next router after *itself* on that chosen path. To find it from `prev`, start at the destination and walk `prev` backwards toward yourself until you land on a node whose `prev` points to *you* (that node might be the destination itself, if it sits one road away from you) — that node is your next hop. On our biryani route `Home → Chai Stall → Gym → Biryani House`, `prev[Biryani House]` is `Gym` — not the next hop! Walking back one more step gives `prev[Gym] = Chai Stall`, whose `prev` is `Home`, so the next hop from `Home` is `Chai Stall`. This is specified in the OSPF standard, [RFC 2328 §2.2 and §16.1](https://datatracker.ietf.org/doc/html/rfc2328#section-16.1).
+- **Maps and GPS apps:** road networks are directed graphs with non-negative travel times (one-way streets are why directed edges matter!). For finding one specific destination on a huge map, pure Dijkstra searches in all directions like an expanding circular puddle. Real navigation systems speed it up with **A\*** (A-star), which is Dijkstra plus a **heuristic** — an educated guess of remaining distance to the goal (like straight-line distance). A* prioritizes `cost so far + estimated remaining cost`, aiming its search toward the destination. With a locked set like Dijkstra’s (and a heuristic value of 0 at the goal itself), A* is guaranteed to find **an optimal path** — the same minimum total cost as Dijkstra, though equal-cost ties can pick a different route — if its heuristic is **admissible** (never overestimates the true remaining cost to the goal) and **consistent** (never drops by more than the road cost between two neighboring nodes — so estimating at two places never contradicts the price of the road between them). With those conditions, it usually explores far fewer nodes than Dijkstra.

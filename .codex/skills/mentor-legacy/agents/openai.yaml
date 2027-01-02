@@ -1,0 +1,6 @@
+interface:
+  display_name: "Mentor Legacy"
+  short_description: "Understand any idea, then practise with feedback"
+  default_prompt: "Use $mentor-legacy to help me learn. I'll name an idea, a study guide, a problem or an interview round, and how I'd like it explained."
+policy:
+  allow_implicit_invocation: false

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
-"""Build or check the plugin folder and four ZIPs for Mentor or Mentor Max.
+"""Build or check the plugin folder and four ZIPs for a Mentor skill.
 
-Mentor's two Python helpers go into the plugin folder and the Claude and
+The two Python helpers for Mentor and Mentor Legacy go into the plugin folder and the Claude and
 Antigravity ZIPs. The ChatGPT and Gemini ZIPs hold Markdown only.
 """
 
@@ -17,7 +17,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[2]
 DIST = ROOT / "dist"
 # Exactly these ship. A missing or extra script stops the build.
-HELPERS = {"mentor": {"scripts/fingerprint.py", "scripts/question_map.py"}, "mentor-max": set()}
+READERS = frozenset({"scripts/fingerprint.py", "scripts/question_map.py"})
+HELPERS = {"mentor": READERS, "mentor-max": set(), "mentor-legacy": READERS}
 # Without its helpers, SKILL.md must say what to do instead.
 NO_HELPERS = "If this installation has no `scripts/` folder"
 
@@ -127,14 +128,14 @@ def check_runtime(files, runtime):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("command", choices=("sync", "check"))
-    parser.add_argument("--skill", choices=("mentor", "mentor-max"), default="mentor")
+    parser.add_argument("--skill", choices=tuple(HELPERS), default="mentor")
     args = parser.parse_args()
     skill = args.skill
     source = ROOT / ".agents" / "skills" / skill
     plugin = ROOT / "plugins" / skill
     runtime = plugin / "skills" / skill
     folders = {"references": ".md", "examples": ".md"}
-    if skill == "mentor":
+    if HELPERS[skill]:
         folders["scripts"] = ".py"
 
     for path in (source, plugin, runtime, DIST):

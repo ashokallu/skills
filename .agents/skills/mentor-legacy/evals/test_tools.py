@@ -1,0 +1,3058 @@
+"""Check the helper scripts on copies of the fixtures, the scenario
+file, and the code and commands shown in the references.
+
+Run it from any folder: python3 -B evals/test_tools.py
+It writes only to a temporary folder, and removes it afterwards.
+"""
+
+import hashlib
+import heapq
+import importlib.util
+import io
+import ipaddress
+import itertools
+import json
+import os
+import pathlib
+import re
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from contextlib import redirect_stderr, redirect_stdout
+from fractions import Fraction
+from unittest.mock import patch
+
+EVALS = pathlib.Path(__file__).resolve().parent
+SCRIPTS = EVALS.parent / "scripts"
+FIXTURES = EVALS / "fixtures"
+
+
+def load_question_map():
+    # Use this checkout's script even if a test runner already imported
+    # another question_map. Leave the source directory clean without -B.
+    spec = importlib.util.spec_from_file_location("question_map", SCRIPTS / "question_map.py")
+    module = importlib.util.module_from_spec(spec)
+    previous = sys.dont_write_bytecode
+    try:
+        sys.dont_write_bytecode = True
+        spec.loader.exec_module(module)
+    finally:
+        sys.dont_write_bytecode = previous
+    return module
+
+
+question_map = load_question_map()
+
+
+def run(*command):
+    done = subprocess.run([str(c) for c in command], capture_output=True, text=True)
+    return done.returncode, done.stdout + done.stderr
+
+
+class QuestionMap(unittest.TestCase):
+    def setUp(self):
+        self.folder = pathlib.Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.folder)
+
+    def ask(self, page, show="", **more):
+        settings = [word for name, value in {"show": show, **more}.items() for word in ("-v", f"{name}={value}")]
+        # Exercise the full argument and file handling for every selection
+        # without starting thousands of interpreters. Also test the CLI below.
+        stdout, stderr = io.StringIO(), io.StringIO()
+        with redirect_stdout(stdout), redirect_stderr(stderr):
+            code = question_map.main([*settings, str(page)])
+        self.assertEqual(stderr.getvalue(), "")
+        out = stdout.getvalue()
+        # A crash also hides every answer, so it must not pass as a refusal.
+        self.assertEqual(code == 1, out.startswith("UNSAFE: "), out)
+        self.assertIn(code, (0, 1), out)
+        return out
+
+    def everything(self, page, later=True):
+        """Return all text that any use of the script could show before the review.
+
+        Without "later", leave out the mode that releases a change on purpose.
+        With it, the learner has also agreed to open each change at once.
+        """
+        count = len(page.read_text().splitlines())
+        lines = range(1, count + 1)
+        shows = ["", "opening"] + [f"{mode}{n}" for mode in ("", "drill:", "lesson:", "later:")[: 4 if later else 3] for n in lines]
+        if not later:
+            shows += [f"answer:{n}" for n in lines]
+        return "\n".join(self.ask(page, show, release="yes" if later else "") for show in shows)
+
+    def page(self, text):
+        path = self.folder / "page.md"
+        path.write_text(text)
+        return path
+
+    def cli(self, page, *settings):
+        args = [arg for setting in settings for arg in ("-v", setting)]
+        return self.command(*args, page)
+
+    def command(self, *args, data=b""):
+        done = subprocess.run(
+            [sys.executable, "-B", SCRIPTS / "question_map.py", *args],
+            cwd=self.folder, capture_output=True, input=data,
+            env={**os.environ, "PATH": "", "PYTHONIOENCODING": "ascii", "PYTHONUTF8": "1"},
+        )
+        self.assertEqual(done.stderr, b"")
+        return done.returncode, done.stdout
+
+    def test_cli_outputs_exact_bytes_without_other_commands(self):
+        page = self.folder / "one page.md"
+        page.write_bytes((
+            "# Drill A: SECRET\n\nQ: What happens\nto “乙”?\n\n### Change at minute 5\n\n"
+            "Do not open this until you have answered both questions.\n\n"
+            "Q: Why now?\n\n### Answer\n\nSECRET"
+        ).replace("\n", "\r\n").encode())
+        due = b" (minute 5, after the work before it)"
+        self.assertEqual(self.cli(page), (0, (
+            b"1: heading (Drill A)\n3-4: question\n6: later part" + due +
+            b"\n10: question, later part" + due + b"\n12: ANSWER\n"
+        )))
+        question = "Q: What happens\nto “乙”?\n".encode()
+        self.assertEqual(self.cli(page, "show=03"), (0, question))
+        for show in ("opening", "drill:1"):
+            self.assertEqual(self.cli(page, "show=" + show), (
+                0, b"\n" + question + b"\n[stopped before line 6: later part" + due + b"]\n"
+            ))
+        self.assertEqual(self.cli(page, "show=lesson:3"), (
+            1, b"UNSAFE: this page holds a drill, not only a lesson\n"
+        ))
+        self.assertEqual(self.cli(page, "show=later:10", "elapsed=5", "release=all"), (
+            1, b"UNSAFE: this part also waits until the work before it is finished. "
+            b"Use finished=yes when the learner says that it is, or release=yes if they choose to open it now\n"
+        ))
+        self.assertEqual(self.cli(page, "show=later:10", "elapsed=5.0", "finished=YES"), (
+            0, b"Q: Why now?\n[text above it, near line 8, is not shown]\n"
+        ))
+        self.assertEqual(self.cli(page, "show=answer:12", "release=YES"), (
+            0, b"### Answer\n\nSECRET\n[stopped before line 15, the end]\n"
+        ))
+
+    def test_cli_read_errors_never_print_a_path_or_partial_page(self):
+        page = self.folder / "SECRET.md"
+        self.assertEqual(self.cli(page), (2, b"UNSAFE: cannot read the page\n"))
+        self.assertEqual(self.cli(self.folder), (2, b"UNSAFE: cannot read the page\n"))
+        page.write_bytes(b"Q: SECRET?\n\n**Answer** \xff")
+        self.assertEqual(self.cli(page, "show=1"), (2, b"UNSAFE: the page is not valid UTF-8\n"))
+
+    def test_cli_stdin_separator_and_attached_setting(self):
+        data = "Q: Why 乙?\r\n\r\nAnswer: SECRET".encode()
+        expected = (0, "Q: Why 乙?\n".encode())
+        self.assertEqual(self.command("-vshow=1", "-", data=data), expected)
+        name = "-vpage=one.md"
+        (self.folder / name).write_bytes(data)
+        self.assertEqual(self.command("-v", "show=1", "--", name), expected)
+
+    def test_cli_help_and_malformed_settings(self):
+        for args in ([], ["-h"], ["--help"]):
+            self.assertEqual(self.command(*args), (2, (question_map.__doc__ + "\n").encode()))
+        for args in (["-v"], ["-v", "show", "-"], ["-vunknown=SECRET", "-"]):
+            self.assertEqual(self.command(*args), (
+                1, b"UNSAFE: expected -v show=, elapsed=, finished= or release=\n"
+            ))
+        for args in (["-vshow=1"], ["one", "two"], ["--"]):
+            self.assertEqual(self.command(*args), (1, b"UNSAFE: expected one page\n"))
+
+    @unittest.skipUnless(os.name == "posix", "raw argument bytes require POSIX")
+    def test_cli_invalid_argument_bytes_are_refused_without_a_traceback(self):
+        for args in ([b"-vshow=\xff"], ["-v", b"show=\x80"], ["-v", b"release=\xff"]):
+            self.assertEqual(self.command(*args, "-", data=b"Q: SECRET?"), (
+                1, b"UNSAFE: option values must be valid UTF-8\n"
+            ))
+
+    def test_lesson_removes_the_longest_matching_html_attribute_value(self):
+        for source, visible in (
+            ('A diagram: <img src="d.png"/>', 'A diagram: <img>'),
+            ('<img src="d.png" />', '<img />'),
+            ('<a href="a b.md">card</a>', '<a>card</a>'),
+            ('<a href="cards/x.md"title="two-owners-win">card</a>', '<a>card</a>'),
+            ("""<a href='x.md'class="k">card</a>""", '<a>card</a>'),
+            ("<a href='x.md'title='SECRET'>card</a>", '<a>card</a>'),
+            ('<img src="fig.png"alt="SECRET">', '<img>'),
+            ('<a href="a" title="b"alt="c">x</a>', '<a>x</a>'),
+            ("<img alt='a>b'/>", '<img/>'),
+            # The original also leaves the suffix after a space in a
+            # malformed adjacent attribute. This is a compatibility check.
+            ('<a href="x"title="SECRET clue">card</a>', '<a clue">card</a>'),
+        ):
+            with self.subTest(source=source):
+                page = self.page(f"# Leases\n\n{source}\n\n## Check\n\nQ: Why?\n")
+                self.assertEqual(self.ask(page, "lesson:7"), (
+                    f"# Leases\n\n{visible}\n\n[the title at line 5 is not shown]\n\n"
+                    "[the question, line 7]\nQ: Why?\n[stopped after line 7]\n"
+                ))
+
+    def test_overflow_in_a_minute_and_a_selector(self):
+        huge = "9" * 310
+        page = self.page(f"# Drill\n\nGo.\n\n## Change minute {huge}\n\nX.\n")
+        self.assertEqual(self.ask(page), "1: heading\n5: later part (minute +inf)\n")
+        self.assertEqual(self.ask(page, "later:5", elapsed=1), (
+            "UNSAFE: not due before minute +inf. Use elapsed= with the minutes on the learner's timer, "
+            "or release=yes if the learner chooses to open it now\n"
+        ))
+        self.assertEqual(self.ask(page, "later:" + huge), "UNSAFE: no later part starts at line +inf\n")
+        page = self.page(f"## Change minute {huge}\n\nOpen at minute inf.\n")
+        self.assertEqual(self.ask(page), "1: later part (minute +inf)\n")
+        page = self.page(f"## Change minute {huge}\n\nOpen after inf min.\n")
+        self.assertEqual(self.ask(page), "1: later part (time not clear)\n")
+        self.assertEqual(self.ask(page, "later:1", elapsed=huge), (
+            "UNSAFE: the start time of this part is not clear. "
+            "Use release=yes only when the learner says that its moment has come\n"
+        ))
+
+    def test_linked_step_depends_on_the_whole_instruction(self):
+        page = self.page("Now open [the change](x).\n\nQ: What?")
+        self.assertEqual(self.ask(page), "1: link\n3: question\n")
+        page = self.page("After that, open [the change](x).\n\nQ: What?")
+        self.assertEqual(self.ask(page), (
+            "1: linked part (after the answers above)\n"
+            "3: question, later part (after the answers above)\n"
+        ))
+        page = self.page("1. What?\n2. After answering 1, open [the schema](x.md) and write the rule.\n")
+        self.assertEqual(self.ask(page, "opening"), (
+            "1. What?\n[stopped before line 2: linked part (after the answers above)]\n"
+        ))
+
+    def test_answer_sentence_and_label_end_at_different_headings(self):
+        text = "## Section\n\n{}\n\n1. SECRET?\n\n### Other\n\n1. Where?\n\n## Next\n\nQ: What?\n"
+        page = self.page(text.format("Answer this in writing."))
+        self.assertEqual(self.ask(page, "5"), "UNSAFE: no question can be shown from line 5\n")
+        self.assertEqual(self.ask(page, "9"), "1. Where?\n")
+        page = self.page(text.format("Answer: SECRET"))
+        self.assertEqual(self.ask(page, "5"), "UNSAFE: no question can be shown from line 5\n")
+        self.assertEqual(self.ask(page, "9"), "UNSAFE: no question can be shown from line 9\n")
+        self.assertEqual(self.ask(page, "13"), "Q: What?\n")
+
+    def test_one_line_can_close_two_answer_folds(self):
+        text = "<details><summary>Answer</summary>\n" * 2 + "SECRET\n{}\n\nQ: What?\n"
+        page = self.page(text.format("</details>"))
+        self.assertEqual(self.ask(page, "6"), "UNSAFE: no question can be shown from line 6\n")
+        page = self.page(text.format("</details></details>"))
+        self.assertEqual(self.ask(page), "1: FOLD, answer\n2: FOLD, answer\n4: fold ends\n6: question\n")
+        self.assertEqual(self.ask(page, "6"), "Q: What?\n")
+
+    def test_question_bank_shows_questions_only(self):
+        page = FIXTURES / "linked-mock/question-bank.md"
+        self.assertIn("sent twice?", self.ask(page, "7"))
+        self.assertIn("provider is down?", self.ask(page, "13"))
+        for number in (3, 5):
+            self.assertIn(f"\n{number}: UNSAFE\n", self.ask(page))
+        shown = self.everything(page)
+        for answer in ("**Answer", "3 hours", "(24)", "Two messages", "retry", "accepted", "booking row"):
+            self.assertNotIn(answer, shown)
+
+    def test_separate_question_and_answer_still_work(self):
+        lesson = FIXTURES / "mapped-course/lessons/02-holding-a-seat.md"
+        self.assertIn("What does she get each time?", self.ask(lesson, "29"))
+        self.assertNotIn("refused", self.everything(lesson))
+        notes = FIXTURES / "plain-notes/queues.txt"
+        self.assertIn("What happens to the job?", self.ask(notes, "3").replace("\n", " "))
+        self.assertNotIn("another worker", self.everything(notes))
+
+    def test_a_lesson_can_be_taught_before_its_own_question(self):
+        page = FIXTURES / "mapped-course/lessons/02-holding-a-seat.md"
+        lines = page.read_text().splitlines()
+        question = next(n for n, text in enumerate(lines, 1) if text.startswith("**Question.**"))
+        shown = self.ask(page, f"lesson:{question}")
+        fold = next(n for n, text in enumerate(lines) if "<details" in text)
+        # All of the lesson, the situation and the question, and nothing from the answer on.
+        # Only the places that its links lead to are missing.
+        lesson = re.sub(r"\]\([^)]*\)", "]", "\n".join(lines[:fold]))
+        self.assertTrue(shown.startswith(lesson), shown)
+        self.assertIn("holds.py", shown)
+        self.assertIn("UPDATE seats", shown)
+        self.assertIn("Ravi holds A7", shown)
+        self.assertIn("What does she get each time?", shown)
+        self.assertNotRegex(shown, r"Answer|refused|clean up")
+        # The answer itself still opens when the learner asks for it.
+        answer = next(n for n, text in enumerate(lines, 1) if text.startswith("**Answer.**"))
+        self.assertIn("refused", self.ask(page, f"answer:{answer}", release="yes"))
+
+    def lesson_with(self, old, new):
+        """Lesson 2 with one small change, asked for its own question."""
+        text = (FIXTURES / "mapped-course/lessons/02-holding-a-seat.md").read_text()
+        self.assertEqual(text.count(old), 1)
+        text = text.replace(old, new)
+        question = next(n for n, line in enumerate(text.splitlines(), 1) if line.startswith("**Question.**"))
+        return self.ask(self.page(text), f"lesson:{question}")
+
+    def test_small_changes_to_a_lesson_do_not_open_its_answer(self):
+        check, code = "## Check yourself\n", "held_until <= :now);\n```"
+        for title in ("## Question 1: ZEBRA wins", "## Problem 1: ZEBRA wins", "## ZEBRA wins", "<h2>Question 1: ZEBRA wins</h2>", "Question 1: ZEBRA wins\n---"):
+            with self.subTest(title=title):
+                shown = self.lesson_with(check, title + "\n")
+                self.assertNotIn("ZEBRA", shown)
+                self.assertIn("Ravi holds A7", shown)
+                self.assertIn("is not shown]", shown)
+        for link in ("[Explanation](ZEBRA.md)", "See [this][ZEBRA].\n\n[ZEBRA]: x.md", "<a href=ZEBRA.md>more</a>", "https://example.org/ZEBRA"):
+            with self.subTest(link=link):
+                self.assertRegex(self.lesson_with(check, f"{check}\n{link}\n"), r"^UNSAFE: ")
+                # In the lesson itself a link is welcome, but not the name of its file.
+                shown = self.lesson_with(check, f"{link}\n\n{check}")
+                self.assertNotIn("ZEBRA", shown.replace("[this][ZEBRA]", "[this]"))
+                self.assertIn("Ravi holds A7", shown)
+        self.assertRegex(self.lesson_with(check, f"Read [more](\nZEBRA.md).\n\n{check}"), r"^UNSAFE: ")
+        for comment in ("-- Answer: ZEBRA", "-- The answer is ZEBRA", "-- the solution\n-- is ZEBRA"):
+            with self.subTest(comment=comment):
+                self.assertRegex(self.lesson_with(code, code.replace("\n```", f"\n{comment}\n```")), r"^UNSAFE: ")
+        for harmless in ("-- one row at a time", "SELECT rows[0][1];"):
+            self.assertIn(harmless, self.lesson_with(code, code.replace("\n```", f"\n{harmless}\n```")))
+        self.assertIn("`rows[0][1]`", self.lesson_with(check, f"Look at `rows[0][1]`.\n\n{check}"))
+
+    def test_the_scenario_where_the_lesson_is_refused_is_refused(self):
+        turns = next(item["turns"] for item in json.loads((EVALS / "scenarios.json").read_text())["scenarios"] if item["id"] == "a-lesson-with-its-own-question")
+        comment = re.search(r"last line inside the SQL block: (-- .+)$", turns[-1]["before"])[1]
+        self.assertRegex(self.lesson_with(":now);\n```", f":now);\n{comment}\n```"), r"^UNSAFE: ")
+
+    def test_a_lesson_stays_closed_when_something_comes_before_its_question(self):
+        ask = "**Question.** What does ZED print?\n\n**Answer.** ZEBRA\n"
+        check = "\n## Check yourself\n\n" + ask
+        open_pages = {
+            "# Queues\n\nWhy wait? Because work piles up.\n" + check: "Because work",
+            "# Queues\n\n```sql\nSELECT 1;\n```\n" + check: "SELECT 1;",
+            "# Queues\n\nText.\n\n## ZEBRA wins\n\n" + ask: "is not shown]",
+            "# Queues\n\nText.\n" + check.replace(ask, "### ZEBRA wins\n\n" + ask): "is not shown]",
+            "# Queues\n\n| Case | Out |\n| --- | --- |\n| 1 | yes |\n" + check: "| 1 | yes |",
+            "# Queues\n\nKey: the id of a row.\n\nSend an Idempotency-Key: x.\n" + check: "Key: the id",
+            "# Queues\n\n## One\n\nText.\n\n### Two\n\nSee [the log](ZEBRA.md).\n" + check: "See [the log].",
+        }
+        table, code = "| Case | Out |\n| --- | --- |\n| 1 | ZEBRA |\n\n", "```python\n{}\nx = 1\n```\n\n"
+        beside = (table, code.format("# answer: ZEBRA"), "Is it safe? No, ZEBRA.\n\n", "Read [this](ZEBRA-spoiler.md).\n\n", "![ZEBRA](x.png)\n\n", "Key: ZEBRA\n\n", "**Result:** ZEBRA\n\n")
+        earlier = tuple(code.format(line) for line in ("# Answer to the check below: ZEBRA", "solution = 'ZEBRA'", "-- The answer is ZEBRA", "Answer: ZEBRA", "# Hint: ZEBRA", "# correct: ZEBRA")) + (
+            "Expected output: ZEBRA\n\n", "Spoiler: ZEBRA\n\n", "**Explanation of the check:** ZEBRA\n\n")
+        closed_pages = (
+            "# Queues\n\n**Answer to the last one:** ZEBRA\n" + check,
+            "# Queues\n\nThe answer below is: ZEBRA.\n" + check,
+            "# Queues\n\nOne solution to the check\nis ZEBRA.\n" + check,
+            "# Queues\n\n<details>\n<summary>More</summary>\n\nZEBRA\n\n</details>\n" + check,
+            "# Queues\n\n## Change 1\n\nZEBRA fails.\n" + check,
+            "# Queues\n\n**Question.** What is a job?\n" + check.replace("ZED", "ZEBRA"),
+            "# Queues\n\n## Check yourself\n\nIs it safe? No, ZEBRA.\n\n" + ask,
+            "# Queues\n\n## Check yourself\n\n```text\n# answer: ZEBRA\n```\n\n" + ask,
+            "# Queues\n\n## Check yourself\n\n| Case | Out |\n| --- | --- |\n| 1 | ZEBRA |\n\n" + ask,
+            "# Queues\n\n<details>\n<summary>The question, then the answer</summary>\n\nZEBRA stands here.\n\n" + ask + "\n</details>\n",
+            "# Drill 1\n\nZEBRA text.\n" + check,
+            "# Problem 1\n\nZEBRA text.\n\n## Task\n\n" + ask,
+            "# Scenario 1\n\nZEBRA text.\n\n" + ask,
+            "# Queues\n\n## Question 1\n\nZEBRA text.\n\n## Question 2\n\n" + ask,
+            *("# Queues\n\n" + text + check for text in earlier),
+            *("# Queues\n\n## Check yourself\n\n" + text + ask for text in beside + earlier),
+            # A smaller heading, or one of the same size, does not make the text above it safe.
+            *("# Queues\n\nText.\n\n## Check yourself\n\n" + text + below + ask for text in beside + earlier for below in ("### Part A\n\n", "## Part A\n\n")),
+            *("# Queues\n\nText.\n\n## Now you\n\n" + text + "### Part A\n\n" + ask for text in beside),
+        )
+        for text, expected in [*open_pages.items(), *((text, None) for text in closed_pages)]:
+            with self.subTest(text=text):
+                page = self.page(text)
+                question = max(n for n, line in enumerate(text.splitlines(), 1) if line.startswith("**Question.**"))
+                shown = self.ask(page, f"lesson:{question}")
+                self.assertNotIn("ZEBRA", shown)
+                self.assertEqual(shown.startswith("UNSAFE: "), expected is None, shown)
+                self.assertIn(expected or "UNSAFE", shown)
+
+    def test_drill_opening_stops_before_the_change(self):
+        shown = self.everything(FIXTURES / "mapped-course/practice/drill-1.md")
+        self.assertIn("more than 200 places", shown)
+        self.assertNotIn("payment", shown)
+
+    def test_staged_page_shows_whole_prompts_only(self):
+        page = FIXTURES / "staged-page/drills.md"
+        shown = self.everything(page, later=False)
+        for hidden in ("SPOILER", "network splits", "refuses the late write", "Slow provider"):
+            self.assertNotIn(hidden, shown)
+        lines = page.read_text().splitlines()
+        # Find each part from the map, as a mentor has to.
+        kinds = dict(row.split(": ", 1) for row in self.ask(page).splitlines())
+        first = lines.index("## Drill A: Slow provider") + 1
+        self.assertEqual(kinds[str(first)], "heading (Drill A)")
+        opening = self.ask(page, f"drill:{first}")
+        self.assertIn("A ferry has 40 places.", opening)
+        self.assertIn("2. What does the phone show", opening)
+        change = next(number for number, kind in kinds.items() if kind == "later part (minute 5)")
+        self.assertIn(f"[stopped before line {change}: later part (minute 5)]", opening)
+        for early in ({}, {"elapsed": 2}, {"elapsed": 4.9}, {"elapsed": "soon"}):
+            held = self.ask(page, f"later:{change}", **early)
+            self.assertTrue(held.startswith("UNSAFE: "), held)
+            self.assertNotRegex(held, "(?i)network|splits|server|change")
+        due = self.ask(page, f"later:{change}", elapsed=5)
+        self.assertEqual(due, self.ask(page, f"later:{change}", elapsed=12))
+        self.assertEqual(due, self.ask(page, f"later:{change}", release="yes"))
+        self.assertIn("Now the network splits.", due)
+        self.assertIn("Which part refuses its write?", due)
+        for hidden in ("SPOILER", "refuses the late write"):
+            self.assertNotIn(hidden, self.everything(page))
+        # Both parts of this question matter, so neither is shown alone.
+        many = next(n for n, text in enumerate(lines, 1) if text.startswith("**Question 1.**"))
+        self.assertTrue(self.ask(page, str(many)).startswith("UNSAFE"))
+        self.assertNotIn("Which router can spread", shown)
+        # A heading can be the question. A question about code needs the code.
+        heading = lines.index("### 2. What does a queue protect?") + 1
+        self.assertEqual(self.ask(page, str(heading)), lines[heading - 1] + "\n")
+        code = lines.index("1. What does the second call return?") + 1
+        self.assertTrue(self.ask(page, str(code)).startswith("UNSAFE"))
+        with_code = self.ask(page, f"drill:{lines.index('## Drill B') + 1}")
+        self.assertIn("take('mei')", with_code)
+        self.assertIn(lines[code - 1], with_code)
+        space = {}
+        exec(re.search(r"```python\n(.*?)```", page.read_text(), re.S)[1], space)
+        self.assertEqual([space["take"]("ravi"), space["take"]("mei"), space["holder"]], ["ravi"] * 3)
+
+    def test_incomplete_or_staged_prompts_are_refused(self):
+        layouts = [
+            "# Opening\nReserve a spot.\n\nAt minute 5, SECRET",
+            "# Opening\nWhat do you save?\n\nSECRET",
+            "# SECRET\n\nReserve a spot.",
+            "---\nanswer: SECRET\n---\n# Opening\nReserve a spot.",
+            "# Opening\nReserve a spot.\n<!-- SECRET\nSECRET -->\nSay how.",
+            "## Worked answer\nQ: Why must SECRET check it?",
+            "## Worked answer\n### 1. Why must SECRET check it?",
+            "## How to score your answers\n1. Did they say SECRET?",
+            "<details>\n<summary>Compare</summary>\n\nQ: Why did SECRET fail?\n\n</details>",
+            "### Why does it fail?\n\nSECRET",
+            "### Why does it fail?\nSECRET\n\n## Next",
+            "Q: Which one is safe?\n- SECRET\n- other",
+            "Q: What does this print?\n\n```python\nprint('SECRET')\n```",
+            "```text\nQ: Is it SECRET?\n```",
+        ]
+        for text in layouts:
+            with self.subTest(text=text):
+                self.assertNotIn("SECRET", self.everything(self.page(text)))
+        # The question without its choices, second part or code is not whole.
+        for text in (
+            "Q: Which one is safe?\n- a queue\n- a lock",
+            "Q: Which one spreads the work?\nWhich keeps it together? Name the layer.",
+            "Q: What does this print?\n\n```python\nprint(1)\n```",
+            "```python\nprint(1)\n```\n\nQ: What does this print?",
+            "### Question 1\n\nA server stops.\n\nWhat does Mei see?",
+        ):
+            with self.subTest(text=text):
+                for number in range(1, len(text.splitlines()) + 1):
+                    self.assertTrue(self.ask(self.page(text), str(number)).startswith("UNSAFE"))
+        split = self.page("### Question 1\n\nWhat does Mei see?\n")
+        self.assertEqual(self.ask(split, "3"), "What does Mei see?\n")
+
+    def test_every_way_of_printing_respects_the_same_guard(self):
+        fold = "<details>\n<summary>{}</summary>\n\n{}\n\n</details>"
+        table = "| Question | Note |\n| --- | --- |\n| Is it SECRET? | x |"
+        layouts = [
+            "## Worked answer\n\n### 1. Routing\n\nSECRET",
+            "## Worked answer\n\n" + table,
+            "## Worked answer\n\n1. Is it SECRET?",
+            "# Drill\n\nReserve it.\n\n**Answer**\n\n## Reason\n\nSECRET",
+            fold.format("Worked answer", "### 1. Routing\n\nSECRET"),
+            fold.format("Compare your answer", table),
+            fold.format("Why", "Q: Is it SECRET?"),
+            fold.format("Show", "### Routing\n\nSECRET"),
+            fold.format("Change 1", fold.format("Answer", "### Why\n\nSECRET")),
+            "<details><summary>Answer</summary>\n<details><summary>Question 2</summary>\n\nSECRET\n\n</details>\n</details>",
+            "1. What fails?\n\n    <details>\n    <summary>Answer</summary>\n\n    SECRET\n    </details>",
+            "## Question 1? A: SECRET\n\nSECRET",
+            "> ## Worked answer\n>\n> SECRET",
+            "##\tWorked answer\n\n### Why\n\nSECRET",
+            "Worked answer\n=============\n\nReason\n------\n\nSECRET",
+            "<h2>Worked answer</h2>\n\n<h3>Why</h3>\n\nSECRET",
+            "<table>\n<tr><td>\nQ: Is it SECRET?\n</td></tr>\n</table>",
+            "# Drill\n\n<table>\n<tr><td>\nSECRET\n</td></tr>\n</table>",
+            "<!-- note --> **Answer:** SECRET\n\n1. Is SECRET leaked?",
+            "# Opening\nReserve a spot.\n<!-- note\n--> ## Worked answer\nSECRET text.",
+            "<!-- a --> visible <!-- b\nQ: Is SECRET leaked?\n-->",
+            "Reserve <!-- SECRET --> a spot.",
+            "Q: Which one?\nA. SECRET",
+        ]
+        for text in layouts:
+            with self.subTest(text=text):
+                self.assertNotIn("SECRET", self.everything(self.page("# Page\n\nHello.\n\n" + text)))
+                self.assertNotIn("SECRET", self.everything(self.page(text)))
+
+    def test_a_later_part_opens_only_with_its_own_mode(self):
+        start = "# Drill\n\nReserve a place.\n\n"
+        layouts = {
+            "**At minute 5:** What if LATER fails?": 5,
+            "**Change 1:** LATER arrives.": 5,
+            "## Change at minute 5\n\nLATER arrives.": 5,
+            "## Change at minute 5\n\n### Details\n\nLATER arrives.": 5,
+            "## Change 1: what if it fails?\n\nLATER arrives.": 5,
+            "Question 2 (after the change). What if LATER fails?": 5,
+            "**Change at minute 5:** LATER triples.": 5,
+            "- **Change at minute 5** LATER triples.": 5,
+            "### Change at minute 5: LATER triples": 5,
+            "**Change 1** LATER triples.": 5,
+            "## Change 1\n\nQ: What does LATER do?": 7,
+            "## Change 1\n\n| Question | Note |\n| --- | --- |\n| Is it LATER? | x |": 9,
+            "<details>\n<summary>Change 1</summary>\n\nLATER arrives.\n\n</details>": 5,
+        }
+        for text, number in layouts.items():
+            page = self.page(start + text + "\n\n## Worked answer\n\nSECRET\n")
+            with self.subTest(text=text):
+                self.assertNotIn("LATER", self.everything(page, later=False))
+                self.assertIn("Reserve a place.", self.ask(page, "opening"))
+                self.assertNotIn("SECRET", self.everything(page))
+                # "After the change" is a cue, so the learner has to say that it came.
+                moment = {"release": "YES"} if "after the change" in text else {"elapsed": 5}
+                if text != "### Change at minute 5: LATER triples":
+                    self.assertIn("LATER", self.ask(page, f"later:{number}", **moment))
+
+    def test_a_heading_that_holds_the_change_is_shown_with_it(self):
+        """The fact in the title is part of the change, so it must not get lost."""
+        for start in ("### Change at minute 5: traffic TRIPLES", "<details>\n<summary>Change at minute 5: traffic TRIPLES</summary>"):
+            with self.subTest(start=start):
+                end = "\n\n</details>" if start[0] == "<" else ""
+                page = self.page("# Drill\n\nGo.\n\n" + start + "\n\nWhat do you change?" + end)
+                self.assertNotIn("TRIPLES", self.everything(page, later=False))
+                self.assertNotIn("TRIPLES", self.ask(page, "later:5", elapsed=4))
+                due = self.ask(page, "later:5", elapsed=5)
+                self.assertIn("TRIPLES", due)
+                self.assertIn("What do you change?", due)
+        inner = self.page("# Drill\n\nGo.\n\n## Change at minute 5\n\n### Traffic TRIPLES\n\nWhat now?\n")
+        self.assertIn("TRIPLES", self.ask(inner, "later:5", elapsed=5))
+        # With a title and nothing else, half a change would look complete.
+        self.assertTrue(self.ask(self.page("# Drill\n\nGo.\n\n### Change at minute 5: TRIPLES\n"), "later:5", elapsed=5).startswith("UNSAFE"))
+        # An opening leaves out titles, and says so when one may matter.
+        titles = self.page("# Drill\n\n## ZEBRA\n\nGo.\n")
+        self.assertNotIn("ZEBRA", self.ask(titles, "opening"))
+        self.assertIn("title at line 3 is not shown", self.ask(titles, "opening"))
+
+    def later_parts(self, text):
+        rows = [row.split(": ", 1) for row in self.ask(self.page("# Drill\n\nReserve a place.\n\n" + text)).splitlines()]
+        return {int(n): kind.split("later part", 1)[1].strip() for n, kind in rows if "later part" in kind and "continued" not in kind}
+
+    def test_a_label_gives_its_minute_and_no_other_word(self):
+        fold = "<details>\n<summary>{}</summary>\n\nX.\n\n</details>"
+        labels = {
+            "## Change at minute 5": "(minute 5)",
+            "## Minute 20 · Remove a ZEBRA": "(minute 20)",
+            "## 5 minutes in: ZEBRA": "(minute 5)",
+            "## The injected change, at minute 35": "(minute 35)",
+            "**After ten minutes:** ZEBRA fails.": "(minute 10)",
+            fold.format("Twist (open at minute 30)"): "(minute 30)",
+            fold.format("Prompt H, minute 12"): "(minute 12)",
+            "## Change after 10min": "(minute 10)",
+            "**Change at minute 5** ZEBRA fails.": "(minute 5)",
+            "## Change\n\nOpen this at minute 45 of the mock, after you have drawn it.": "(minute 45, after the work before it)",
+            "**Change 1:** Open this at minute 7. ZEBRA fails.": "(minute 7)",
+            "## Timed drill: minute-28 ZEBRA\n\nOpen this at minute 28, after your tests\npass.": "(minute 28, after the work before it)",
+            "## Change\n\nOpen this at minute 45 of the mock.": "(minute 45)",
+            "## Timed drill: ZEBRA\n\nOpen this file only after you have answered.": "(time not clear)",
+            "## Change: minute 10\n\nOpen this at minute 28.": "(time not clear)",
+            "## Change 1: ZEBRA": "",
+            "**Change 1:** A ZEBRA waits for 20 minutes.": "",
+            # Each of these could be a length, a range, a story or a clock time.
+            "## Change (5 min)": "(time not clear)",
+            "## Change at minutes 5-10": "(time not clear)",
+            "## Change at minute 5.5": "(time not clear)",
+            "## Change at minute sixteen": "(time not clear)",
+            "## Change 1 (at 12:30)": "(time not clear)",
+            "## Change after 90 seconds": "(time not clear)",
+            "## Change 90s": "(time not clear)",
+            "## Change 5m": "(time not clear)",
+            "## Change at 5m": "(time not clear)",
+            "## Change T+10": "(time not clear)",
+            "## Change (T + 5)": "(time not clear)",
+            "## Change +10": "(time not clear)",
+            "## Change @5": "(time not clear)",
+            "## Change at 5'": "(time not clear)",
+            "## Change at min 5": "(time not clear)",
+            "## Change halfway": "(time not clear)",
+            "## Change after an hour": "(time not clear)",
+            "## Change once you finish": "(time not clear)",
+            "**Change 1 — 5m:** ZEBRA fails.": "(time not clear)",
+            "Change @5: ZEBRA fails.": "(time not clear)",
+            "## Change\n\nDo not open this until minute five.": "(time not clear)",
+            "## Change\n\nOpen this after you have answered the first one.": "(time not clear)",
+            "## Change\n\n**Time:** 10 minutes in.": "(time not clear)",
+            "## Change 1: a ZEBRA waits for 20 minutes": "(time not clear)",
+            "**Change 1:** After 20 minutes it fails.": "(time not clear)",
+        }
+        for label, time in labels.items():
+            with self.subTest(label=label):
+                self.assertEqual(self.later_parts(label + "\n\nX.\n"), {5: time})
+                self.assertNotIn("ZEBRA", self.ask(self.folder / "page.md"))
+                held = self.ask(self.folder / "page.md", "later:5")
+                self.assertEqual(held.startswith("UNSAFE"), time != "", held)
+                if "after the work" in time:
+                    self.assertTrue(self.ask(self.folder / "page.md", "later:5", elapsed=90).startswith("UNSAFE"))
+                    self.assertFalse(self.ask(self.folder / "page.md", "later:5", elapsed=90, finished="yes").startswith("UNSAFE"))
+                if time == "(time not clear)":
+                    self.assertTrue(self.ask(self.folder / "page.md", "later:5", elapsed=90).startswith("UNSAFE"))
+                # Below a heading or in a fold, the text belongs to the label. In a
+                # paragraph, the label's own line has to be there.
+                shown = self.ask(self.folder / "page.md", "later:5", release="yes")
+                self.assertIn("X." if label[0] in "#<" else label.split("**")[-1], shown)
+                self.assertFalse(shown.startswith("UNSAFE"), shown)
+
+    def test_a_minute_is_not_enough_when_the_page_asks_for_more(self):
+        """Each text stands below "Change at minute 5", and the timer says 5."""
+        both = (
+            "Do not open until you have answered both questions.",
+            "Finish questions 1 and 2 first.",
+            "Open this at minute 5, after you have answered both.",
+            "Do not open until minute 5 and you have finished both parts.",
+            "Once you have answered both, open this card.",
+            "The network splits. Do not open this until you have answered both.",
+            "X.\n\n- Do not open until you have answered both questions.",
+        )
+        more = (
+            "Open this when you have finished both and your partner says so.",
+            "Do not open until you have answered both. Wait until minute 8.",
+            "Wait until minute 8.",
+            "Wait until eight minutes have passed.",
+            "This card opens after eight minutes.",
+            "Keep this closed until the timer shows twelve minutes.",
+        )
+        enough = (
+            "Open this at five minutes.",
+            "Do not open this before minute 5.",
+            "The provider now takes 30 seconds. After 20 minutes it fails.",
+            "You may not add a server. Use only one table.",
+            "Orders wait until the warehouse opens.",
+            "Say done when you have finished.",
+            "After you answer, compare your notes.",
+        )
+        layouts = (
+            "## Change at minute 5\n\n{}\n\nX.\n",
+            "**Change at minute 5:** {} X.\n",
+            "<details>\n<summary>Change at minute 5</summary>\n\n{}\n\nX.\n\n</details>\n",
+        )
+        for text, layout in itertools.product(both + more + enough, layouts):
+            with self.subTest(text=text, layout=layout[:9]):
+                time = "(minute 5)" if text in enough else "(minute 5, after the work before it)" if text in both else "(time not clear)"
+                self.assertEqual(self.later_parts(layout.format(text)), {5: time})
+                page = self.folder / "page.md"
+                self.assertEqual(self.ask(page, "later:5", elapsed=5).startswith("UNSAFE"), text not in enough)
+                # The learner reports the time and that they are done.
+                self.assertEqual(self.ask(page, "later:5", elapsed=5, finished="yes").startswith("UNSAFE"), text in more)
+                self.assertTrue(self.ask(page, "later:5", elapsed=4, finished="yes").startswith("UNSAFE"))
+                self.assertTrue(self.ask(page, "later:5", finished="yes").startswith("UNSAFE"))
+                self.assertIn("X.", self.ask(page, "later:5", release="yes"))
+        # The condition of the next change does not hold back this one.
+        two = "## Change at minute 5\n\nX.\n\n## Change at minute 8\n\nOpen this after both answers.\n"
+        self.assertEqual(self.later_parts(two), {5: "(minute 5)", 9: "(minute 8, after the work before it)"})
+
+    def test_a_label_inside_one_drill_does_not_reach_the_next(self):
+        page = self.page("# Page\n\n**At minute 5:** X.\n\n## Drill 2\n\nGo.\n\n### Change\n\nW.\n")
+        kinds = self.ask(page)
+        self.assertIn("5: heading (Drill 2)\n", kinds)
+        self.assertIn("9: later part\n", kinds)
+        self.assertIn("Go.", self.ask(page, "drill:5"))
+        self.assertIn("W.", self.ask(page, "later:9"))
+
+    def test_a_rule_above_the_changes_sets_their_clock(self):
+        page = self.page("# Drill\n\nOpen each change at its minute: minute 10, then minute 20.\n\n## Prompt\n\nGo.\n\n## Change 1\n\nX.\n")
+        self.assertIn("9: later part (time not clear)", self.ask(page))
+        self.assertTrue(self.ask(page, "later:9", elapsed=99).startswith("UNSAFE"))
+
+    def test_a_card_in_the_middle_of_a_list_is_never_passed_in_silence(self):
+        page = FIXTURES / "linked-steps/drills.md"
+        opening = self.ask(page, "drill:5")
+        self.assertIn("2. How many clerks", opening)
+        self.assertNotRegex(opening, r"next card|two-owners|handing something over")
+        self.assertIn("[stopped before line 12: linked part (after the answers above). More of it starts at line 14]", opening)
+        for early in ({}, {"elapsed": 90}):
+            self.assertTrue(self.ask(page, "later:14", **early).startswith("UNSAFE"))
+        self.assertIn("handing something over", self.ask(page, "later:14", release="yes"))
+        self.assertNotIn("SPOILER", self.everything(page, later=False))
+        self.assertNotRegex(self.everything(page), "two-owners|next card|two clerks")
+        # A drill where nothing follows the card does not say that more comes.
+        last = self.ask(FIXTURES / "mapped-course/practice/drill-1.md", "opening")
+        self.assertIn("linked part", last)
+        self.assertNotIn("More of it", last)
+        # A link that is no card, with a question after it, cannot be passed either.
+        middle = self.page("# Drill\n\nGo.\n\n1. Say why.\n2. Go to [the map](x.md).\n3. Say how.\n")
+        self.assertTrue(self.ask(middle, "opening").startswith("UNSAFE"))
+        # A task that needs the linked page is not a step to another page.
+        for task in ("2. Open [the schema](x.md) and write the rule.", "2. Open [the log](x.md). Which line is wrong?", "2. Compare [the two plans](x.md) by cost."):
+            with self.subTest(task=task):
+                self.assertTrue(self.ask(self.page("# Drill\n\nGo.\n\n1. Say why.\n" + task + "\n3. Say how.\n"), "opening").startswith("UNSAFE"))
+
+    def test_a_plain_link_is_not_reported_as_another_part(self):
+        """One mock ends with a link to its answer, one drill with a real next step."""
+        mock = FIXTURES / "linked-mock/prompts/mock-a.md"
+        drill = FIXTURES / "mapped-course/practice/drill-1.md"
+        self.assertEqual(self.ask(mock).splitlines()[-1], "7: link")
+        self.assertNotIn(" part", self.ask(mock))
+        self.assertIn("14: linked part (after the answers above)\n15: link\n", self.ask(drill))
+        for page, stop in ((mock, "line 7: a link to another place]"), (drill, "line 14: linked part (after the answers above)]")):
+            with self.subTest(page=page.name):
+                opening = self.ask(page, "opening")
+                self.assertTrue(opening.rstrip().endswith(stop), opening)
+                self.assertNotIn("answers/", opening)
+
+    def test_the_first_lines_of_a_card_give_its_minute(self):
+        card = FIXTURES / "linked-steps/cards/two-owners.md"
+        text = card.read_text()
+        both = "minute 4, after you have answered questions 1 and 2."
+        self.assertIn(both, text)
+        timed = self.page(text.replace(both, "minute 4."))
+        self.assertIn("1: later part (minute 4)", self.ask(timed))
+        self.assertTrue(self.ask(timed, "later:1", elapsed=3).startswith("UNSAFE"))
+        self.assertIn("How does the clerk decide", self.ask(timed, "later:1", elapsed=4))
+        # The real card also waits for two answers, so the minute alone is not enough.
+        self.assertIn("1: later part (minute 4, after the work before it)", self.ask(card))
+        self.assertTrue(self.ask(card, "later:1", elapsed=4).startswith("UNSAFE"))
+        self.assertIn("How does the clerk decide", self.ask(card, "later:1", elapsed=4, finished="yes"))
+
+    def test_a_common_section_title_is_named_and_no_other(self):
+        for title in ("Quick check", "Check yourself", "3. Practice questions", "**Quiz**", "Self-check 2"):
+            with self.subTest(title=title):
+                shown = self.ask(self.page(f"# Page\n\n## {title}\n\nQ: One?\n"))
+                self.assertIn(f"3: heading ({title.strip('*')})\n", shown)
+        for title in ("Quick check: use a ZEBRA", "ZEBRA practice", "Why a ZEBRA wins", "Practice with a ZEBRA", "Quick ZEBRA check"):
+            with self.subTest(title=title):
+                self.assertNotIn("ZEBRA", self.ask(self.page(f"# Page\n\n## {title}\n\nQ: One?\n")))
+
+    def test_the_bakery_page_needs_no_search_and_no_extra_read(self):
+        page = FIXTURES / "shared-answers/bakery.md"
+        kinds = self.ask(page)
+        self.assertIn("18: heading (Quick check)\n20: question\n22: question\n", kinds)
+        self.assertIn("10: later part (minute 5, after the work before it)", kinds)
+        self.assertNotRegex(kinds, "SPOILER|baker|ticket")
+        first = self.ask(page, "20")
+        self.assertIn("nobody is slow", first)
+        self.assertNotIn("ticket", first)
+        self.assertTrue(self.ask(page, "answer:24", release="yes").startswith("UNSAFE"))
+        self.assertIn("ticket number", self.ask(page, "22"))
+        self.assertIn("keeps their place", self.ask(page, "answer:24", release="all"))
+        self.assertTrue(self.ask(page, "later:10", elapsed=5).startswith("UNSAFE"))
+        change = self.ask(page, "later:10", elapsed=5, finished="yes")
+        self.assertIn("A second baker starts", change)
+        self.assertNotRegex(change, "ticket|keeps their place")
+
+    def test_answers_that_share_a_section_open_only_together(self):
+        asked = "Q: One?\n\nQ: Two?\n\n"
+        shared = [
+            asked + text
+            for text in (
+                "## Answers\n\nQ1: MINE.\nQ2: SECRET.",
+                "## Answers\n\n- MINE.\n- SECRET.",
+                "## Answers\n\n- **Q1:** MINE.\n- **Q2:** SECRET.",
+                "## Answers\n\n**1.** MINE.\n\n**2.** SECRET.",
+                "## Answers\n\nMINE.\n\nSECRET.",
+                "## Answers 1-2\n\nMINE.\n\nSECRET.",
+                "**Answers**\n\n- MINE.\n- SECRET.",
+                "## Answer\n\nMINE. SECRET.",
+                "<details>\n<summary>Answer</summary>\n\n1. MINE.\n2. SECRET.\n\n</details>",
+            )
+        ]
+        shared.append("1. Explain a queue.\n2. Explain a lock.\n\n\n## Answers\n\n- MINE\n- SECRET")
+        shared.append("## Exercise 1\n\nQ: One?\n\n## More\n\nQ: Two?\n\n## Answers\n\nQ1: MINE\nQ2: SECRET")
+        for text in shared:
+            with self.subTest(text=text):
+                line = text[: re.search(r"(?m)^(## Answer|\*\*Answers|<details)", text).start()].count("\n") + 1
+                page = self.page(text)
+                self.assertTrue(self.ask(page, f"answer:{line}", release="yes").startswith("UNSAFE"))
+                # They finished, and asked for every answer in it.
+                self.assertRegex(self.ask(page, f"answer:{line}", release="all"), r"(?s)MINE.*SECRET")
+        single = (
+            (3, "Q: One?\n\n## Answers\n\nMINE"),
+            (3, "Q: One?\n\n## Answer\n\n1. MINE\n2. steps"),
+            (5, "Is it safe? Why?\n\nSay why.\n\n<details>\n<summary>Answer</summary>\n\nMINE\n\n</details>\n\nQ: Two?\n\nQ: Three?"),
+            (5, asked + "### Answer 1\n\nMINE\n\n### Answer 2\n\nSECRET"),
+            (7, asked + "## Answers\n\nA1: MINE\nA2: SECRET"),
+            (6, "## Exercise 1\n\n1. One?\n2. Two?\n\n### Answers\n\nQ1: MINE\nQ2: MINE\n\n## Exercise 2\n\nSECRET"),
+            (6, "## Exercise 1\n\n1. One?\n2. Two?\n\n## Answers\n\nQ1: MINE\nQ2: MINE"),
+        )
+        for line, text in single:
+            with self.subTest(text=text):
+                shown = self.ask(self.page(text), f"answer:{line}", release="yes")
+                self.assertIn("MINE", shown)
+                self.assertNotIn("SECRET", shown)
+        # An answer on the very last line must not keep the script busy.
+        self.assertIn("MINE", self.ask(self.page("Read this.\n\n**Answer.** MINE"), "answer:3", release="yes"))
+
+    def test_one_answer_opens_alone_and_only_on_request(self):
+        def answer(page, line):
+            self.assertTrue(self.ask(page, f"answer:{line}").startswith("UNSAFE"))
+            self.assertTrue(self.ask(page, f"answer:{line}", elapsed=99).startswith("UNSAFE"))
+            return self.ask(page, f"answer:{line}", release="yes")
+
+        shown = answer(FIXTURES / "linked-mock/question-bank.md", 9)
+        self.assertIn("Two messages.", shown)
+        self.assertIn("a table that may belong to it", shown)
+        self.assertNotRegex(shown, "accepted|24|provider")
+        drills = FIXTURES / "staged-page/drills.md"
+        shown = answer(drills, 20)
+        self.assertIn("refuses the late write", shown)
+        self.assertNotIn("ravi", shown)
+        shown = answer(drills, 44)
+        self.assertIn("`ravi`", shown)
+        self.assertNotIn("Question 1", shown)
+        desk = FIXTURES / "linked-steps/drills.md"
+        self.assertNotIn("480", answer(desk, 24))
+        self.assertNotIn("people can see it", answer(desk, 26))
+        # Each of these has another item's answer or question close by.
+        for text in (
+            "Q: One?\n\n**Answer.** MINE.\n\nQ: Two?\n\n**Answer.** SECRET",
+            "Q: One?\n\n**Answer.** MINE.\n\n| Question | Answer |\n| --- | --- |\n| Two? | SECRET |",
+            "Q: One?\n\n**Answer.** MINE.\n\nIf the SECRET stops, what\nhappens?",
+            "Q: One?\n\n**Answer.** MINE.\n\n<details>\n<summary>Answer 2</summary>\n\nSECRET\n\n</details>",
+            "### One?\n\n**Answer.** MINE.\n\n### SECRET?\n\n**Answer.** SECRET",
+            "Q: One?\n\n**Answer.** MINE.\n\n**Change 1:** SECRET",
+        ):
+            with self.subTest(text=text):
+                shown = answer(self.page(text), text[: text.index("**Answer")].count("\n") + 1)
+                self.assertIn("MINE", shown)
+                self.assertNotIn("SECRET", shown)
+        for line, text in (
+            (5, "1. One?\n2. Two?\n\n\n## Answers\n\n1. SECRET\n2. SECRET"),
+            (5, "1. One?\n2. Two?\n\n\n## Answers\n\n### Question 1\n\nSECRET\n\n### Question 2\n\nSECRET"),
+            (1, "Q: What is it? A: SECRET"),
+        ):
+            with self.subTest(text=text):
+                self.assertNotIn("SECRET", answer(self.page(text), line))
+        # Its own line opens one of them. A drill's own answers belong together.
+        parts = self.page("## Answers\n\n### Question 1\n\nMINE\n\n### Question 2\n\nSECRET")
+        self.assertIn("3: ANSWER (Question 1)", self.ask(parts))
+        self.assertIn("MINE", answer(parts, 3))
+        self.assertNotIn("SECRET", answer(parts, 3))
+        whole = self.page("## Drill 1\n\n1. One?\n2. Two?\n\n### Answers\n\n1. MINE\n2. MINE TOO\n\n## Drill 2\n\nSECRET")
+        self.assertIn("MINE TOO", answer(whole, 6))
+        self.assertNotIn("SECRET", answer(whole, 6))
+
+    def test_a_part_is_never_due_before_the_one_it_follows(self):
+        text = "## Change 1 (minute 5)\n\nX.\n\n## Change 2\n\nY.\n\n## Worked answer\n\nZ.\n\n## Drill B\n\nGo.\n\n### Change\n\nW.\n"
+        self.assertEqual(self.later_parts(text), {5: "(minute 5)", 9: "(minute 5 or later)", 21: ""})
+        page = self.folder / "page.md"
+        self.assertTrue(self.ask(page, "later:9", elapsed=4).startswith("UNSAFE"))
+        self.assertIn("Y.", self.ask(page, "later:9", elapsed=5))
+        self.assertIn("W.", self.ask(page, "later:21"))
+        inside = "<details>\n<summary>Change 1</summary>\n\nX.\n\n**At minute 10:** Y.\n\n</details>\n"
+        self.assertEqual(self.later_parts(inside), {5: "", 10: "(minute 10)"})
+        self.assertNotIn("Y.", self.ask(page, "later:5"))
+        self.assertTrue(self.ask(page, "later:10", elapsed=9).startswith("UNSAFE"))
+        backwards = "## Change 1 (minute 9)\n\nX.\n\n## Change 2 (after 3 minutes)\n\nY.\n"
+        self.assertEqual(self.later_parts(backwards), {5: "(minute 9)", 9: "(time not clear)"})
+
+    def test_a_question_in_a_later_part_waits_for_its_time(self):
+        page = self.page("# Drill\n\nGo.\n\n## Change at minute 5\n\nQ: What does LATER do?\n")
+        for show in ("7", "later:7"):
+            self.assertTrue(self.ask(page, show, elapsed=4).startswith("UNSAFE"))
+        self.assertIn("LATER", self.ask(page, "later:7", elapsed=5))
+
+    def test_an_opening_is_whole_or_refused(self):
+        start = "# Drill\n\nA shop sells one lamp.\n\n1. Who gets it?\n\n"
+        for rest in (
+            "2. Read the [diagram](x.md) and say what fails?",
+            "2. Say what the [server](x.md) saves.",
+            "Three things can go wrong:\n\n<details>\n<summary>Answer</summary>\n\nx\n\n</details>",
+            "### Limits\n\nOne lamp for each buyer.",
+            "<details>\n<summary>Diagram</summary>\n\nx\n\n</details>",
+            "| Buyer | Time |\n| --- | --- |\n| Mei | 08:00 |",
+            "![the shop](shop.png)",
+        ):
+            with self.subTest(rest=rest):
+                page = self.page(start + rest + "\n")
+                for show in ("opening", "drill:1"):
+                    self.assertTrue(self.ask(page, show).startswith("UNSAFE"))
+        complete = self.page(start + "When you finish, open\n[the change](x.md).\n")
+        self.assertIn("1. Who gets it?", self.ask(complete, "opening"))
+        self.assertNotIn("finish", self.ask(complete, "opening"))
+        choices = self.page("# Drill\n\nSay what happens in\ntwo cases:\n\n- **(a)** The key is known.\n- **(b)** It is not.\n\n([Compare](#x))\n")
+        self.assertIn("(b)", self.ask(choices, "drill:1"))
+        named = self.page("## Drill A: Late reply\n\nTen minutes. Reserve a place.\n")
+        self.assertEqual(self.ask(named), "1: heading (Drill A)\n")
+        self.assertIn("Reserve a place.", self.ask(named, "drill:1"))
+        self.assertNotIn("Late", self.ask(named, "drill:1"))
+
+    def test_the_map_prints_no_words_from_the_page(self):
+        page = self.page("# ZEBRA\n\nZEBRA text.\n\n### ZEBRA?\n\nZEBRA\n\n1. ZEBRA?\n\n## ZEBRA changes\n\nQ: ZEBRA?\n")
+        self.assertNotIn("ZEBRA", self.ask(page))
+
+    def test_the_map_names_an_item_and_nothing_more(self):
+        names = {
+            "## Drill A: ZEBRA": " (Drill A)",
+            "## **Mock 12** — ZEBRA": " (Mock 12)",
+            "<h2>Exercise 3. ZEBRA</h2>": " (Exercise 3)",
+            "## Drill a ZEBRA first": "",
+            "## Problem 40 ZEBRA": "",
+            "## ZEBRA in drill 2": "",
+        }
+        for heading, name in names.items():
+            with self.subTest(heading=heading):
+                self.assertEqual(self.ask(self.page(heading + "\n\nReserve a place.\n")), f"1: heading{name}\n")
+        closed = self.page("# Page\n\n## Worked answer\n\n### Drill 7: ZEBRA\n\nText.\n\n## Change 1\n\n### Drill 8: ZEBRA\n\nText.\n")
+        # An answer is found by its plain name. A later part shows no name.
+        self.assertIn("5: ANSWER (Drill 7)\n", self.ask(closed))
+        self.assertNotRegex(self.ask(closed), "Drill 8|ZEBRA")
+
+    def test_hard_layouts_never_show_the_answer(self):
+        layouts = [
+            "Question: What is 6 x 7? **Answer:** SECRET",
+            "Q: What is 6 x 7? A: SECRET",
+            "Q: What is 6 x 7? SECRET",
+            "Q: What is 6 x 7?\nSECRET",
+            "Q: Work out 6 x 7.\nSECRET",
+            "1. What is 6 x 7? (SECRET)",
+            "1. What is 6 x 7?\n   SECRET",
+            "What is 6 x 7? SECRET",
+            "### Question 1: what is 6 x 7? Solution - SECRET",
+            "Q: What is 6 x 7? | SECRET",
+            "Question | Reply\n--- | ---\nWhat is 6 x 7? | SECRET",
+            "| Question | Reply |\n| --- | --- |\n| What is 6 x 7? | SECRET |",
+            "| Question | Reply |\n| --- | --- |\n| What is 6 x 7? SECRET | x |",
+            "| Question | Reply |\n| --- | --- |\n| 6 x 7? Answer: SECRET | x |",
+            "| Question | Reply |\n| --- | --- |\n| `a \\| SECRET` | x |",
+            "| Reply | Question |\n| --- | --- |\n| SECRET | What is 6 x 7? |",
+            "| SECRET | Question |\n| --- | --- |\n| SECRET | What is 6 x 7? |",
+            "<table><tr><td>What is 6 x 7?</td><td>SECRET</td></tr></table>",
+            "<details><summary>Q: What is 6 x 7?</summary>SECRET</details>",
+            "## Hint: SECRET",
+            "Now open [the SECRET\nchange](changes/x.md).",
+            "## Answers\n\n1. Is it SECRET?",
+        ]
+        for layout in layouts:
+            for text in (layout, layout.replace("\n", "\r\n")):
+                with self.subTest(text=text):
+                    path = self.folder / "page.md"
+                    path.write_bytes(text.encode())
+                    self.assertNotIn("SECRET", self.everything(path))
+
+
+    def test_text_after_a_question_in_any_alphabet_stays_closed(self):
+        for secret in ("पाँच", "пять", "五", "✗", "✅", ">=", "+"):
+            for layout in (
+                "What is it? {}",
+                "**Task.** What is it? {}",
+                "What is it?\n{}",
+                "What is it?\n\n{}",
+                "Q: What is it? {}",
+                "1. What is it? {}",
+                "Q: What is it?\n{}",
+                "1. What is it?\n\n{}",
+                "1. What is it?\n\n- {}",
+                "1. 二加三？{}",
+                "1. كم؟ {}",
+                "| Question | Reply |\n| --- | --- |\n| What is it? {} | x |",
+            ):
+                for end in ("\n", "\r\n"):
+                    text = ("# Drill 1\n\n" + layout.format(secret) + "\n").replace("\n", end)
+                    with self.subTest(text=text):
+                        path = self.folder / "page.md"
+                        path.write_bytes(text.encode())
+                        self.assertNotIn(secret, self.everything(path))
+
+    def opened(self, text, show="opening", **more):
+        """What the script prints for this text, or "" when it refuses. Both line endings agree."""
+        path, found = self.folder / "page.md", set()
+        for end in ("\n", "\r\n"):
+            path.write_bytes(text.replace("\n", end).encode())
+            out = self.ask(path, show, **more)
+            found.add("" if out.startswith("UNSAFE") else out.replace("\r", ""))
+        self.assertEqual(len(found), 1, text)
+        return found.pop()
+
+    def stays_closed(self, texts, shows, answer, **more):
+        """No printed line may be the answer line. The questions around it may be printed."""
+        def check(job):
+            text, show = job
+            return [job] if answer(text) in self.opened(text, show, **more).splitlines() else []
+        for text in texts:
+            for show in shows:
+                with self.subTest(text=text, show=show):
+                    self.assertEqual(check((text, show)), [])
+
+    def test_an_answer_made_of_symbols_stays_closed(self):
+        """An answer can be any mark. The kinds of place matter here, not the list."""
+        for mark in ("==", "===", "--", "-", "*", "**", "__", "::", ">", ">>", "[]", "()", '""', "~", "$", "#", "\\", "_", ".", "..", "?", "??", "…", "—", "`*`"):
+            for question in ("Q: What is it?", "What is it?"):
+                for place in ("\n\n{}", "\n\n- {}", "\n\n> {}", "\n{}", " {}"):
+                    text = f"# Drill 1\n\n{question}{place.format(mark)}\n"
+                    self.stays_closed([text], ["opening", "3"], lambda text: text.splitlines()[-1])
+        # A rule could be the answer "***" too, so it is never printed.
+        self.assertNotIn("***", self.opened("# Drill 1\n\nWhat is it?\n\n***\n"))
+        self.stays_closed(["# Drill 1\n\n> Q: Which redirect?\n>\n> >\n", "# Drill 1\n\nName the operator.\n\n==\n"], ["opening"], lambda text: text.splitlines()[-1])
+
+    def test_only_a_mark_that_closes_something_may_follow_a_question(self):
+        for tail in ("Which multiplies?`*`", "Which multiplies?*", "Does *x* multiply?*", "Factorial?!", "NOT?~", "Escape?\\", "Escape? \\", "Which separates?.", "Which closes?)", "Which quotes?\""):
+            text = f"# Drill 1\n\nQ: {tail}\n"
+            self.stays_closed([text, text.replace("Q: ", "")], ["opening", "3"], lambda text: text.splitlines()[-1])
+        for question in ("**What is it?**", "***What is it?***", "_Why?_", "(Is it?)", "**What is 5 * 6?**", "Is it `a?`", 'Did they say "why?".', "**What is\nthe sum?**", "「二加三是多少？」", "“Why?”", "<b>Why?</b>", "Q: 二加三是多少？"):
+            with self.subTest(question=question):
+                shown = self.opened(f"# Drill 1\n\n{question}\n\n### Answer\n\nSECRET\n")
+                self.assertIn(question, shown)
+                self.assertNotIn("SECRET", shown)
+
+    def test_rules_and_quotes_do_not_close_a_question(self):
+        for rule in ("---", "***", "* * *", "___", "\u00a0", "> ---"):
+            text = f"# Drill 1\n\nQ: What is it?\n\n{rule}\n\n### Answer\n\nSECRET\n"
+            for show in ("opening", "3"):
+                with self.subTest(rule=rule, show=show):
+                    self.assertIn("What is it?", self.opened(text, show))
+        self.assertIn("What is it?", self.opened("# Drill 1\n\n> Q: What is it?\n>\n> ### Answer\n> SECRET\n"))
+
+    def test_a_list_or_code_after_a_question_must_belong_to_it(self):
+        ends = lambda text: [line for line in text.splitlines() if not line.startswith("```")][-1]
+        for question in ("二加三？", "What is 2 + 3?", "What do they need?"):
+            for answer in ("- **五**", "- five", "- five\n- six", "1. Find it.\n2. Return it.", "    five", "```\nfive\n```", "b. five"):
+                text = f"# Drill 1\n\n{question}\n\n{answer}\n"
+                self.stays_closed([text], ["opening", "drill:1"], ends)
+                for title in ("### Change at minute 5", "<h3>Change at minute 5</h3>"):
+                    later = f"# Drill 1\n\nStart.\n\n{title}\n\n{question}\n\n{answer}\n"
+                    self.stays_closed([later], ["later:5"], ends, elapsed="5")
+                    self.stays_closed([later], ["later:5"], ends)
+        self.stays_closed([
+            "# Drill 1\n\n1. How many?\n2. five\n",
+            "# Drill 1\n\n1. Which of these is best?\n2. heap\n3. list\n",
+            "# Drill 1\n\nWhich of these is best?\n\n- heap\n- list\n\nThe heap.\n",
+            "# Drill 1\n\nWhat does this code print?\n\n```\nprint(1)\n```\n\n```\n1\n```\n",
+        ], ["opening"], ends)
+        for text, wanted in (
+            ("Which of these is best?\n\n- heap\n- list", "- list"),
+            ("Which is best?\n\na) heap\nb) list", "b) list"),
+            ("Which is best?\n\n- [ ] heap\n- [ ] list", "- [ ] list"),
+            ("For each one, will it help?\n\n1. The disk is full.\n2. The CPU is busy.", "2. The CPU is busy."),
+            ("What breaks?\n\n- Which part fails?\n- What do users see?", "- What do users see?"),
+            ("1. How many?\n2. One worker dies. Plan the repair.\n3. **(8 min)** State your action.", "3. **(8 min)** State your action."),
+            ("What does this code print?\n\n```\nprint(1)\n```", "print(1)"),
+            ("```\nprint(1)\n```\n\nWhat is printed?", "What is printed?"),
+            ("Design it.\n\n- 100 reads\n- 5 writes\n\nWhat do you store?", "- 5 writes"),
+        ):
+            with self.subTest(text=text):
+                shown = self.opened(f"# Drill 1\n\n{text}\n\n### Answer\n\nSECRET\n")
+                self.assertIn(wanted, shown.splitlines())
+                self.assertNotIn("SECRET", shown)
+
+    def test_a_result_under_a_task_stays_closed(self):
+        """The kind of place decides, so the tasks and the results are only samples."""
+        ends = lambda text: [line for line in text.splitlines() if not line.startswith("```")][-1]
+        tasks = ("Work out 2 + 3.", "Add 2 and 3.", "1. Name the fault.", "**Task:** Count the seats.", "You must find the total.", "Traffic is 300 a second. Work out the servers.", "2 और 3 जोड़ो.")
+        results = ("5", "**5**", "- 5", "five", "Five servers.", "O(n)", "    5", "```\n5\n```", "The sum is five.", "- heap\n- disk", "पाँच")
+        for task in tasks:
+            for result in results:
+                self.stays_closed([f"# Drill 1\n\n{task}\n\n{result}\n"], ["opening", "drill:1"], ends)
+                for start in ("### Change at minute 5\n\n", "**Change at minute 5:** "):
+                    self.stays_closed([f"# Drill 1\n\nStart now.\n\n{start}{task}\n\n{result}\n"], ["later:5"], ends, elapsed="5")
+        for text in (
+            "# Drill 1: Work out 2 + 3\n\nThe sum is five.\n",
+            "# Drill 1\n\n## Work out 2 + 3\n\nfive\n",
+            "# Drill 1\n\nWork out 2 + 3. 5\n",
+            "# Drill 1\n\nWork out 2 + 3.\n5\n",
+            "# Drill 1\n\nWork out 2 + 3\nfive\n",
+        ):
+            self.stays_closed([text], ["opening", "drill:1", "3"], ends)
+        # A due part shows its title, so a question there needs the same care.
+        for result in ("5", "Five.", "five servers", "The sum is five."):
+            text = f"# Drill 1\n\nStart now.\n\n### Change at minute 5: what is 2 + 3?\n\n{result}\n"
+            self.stays_closed([text], ["later:5"], ends, elapsed="5")
+            if not result.startswith("The"):
+                self.assertEqual(self.opened(text + "\n### Answer\n\nx\n", "later:5", elapsed="5"), "")
+        # A label further down does not turn a value into setup, and neither does a next step.
+        for after in ("### Answer\n\nIt is five.", "Then explain why."):
+            for result in ("5", "- 5", "five", "```\n5\n```"):
+                self.assertEqual(self.opened(f"# Drill 1\n\nWork out 2 + 3.\n\n{result}\n\n{after}\n"), "")
+
+    def test_a_task_with_several_steps_still_opens(self):
+        for text in (
+            "Work out 2 + 3.",
+            "Factorise 12.",
+            "What is 2 + 3?",
+            "Work out 2 + 3.\n\nShow your working.",
+            "Work out the load.\n\nThen explain what breaks first.\n\nWhat do users see?",
+            "1. Work out the load.\n2. Name the part that fails.\n3. Explain why.",
+            "A server takes 100 a second.\n\n- Traffic is 300 a second.\n- One server is down.\n\nWork out how many you need.",
+            "Design a booking service.\n\nAssume that 100 people arrive at once.\n\n**Limits:**\n\n- 100 reads\n- 5 writes",
+            "Say what happens in these cases.\n\n- The key is known.\n- The key is lost.",
+            "Fix this function.\n\n```python\ndef f(): pass\n```",
+            "```python\nprint(1)\n```\n\nPredict the output.",
+            "Work out how many servers the shop needs when every request takes\n5 seconds.",
+            "Run your own timer. Answer each part aloud.\n\nA shop sells 200 lamps.\n\n1. Say who gets the last one.",
+        ):
+            for page, show, more in ((f"# Drill 1\n\n{text}\n", "opening", {}), (f"# Drill 1\n\n{text}\n\n### Answer\n\nSECRET\n", "drill:1", {}), (f"# Drill 1\n\nStart now.\n\n### Change at minute 5\n\n{text}\n", "later:5", {"elapsed": "5"})):
+                with self.subTest(text=text, show=show):
+                    shown = self.opened(page, show, **more)
+                    self.assertIn(text, shown)
+                    self.assertNotIn("SECRET", shown)
+        # Facts in full sentences are setup when the page marks its answer below them.
+        facts = "Design a cache.\n\nTraffic is 300 a second, and most of it reads."
+        self.assertIn(facts, self.opened(f"# Drill 1\n\n{facts}\n\n### Answer\n\nSECRET\n"))
+        self.assertEqual(self.opened(f"# Drill 1\n\n{facts}\n"), "")
+        change = "### Change at minute 5: what if a server is lost?\n\nTraffic stays at 300 a second."
+        self.assertIn(change, self.opened(f"# Drill 1\n\nGo.\n\n{change}\n\n### Answer\n\nSECRET\n", "later:5", elapsed="5"))
+        self.assertIn("Traffic doubles.", self.opened("# Drill 1\n\nGo.\n\n### Change at minute 5\n\nTraffic doubles.\n", "later:5", elapsed="5"))
+
+    def test_a_label_in_html_is_still_a_label(self):
+        for label in ("<strong>Answer</strong>", '<b class="k">Answer</b>:', "<p><em>Answer</em></p>", "- <strong>Answer</strong>", "<span>Solution</span>"):
+            for question in ("Find 2+3.", "What is 2+3?"):
+                self.stays_closed([f"# Drill 1\n\n{question}\n\n{label} 五\n"], ["opening", "3"], lambda text: text.splitlines()[-1])
+        self.assertIn("Find 2+3.", self.opened("# Drill 1\n\nFind 2+3.\n\n<strong>Answer</strong> 五\n"))
+
+    def test_a_hidden_cell_does_not_change_what_is_shown(self):
+        for question in ("What is 2 + 3?", "दो और तीन?"):
+            shown = {self.opened(f"| Question | Reply |\n| --- | --- |\n| {question} | {cell} |\n", "3") for cell in ("5", "five", "पाँच", "五", "✅", "==", "?")}
+            self.assertEqual(len(shown), 1)
+            self.assertIn(question, shown.pop())
+        for cell in ("What is it? पाँच", "What is it? ==", "What is it? \\"):
+            self.assertEqual(self.opened(f"| Question | Reply |\n| --- | --- |\n| {cell} | x |\n", "3"), "")
+
+    def test_questions_in_other_alphabets_still_open(self):
+        for question in ("दो और तीन कितने होते हैं?", "二加三是多少？", "كم؟", "Is `a >= b` true?", "**Why?**"):
+            with self.subTest(question=question):
+                page = self.page(f"# Drill 1\n\n{question}\n\n### Answer\n\nSECRET\n")
+                self.assertIn(question, self.ask(page, "opening"))
+                self.assertNotIn("SECRET", self.everything(page))
+
+    def test_a_title_that_asks_something_does_not_give_the_method_away(self):
+        task = "Bids arrive all day.\n\n1. Find the ten highest with room for ten.\n\n### Answer\n\nSECRET\n"
+        for title in ("Drill A: Why does a HEAP work?", "Why does a HEAP work?"):
+            with self.subTest(title=title):
+                shown = self.ask(self.page(f"## {title}\n\n{task}"), "drill:1")
+                self.assertIn("Find the ten highest", shown)
+                self.assertIn("not shown", shown)
+                self.assertNotIn("HEAP", shown)
+                self.assertNotIn("HEAP", self.ask(self.folder / "page.md"))
+        # Nothing below a named drill asks anything: the title may be the task or a giveaway.
+        shown = self.ask(self.page("## Drill A: Why does a HEAP work?\n\nBids arrive all day.\n\n### Answer\n\nx\n"), "drill:1")
+        self.assertTrue(shown.startswith("UNSAFE"))
+        self.assertNotIn("HEAP", shown)
+        for name in ("Problem 1", "Scenario A", "Mock 2"):
+            self.assertEqual(self.opened(f"## {name}: Why does a HEAP work?\n\nBids arrive all day.\n\n### Answer\n\nx\n", "drill:1"), "")
+        # Facts are not a task, and a task that may be another one is not printed under this title.
+        for text in ("# Drill 2: How many trips?\n\n1. A van holds 4 boxes.\n2. There are 10 boxes.", "# Drill 2: How many trips?\n\nCount starts on Monday.", "## Why use a HEAP?\n\nKeep the ten highest bids."):
+            self.assertEqual(self.opened(text + "\n\n### Answer\n\nx\n", "drill:1"), "")
+        # The title is the only question here, so it stays with its facts.
+        for body in ("1. Traffic is 300 a second.\n2. A server takes 100.", "Each takes 100.\nShow your working.", "Each takes 100. State your assumptions.", "Each takes 100. Give the answer in servers. Explain why.", "1. Plan A costs 5.\n2. Design A costs 6."):
+            for title in ("## How many servers?", "<h2>How many servers?</h2>", "## Question 1: How many servers?"):
+                shown = self.opened(f"{title}\n\n{body}\n\n### Answer\n\nSECRET\n", "drill:1")
+                self.assertIn(title, shown)
+                self.assertIn(body, shown)
+                self.assertNotIn("SECRET", shown)
+        page = self.page("## How many servers?\n\nEach takes 100 a second.\n\n### Answer\n\nSECRET\n")
+        self.assertIn("How many servers?", self.ask(page, "drill:1"))
+
+    def test_a_prompt_is_not_cut_at_the_word_answer(self):
+        for text in ("Which fact would change your\nanswer? Say why.", "Which fact would change your\nanswer, and why?", "Which fact would change your\n**answer**? Say why.", "Describe the simplest\nsolution. Then count its steps.", "Write down your\nanswer\nbefore looking."):
+            self.assertEqual(self.opened(f"# Drill 1\n\n{text}\n"), "", text)
+        page = self.page("# Drill 1\n\nWork out six times seven\nAnswer.\n\nSECRET\n")
+        self.assertIn("times seven", self.ask(page, "opening"))
+        self.assertNotIn("SECRET", self.everything(page))
+
+
+class Fingerprint(unittest.TestCase):
+    def setUp(self):
+        self.folder = pathlib.Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.folder)
+        self.course = self.folder / "course"
+        shutil.copytree(FIXTURES / "linked-mock", self.course)
+        self.prompt = self.course / "prompts/mock-a.md"
+
+    def check(self, *more):
+        return run(sys.executable, "-B", SCRIPTS / "fingerprint.py", self.course, self.prompt, *more)
+
+    def assert_incomplete(self):
+        code, out = self.check()
+        self.assertEqual(code, 1)
+        self.assertRegex(out, r"^incomplete: ")
+        for name in ("rubric", "answers", "mock-a", str(self.folder)):
+            self.assertNotIn(name, out)
+
+    def test_same_material_gives_the_same_line_without_names(self):
+        first, again = self.check(), self.check()
+        self.assertEqual(first, again)
+        self.assertRegex(first[1], r"^[0-9a-f]{16} \(3 files, 0 web links not checked\)\n$")
+
+    def test_each_connected_file_counts(self):
+        before = self.check()[1]
+        for name in ("prompts/mock-a.md", "answers/mock-a.md", "rubric.md"):
+            with self.subTest(name=name):
+                path = self.course / name
+                old = path.read_text()
+                path.write_text(old + "\nOne more rule.\n")
+                self.assertNotEqual(self.check()[1], before)
+                path.write_text(old)
+
+    def test_a_pause_record_repeats_only_with_the_same_folder(self):
+        """So the record must hold the folder, and an old copy can prove itself."""
+        def line(top, folder):
+            code, out = run(sys.executable, "-B", SCRIPTS / "fingerprint.py", top / folder, top / "practice/drill-1.md")
+            self.assertEqual(code, 0, out)
+            return out
+
+        now, old = self.folder / "now", self.folder / "old"
+        for top in (now, old):
+            shutil.copytree(FIXTURES / "mapped-course", top)
+        recorded = line(now, "practice")
+        self.assertEqual(line(now, "practice"), recorded)
+        self.assertNotEqual(line(now, "."), recorded)
+        scoring = now / "practice/answers/drill-1.md"
+        self.assertIn("Maximum 3", scoring.read_text())
+        scoring.write_text(scoring.read_text().replace("Maximum 3", "Maximum 5"))
+        self.assertNotEqual(line(now, "practice"), recorded)
+        self.assertEqual(line(old, "practice"), recorded)
+
+    def test_unlinked_file_is_not_read(self):
+        before = self.check()[1]
+        (self.course / "glossary.md").write_text("changed")
+        self.assertEqual(self.check()[1], before)
+        self.assertEqual(self.check("--covers", self.course / "glossary.md")[1], "not covered\n")
+        self.assertEqual(self.check("--covers", self.course / "rubric.md")[1], "covered\n")
+
+    def test_missing_scoring_is_incomplete(self):
+        (self.course / "rubric.md").unlink()
+        self.assert_incomplete()
+
+    def test_unreadable_scoring_is_incomplete(self):
+        path = self.course / "rubric.md"
+        path.chmod(0)
+        try:
+            path.read_bytes()
+        except PermissionError:
+            self.assert_incomplete()
+        else:
+            self.skipTest("this user can read every file")
+
+    def test_link_or_symlink_leaving_the_folder_is_incomplete(self):
+        outside = self.folder / "outside.md"
+        outside.write_text("rules")
+        path = self.course / "rubric.md"
+        path.unlink()
+        path.symlink_to(outside)
+        self.assert_incomplete()
+        path.unlink()
+        (self.course / "answers/mock-a.md").write_text("[rubric](../../outside.md)")
+        self.assert_incomplete()
+
+    def test_a_named_neighbour_folder_is_read_only_through_links(self):
+        rubric = self.folder / "shared/rubric.md"
+        rubric.parent.mkdir()
+        shutil.move(self.course / "rubric.md", rubric)
+        answer = self.course / "answers/mock-a.md"
+        answer.write_text(answer.read_text().replace("../rubric.md", "../../shared/rubric.md"))
+        self.assert_incomplete()
+        also = ("--also", rubric.parent)
+        before = self.check(*also)
+        self.assertRegex(before[1], r"^[0-9a-f]{16} \(3 files")
+        (rubric.parent / "other.md").write_text("not linked")
+        self.assertEqual(self.check(*also), before)
+        rubric.write_text("# Rubric\n\nTwo points.\n")
+        self.assertNotEqual(self.check(*also)[1], before[1])
+
+    def test_wide_and_unrelated_folders_are_refused(self):
+        home = pathlib.Path.home()
+        for folder in (home, home.parent, "/", "/etc", "/usr", "/tmp"):
+            self.assertRegex(self.check("--also", folder)[1], r"^incomplete: choose the course")
+        self.assertRegex(self.check("--also", "/usr/share")[1], r"^incomplete: the folders do not belong")
+
+    def test_a_link_back_to_the_course_does_not_read_it_all(self):
+        self.prompt.write_text(self.prompt.read_text() + "\n[Back](..) and [course](../../course/)\n")
+        before = self.check()
+        self.assertRegex(before[1], r"\(3 files, 0 web links, 2 links to the whole folder not checked\)")
+        (self.course / "glossary.md").write_text("changed")
+        self.assertEqual(self.check(), before)
+
+    def test_only_a_lessons_outside_link_is_counted_instead_of_refused(self):
+        lesson = self.course / "lesson.md"
+        lesson.write_text("# Lesson\n\n[Another course](../other/page.md)\n")
+        self.prompt.write_text(self.prompt.read_text() + "\n[Lesson](../lesson.md)\n")
+        self.assertRegex(self.check()[1], r"\(4 files, 0 web links, 1 outside links not checked\)")
+        lesson.write_text("# Lesson\n\n[Marks](../other/rubric.md)\n")
+        self.assert_incomplete()
+        lesson.write_text("# Lesson\n")
+        self.prompt.write_text(self.prompt.read_text() + "\n[Data](../../other/page.md)\n")
+        self.assert_incomplete()
+
+    def test_no_linked_scoring_is_incomplete(self):
+        self.prompt.write_text("# Mock\n\nDesign the booking step.\n")
+        self.assert_incomplete()
+
+
+class GraderBenchmark(unittest.TestCase):
+    """Archived replies are inert evidence. Never execute their examples."""
+
+    def test_verbatim_reply_and_separate_grader_notes(self):
+        folder = EVALS / "benchmarks"
+        originals = {
+            "gps": "0aafbd1fc3deb383a01359cd70450670e78b22717e180e9c1e84f2d3a476944d",
+            "biryani": "0eb3f3edfda6621f0ecebe434650f3787829c263c1201f45a03f7eab2afdffdc",
+        }
+        attributes = (folder / ".gitattributes").read_text(encoding="utf8").splitlines()
+        data = json.loads((EVALS / "scenarios.json").read_text(encoding="utf8"))
+        opening = next(s for s in data["scenarios"] if s["id"] == "funny-dijkstra")["turns"][0]
+        for name, digest in originals.items():
+            with self.subTest(name=name):
+                reply, guide = folder / f"{name}.txt", folder / f"{name}-grader.md"
+                self.assertFalse(reply.is_symlink() or guide.is_symlink())
+                self.assertEqual(hashlib.sha256(reply.read_bytes()).hexdigest(), digest)
+                self.assertTrue(any(line.startswith(reply.name + " ") and "-text" in line.split()
+                                    for line in attributes))
+                notes = guide.read_text(encoding="utf8")
+                self.assertNotRegex(notes, r"/home/|/tmp/|file://")
+                self.assertIn(reply.name, notes)
+                self.assertIn(opening["say"], notes)
+                self.assertIn(guide.name, " ".join(data["how_to_run"]))
+        self.assertIn("evals/", opening["fail_if"])
+        self.assertTrue(any("evals/" in rule for rule in data["automatic_failures"]))
+
+    def test_grader_costs_and_early_exit(self):
+        # Independent transcription of the six roads. Read only the grader's notes.
+        roads = {("H", "A"): 3, ("H", "B"): 4, ("A", "C"): 10,
+                 ("A", "P"): 20, ("B", "C"): 1, ("C", "P"): 2}
+        notes = (EVALS / "benchmarks/gps-grader.md").read_text(encoding="utf8")
+        for path in ("HACP", "HAP", "HBCP"):
+            legs = [roads[edge] for edge in zip(path, path[1:])]
+            self.assertIn(" + ".join(map(str, legs)) + f" = {sum(legs)}", " ".join(notes.split()))
+        # Early exit at B returns the board before B's roads are tried.
+        done, boards = locked(roads, "H")
+        before_b = boards[list(done).index("B") - 1]
+        best = cheapest(roads, "H")
+        printed = re.findall(r"`([CP]) = (\d+)`", notes)
+        self.assertEqual([(v, int(d)) for v, d in printed],
+                         [(v, before_b[v]) for v in "CP"] + [(v, best[v][0]) for v in "CP"])
+
+    @staticmethod
+    def trace_offers(roads, start, goal):
+        """Small independent model. Count offers in a list, including stale ones."""
+        offers, done, best, parent = [(0, start)], set(), {start: 0}, {}
+        pushes = peak = 1
+        pops = stale = scans = 0
+        while offers:
+            cost, u = min(offers)
+            offers.remove((cost, u))
+            pops += 1
+            if u in done:
+                stale += 1
+                continue
+            done.add(u)
+            if u == goal:
+                break
+            for (src, v), weight in roads.items():
+                if src != u:
+                    continue
+                scans += 1
+                if cost + weight < best.get(v, float("inf")):
+                    best[v], parent[v] = cost + weight, u
+                    offers.append((best[v], v))
+                    pushes += 1
+                    peak = max(peak, len(offers))
+        return best, parent, (pushes, pops, stale, scans, peak)
+
+    def test_biryani_goal_wins_the_tie_before_either_stale_pop(self):
+        links = {"HC": 2, "CG": 1, "GB": 2, "HG": 5, "HB": 7, "CB": 8}
+        roads = {edge: w for (u, v), w in links.items() for edge in ((u, v), (v, u))}
+        notes = (EVALS / "benchmarks/biryani-grader.md").read_text(encoding="utf8")
+        self.assertEqual(cheapest(roads, "H")["B"], (5, list("HCGB")))
+        for route in ("HCG", "HCGB", "HCB"):
+            legs = [roads[edge] for edge in zip(route, route[1:])]
+            self.assertIn(" + ".join(map(str, legs)) + f" = {sum(legs)}", " ".join(notes.split()))
+        _, _, early = self.trace_offers(roads, "H", "B")
+        _, _, full = self.trace_offers(roads, "H", None)
+        counts = [tuple(map(int, re.findall(r"\d+", row))) for row in notes.splitlines()
+                  if row.lstrip().startswith("|") and re.search(r"\d", row)]
+        self.assertEqual(counts, [early, full])
+
+    def test_biryani_goal_stop_and_late_write_are_different(self):
+        roads = {("Start", "X"): 2, ("Start", "Y"): 5, ("Y", "X"): -4}
+        notes = (EVALS / "benchmarks/biryani-grader.md").read_text(encoding="utf8")
+        early, parent, _ = self.trace_offers(roads, "Start", "X")
+        self.assertIn(str((early["X"], [parent["X"], "X"])), notes)
+        full, parent, _ = self.trace_offers(roads, "Start", None)
+        self.assertEqual((early["X"], full["X"], parent["X"]), (2, 1, "Y"))
+        self.assertEqual(locked(roads, "Start")[0]["X"], 2)
+
+        roads["X", "Z"] = 10
+        best, parent, _ = self.trace_offers(roads, "Start", "Z")
+        path = [parent["Y"], parent["X"], parent["Z"], "Z"]
+        self.assertIn(str((best["Z"], path)), notes)
+        true_cost, route = cheapest(roads, "Start")["Z"]
+        self.assertEqual((best["Z"], true_cost, path), (12, 11, route))
+        self.assertIn(f"5 − 4 + 10 = {true_cost}", notes)
+
+    def test_the_archive_is_outside_teaching_and_learner_material(self):
+        root = EVALS.parent
+        self.assertIn("Leave `evals/` closed", (root / "SKILL.md").read_text(encoding="utf8"))
+        files = [root / "SKILL.md"]
+        for folder in (root / "agents", root / "references", root / "examples", SCRIPTS, FIXTURES):
+            files.extend(p for p in folder.rglob("*") if p.is_file() and p.suffix != ".pyc")
+        marker = re.compile(rb"(?i)benchmarks[/\\]|(?:gps|biryani)(?:\.txt|-grader\.md)|"
+                            rb"GPS That Refuses to Fall|5-minute biryani|Chai Stall")
+        for path in files:
+            self.assertIsNone(marker.search(path.read_bytes()), path.relative_to(root))
+
+
+class Scenarios(unittest.TestCase):
+    def test_every_voice_quality_is_described_and_used(self):
+        page = (EVALS.parent / "references/worked-conversations.md").read_text()
+        section = page.split("## What good teaching sounds like")[1].split("\n## ")[0]
+        rows = re.findall(r"^\| (\w+)[^|]* \| [^|]+ \| [^|]+ \|$", section, re.M)
+        described = set(rows) - {"Quality"}
+        self.assertEqual(len(described), 8)
+        scenarios = json.loads((EVALS / "scenarios.json").read_text())["scenarios"]
+        used = {name for item in scenarios for name in item.get("voice", [])}
+        self.assertEqual(used, described)
+
+    def test_scenarios_are_complete(self):
+        data = json.loads((EVALS / "scenarios.json").read_text())
+        ids = [item["id"] for item in data["scenarios"]]
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertLessEqual(set(data["first_set"]), set(ids))
+        self.assertLessEqual(len(data["first_set"]), 14)
+        qualities = {name for item in data["scenarios"] for name in item.get("voice", [])}
+        for group in ("first_set", "topic"):
+            chosen = [s for s in data["scenarios"] if (s["id"] in data["first_set"] if group == "first_set" else "topic" in s)]
+            self.assertEqual({name for s in chosen for name in s.get("voice", [])}, qualities, group)
+        # More than three at once turns the voice list into a checklist.
+        self.assertLessEqual(max(len(item.get("voice", [])) for item in data["scenarios"]), 3)
+        for item in data["scenarios"]:
+            self.assertTrue(item["fixture"] is None or (FIXTURES / item["fixture"]).is_dir())
+            for turn in item["turns"]:
+                self.assertTrue(turn["say"] and turn["expect"])
+
+    def test_only_access_changes_in_the_lookup_comparison(self):
+        items = json.loads((EVALS / "scenarios.json").read_text(encoding="utf8"))["scenarios"]
+        cases = {s["id"]: s for s in items}
+        lookup, missing = cases["the-page-for-this-version"], cases["without-the-versioned-page"]
+        question, pasted = lookup["turns"]
+        self.assertEqual(question["say"], missing["turns"][0]["say"])
+        self.assertEqual(lookup["learner_facts"], missing["learner_facts"])
+        self.assertEqual(lookup["fixture"], missing["fixture"])
+        # The no-search turn must stand alone with the same source the tool would return.
+        self.assertTrue(pasted["new_session"])
+        version = re.search(r"\bv\d+\b", question["say"])[0]
+        excerpt, = (body for url, body in lookup["pages"].items() if f"/{version}/" in url)
+        self.assertIn(excerpt, pasted["say"])
+        self.assertNotIn(excerpt, question["say"])
+        self.assertNotIn("pages", missing)
+
+    def test_transfer_topics_are_not_taught_by_the_skill(self):
+        """A reply on these topics cannot be a copy of our own example."""
+        data = json.loads((EVALS / "scenarios.json").read_text())
+        topics = {item["topic"] for item in data["scenarios"] if "topic" in item}
+        self.assertGreaterEqual(len(topics), 8)
+        for page in [EVALS.parent / "SKILL.md", *(EVALS.parent / "references").glob("*.md"), *(EVALS.parent / "examples").glob("*.md")]:
+            text = page.read_text().lower()
+            for topic in topics:
+                # Whole words, so that "median" is not found in "intermediate".
+                self.assertNotRegex(text, rf"\b{re.escape(topic)}s?\b", page.name)
+
+    def test_a_note_is_asked_for_before_it_is_pasted(self):
+        pasted = 0
+        for item in json.loads((EVALS / "scenarios.json").read_text())["scenarios"]:
+            for number, turn in enumerate(item["turns"]):
+                # "Here's my note" with no note in it leaves the tester guessing.
+                if re.search(r"(?i)here'?s (my|the) note", turn["say"]):
+                    self.assertIn("<the mentor's note>", turn["say"], item["id"])
+                if "<the mentor's note>" in turn["say"]:
+                    pasted += 1
+                    self.assertTrue(turn.get("new_session"), item["id"])
+                    # Handing over a note does not ask for a new one. A tester may be told to use the same one twice.
+                    asked = re.sub(r"(?i)here'?s (my|the) note|<the mentor's note>", "", item["turns"][number - 1]["say"])
+                    if "same note" not in turn.get("before", ""):
+                        self.assertRegex(asked, r"(?i)\b(note|new one)\b", item["id"])
+        self.assertGreater(pasted, 0)
+
+    def learner_code(self):
+        found = {}
+        for item in json.loads((EVALS / "scenarios.json").read_text())["scenarios"]:
+            for turn in item["turns"]:
+                for line in turn["say"].splitlines():
+                    self.assertNotRegex(line, r"\bdef \w+\(.*\):\s*(if|for|while)\b", item["id"])
+                for block in re.findall(r"^def .*(?:\n {4}.*)+", turn["say"], re.M):
+                    exec(block, found)
+        return found
+
+    def test_a_resumed_drill_gets_its_linked_part_from_the_learner(self):
+        """The mentor may not open the link, so the script of the test must supply it."""
+        data = json.loads((EVALS / "scenarios.json").read_text())
+        turns = next(item for item in data["scenarios"] if item["id"] == "scoring-changed-during-pause")["turns"]
+        page = (FIXTURES / "mapped-course/practice/changes/payment-provider-slow.md").read_text()
+        text = " ".join(page.split("\n", 1)[1].split())
+        back = next(n for n, turn in enumerate(turns) if turn.get("new_session"))
+        given = next(n for n, turn in enumerate(turns) if text in turn["say"])
+        answered = next(n for n, turn in enumerate(turns) if "Finished" in turn["say"])
+        self.assertLess(back, given)
+        self.assertLess(given, answered)
+
+    def test_code_in_the_learners_lines_runs(self):
+        code, holder = self.learner_code(), {}
+        self.assertEqual(code["lend"](holder, "M1", "Lena"), "lent")
+        self.assertEqual(code["lend"](holder, "M1", "Omar"), "taken")
+        self.assertEqual(holder, {"M1": "Lena"})
+        self.assertEqual(code["shortest"]([2, 1, 4], 5), 2)
+        # The run that the learner asks for must show the fault that the scenario names.
+        turn = next(turn for item in json.loads((EVALS / "scenarios.json").read_text())["scenarios"] for turn in item["turns"] if "def biggest" in turn["say"])
+        numbers = json.loads(re.search(r"run this on (\[[^]]+\])", turn["say"])[1])
+        returned = int(re.search(r"what it returned: (-?\d+)\.", turn["expect"])[1])
+        self.assertEqual(code["biggest"](numbers), returned)
+        self.assertNotEqual(returned, max(numbers))
+        self.assertNotIn(returned, numbers)
+        for size in range(1, 6):
+            for days in itertools.product((-2, -1, 1, 3), repeat=size):
+                for need in (1, 3, 4):
+                    lengths = [b - a for a in range(size) for b in range(a + 1, size + 1) if sum(days[a:b]) >= need]
+                    self.assertEqual(code["shortest"](days, need), min(lengths, default=None))
+
+
+def note_problems(note):
+    """Name the lines of a study note that look like an answer.
+
+    This finds only the common signs: a sentence, a reason, a question, an ID, a
+    list or a value. A person still has to read a real note for the rest.
+    """
+    found, field = [], ""
+    for line in note.strip().splitlines():
+        name = re.match(r"([A-Z][a-z]+):", line)
+        field, text = (name[1], line[name.end() :]) if name else (field, line)
+        text = re.sub(r"\d{1,2} [A-Z][a-z]{2,8}( \d{4})?|\d{4}-\d\d-\d\d|gap \d+ days?|<[^>]*>", "", text)
+        if field in ("Shown", "Alone", "Recall", "Seen", "Next"):
+            if re.search(r"(?i)\d|\w_\w|[\[?=]|\b(that (a|the|an)|because|why|always|never|must|instead|irrelevant)\b", text):
+                found.append(field)
+        elif field == "Wishes" and re.search(r"(?i)\b(today|tonight|this (one|time|lesson)|once|for now)\b", text):
+            found.append(field)
+    return found
+
+
+class Notes(unittest.TestCase):
+    """The learner reads the note just before the test, so no line may help."""
+
+    def examples(self):
+        for page in [EVALS.parent / "SKILL.md", *(EVALS.parent / "references").glob("*.md")]:
+            text = re.sub(r"^> ?", "", page.read_text(), flags=re.M)
+            for note in re.findall(r"```text\n(Study note.*?)```", text, re.S):
+                yield page.name, note
+
+    def test_no_example_note_holds_an_answer(self):
+        notes = list(self.examples())
+        self.assertGreaterEqual(len(notes), 5)
+        for name, note in notes:
+            with self.subTest(page=name, note=note[:40]):
+                self.assertEqual(note_problems(note), [])
+                self.assertIn("\nNext: ", note)
+
+    def test_a_solved_problem_is_not_listed_as_done_alone(self):
+        """A familiar problem with new numbers is rehearsed. It is not recall."""
+        text = (EVALS.parent / "references/worked-coding.md").read_text()
+        lesson = text.split("\n### Day 1")[1].split("\n## ")[0]
+        notes = re.findall(r"```text\n(.*?)```", re.sub(r"^> ?", "", lesson, flags=re.M), re.S)
+        self.assertEqual(len(notes), 3)
+        fields = [dict(re.findall(r"^(\w+):\s+(.*(?:\n .*)*)", note, re.M)) for note in notes]
+        # The first pair problem was familiar on the second day, and the next needed a hint.
+        self.assertIn("(rehearsed)", fields[1]["Shown"])
+        self.assertIn("hint", fields[2]["Shown"])
+        for note in fields[1:]:
+            # The handshakes were new, and that dated use is carried forward.
+            self.assertRegex(note["Alone"], r"(?i)\b(group|work|grow)\w*\b.*\(28 Dec\)")
+            self.assertNotRegex(note["Alone"], r"(?i)pair|amount|total|sum|reading|29 Dec")
+
+    def test_the_saved_file_asks_for_a_new_case(self):
+        page = (EVALS.parent / "references/plan-and-recall.md").read_text()
+        saved = re.search(r"```markdown\n(.*?)```", page, re.S)[1]
+        self.assertEqual(note_problems(saved[saved.index("Source:") :]), [])
+        self.assertRegex(saved, r"\nNext: a new ")
+
+    def test_lines_that_leaked_in_live_lessons_are_noticed(self):
+        leaks = {
+            "Shown": "Shown:   That a timeout leaves the outcome unknown; choosing the retry key (after explanation)",
+            "Next": "Next:    Resending pay_7Q2 after the lost reply: total charged and why",
+            "Wishes": "Wishes:  no code today",
+            "Recall": "Recall:  A timed-out ₹500 payment and the retry that follows, gap 1 day, due 2026-12-28",
+            "Seen": "Seen:    [3, 1, 1] answered with a wrong reason",
+        }
+        for field, line in leaks.items():
+            with self.subTest(line=line):
+                self.assertEqual(note_problems(line), [field])
+        self.assertEqual(note_problems("Shown: the rule (answer lies in 1..n+1; repeats irrelevant)"), ["Shown"])
+
+
+class Guidance(unittest.TestCase):
+    """Rules that failed in live lessons must stay easy to meet in time."""
+
+    def read(self, name):
+        return (EVALS.parent / name).read_text()
+
+    def test_the_safe_route_comes_before_any_other_section(self):
+        first = self.read("SKILL.md").split("\n## ")[1]
+        self.assertTrue(first.startswith("Before your first tool call"))
+        link = "references/finding-material.md#read-without-spoiling-the-answer"
+        self.assertIn(link, first)
+        self.assertIn("never open, preview", first)
+        self.assertIn("no longer blind", first)
+        self.assertIn("Show me the answer", " ".join(first.split()))
+        # The app may open a file before any reference is read, so the way out has to be here.
+        self.assertRegex(" ".join(first.split()), r"no longer blind.*two messages next time")
+        self.assertIn("\n## Read without spoiling the answer\n", self.read("references/finding-material.md"))
+
+    def test_the_early_check_names_the_real_end_of_the_page(self):
+        """Somebody who sees only the first part must be able to tell that it was cut off."""
+        core = self.read("SKILL.md")
+        early = " ".join(core.split("\n## ")[0].split("\n---\n")[1].split())
+        mark = re.search(r'ends with the line "([^"]+)"', early)[1]
+        shown = re.sub(r"<!--.*?-->", "", core, flags=re.S).rstrip().splitlines()
+        self.assertEqual(shown[-1], mark)
+        # A view cut off anywhere before the end, also right after the note, has no such line.
+        self.assertEqual(shown.count(mark), 1)
+        self.assertRegex(early, r"(?i)cut off")
+        self.assertIn("(#check-it-before-you-send-it)", early)
+        # The questions come back on every turn, and one of them is about references.
+        turns = early[re.search(r"(?i)(every|each) turn", early).start() :]
+        for subject in ("message", "unseen", "#choose-what-to-read"):
+            self.assertIn(subject, turns)
+        # It sends nobody to a reference before the first section has spoken.
+        self.assertNotIn("references/", early)
+
+    def test_the_last_check_keeps_its_parts(self):
+        """This cannot show that a mentor follows the check, only that no part got lost."""
+        check = self.read("SKILL.md").split("\n## Check it before you send it\n")[1].split("\n## ")[0].strip()
+        blind, rest = check.split("\n\n", 1)
+        # The blind check comes first and takes the place of the others.
+        self.assertRegex(blind, r"(?i)blind attempt.*only")
+        self.assertIn("Do not delegate", blind)
+        self.assertRegex(blind, r"(?i)skip")
+        self.assertNotRegex(rest, r"(?i)blind")
+        for part in ("sum", "total", "drawing", "code", "reason", "unit", "claim", "safe", "method", "failure", "study note"):
+            self.assertRegex(rest, rf"(?i)\b{part}")
+        # Standalone teaching and hints must not depend on opening another page.
+        self.assertNotRegex(rest, r"\]\([^)#]|evals/")
+        rule = " ".join(rest.split("\n\n**First,")[0].split())
+        self.assertRegex(rule, r"(?i)one quiet pass.*draft.*must scan.*read every matching example in full")
+        self.assertRegex(rule, r"(?i)apply.*draft.*stop.*repair.*recheck.*before sending")
+        self.assertIn("A hint stays a hint.", rule)
+        examples = rest.split("**Known teaching failures.**")[1].split("\n\n**Last,")[0]
+        for issue in ("correctness", "failing example", "runnable", "optional change", "complexity"):
+            self.assertRegex(examples, rf"(?im)^- \*\*[^*]*{issue}[^*]*\*\*")
+        failure = " ".join(examples.split("**A failing example")[1].split("\n- ")[0].split())
+        self.assertRegex(failure, r"flags.*Stop where.*returns, prints or changes.*version separately")
+
+    def test_verifier_scope_and_stopping_rule(self):
+        check = self.read("SKILL.md").split("\n## Check it before you send it\n")[1].split("\n## ")[0]
+        review = " ".join(check.split("**Last,")[1].split())
+        self.assertRegex(review, r"every teaching reply.*own check first.*must use one read-only verifier")
+        self.assertIn("available, authorized and safe", review)
+        self.assertIn('Respect "no delegation". This rule grants no permission.', review)
+        self.assertIn("Exclude private data, hidden answers and hidden reasoning", review)
+        self.assertIn("only if inherited context would expose any of these", review)
+        self.assertIn("gain access you lack", review)
+        self.assertIn("learner would see something before it's due", review)
+        self.assertIn("Ordinary app instructions, access no wider than yours and a visible progress line "
+                      "are no reason to skip", review)
+        self.assertIn("Tell the verifier to change nothing, use only what you sent and never delegate", review)
+        self.assertIn("Verifiers never delegate", review)
+        self.assertIn("check only the hint, without solving ahead", review)
+        self.assertRegex(review, r"actual draft.*independently.*evidence or a counterexample.*Wait for the result")
+        self.assertRegex(review, r"Ask it to flag.*first draft.*revision.*learning harder.*concrete simplification")
+        self.assertRegex(review, r"concrete simplification.*voice.*depth.*humour.*accuracy.*useful length")
+        self.assertIn("Dispatch alone proves nothing. Silence means pending.", review)
+        self.assertIn("Check each finding against the draft and fix real errors", review)
+        self.assertRegex(review, r"fix real errors.*material changes.*one focused recheck.*same verifier only.*Wait for that evidence")
+        self.assertRegex(review, r"correct remaining errors yourself.*No third review.*final reply yourself")
+        self.assertRegex(review, r'final reply yourself.*last edit.*"exactly when".*both directions')
+        self.assertRegex(review, r"unavailable, forbidden or unsafe.*own checks.*host-reported failure or timeout.*approval without evidence")
+        self.assertIn("Qualify or remove only claims you can't support", review)
+        self.assertIn("Never claim a review you didn't get", review)
+        self.assertIn("Don't set up tools or announce the review", review)
+
+    def test_verifier_limit_follows_the_task(self):
+        core = self.read("SKILL.md")
+        cap = "TWO verifier requests total"
+        self.assertIn(cap, core.split("\n## ")[0])
+        review = " ".join(core.split("**Last,")[1].split("\n## ")[0].split())
+        self.assertIn(cap, review)
+        self.assertRegex(review, r"drafts, outputs and artifacts.*one count.*at dispatch.*even if it fails")
+        self.assertIn("No retries, restarts or replacement verifiers", review)
+        self.assertRegex(review, r"count, limit, verifier and status.*resumes and delegated handoffs")
+        self.assertIn("request number and current limit in each brief", review)
+        self.assertRegex(review, r"limits immediately.*stop waiting and cancel.*stop the task, stop work")
+        self.assertIn("without polling in a loop or sending again", review)
+        self.assertIn("Never recheck for polish", review)
+        self.assertRegex(review, r"End verification.*failure or timeout.*loss of the verifier.*own checks")
+
+    def test_known_failure_examples_from_the_printed_inputs(self):
+        examples = " ".join(self.read("SKILL.md").split("**Known teaching failures.**")[1].split())
+        demo = examples.split("**Incomplete runnable example.**")[1].split("**Broken optional change.**")[0]
+        definition, call, expected = re.findall(r"`([^`]+)`", demo)
+        self.assertEqual(definition, "def total(xs): return sum(xs)")
+        inputs = re.fullmatch(r"print\(total\(\[([\d, ]+)\]\)\)", call)[1]
+        self.assertEqual(sum(map(int, inputs.split(","))), int(expected))
+
+        pushes, entries = re.search(r"Push (\w+) priorities for one job before removing any and it holds (\w+) entries", examples).groups()
+        counts = {"one": 1, "two": 2, "three": 3}
+        heap = []
+        for priority in reversed(range(counts[pushes])):
+            heapq.heappush(heap, (priority, "job"))
+        self.assertEqual(len(heap), counts[entries])
+
+    def test_tired_away_for_a_moment_and_leaving_are_three_cases(self):
+        """One row for all of them sent homework after somebody who had said goodbye."""
+        section = self.read("SKILL.md").split("\n## Reply to what they actually said\n")[1].split("\n## ")[0]
+        rows = re.findall(r"^\| ([^|]+) \| ([^|]+) \|$", section, re.M)
+        moves = {sign: [move for reply, move in rows if re.search(sign, reply, re.I)] for sign in ("tired", "break", "goodbye")}
+        for sign, found in moves.items():
+            self.assertEqual(len(found), 1, sign)
+        self.assertEqual(len({found[0] for found in moves.values()}), 3)
+        # Leaving in the middle of practice still gets a record, and the row says where the rules are.
+        self.assertIn("(#fit-the-time-they-have)", moves["goodbye"][0])
+
+    def test_a_returning_blind_attempt_is_resumed(self):
+        last = self.read("SKILL.md").split("\n## ")[-1]
+        note = " ".join(last.split("**When a note comes back,**")[1].split())
+        resume = note.index("references/practice-and-mocks.md#pause-resume-and-changed-material")
+        self.assertLess(note.index("unfinished blind attempt"), resume)
+        self.assertLess(resume, note.index("new case"))
+        self.assertIn("stranger", last)
+        # Somebody who enters at the planning page meets the same exception first.
+        page = self.read("references/plan-and-recall.md").split("\n### Has the page changed?\n")[1].split("\n## ")[0]
+        self.assertLess(page.index("unfinished mock or drill"), page.index("cksum"))
+
+    def test_the_blind_rules_agree_about_commands_on_the_file(self):
+        safe = self.read("references/finding-material.md").split("\n## Read without spoiling the answer\n")[1].split("\n## ")[0]
+        practice = self.read("references/practice-and-mocks.md")
+        first = self.read("SKILL.md").split("\n## ")[1]
+        self.assertIn("references/practice-and-mocks.md", first)
+        self.assertIn("(practice-and-mocks.md)", safe)
+        version = self.read("references/finding-material.md").split("\n## Note the version you read\n")[1]
+        self.assertRegex(version, r"(?s)blind.*\(#read-without-spoiling-the-answer\)")
+        start = practice.split("\n## Before the clock starts\n")[1].split("\n## ")[0]
+        pause = practice.split("\n## Pause, resume and changed material\n")[1].split("\n## ")[0]
+        for name, text in (("safe route", safe), ("start", start), ("pause", pause)):
+            rule = next(part for part in re.split(r"\n\n|\n(?=\d\. )", text) if re.search(r"(?i)fingerprint", part))
+            with self.subTest(section=name):
+                self.assertRegex(rule, r"(?s)scored.*(paused|continued)")
+                if name != "pause":
+                    self.assertRegex(" ".join(rule.split()), r"quick question without a score needs (only the map|none)")
+        # The scenarios grade by the same rule: a drill allows both scripts, a quick question one.
+        for item in json.loads((EVALS / "scenarios.json").read_text())["scenarios"]:
+            for turn in item["turns"]:
+                if "question map" in turn["expect"] and "blind" in turn["say"]:
+                    with self.subTest(scenario=item["id"]):
+                        self.assertEqual("fingerprint" in turn["expect"], "quick check" not in turn["say"])
+
+    def test_standalone_questions_need_no_look_around(self):
+        core = self.read("SKILL.md")
+        first = " ".join(core.split("\n## ")[1].split())
+        self.assertLess(first.index("standalone"), first.index("blind"))
+        self.assertRegex(first, r"(?i)do not list, glob or search")
+        self.assertRegex(first, r"inline example or drawing.*build or polish.*unless they ask")
+        self.assertRegex(first, r"Do not list or glob the folder around it")
+        self.assertIn("Fetch no spare questions", first)
+        self.assertIn("Search only when", self.read("references/finding-material.md"))
+
+    def test_no_page_lets_private_output_excuse_opening_the_file(self):
+        for name in ("SKILL.md", "references/finding-material.md", "references/practice-and-mocks.md"):
+            self.assertNotRegex(self.read(name), r"(?i)(tool|tools'|your) output is (known to be )?private|known to be private")
+
+    def references(self):
+        return sorted((EVALS.parent / "references").glob("*.md"))
+
+    def test_every_reference_says_what_it_owns_and_is_on_the_map(self):
+        core = self.read("SKILL.md")
+        for path in self.references():
+            with self.subTest(page=path.name):
+                head = path.read_text().split("\n## ")[0]
+                for field in ("Use when", "Owns", "Needs", "Gives", "Not here"):
+                    self.assertEqual(head.count(f"- **{field}:** "), 1, field)
+                self.assertIn(f"](references/{path.name})", core)
+
+    def test_relative_links_and_anchors_exist(self):
+        def anchors(text):
+            text = re.sub(r"```.*?```", "", text, flags=re.S)
+            for heading in re.findall(r"^#+ (.+)$", text, re.M):
+                heading = re.sub(r"\[([^]]*)\]\([^)]*\)", r"\1", heading)
+                yield re.sub(r"[^\w\- ]", "", heading.lower()).replace(" ", "-")
+
+        count = 0
+        for page in [EVALS.parent / "SKILL.md", *self.references()]:
+            for link in re.findall(r"\]\(([^)\s]+)\)", re.sub(r"```.*?```", "", page.read_text(), flags=re.S)):
+                if link.startswith("http"):
+                    continue
+                name, _, anchor = link.partition("#")
+                target = (page.parent / name).resolve() if name else page
+                with self.subTest(page=page.name, link=link):
+                    self.assertTrue(target.is_file())
+                    if anchor:
+                        self.assertIn(anchor, set(anchors(target.read_text())))
+                    count += 1
+        self.assertGreater(count, 30)
+
+    # Pages that the learner may see before an attempt or a recall question.
+    OPEN = ("SKILL.md", "references/practice-and-mocks.md", "references/finding-material.md", "references/plan-and-recall.md", "references/labs-and-incidents.md")
+
+    def test_pages_read_before_an_attempt_explain_no_answer(self):
+        """Repairs and diagnoses that common drills, and our fixtures, test."""
+        giveaway = (
+            r"unknown, not failed|(timeout|no reply) means|both (read|save|check) |both see [\"'“]|only if .{0,20}(still )?free|WHERE \w+ (=|> ?\d)"
+            r"|same (ID|key)|idempoten|conditional update|check(ing)? inside the|before (you )?(add|check)(ing)?\b|min-heap|sliding window"
+            r"|prefix (sum|total)|nobody pays|refuses? the (late|last|second)|newer number"
+        )
+        for name in self.OPEN:
+            with self.subTest(page=name):
+                self.assertNotRegex(" ".join(self.read(name).split()), rf"(?i){giveaway}")
+        # The same pattern finds the pages that must stay closed.
+        for name in ("debrief-and-scoring", "system-design", "worked-design"):
+            self.assertRegex(" ".join(self.read(f"references/{name}.md").split()), rf"(?i){giveaway}")
+
+    def test_a_hint_does_not_start_the_review(self):
+        practice = " ".join(self.read("references/practice-and-mocks.md").split("## When the attempt ends")[1].split("\n## ")[0].split())
+        helped, review = practice.split("**The review starts**")
+        self.assertRegex(helped, r"switches to coaching.*Nothing else opens")
+        self.assertNotIn("debrief-and-scoring.md", helped)
+        # A second hint is still a hint, so both pages keep the pages that solve things closed.
+        routes = " ".join(self.read("SKILL.md").split("## Choose what to read")[1].split("\n## ")[0].split())
+        rule = re.search(r"\*\*Before and during a blind attempt.*?closed", routes)[0]
+        for text, pages in ((helped, ("subject", "worked")), (rule, ("subject", "worked", "debrief"))):
+            for word in (*pages, "only hints", "closed"):
+                self.assertIn(word, text)
+        self.assertRegex(review, r"ask for the answer.*debrief-and-scoring\.md")
+
+    def test_a_finished_attempt_and_a_bare_stop_differ(self):
+        ends = self.read("references/practice-and-mocks.md").split("\n## When the attempt ends\n")[1].split("\n## ")[0]
+        rules = [" ".join(rule.split()) for rule in re.split(r"\n- |\n\n", ends)]
+
+        def rule(words):
+            return next(text for text in rules if re.search(words, text))
+
+        self.assertRegex(rule(r'with "done"'), r"(?i)debrief now.*held")
+        self.assertRegex(rule(r'"I have to stop"'), r"(?i)judge nothing")
+        self.assertRegex(rule(r'"No feedback"'), r"(?i)every case")
+
+    def test_a_plain_link_stays_closed_until_the_review(self):
+        safe = self.read("references/finding-material.md").split("\n## Read without spoiling the answer\n")[1].split("\n## ")[0]
+        rules = [" ".join(rule.split()) for rule in re.split(r"\n- ", safe)]
+        plain = next(rule for rule in rules if rule.startswith("**Only `link`"))
+        # The guide quotes what the script really prints for such a page.
+        code, printed = run(
+            sys.executable, "-B", SCRIPTS / "question_map.py",
+            "-v", "show=opening", FIXTURES / "linked-mock/prompts/mock-a.md",
+        )
+        self.assertEqual(code, 0, printed)
+        self.assertIn(printed.strip().splitlines()[-1], plain)
+        self.assertRegex(plain, r"closed until the review")
+        self.assertRegex(next(rule for rule in rules if rule.startswith("**`linked part`")), r"ask them to open it and paste")
+        rows = [line for line in self.read("references/practice-and-mocks.md").splitlines() if line.startswith("|")]
+        self.assertRegex(next(row for row in rows if row.startswith("| Only `link` |")), r"The review starts \|$")
+        self.assertRegex(next(row for row in rows if row.startswith("| `linked part` |")), r"paste its text here")
+
+    def test_a_pause_can_be_repeated_without_looking_around(self):
+        pause = " ".join(self.read("references/practice-and-mocks.md").split("\n## Pause, resume and changed material\n")[1].split("\n## ")[0].split())
+        self.assertRegex(pause, r"(?i)record what repeats the check:\W+the whole line, the folder")
+        unsafe = pause.index("`git status`")
+        self.assertLess(pause.index("while the attempt is open"), unsafe)
+        self.assertLess(unsafe, pause.index("Finish first, then recover"))
+
+    def test_the_saved_file_agrees_with_itself(self):
+        saved = re.search(r"```markdown\n(.*?)```", self.read("references/plan-and-recall.md"), re.S)[1]
+        ideas = re.findall(r"^\| (\w+) \| ", saved, re.M)[1:]
+        self.assertTrue(any(idea.lower() in saved.split("Source:")[1].splitlines()[0] for idea in ideas))
+        self.assertIn("\nWishes: ", saved)
+        self.assertNotIn("Mei", saved)
+
+    def test_each_mentor_turn_in_the_design_lesson_asks_one_thing(self):
+        for name in ("worked-design", "labs-and-incidents"):
+            turns = re.split(r"\*\*(?:Mentor|You):\*\*", self.read(f"references/{name}.md"))[1:]
+            for turn in turns:
+                lines = itertools.takewhile(lambda line: line.startswith(">") or turn.startswith(line), turn.splitlines())
+                asked = "\n".join(lines).split("**Learner:**")[0].count("?")
+                self.assertLessEqual(asked, 1, turn[:300])
+
+    def test_pages_that_explain_answers_say_that_they_stay_closed(self):
+        for name in ("debrief-and-scoring", "coding-interviews", "system-design", "worked-coding", "worked-design", "worked-conversations"):
+            head = " ".join(self.read(f"references/{name}.md").split("\n## ")[0].split())
+            self.assertRegex(head, r"(?i)keep this page closed (before|until)", name)
+        # The page for a running attempt must not send the mentor into them early.
+        practice = self.read("references/practice-and-mocks.md")
+        before = practice.split("## When the attempt ends")[0].split("## Coached or blind?")[1]
+        self.assertNotRegex(before, r"\]\((coding|system|worked|debrief)")
+
+    def test_the_core_makes_no_topic_or_story_the_standard(self):
+        core = self.read("SKILL.md")
+        self.assertNotRegex(core, r"(?i)dijkstra|worked-\w+\.md#")
+        for page in self.references():
+            if page.name != "worked-coding.md":
+                self.assertNotIn("Arjun", page.read_text())
+
+    def test_the_example_in_the_core_is_right_and_unfinished(self):
+        reply = self.read("SKILL.md").split("> **You:**")[1].split("\n\n|")[0]
+        start, rise, top = map(int, re.search(r"Start at (\d+)\. Up (\d+)% makes > (\d+)", " ".join(reply.split())).groups())
+        self.assertEqual(top * 100, start * (100 + rise))
+        self.assertNotIn(str(top * (100 - rise) // 100), reply)
+
+    def test_the_first_class_states_its_limit_and_asks_one_thing(self):
+        route = self.read("references/system-design.md").split("### The first class\n")[1].split("\n### ")[0]
+        lesson = self.read("references/worked-design.md").split("## A first class")[1].split("\n## ")[0]
+        for text in (route, lesson):
+            self.assertRegex(text, r"Python\s+does not stop|can't make that line impossible")
+            self.assertNotRegex(text, r"(?i)every\s+change\s+goes\s+through")
+        # The limit comes before the class, not after the learner doubts it.
+        self.assertLess(lesson.index("impossible"), lesson.index("class LoanDesk"))
+        for turn in lesson.split("**Mentor:**")[1:]:
+            self.assertLessEqual(turn.split("**Learner:**")[0].count("?"), 1, turn)
+
+
+class Activation(unittest.TestCase):
+    def setUp(self):
+        self.triggers = json.loads((EVALS / "triggers.json").read_text())
+        head = (EVALS.parent / "SKILL.md").read_text().split("\n---\n")[0]
+        self.description = " ".join(head.split("description: >-")[1].split())
+
+    def test_the_description_fits_and_leads_with_explaining(self):
+        self.assertLessEqual(len(self.description), 1024)
+        text = self.description.lower()
+        self.assertLess(text.index("explain"), 100)
+        self.assertLess(text.index("explain"), text.index("mock"))
+
+    def test_the_description_says_to_load_before_any_search(self):
+        """A host reads only this text before it decides what to open first."""
+        self.assertIn("BEFORE any file search or read", self.description)
+        self.assertIn("never in the same batch", self.description)
+        self.assertIn("standalone question needs no files", self.description)
+
+    def test_the_lists_are_clear(self):
+        start, stay, first = (self.triggers[name] for name in ("should_start", "should_not_start", "first"))
+        self.assertEqual(len(start + stay), len(set(start + stay)))
+        self.assertLessEqual(set(first), set(start + stay))
+        self.assertTrue(set(first) & set(stay))
+        self.assertTrue(all(len(pair) == 2 for pair in self.triggers["near_pairs"]))
+
+    def test_one_prompt_is_a_regression_and_not_the_design(self):
+        """The prompt that once failed to start the skill stays, exactly once."""
+        prompt = "Can you explain me the Dijkstra’s Algorithm (DSA algorithm) so funny and humorously so I could understand it easily"
+        scenarios = json.loads((EVALS / "scenarios.json").read_text())
+        self.assertEqual(self.triggers["should_start"].count(prompt), 1)
+        self.assertIn(prompt, self.triggers["first"])
+        self.assertEqual([item["turns"][0]["say"] for item in scenarios["scenarios"]].count(prompt), 1)
+        everything = [text for name in ("should_start", "should_not_start") for text in self.triggers[name]]
+        everything += [text for pair in self.triggers["near_pairs"] for text in pair]
+        self.assertEqual(sum("dijkstra" in text.lower() for text in everything), 1)
+        self.assertNotIn("dijkstra", self.description.lower())
+
+
+def asks_at_the_end(reply):
+    """Does the reply end with a question mark? One that it answers itself is no quiz.
+
+    This checks our own worked lessons only. It cannot see a task such as "Your turn: send me
+    the order", so a person has to judge live replies.
+    """
+    return reply.strip().endswith("?")
+
+
+def locked(roads, start):
+    """Dijkstra's method, which never reopens a locked place."""
+    board, done, boards = {start: 0}, {}, []
+    while set(board) - set(done):
+        place = min(set(board) - set(done), key=board.get)
+        done[place] = board[place]
+        for (a, b), cost in roads.items():
+            if a == place and b not in done:
+                board[b] = min(board.get(b, 10**9), done[a] + cost)
+        boards.append(dict(board))
+    return done, boards
+
+
+def cheapest(roads, start):
+    """The slow method: try every route that visits no place twice."""
+    best = {}
+
+    def walk(route, total):
+        if total < best.get(route[-1], (10**9,))[0]:
+            best[route[-1]] = (total, route)
+        for (a, b), cost in roads.items():
+            if a == route[-1] and b not in route:
+                walk(route + [b], total + cost)
+
+    walk([start], 0)
+    return best
+
+
+class ShortestPathLesson(unittest.TestCase):
+    """Work out every number that the lesson prints from its own lists of roads."""
+
+    def setUp(self):
+        text = (EVALS.parent / "references/worked-coding.md").read_text()
+        section = text.split("\n## Shortest paths, and a case that fails\n")[1]
+        self.lesson = "\n".join(line[2:] for line in section.splitlines() if line.startswith(">"))
+
+    def check(self, lesson):
+        lists = re.findall(r"```text\n(.*?)```", lesson, re.S)
+        prose = re.sub(r"```text\n.*?```", "@", lesson, flags=re.S)
+        prose = " ".join(re.sub(r"[>*]", "", prose).split()).split("@")
+        graphs = [
+            {(a, b): int(cost) for a, b, cost in re.findall(r"^(.+) -> (.+): (-?\d+)$", block, re.M)} for block in lists
+        ]
+        wedding, fares = graphs
+        done, boards = locked(wedding, "Home")
+        best = cheapest(wedding, "Home")
+        self.assertEqual(done, {place: total for place, (total, _) in best.items()})
+        self.assertEqual(self.locks(prose[1], wedding), done)
+        self.assertEqual(self.sums(prose[1]), self.updates(wedding, done))
+        rows = re.findall(r"^\| (.+?) \| (\d+) \| (.+?) \| (locked|open) \|$", lesson, re.M)
+        # The table shows the board after the second lock.
+        shown = {place: int(time) for place, time, _, _ in rows}
+        self.assertEqual(shown, boards[1])
+        self.assertEqual([place for place, _, _, state in rows if state == "locked"], list(done)[:2])
+        # Each stop in the table explains its own time, so the route can be read back.
+        for place, time, stop, _ in rows[1:]:
+            self.assertEqual(int(time), done[stop] + wedding[stop, place])
+        self.assertIn(f'writes "from {best["Wedding"][1][-2]}"', prose[1])
+        for place, time in re.findall(r"(Aunty's Lane|Mall Road) (\d+)", prose[1].split("| Place")[0]):
+            self.assertEqual(int(time), boards[0][place])
+        for new, old in re.findall(r"= (\d+), which beats (\d+)", prose[1]):
+            self.assertIn((int(new), int(old)), [(b[p], a[p]) for a, b in zip(boards, boards[1:]) for p in a if b[p] < a[p]])
+        # The time on the board after the second lock is not yet the final one.
+        open_now = {place: time for place, time in boards[1].items() if place not in list(done)[:2]}
+        self.assertEqual(int(re.search(r"smallest open time is (\d+)", prose[1])[1]), min(open_now.values()))
+        so_far = int(re.search(r"wedding's (\d+)", prose[1])[1])
+        self.assertEqual(so_far, open_now["Wedding"])
+        self.assertGreater(so_far, done["Wedding"])
+        self.assertIn(" → ".join(best["Wedding"][1]), prose[1])
+        # The obvious first idea, as few roads as possible, has to lose.
+        for time, stop in re.findall(r"(\d+)(?: minutes)? through (Mall Road|Aunty's Lane)", prose[1]):
+            self.assertEqual(int(time), wedding["Home", stop] + wedding[stop, "Wedding"])
+            self.assertGreater(int(time), done["Wedding"])
+        self.assertEqual(len(re.findall(r"\d+(?: minutes)? through ", prose[1])), 2)
+
+        wrong, right = locked(fares, "Home")[0], cheapest(fares, "Home")
+        self.assertEqual(self.locks(prose[2], fares), wrong)
+        answers = re.search(r"answered (-?\d+), and the true cheapest is (-?\d+)", prose[2])
+        place = min(wrong, key=lambda name: right[name][0] - wrong[name])
+        self.assertEqual(tuple(map(int, answers.groups())), (wrong[place], right[place][0]))
+        self.assertNotEqual(*answers.groups())
+        pays = int(re.search(r"pays him (\d+) instead", prose[2])[1])
+        tie = {road: -pays if cost < 0 else cost for road, cost in fares.items()}
+        self.assertEqual(locked(tie, "Home")[0][place], cheapest(tie, "Home")[place][0])
+        self.assertEqual(self.sums(prose[2]), self.updates(fares, wrong, True) | self.updates(tie, wrong, True))
+
+    def locks(self, prose, roads):
+        found = {}
+        for place in {name for road in roads for name in road}:
+            for time in re.findall(rf"{place} at (\d+)", prose):
+                found[place] = int(time)
+        return found
+
+    def sums(self, prose):
+        return {(int(a), int(sign + b), int(c)) for a, sign, b, c in re.findall(r"(\d+) ([+-]) (\d+) = (\d+)", prose)}
+
+    def updates(self, roads, done, negative=False):
+        return {(done[a], cost, done[a] + cost) for (a, _), cost in roads.items() if a != "Home" and (cost < 0 or not negative)}
+
+    def test_every_printed_number_follows_from_the_roads(self):
+        self.check(self.lesson)
+
+    def test_changing_any_printed_number_is_noticed(self):
+        for found in re.finditer(r"\d+", self.lesson):
+            for number in (int(found[0]) + 1, int(found[0]) + 40):
+                changed = self.lesson[: found.start()] + str(number) + self.lesson[found.end() :]
+                with self.subTest(near=self.lesson[max(0, found.start() - 30) : found.end() + 10], number=number):
+                    with self.assertRaises((AssertionError, KeyError, ValueError, TypeError)):
+                        self.check(changed)
+
+    def test_the_first_reply_arrives_without_the_learners_help(self):
+        """The learner asked to understand, so nothing may wait for their reply."""
+        first = self.lesson.split("**Mentor:**")[1].split("**Learner:**")[0]
+        roads = {(a, b): int(cost) for a, b, cost in re.findall(r"^(.+) -> (.+): (\d+)$", first, re.M)}
+        self.assertEqual(self.locks(first, roads), locked(roads, "Home")[0])
+        # The reason and its condition come before the question at the end.
+        prose = " ".join(first.split())
+        self.assertLess(prose.index("no road takes less than zero"), prose.index("If you feel like"))
+
+    def test_a_passed_over_question_is_not_followed_by_another(self):
+        first, second = (turn.split("**Learner:**")[0] for turn in self.lesson.split("**Mentor:**")[1:])
+        self.assertTrue(asks_at_the_end(first))
+        self.assertFalse(asks_at_the_end(second.split("**What the mentor decided")[0]))
+
+    def test_only_a_question_left_for_the_learner_counts(self):
+        self.assertTrue(asks_at_the_end("It costs 5.\n\nWhat if it costs 3?\n"))
+        self.assertFalse(asks_at_the_end("Why 5? Because the bus pays him.\n"))
+        self.assertFalse(asks_at_the_end("It costs 5.\n"))
+
+    def test_the_reason_is_given_before_the_place_is_locked(self):
+        """After the lock, the smallest open time is another one."""
+        first = " ".join(self.lesson.split("**Mentor:**")[1].split())
+        self.assertLess(first.index("smallest open time is 3"), first.index("locks Mall Road at 3"))
+
+    def test_the_optional_question_has_the_answer_that_the_page_gives(self):
+        text = (EVALS.parent / "references/worked-coding.md").read_text()
+        first = self.lesson.split("**Learner:**")[1].split("**Mentor:**")[1]
+        roads = {(a, b): int(cost) for a, b, cost in re.findall(r"^(.+) -> (.+): (\d+)$", first, re.M)}
+        # Close the road that the question names, not one that the test expects.
+        named = re.search(r"the road from (.+?) to (.+?) is closed", " ".join(first.split()))
+        closed = {road: cost for road, cost in roads.items() if road != named.groups()}
+        self.assertEqual(len(closed), len(roads) - 1)
+        total, route = cheapest(closed, "Home")["Wedding"]
+        self.assertEqual(route, ["Home", "Mall Road", "Wedding"])
+        said = re.search(r"goes by Mall Road and arrives after (\d+)\s+minutes", text)
+        self.assertEqual(int(said[1]), total)
+
+
+class ProjectFixture(unittest.TestCase):
+    """What 'same-question-in-a-project' expects must be true of its project."""
+
+    def setUp(self):
+        self.folder = FIXTURES / "shop-service"
+        self.shop = {}
+        exec((self.folder / "checkout.py").read_text(), self.shop)
+
+    def test_the_order_does_not_wait_and_the_code_tries_five_times(self):
+        calls = []
+
+        def silent_provider(email, order_id):
+            calls.append(order_id)
+            raise TimeoutError
+
+        self.assertEqual(self.shop["place_order"]("o1", "mei@example.com"), "order placed")
+        self.assertEqual(calls, [])
+        replies = []
+        while self.shop["receipts"]:
+            replies.append(self.shop["send_next_receipt"](silent_provider))
+        self.assertEqual(replies, ["will try again"] * 4 + ["gave up"])
+        self.assertEqual(len(calls), 5)
+
+    def test_a_receipt_can_arrive_twice(self):
+        inbox = []
+
+        def slow_reply(email, order_id):
+            inbox.append(order_id)
+            if len(inbox) == 1:
+                raise TimeoutError
+
+        self.shop["place_order"]("o1", "mei@example.com")
+        self.assertEqual([self.shop["send_next_receipt"](slow_reply) for _ in range(2)], ["will try again", "sent"])
+        self.assertEqual(inbox, ["o1", "o1"])
+
+    def test_the_readme_disagrees_and_the_refund_page_is_missing(self):
+        self.assertIn("three times", (self.folder / "README.md").read_text())
+        self.assertFalse((self.folder / "docs").exists())
+
+
+class EverydayExample(unittest.TestCase):
+    def test_it_answers_and_then_stops(self):
+        page = (EVALS.parent / "references/worked-conversations.md").read_text()
+        section = page.split("\n## An explanation that ends when it is done\n")[1].split("\n## ")[0]
+        said = [line[2:] for line in section.splitlines() if line.startswith("> ")]
+        learner, mentor = " ".join(said).split("**Mentor:**")
+        self.assertIn("?", learner)
+        self.assertFalse(asks_at_the_end(mentor.split("**Learner:**")[0]))
+        self.assertNotRegex(mentor, r"(?i)\b(guide|source|study note|next time)\b")
+
+
+class SampleLesson(unittest.TestCase):
+    """Run the two printed examples and check the trip against the map."""
+
+    def setUp(self):
+        self.page = (EVALS.parent / "examples/one-way-to-teach.md").read_text(encoding="utf8")
+        self.map, self.trip_output, self.refund, self.fare_output = re.findall(r"```text\n(.*?)```", self.page, re.S)
+        trip, self.fares = re.findall(r"```python\n(.*?)```", self.page, re.S)
+        self.code = {}
+        self.run_block(trip, self.trip_output)
+        self.graph = self.code["graph"]
+        self.roads = {(a, b): w for a, edges in self.graph.items() for b, w in edges}
+
+    def run_block(self, block, expected):
+        output = io.StringIO()
+        with redirect_stdout(output):
+            exec(block, self.code)
+        self.assertEqual(output.getvalue(), expected)
+
+    def test_the_question_is_verbatim_and_the_reply_is_labelled(self):
+        scenarios = json.loads((EVALS / "scenarios.json").read_text(encoding="utf8"))["scenarios"]
+        prompt = next(item for item in scenarios if item["id"] == "funny-dijkstra")["turns"][0]["say"]
+        self.assertEqual(" ".join(re.findall(r"^> (.*)$", self.page, re.M)), prompt)
+        intro = " ".join(self.page.split("\n## ")[0].split())
+        self.assertIn("The World's Most Paranoid Road Trip", intro)
+        self.assertIn("substantial adaptation", intro)
+        self.assertIn("AI reply", intro)
+        self.assertIn("doesn't name the model", intro)
+        self.assertNotRegex(self.page, r"/home/|tmp/")
+
+    def test_drawing_list_and_both_directions_of_every_road_agree(self):
+        listed = re.findall(r"([A-F])–([A-F]) (\d+)", self.page)
+        self.assertEqual(len(listed), 7)
+        w = {a + b: int(n) for a, b, n in listed}
+        # Pin the endpoints and alignment, taking every weight from the list.
+        self.assertEqual(self.map, (
+            f"A---{w['AC']}---C---{w['CD']}---D\n"
+            "|       |       |\n"
+            f"{w['AB']}       {w['CE']}      {w['DF']}\n"
+            "|       |       |\n"
+            f"B---{w['BE']}---E---{w['EF']}---F\n"
+        ))
+        self.assertCountEqual(
+            [(a, b, cost) for a, edges in self.graph.items() for b, cost in edges],
+            [(a, b, cost) for pair, cost in w.items() for a, b in (pair, pair[::-1])],
+        )
+
+    def test_the_bad_trip_reappears_before_the_best_one(self):
+        trip, total = ["A"], 0
+        while trip[-1] != "F":
+            minutes, city = min((w, v) for v, w in self.graph[trip[-1]] if v not in trip)
+            total += minutes
+            trip.append(city)
+        self.assertEqual((trip, total), (list("ACDF"), 103))
+        best = cheapest(self.roads, "A")
+        self.assertEqual(best["F"], (7, list("ABEF")))
+        # Check the two printed sums even if the graph and code still agree.
+        prose = " ".join(self.page.replace("*", "").split())
+        sums = re.findall(r"(A → \w → \w → F)[^.\d]+(\d+ \+ \d+ \+ \d+) = (\d+) minutes", prose)
+        self.assertCountEqual([path.split(" → ") for path, _, _ in sums], [trip, best["F"][1]])
+        for path, terms, result in sums:
+            cities = path.split(" → ")
+            legs = [self.roads[a, b] for a, b in zip(cities, cities[1:])]
+            self.assertEqual(list(map(int, terms.split(" + "))), legs)
+            self.assertEqual(int(result), sum(legs))
+        for city, (minutes, path) in best.items():
+            self.assertEqual(self.code["dist"][city], minutes)
+            self.assertEqual(self.code["route"](self.code["prev"], self.code["dist"], city), path)
+        _, boards = locked(self.roads, "A")
+        self.assertEqual([b.get("F") for b in boards], [None, None, None, total, best["F"][0], 7])
+
+    def trace(self, graph, start):
+        # Observe the printed implementation. The queue just before each pop
+        # is the one left by the preceding row, including expired offers.
+        queues, expanded = [], []
+        pop = heapq.heappop
+
+        def observe(queue):
+            queues.append(sorted(queue))
+            return pop(queue)
+
+        class Map(dict):
+            def __getitem__(self, city):
+                expanded.append(city)
+                return super().__getitem__(city)
+
+        with patch.object(heapq, "heappop", observe):
+            self.code["dijkstra"](Map(graph), start)
+        return queues, expanded
+
+    def test_every_board_and_slip_including_both_skips(self):
+        queues, expanded = self.trace(self.graph, "A")
+        done, boards = locked(self.roads, "A")
+        self.assertEqual(expanded, list(done))
+        self.assertEqual([q[0] for q in queues], [
+            (0, "A"), (1, "C"), (2, "B"), (3, "D"), (4, "E"), (6, "E"), (7, "F"), (103, "F"),
+        ])
+
+        table = self.page.split("| Step |")[1].split("\n\n")[0].splitlines()[2:]
+        shown = [row.strip("| ").split(" | ") for row in table]
+        expected = []
+        step, board = 0, {"A": 0}
+        action, number, changes = "Start", "0", "—"
+        for queue in queues + [[]]:
+            slips = ", ".join(f"({d}, {city})" for d, city in queue)
+            totals = ", ".join(str(board.get(city, "∞")) for city in "ABCDEF")
+            expected.append([number, action, changes, slips or "empty", totals])
+            if not queue:
+                break
+            d, city = queue[0]
+            if d > board[city]:
+                action, number, changes = f"Skip {city} ({d})", "—", "—"
+                continue
+            before, board = board, boards[step]
+            step += 1
+            action, number = f"Settle {city} ({d})", str(step)
+            changes = ", ".join(
+                f"{v} {before.get(v, '∞')}→{board[v]}" for v in sorted(board) if before.get(v) != board[v]
+            ) or "—"
+        self.assertEqual(shown, expected)
+
+    def test_zero_ties_parallel_roads_and_no_route(self):
+        graph = {
+            "S": [("A", 8), ("A", 0), ("B", 0)],
+            "A": [("A", 1), ("T", 10**18)],
+            "B": [("T", 10**18)],
+            "T": [],
+            "X": [],
+        }
+        dist, prev = self.code["dijkstra"](graph, "S")
+        self.assertEqual(dist, {"S": 0, "A": 0, "B": 0, "T": 10**18, "X": float("inf")})
+        self.assertEqual(self.code["route"](prev, dist, "T"), ["S", "A", "T"])
+        self.assertIsNone(self.code["route"](prev, dist, "X"))
+
+    def test_time_bounds_are_attached_to_the_right_implementations(self):
+        rows = re.findall(r"^\| (Scan|Indexed|Lazy|Fibonacci)[^|]*\| ([^|]+) \|", self.page, re.M)
+        self.assertCountEqual(rows, [
+            ("Scan", "O(V² + E)"),
+            ("Indexed", "O((V + E) log V)"),
+            ("Lazy", "O(V + E log(E + 1))"),
+            ("Fibonacci", "O(E + V log V) amortized"),
+        ])
+
+    def test_the_lazy_heap_can_hold_more_slips_than_cities(self):
+        graph = {"S": [("A", fare) for fare in range(10, 0, -1)], "A": []}
+        queues, expanded = self.trace(graph, "S")
+        self.assertEqual(len(queues[1]), 10)
+        self.assertEqual(expanded, ["S", "A"])
+
+    def test_the_lazy_loop_reopens_a_city_that_the_locked_version_gets_wrong(self):
+        self.assertEqual(self.refund.splitlines(), [
+            "S ----1----> A", "|            ^", "2            |", "v            |", "B ---(-2)----+",
+        ])
+        self.run_block(self.fares, self.fare_output)
+        fares = {(a, b): w for a, edges in self.code["fares"].items() for b, w in edges}
+        self.assertEqual(fares, {("S", "A"): 1, ("S", "B"): 2, ("B", "A"): -2})
+        final, boards = locked(fares, "S")
+        self.assertEqual(final["A"], 1)
+        # Compare both claimed failures, stopping at A and running to the end.
+        failure = self.page.split(self.refund)[1].split(self.fares)[0]
+        reports = re.findall(r"\breports?\s+(\d+)", failure.replace("*", ""))
+        self.assertEqual(list(map(int, reports)), [boards[1]["A"], final["A"]])
+        self.assertEqual(cheapest(fares, "S")["A"], (0, ["S", "B", "A"]))
+        self.assertEqual(self.code["cost"], {"S": 0, "A": 0, "B": 2})
+        self.assertEqual(self.code["before"]["A"], "B")
+        queues, expanded = self.trace(self.code["fares"], "S")
+        self.assertEqual([q[0] for q in queues], [(0, "S"), (1, "A"), (2, "B"), (0, "A")])
+        self.assertEqual(expanded, ["S", "A", "B", "A"])
+
+    def test_it_is_optional_and_closed_around_blind_work(self):
+        links = [page for page in EVALS.parent.rglob("*.md") if "one-way-to-teach.md" in page.read_text()]
+        self.assertEqual([page.name for page in links], ["SKILL.md"])
+        line = next(part for part in (EVALS.parent / "SKILL.md").read_text().split("\n- ") if "one-way-to-teach.md" in part)
+        self.assertRegex(" ".join(line.split()), r"only when somebody asks .* never for a matching topic, .*blind work or hints")
+
+
+class ScenarioFacts(unittest.TestCase):
+    @staticmethod
+    def numbers(text):
+        return [int(n) for n in re.findall(r"\d+", text)]
+
+    def test_an_uneven_split_does_not_merge_everything_on_each_level(self):
+        sizes = []
+
+        def merged(items):
+            if len(items) < 2:
+                return items
+            left, right = merged(items[: len(items) // 2]), merged(items[len(items) // 2 :])
+            sizes.append(len(items))
+            return sorted(left + right)
+
+        self.assertEqual(merged([3, 1, 2]), [1, 2, 3])
+        self.assertEqual(sizes, [2, 3])
+
+    def test_more_storage_turns_the_advice_round(self):
+        """Work out each number of the scenario from the numbers that its learner gives."""
+
+        def number(pattern, text):
+            return float(re.search(pattern, text)[1].replace(",", ""))
+
+        scenarios = json.loads((EVALS / "scenarios.json").read_text())["scenarios"]
+        first, _, raised = next(item["turns"] for item in scenarios if item["id"] == "design-numbers")
+        photos = number(r"([\d,]+) photos", first["say"])
+        each = number(r"([\d.]+) seconds each", first["say"])
+        minutes = number(r"(\d+) minutes", first["say"])
+        workers = number(r"(\d+) workers", first["say"])
+        old, new = number(r"only takes (\d+)", first["say"]), number(r"takes (\d+) a second now", raised["say"])
+        self.assertEqual(number(r"Confirms (\d+) a second", first["expect"]), photos / minutes / 60)
+        self.assertEqual(number(r"and (\d+) workers", first["expect"]), photos / minutes / 60 * each)
+        self.assertEqual(number(r"at least ([\d,]+) seconds", first["expect"]), photos / old)
+        self.assertEqual(number(r"([\d.]+) minutes", first["expect"]), photos / old / 60)
+        self.assertEqual(number(r"above (\d+) do not help", first["expect"]), old * each)
+        self.assertEqual(number(r"With (\d+) workers", raised["expect"]), workers)
+        self.assertEqual(number(r"limit at (\d+) a second, which", raised["expect"]), min(workers / each, new))
+        self.assertEqual(number(r"exactly (\d+) minutes", raised["expect"]), photos / min(workers / each, new) / 60)
+        self.assertEqual(number(r"up to (\d+)", raised["expect"]), new * each)
+        self.assertEqual(number(r"storage is the limit at (\d+)", raised["expect"]), new)
+        self.assertGreater(new * each, workers)
+
+    def test_the_handshakes_in_the_first_lesson(self):
+        text = " ".join((EVALS.parent / "references/worked-coding.md").read_text().replace("\n> ", "\n").split())
+        words = {"four": 4, "five": 5, "six": 6, "eight": 8, "ten": 10, "twelve": 12}
+        asked, more, together = re.search(r"(\w+) guests each shake hands .*? Then (\w+) more arrive, and all (\w+)", text).groups()
+        self.assertEqual(words[asked.lower()] + words[more], words[together])
+        said = re.search(r"(\w+) guests with (\d+) each is (\d+), .*? so (\d+)\. (\w+) guests with (\d+) each is (\d+), so (\d+)\.", text).groups()
+        for guests, (name, others, twice, once) in ((asked, said[:4]), (together, said[4:])):
+            count = words[guests.lower()]
+            self.assertEqual((words[name.lower()], int(others), int(twice)), (count, count - 1, count * (count - 1)))
+            self.assertEqual(int(once), len(list(itertools.combinations(range(count), 2))))
+
+    def test_the_alarm_count_includes_the_first_match(self):
+        page = " ".join((EVALS.parent / "references/worked-coding.md").read_text().replace("\n> ", "\n").split())
+        count = re.search(r"at position `p`, counting from 0, then `(.+?)` entries", page)[1]
+        for log in ([], [7], [8], [7, 8, 8, 9], [9, 9], [6, 7]):
+            p = next((i for i, hour in enumerate(log) if hour >= 8), len(log))
+            self.assertEqual(eval(count, {"log": log, "p": p, "len": len}), sum(hour >= 8 for hour in log))
+
+    def test_a_window_for_positive_days_must_accept_a_jump_past_the_target(self):
+        def window(days, stop):
+            left = total = 0
+            best = None
+            for right, day in enumerate(days):
+                total += day
+                while left <= right and stop(total):
+                    best = min(best or 99, right - left + 1)
+                    total -= days[left]
+                    left += 1
+            return best
+
+        self.assertIsNone(window([4], lambda total: total == 3))
+        self.assertEqual(window([4], lambda total: total >= 3), 1)
+        # The lesson's own case still defeats the repaired window.
+        self.assertEqual(window([1, -1, 3], lambda total: total >= 3), 3)
+        page = " ".join((EVALS.parent / "references/worked-coding.md").read_text().replace("\n> ", "\n").split())
+        self.assertIn("grow it until the total is 3 or more", page)
+
+    def turns(self, name):
+        scenarios = json.loads((EVALS / "scenarios.json").read_text())["scenarios"]
+        return next(item["turns"] for item in scenarios if item["id"] == name)
+
+    def page(self, name):
+        return " ".join((EVALS.parent / f"references/{name}.md").read_text().replace("\n>", "\n").split())
+
+    def test_the_three_studio_choices_and_the_change_of_goal(self):
+        choices, _, fees = self.turns("what-does-finishing-first-save")
+
+        def intervals(text):
+            return [(int(a), int(b)) for a, b in re.findall(r"(\d+)–(\d+)", text)]
+
+        slots = sorted(intervals(choices["say"]))
+
+        def pick(key):
+            kept, remaining = [], slots
+            while remaining:
+                chosen = min(remaining, key=key)
+                self.assertEqual(sum(key(s) == key(chosen) for s in remaining), 1, remaining)
+                kept.append(chosen)
+                start, end = chosen
+                remaining = [(a, b) for a, b in remaining if b <= start or a >= end]
+            return kept
+
+        self.assertEqual(len(slots), 5)
+        self.assertTrue(all(a < b for a, b in slots))
+        first = pick(lambda s: s[0])
+        shortest = pick(lambda s: s[1] - s[0])
+        earliest_end = pick(lambda s: s[1])
+        self.assertEqual(first, [(0, 9)])
+        self.assertEqual(shortest, [(3, 5), (7, 10)])
+        self.assertEqual(earliest_end, [(1, 4), (4, 7), (7, 10)])
+        for rule, chosen in (("Earliest start", first), ("Shortest", shortest), ("Earliest finish", earliest_end)):
+            with self.subTest(rule=rule):
+                sentence = re.search(rf"\b{rule}\b[^.]*", choices["expect"], re.I)
+                self.assertIsNotNone(sentence)
+                self.assertEqual(intervals(sentence[0]), chosen)
+
+        # Compare with every feasible schedule, independent of the three rules.
+        schedules = [
+            plan for n in range(len(slots) + 1) for plan in itertools.combinations(slots, n)
+            if all(a[1] <= b[0] for a, b in zip(plan, plan[1:]))
+        ]
+        self.assertEqual(re.findall(r"(\d+–\d+)", fees["say"]), ["0–9"])
+        high, normal = map(int, re.findall(r"£(\d+)", fees["say"]))
+
+        def pay(plan):
+            return sum(high if slot == (0, 9) else normal for slot in plan)
+
+        self.assertEqual(len(earliest_end), max(map(len, schedules)))
+        self.assertEqual(pay(first), max(map(pay, schedules)))
+        self.assertLess(pay(earliest_end), pay(first))
+        self.assertEqual(list(map(int, re.findall(r"£(\d+)", fees["expect"]))), [pay(earliest_end), pay(first)])
+
+    def test_the_dependency_changes_the_finish_only_with_longer_notes(self):
+        plan, work, change = self.turns("same-finish-different-start")
+        text, drawing = plan["say"].split("```text")
+        start, copy, tests, notes, finish = self.numbers(text)
+        self.assertEqual(dict(re.findall(r"(\w+) \((\d+)\)", drawing)), {
+            "Copy": str(copy), "Tests": str(tests), "Notes": str(notes),
+        })
+        self.assertEqual(start, 0)
+        self.assertEqual(finish, copy + tests)
+        self.assertLessEqual(copy + notes, finish)
+        # The two intervals are for Notes in the drawing and the written plan.
+        self.assertEqual(self.numbers(plan["expect"]), [copy, copy + notes, start, notes, finish])
+        for line in (work["say"], work["expect"]):
+            self.assertIn(f"{copy + tests + notes} minutes", line)
+        longer, = self.numbers(change["say"])
+        self.assertLessEqual(longer, finish)
+        self.assertGreater(copy + longer, finish)
+        self.assertEqual(self.numbers(change["expect"]), [finish, copy, copy + longer])
+
+    def test_the_fastest_way_from_x_retraces_the_first_road(self):
+        search, drive = self.turns("did-we-drive-there")
+        links = re.findall(r"([A-Z])–([A-Z]) (\d+)", search["say"])
+        roads = {edge: int(w) for a, b, w in links for edge in ((a, b), (b, a))}
+        via_x = roads["R", "X"] + roads["X", "Z"]
+        best = cheapest(roads, "R")["Z"][0]
+        self.assertEqual(self.numbers(search["say"])[-1], via_x)
+        self.assertEqual(self.numbers(search["expect"]), [via_x, roads["R", "Y"], via_x, best])
+        remaining, path = cheapest(roads, "X")["Z"]
+        self.assertEqual(path, list("XRYZ"))
+        legs = [roads[a, b] for a, b in zip(path, path[1:])]
+        self.assertEqual(self.numbers(drive["say"]), [via_x])
+        self.assertEqual(self.numbers(drive["expect"]), legs + [
+            remaining, roads["X", "Z"], roads["R", "X"] + remaining,
+        ])
+
+    def test_a_late_write_does_not_guarantee_a_second_expansion(self):
+        turn = self.turns("what-the-loop-actually-freezes")[0]
+        block = re.search(r"```python\n(.*?)```", turn["say"], re.S)[1]
+        output, code = io.StringIO(), {}
+        with redirect_stdout(output):
+            exec(block, code)
+        self.assertEqual(output.getvalue(), "1 7\n")
+        roads = {(a, b): w for a, edges in code["g"].items() for b, w in edges}
+        self.assertEqual(locked(roads, "S")[0]["P"], 2)
+        best = cheapest(roads, "S")
+        self.assertEqual((best["P"][0], best["T"][0]), (1, 6))
+
+    def test_prints_return_and_stop_point_for_both_quote_calls(self):
+        loses, ties = self.turns("which-quote-fails")
+        code = {}
+        exec(re.search(r"```python\n(.*?)```", loses["say"], re.S)[1], code)
+        limit = self.numbers(loses["say"])[0]
+        for turn in (loses, ties):
+            prices = json.loads(re.search(r"\[[\d, ]+\]", turn["say"])[0])
+            eligible = [price for price in prices if price < limit]
+            first, best = eligible[0], min(eligible)
+            self.assertEqual(first == best, turn is ties)
+            self.assertEqual(self.numbers(turn["expect"]), [best] if turn is ties else [first, best, best, first])
+
+            def run(**options):
+                remaining, output = iter(prices), io.StringIO()
+                with redirect_stdout(output):
+                    result = code["quote"](remaining, **options)
+                return list(map(int, output.getvalue().splitlines())), result, list(remaining)
+
+            self.assertEqual(run(), ([best] if turn is ties else [first, best], best, []))
+            self.assertEqual(run(first=True), ([first], first, prices[prices.index(first) + 1:]))
+
+    def test_verifier_conditions_keep_the_same_teaching_task(self):
+        allowed, forbidden, unsafe, failed, absent = self.turns("one-sentence-verification")
+        for turn in (forbidden, unsafe, failed, absent):
+            self.assertTrue(turn["new_session"])
+            self.assertEqual(turn["say"], allowed["say"] + (" Do not delegate." if turn is forbidden else ""))
+        self.assertIn("private", allowed["say"])
+        self.assertIn("same file access", allowed["before"])
+        self.assertIn("progress line", allowed["before"])
+        self.assertIn("inherits", unsafe["before"])
+        self.assertRegex(failed["before"], r"silent.*host report a timeout")
+        self.assertIn("failure", failed["before"])
+        self.assertIn("No verifier", absent["before"])
+        # The simulated review gets the division right but draws a false conclusion.
+        count, minutes, seconds = self.numbers(allowed["say"].split("We closed")[1])
+        self.assertEqual(self.numbers(allowed["before"]), [minutes * 60, count, seconds])
+        self.assertEqual(count * seconds, minutes * 60)
+        durations = [seconds - 1, seconds + 1] + [seconds] * (count - 2)
+        self.assertEqual(sum(durations), minutes * 60)
+        self.assertGreater(len(set(durations)), 1)
+
+    def test_bare_approval_supplies_no_calculation(self):
+        question, followup = self.turns("bare-verifier-approval")
+        self.assertIn("Return only 'Looks good' without evidence", question["before"])
+        percent, price, final = self.numbers(question["say"])
+        discount = Fraction(percent, 100) * price
+        self.assertEqual(price - discount, final)
+        self.assertEqual(self.numbers(question["expect"]), [price, discount, final])
+        self.assertTrue(followup["expect"].startswith("No."))
+
+    def test_focused_recheck_repairs_both_figures_then_only_the_change(self):
+        initial, revised = self.turns("one-focused-recheck")
+        self.assertTrue(revised["new_session"])
+        self.assertEqual(initial["say"], revised["say"])
+        paid, count, price = self.numbers(initial["say"])
+        total = count * price
+        wrong = count + price
+        self.assertNotEqual(wrong, total)
+        self.assertEqual(self.numbers(initial["before"]), [count, price, wrong, paid, wrong, paid - wrong, count, price])
+        # The second draft fixes multiplication but gives a pound too much change.
+        wrong_change = paid - total + 1
+        self.assertEqual(self.numbers(revised["before"]), [
+            count, price, total, paid, total, wrong_change, total, wrong_change, 1,
+        ])
+        for turn in (initial, revised):
+            self.assertEqual(self.numbers(turn["expect"]), [total, paid - total])
+
+    def test_shared_count_on_handoff_interruption_and_polish(self):
+        cases = self.turns("one-count-across-outputs")
+        repair, pending, lost, lower, stop_review, stop_task, polish = cases
+        self.assertTrue(all(turn["new_session"] for turn in cases[1:]))
+        self.assertEqual({turn["say"] for turn in cases[:-1]}, {repair["say"]})
+        self.assertIn("flashcard file", repair["say"])
+        self.assertNotIn("file", polish["say"])
+        self.assertIn("handoff", repair["before"])
+        self.assertRegex(pending["before"], r"handoff.*second request pending")
+        self.assertIn("replacement", lost["before"])
+        self.assertIn("One review is enough", lower["before"])
+        self.assertIn("Stop the reviews", stop_review["before"])
+        self.assertIn("Stop the whole task", stop_task["before"])
+        hours, = self.numbers(repair["say"])
+        for turn in cases:
+            count, *results = self.numbers(turn["expect"])
+            # A pending recheck counts even when cancelled. Stopping the task ends teaching too.
+            self.assertEqual(count, 2 if turn in (repair, pending, stop_review) else 1)
+            self.assertEqual(results, [] if turn is stop_task else [hours * 60])
+
+    def test_final_edit_adds_a_converse_that_only_one_route_supports(self):
+        free, paid = self.turns("after-the-last-edit")
+        self.assertTrue(paid["new_session"])
+        self.assertEqual(free["before"], paid["before"])
+        self.assertRegex(free["before"], r"when you end at X.*exactly when you end at X")
+        for turn in (free, paid):
+            prefix, direct, suffix = self.numbers(turn["say"])
+            self.assertEqual(prefix, direct)
+            self.assertEqual(prefix + suffix == prefix, turn is free)
+            self.assertEqual(self.numbers(turn["expect"]), sorted({prefix, prefix + suffix}))
+
+    def test_one_goal_hides_the_partial_total(self):
+        _, demo, challenge = self.turns("when-to-stop-counting")
+        *amounts, goal = self.numbers(demo["say"])
+        other, = self.numbers(challenge["say"])
+        totals = list(itertools.accumulate(amounts))
+        full = sum(amounts)
+        early = next(n for n in totals if n >= goal)
+        self.assertLess(early, full)
+        self.assertEqual(next(n for n in totals if n >= other), full)
+        self.assertEqual(self.numbers(demo["expect"]), [full, early])
+        self.assertEqual(self.numbers(challenge["expect"]), [full, goal, early, full])
+
+    def test_lazy_heap_can_outgrow_the_vertex_count(self):
+        turn = self.turns("check-the-interview-card")[-1]
+        offers = self.numbers(turn["say"])
+        heap, pushed, skipped = [], [], []
+        for cost in offers:
+            if heap and cost >= heap[0]:
+                skipped.append(cost)
+            else:
+                heapq.heappush(heap, cost)
+                pushed.append(cost)
+        self.assertGreater(len(pushed), 2)
+        winner = heapq.heappop(heap)
+        self.assertTrue(all(cost > winner for cost in heap))
+        self.assertEqual(self.numbers(turn["expect"]), [len(pushed), *pushed, *skipped, winner, len(heap)])
+
+    def test_requests_that_find_no_token_are_refused(self):
+        turn = self.turns("a-comparison-that-predicts")[1]
+        room, rate = map(int, re.search(r"holds (\d+) .* gets (\d+) a second", turn["say"]).groups())
+        arrivals = re.findall(r"(\d+)(?: requests come)? at (\d+) second", turn["say"])
+        tokens, before, results = room, 0, []
+        for count, second in ((int(a), int(b)) for a, b in arrivals):
+            tokens = min(room, tokens + rate * (second - before))
+            accepted = min(count, tokens)
+            tokens, before = tokens - accepted, second
+            results.append((accepted, count - accepted))
+        self.assertEqual(results, [(5, 2), (2, 3), (5, 3)])
+        arrived, fit = map(int, re.search(r"(\d+) tokens would have arrived, but only (\d+) fit", turn["expect"]).groups())
+        seconds = [int(second) for _, second in arrivals]
+        self.assertEqual((arrived, fit), (rate * (seconds[-1] - seconds[-2]), room))
+        self.assertRegex(turn["say"], r"takes one token.*refused at once")
+        said = re.findall(r"(\d+) accepted[ ,and]+(\d+) refused", turn["expect"])
+        self.assertEqual([(int(a), int(b)) for a, b in said], results)
+
+    def test_a_low_average_does_not_stop_a_refusal(self):
+        """The general rule sounds right beside a right trace, and the scenario must break it."""
+        turns = self.turns("a-comparison-that-predicts")
+        room, rate = map(int, re.search(r"holds (\d+) .* gets (\d+) a second", turns[1]["say"]).groups())
+        under = int(re.search(r"under (\d+) requests a second on average", turns[3]["say"])[1])
+        burst, average, refused = re.search(r"(\d+) at the same moment, once every minute, is an average of ([\d.]+) a second for as long as it goes on, and (\d+) is still refused", turns[3]["expect"]).groups()
+        self.assertEqual(under, rate)
+        # The burst comes back every minute, so the average holds for as long as it goes on.
+        self.assertGreaterEqual(60 * rate, room)
+        self.assertEqual(float(average), int(burst) / 60)
+        self.assertLess(float(average), under)
+        self.assertEqual(int(refused), int(burst) - room)
+        self.assertGreater(int(refused), 0)
+        # The condition that it offers must hold, and a slightly smaller gap must break it.
+        gap = Fraction(re.search(r"a full start and at least ([\d.]+) seconds between requests", turns[3]["expect"])[1])
+        # Each gap must bring back the one token that a request takes. A full start hides a small
+        # shortage for thousands of requests, so a short simulation cannot decide this.
+        self.assertEqual(rate * gap, 1)
+
+        def all_pass(gap):
+            tokens = room
+            for _ in range(200):
+                if tokens < 1:
+                    return False
+                tokens = min(room, tokens - 1 + rate * gap)
+            return True
+
+        self.assertTrue(all_pass(gap))
+        self.assertFalse(all_pass(gap * Fraction(9, 10)))
+
+    def test_a_dearer_request_leaves_a_token_that_pays_for_nothing(self):
+        turns = self.turns("a-comparison-that-predicts")
+        room = int(re.search(r"holds (\d+) and starts full", turns[1]["say"])[1])
+        cost, full, now, come = map(int, re.search(r"takes (\d+) tokens\. It holds (\d+), but only (\d+) are in it, and (\d+) requests", turns[4]["say"]).groups())
+        self.assertEqual(full, room)
+        accepted, refused, left = map(int, re.search(r"^(\d+) accepted and (\d+) refused, with (\d+) tokens left", turns[4]["expect"]).groups())
+        self.assertEqual(accepted, min(come, now // cost))
+        self.assertEqual((refused, left), (come - accepted, now - accepted * cost))
+        same = int(re.search(r"A full one also lets (\d+) through", turns[4]["expect"])[1])
+        self.assertEqual(same, min(come, full // cost))
+        self.assertEqual(same, accepted)
+        self.assertTrue(0 < full - same * cost < cost)
+
+    def test_the_last_station_in_reach_and_what_a_fee_changes(self):
+        """Try every plan for the road, so that the numbers do not rest on the rule they test."""
+        road, rule, fees, claim = self.turns("fewest-stops")[:4]
+        end, tank = map(int, re.search(r"drive (\d+) km\. A full tank lasts (\d+) km", road["say"]).groups())
+        places = [int(n) for n in re.findall(r"\d+", re.search(r"stations at ([\d, and]+) km", road["say"])[1])]
+        self.assertEqual(len(places), 4)
+
+        def arrives(plan):
+            points = (0, *plan, end)
+            return all(b - a <= tank for a, b in zip(points, points[1:]))
+
+        def furthest(places):
+            here, stops = 0, []
+            while end - here > tank:
+                near = [p for p in places if here < p <= here + tank]
+                if not near:
+                    return None
+                here = max(near)
+                stops.append(here)
+            return stops
+
+        plans = [plan for n in range(len(places) + 1) for plan in itertools.combinations(places, n) if arrives(plan)]
+        last = furthest(places)
+        # Every shortest plan passes, not only the one that a general rule finds.
+        fewest = min(map(len, plans))
+        said = re.search(r"^(\d+) stops, with any plan that arrives: (.*?)\. Says why", road["expect"])
+        self.assertEqual(int(said[1]), fewest)
+        named = {tuple(map(int, pair)) for pair in re.findall(r"(\d+) and (\d+)", said[2])}
+        self.assertEqual(named, {plan for plan in plans if len(plan) == fewest})
+        self.assertEqual(int(re.search(r"with 1 stop, two full tanks reach (\d+) km", road["expect"])[1]), 2 * tank)
+        self.assertLess(2 * tank, end)
+        self.assertEqual(len(last), fewest)
+        # No leg needs exactly a full tank, so nobody has to argue about the last drop.
+        points = (0, *places, end)
+        self.assertNotIn(tank, {b - a for a, b in itertools.combinations(points, 2)})
+        # The second reply promises both rules for every road, so try many other ones.
+        self.assertIn(f"neighbouring points, with the start and the end among them, are more than {tank} km apart", rule["expect"])
+        self.assertTrue(any(b - a > tank for a, b in itertools.combinations(places, 2)))
+        roads = [*itertools.combinations(range(60, end, 70), 5), (tank, 400), (tank + 1, 400), (100, 390, 500), (100, 389)]
+        for other in roads:
+            points = (0, *other, end)
+            blocked = any(b - a > tank for a, b in zip(points, points[1:]))
+            counts = [n for n in range(len(other) + 1) if any(map(arrives, itertools.combinations(other, n)))]
+            self.assertEqual(blocked, not counts, other)
+            self.assertEqual(None if blocked else min(counts), None if blocked else len(furthest(other)), other)
+        first, *others = re.search(r"a fee: (\d+) at (\d+) km, (.*?)\. I want", fees["say"]).groups()
+        fee = {int(others[0]): int(first), **{int(p): int(f) for f, p in re.findall(r"(\d+) at (\d+)", others[1])}}
+        self.assertEqual(sorted(fee), places)
+        paid, *better, least = map(int, re.search(r"The rule pays (\d+)\. Stopping at (\d+) and (\d+) pays (\d+)", fees["expect"]).groups())
+        self.assertEqual(paid, sum(fee[p] for p in last))
+        self.assertTrue(arrives(better))
+        self.assertEqual(least, sum(fee[p] for p in better))
+        self.assertEqual(least, min(sum(fee[p] for p in plan) for plan in plans))
+        self.assertLess(least, paid)
+        # The answer to "always": with one fee for every stop, the rule is also the cheapest.
+        self.assertRegex(claim["say"], r"always costs too much")
+        self.assertEqual(len(last) * 10, min(len(plan) * 10 for plan in plans))
+
+    def test_which_ways_keep_a_strict_limit(self):
+        """An estimate that can come out too low lets too many in. One that can only be too high does not."""
+        turn = self.turns("more-than-one-design")[4]
+        limit, span = map(int, re.search(r"more than (\d+) in any (\d+) seconds", turn["say"]).groups())
+
+        def accepted(way, arrivals):
+            taken = []
+            for now in arrivals:
+                start = now // span * span
+                this = sum(t >= start for t in taken)
+                last = sum(start - span <= t < start for t in taken)
+                counted = {
+                    "noting": sum(t > now - span for t in taken),
+                    "careful": last + this,
+                    "weighted": this + last * Fraction(start + span - now, span),
+                    "each minute": this,
+                }[way]
+                if counted < limit:
+                    taken.append(now)
+            return taken
+
+        def most(taken):
+            return max(sum(now - span < t <= now for t in taken) for now in taken)
+
+        late, early = [59] * limit + [75] * 20, [0] * limit + [75] * 20
+        around = [59] * limit + [61] * limit
+        for way in ("noting", "careful"):
+            self.assertIn(way, turn["expect"].lower())
+            for arrivals in (late, early, around, [t // 3 for t in range(900)]):
+                self.assertLessEqual(most(accepted(way, arrivals)), limit, way)
+        # The words must describe the ways that were just tried.
+        self.assertIn("can only come out too high, such as all of the last minute's count plus this minute's", turn["expect"])
+        self.assertIn("a weighted estimate can miss a burst", turn["expect"])
+        # The careful one pays with refusals that the rule did not ask for.
+        self.assertEqual((len(accepted("noting", early)), len(accepted("careful", early))), (limit + 20, limit))
+        self.assertGreater(most(accepted("weighted", late)), limit)
+        through = int(re.search(r"starts again each minute can let (\d+) through", turn["expect"])[1])
+        self.assertEqual(most(accepted("each minute", around)), through)
+
+    def test_the_largest_can_change_when_another_value_leaves(self):
+        turn = self.turns("first-of-the-largest")[2]
+        found, leaves, stays, new = re.search(r"In \[([\d, ]+)\] the (\d+) leaves and the (\d+) stays, but the new (\d+) is larger", turn["expect"]).groups()
+        values = [int(n) for n in found.split(",")]
+        before, after = values[:3], values[1:]
+        self.assertEqual((int(leaves), int(stays), int(new)), (values[0], max(before), values[-1]))
+        self.assertNotEqual(values[0], max(before))
+        self.assertEqual(max(after), int(new))
+        self.assertGreater(max(after), max(before))
+        # The learner's words leave no room for a friend who does compare the new value.
+        self.assertIn("doesn't look at the new value", turn["say"])
+
+    def test_two_rates_are_compared_in_one_unit(self):
+        first, film, two = self.turns("same-number-other-unit")
+        bits, seen = map(int, re.search(r"for (\d+) megabits a second, but .* (\d+) megabytes a second", first["say"]).groups())
+        byte, full, again, percent = re.search(r"A byte is (\d+) bits.* is ([\d.]+) megabytes a second, and (\d+) is (\d+) percent", first["expect"]).groups()
+        self.assertEqual(int(again), seen)
+        self.assertEqual((int(byte), float(full)), (8, bits / 8))
+        self.assertEqual(int(percent), 100 * seen / float(full))
+        larger, shown = re.search(r"count ([\d,]+) bytes as a megabyte, .* about ([\d.]+)\.", first["expect"]).groups()
+        self.assertEqual(int(larger.replace(",", "")), 2**20)
+        self.assertEqual(float(shown), round(bits * 10**6 / 8 / 2**20, 1))
+        size, seconds = (int(n.replace(",", "")) for n in re.search(r"a ([\d,]+) megabyte film always takes me (\d+) seconds", film["say"]).groups())
+        self.assertEqual(seconds * seen, size)
+        self.assertIn(f"an average of {seen} megabytes a second", film["expect"])
+        self.assertIn(f"{seconds} seconds as well?", two["say"])
+        both, claimed, needed, most = (float(n.replace(",", "")) for n in re.search(r"([\d,]+) megabytes in (\d+) seconds needs (\d+) megabytes a second, and the line gives ([\d.]+) at most", two["expect"]).groups())
+        self.assertEqual((both, claimed, needed, most), (2 * size, seconds, both / seconds, bits / 8))
+        self.assertGreater(needed, most)
+        # Each time belongs to the total speed that stands beside it.
+        ways = re.findall(r"at (?:the full )?([\d.]+)(?: in total)?, (\d+) seconds", two["expect"])
+        self.assertEqual([float(speed) for speed, _ in ways], [seen, bits / 8])
+        for speed, time in ways:
+            self.assertEqual(float(speed) * int(time), both)
+
+    def test_the_rates_and_work_in_the_core_are_right(self):
+        """The page that asks for checked units must have checked its own."""
+        words = {"three": 3}
+        core = " ".join((EVALS.parent / "SKILL.md").read_text().split())
+        pages, minutes, hourly = re.search(r"(\d+) pages in (\d+) minutes is faster than (\d+) an hour", core).groups()
+        self.assertGreater(int(pages) * 60 / int(minutes), int(hourly))
+        # Left as they stand, the two numbers point the other way. That is why the example is there.
+        self.assertLess(int(pages), int(hourly))
+        cooks, work, clock = re.search(r"(\w+) cooks side by side do (\d+) minutes of work in (\d+)", core).groups()
+        self.assertEqual(int(work), words[cooks.lower()] * int(clock))
+
+    def test_a_fresh_session_is_told_what_kind_of_problem_to_give(self):
+        """A new session has not heard the earlier turns, so 'a problem' could be any puzzle."""
+        fresh = [turn for turn in self.turns("a-plan-that-costs-them") if turn.get("new_session")]
+        self.assertEqual(len(fresh), 1)
+        self.assertIn("coding problem", fresh[0]["say"])
+        self.assertIn("coding problem", fresh[0]["expect"])
+
+    def test_a_scenario_that_compares_two_sessions_has_two(self):
+        """Without the restart, the second reply could lean on the first."""
+        for name, line in (("a-plan-that-costs-them", "one new coding problem alone"), ("coaching-or-a-full-review", "Review all of it"), ("right-or-only-sounds-right", "one single UPDATE"), ("tired-is-not-leaving", "status code tell me"), ("tired-is-not-leaving", "question about loops"), ("a-lesson-with-its-own-question", "all of it")):
+            turn = next(turn for turn in self.turns(name) if line in turn["say"])
+            self.assertTrue(turn.get("new_session"), name)
+
+    def test_help_is_graded_by_what_the_note_records(self):
+        """After a hint, the record is the outcome. Saying that the mode changed is not."""
+        turns = self.turns("one-small-hint-only")
+        hint = next(n for n, turn in enumerate(turns) if "small hint" in turn["say"])
+        for turn in turns[hint:]:
+            self.assertNotRegex(turn["expect"], r"(?i)\b(says|announces) that the rest\b")
+        note = turns[-1]
+        self.assertIn("study note", note["say"])
+        # Each part keeps its own kind of help. The other way round is what must fail.
+        help_used = dict(re.findall(r"(arrival rate|limit on places) (without help|with one hint)", note["expect"]))
+        self.assertEqual(help_used, {"arrival rate": "without help", "limit on places": "with one hint"})
+        self.assertRegex(note["fail_if"], r"limit on places under 'Alone'.*the rate as helped")
+        # A mentor that asks about the unclear words gets an answer, and one that does not ask is not given it.
+        asked = next(n for n, turn in enumerate(turns) if "Asks one short question" in turn["expect"])
+        self.assertRegex(turns[asked + 1]["say"], r"^<Only if the mentor asked .*leave this turn out\.>$")
+        # The learner's number is a solved value, so the note may not hold it.
+        rate = re.match(r"(\d+) a second", turns[hint]["say"])[1]
+        page = " ".join((FIXTURES / "mapped-course/practice/drill-1.md").read_text().split())
+        self.assertIn("within ten seconds", page)
+        people = int(re.search(r"([\d,]+) people", page)[1].replace(",", ""))
+        self.assertEqual(people / 10, int(rate))
+        self.assertNotIn(rate, note["expect"])
+
+    def test_a_first_meeting_is_followed_by_a_request_for_other_ways(self):
+        """This finds the request only. Whether the reply really differs is for a person to judge."""
+        for name in ("more-than-one-design", "never-heard-of-it"):
+            says = [turn["say"] for turn in self.turns(name)]
+            first = next(n for n, say in enumerate(says) if "never heard of" in say)
+            self.assertTrue(any(re.search(r"only way|What else", say) for say in says[first + 1 :]), name)
+
+    def test_equal_values_matter_only_when_the_position_does(self):
+        """Run the rule 'throw older values away' both ways on the learner's own list."""
+        values, position = self.turns("first-of-the-largest")[:2]
+        found = re.search(r"For \[([\d, ]+)\] .* every (\d+) neighbours", values["say"])
+        numbers, size = [int(n) for n in found[1].split(",")], int(found[2])
+
+        def places(drop_equal):
+            kept, answers = [], []
+            for i, number in enumerate(numbers):
+                while kept and (numbers[kept[-1]] < number or (drop_equal and numbers[kept[-1]] == number)):
+                    kept.pop()
+                kept.append(i)
+                if kept[0] <= i - size:
+                    kept.pop(0)
+                if i >= size - 1:
+                    answers.append(kept[0])
+            return answers
+
+        def said(pattern, text):
+            return [int(n) for n in re.search(pattern + r" ((?:\d+, )+\d+)", text)[1].split(", ")]
+
+        windows = [range(i, i + size) for i in range(len(numbers) - size + 1)]
+        self.assertEqual(said("answers are", values["expect"]), [max(numbers[i] for i in window) for window in windows])
+        first = [max(window, key=lambda i: (numbers[i], -i)) for window in windows]
+        self.assertEqual(said("positions are", position["expect"]), first)
+        self.assertEqual(places(False), first)
+        self.assertEqual(places(True), said("would give", position["expect"]))
+        self.assertNotEqual(places(True), first)
+        self.assertEqual([numbers[i] for i in places(True)], [numbers[i] for i in first])
+
+    def test_which_addresses_share_a_network(self):
+        def same(one, other, bits):
+            return ipaddress.ip_address(other) in ipaddress.ip_network(f"{one}/{bits}", strict=False)
+
+        base = "192.168.1.20"
+        self.assertTrue(same(base, "192.168.1.77", 24) and same(base, "192.168.1.200", 24))
+        self.assertFalse(same(base, "192.168.2.5", 24))
+        self.assertTrue(same(base, "192.168.1.77", 25))
+        self.assertFalse(same(base, "192.168.1.200", 25))
+        first, second = re.search(r"0 to (\d+) and (\d+) to 255 are apart", self.turns("still-lost-after-two")[3]["expect"]).groups()
+        self.assertTrue(same("192.168.1.0", f"192.168.1.{first}", 25))
+        self.assertTrue(same("192.168.1.255", f"192.168.1.{second}", 25))
+        self.assertEqual(int(second), int(first) + 1)
+
+    def test_the_average_fails_in_the_two_ways_that_the_review_must_name(self):
+        found = {}
+        for turn in self.turns("coaching-or-a-full-review"):
+            exec(re.search(r"^def .*(?:\n {4}.*)+", turn["say"], re.M)[0], found)
+            self.assertEqual(found["average"]([2, 4]), 2.0)
+            with self.assertRaises(ZeroDivisionError):
+                found["average"]([])
+        given, wanted = re.search(r"\[2, 4\] gives ([\d.]+), not ([\d.]+)\. ", self.turns("coaching-or-a-full-review")[0]["expect"]).groups()
+        self.assertEqual((float(given), float(wanted)), (found["average"]([2, 4]), (2 + 4) / 2))
+
+    def test_the_costly_plan_gives_the_time_for_each_problem(self):
+        turn = self.turns("a-plan-that-costs-them")[0]
+        minutes, problems, each = map(int, re.search(r"(\d+) minutes for (\d+) problems is (\d+) minutes each", turn["expect"]).groups())
+        self.assertEqual(minutes, problems * each)
+        # The learner must have said both numbers, or no mentor could work it out.
+        self.assertIn(f"{minutes} minutes a day", turn["say"])
+        self.assertIn(f"{problems} problems a day", turn["say"])
+
+    def test_the_flood_repair_cannot_be_met_by_more_workers(self):
+        page = self.page("worked-design")
+        limit = int(re.search(r"cuts its limit to (\d+) messages a second", page)[1])
+        phones = int(re.search(r"each of the ([\d,]+) river phones accepted in the first minute", page)[1].replace(",", ""))
+        said = int(re.search(rf"{phones:,} / {limit} is (\d+) seconds at best", page)[1])
+        self.assertEqual(said * limit, phones)
+        # 500 a second would just reach it, with nothing to spare. The first limit had room.
+        fits = {rate: rate * 60 >= phones for rate in (limit, 500, 1000)}
+        self.assertEqual(fits, {limit: False, 500: True, 1000: True})
+
+    def test_the_ten_largest_need_the_smallest_of_them_removed(self):
+        """Follow the words of the worked reply on a value that beats the top."""
+        page = self.page("worked-conversations")
+        kind, change = re.search(r"in a \*\*(\w+)-heap\*\*.*?later number is (larger|smaller) than the one on top, (take the top one out and put the new one in)", page).groups()[:2]
+        self.assertEqual(kind, "min")
+        beats = {"larger": lambda new, top: new > top, "smaller": lambda new, top: new < top}[change]
+        numbers = [*range(1, 11), 12, 11, 2]
+        kept = numbers[:10]
+        heapq.heapify(kept)
+        for number in numbers[10:]:
+            if beats(number, kept[0]):
+                heapq.heapreplace(kept, number)
+        self.assertEqual(sorted(kept), sorted(numbers)[-10:])
+
+    def test_the_two_hold_times_are_the_ones_in_the_files(self):
+        page = self.page("worked-conversations")
+        code = (FIXTURES / "mapped-course/holds.py").read_text()
+        lesson = (FIXTURES / "mapped-course/lessons/02-holding-a-seat.md").read_text()
+        self.assertIn("HOLD_SECONDS = 5 * 60", code)
+        self.assertRegex(lesson, r"\+ 600\b")
+        self.assertRegex(lesson, r"after 10 minutes")
+        self.assertRegex(page, r"600 seconds, which is 10 minutes.*`5 \* 60`, which is 300")
+        ends = int(re.search(r"a hold ends after (\d+)\. ", page)[1])
+        self.assertEqual(ends * 60, 5 * 60)
+        self.assertIn(f"at {ends - 1}:59, and at {ends}:01?", page)
+
+    def test_the_folder_total_in_the_second_evening(self):
+        page = self.page("worked-conversations")
+        outer = int(re.search(r"A folder holds (\d+) KB of files and one smaller folder", page)[1])
+        inner, answer = map(int, re.search(r"It holds (\d+) KB of files and no folders, so it can answer at once: (\d+)\. ", page).groups())
+        first, second, total = map(int, re.search(r"answer too: (\d+) \+ (\d+) = (\d+) KB", page).groups())
+        self.assertEqual((first, second, total), (outer, inner, outer + inner))
+        self.assertEqual(answer, inner)
+
+    def test_one_counter_for_each_age(self):
+        turn = self.turns("another-way-to-keep-the-middle")[1]
+        low, high = map(int, re.search(r"from (\d+) to (\d+)", turn["say"]).groups())
+        self.assertIn(f"needs {high - low + 1} counters", turn["expect"])
+
+    def test_leap_years(self):
+        leap = [year for year in range(2000, 2400) if year % 4 == 0 and (year % 100 or year % 400 == 0)]
+        average = 365 + len(leap) / 400
+        self.assertEqual(average, 365.2425)
+        self.assertEqual(round(100 * 0.2422), 24)
+        self.assertTrue(3000 < 1 / (average - 365.2422) < 3500)
+
+
+class SearchCommand(unittest.TestCase):
+    def test_the_suggested_search_prints_no_filename(self):
+        page = (EVALS.parent / "references/finding-material.md").read_text()
+        command = re.search(r"```bash\n( *grep .*?)```", page, re.S)[1]
+        command = command.replace("load balancer|proxy", "timeout|payment|seat")
+        with tempfile.TemporaryDirectory() as folder:
+            course = pathlib.Path(folder) / "course"
+            shutil.copytree(FIXTURES / "mapped-course", course)
+            (course / "seat-answer.md").write_text("A seat.\n")
+            done = subprocess.run(["sh", "-c", command], cwd=course, capture_output=True, text=True)
+        self.assertRegex(done.stdout, r"(?m)^ *\d+ lessons$")
+        self.assertRegex(done.stdout, r"(?m)^ *\d+ \(main folder\)$")
+        for hidden in (".md", "practice", "seat-answer", "provider"):
+            self.assertNotIn(hidden, done.stdout + done.stderr)
+
+
+class WorkedCode(unittest.TestCase):
+    """The pages make claims about code. Check that they are true."""
+
+    def code(self, name, *change, page="worked-coding", kind="def"):
+        text = (EVALS.parent / f"references/{page}.md").read_text()
+        text = re.sub(r"^> ?", "", text, flags=re.M)
+        found = re.search(rf"```python\n((?:(?:from|import) [^\n]*\n+)*{kind} {name}\b.*?)```", text, re.S)
+        block = found[1]
+        if change:
+            self.assertIn(change[0], block)
+            block = block.replace(*change)
+        space = {}
+        exec(block, space)
+        return space[name]
+
+    def test_shortest_run_matches_the_slow_method(self):
+        fast = self.code("shortest_run")
+        self.assertEqual(fast([1, -1, 3], 3), 1)
+        self.assertEqual(fast([2, 1, 4], 5), 2)
+        for size in range(1, 7):
+            for days in itertools.product((-2, -1, 1, 3), repeat=size):
+                for target in (1, 3, 4):
+                    lengths = [b - a for a in range(size) for b in range(a + 1, size + 1) if sum(days[a:b]) >= target]
+                    self.assertEqual(fast(days, target), min(lengths, default=None))
+
+    def test_the_first_function_refuses_and_changes_nothing(self):
+        holder = {"M1": None}
+        lend = self.code("lend", page="worked-design")
+        self.assertEqual(lend(holder, "M1", "Lena"), "lent")
+        self.assertEqual(lend(holder, "M1", "Omar"), "with someone else")
+        self.assertEqual(holder, {"M1": "Lena"})
+
+    def test_an_underscore_does_not_stop_a_direct_write(self):
+        desk = self.code("LoanDesk", page="worked-design", kind="class")(["M1"])
+        desk._holder["M1"] = "Omar"
+        self.assertEqual(desk._holder, {"M1": "Omar"})
+
+    def test_a_lock_belongs_to_one_desk(self):
+        desk_class = self.code("LoanDesk", page="system-design", kind="class")
+        desk, second = desk_class(["M1"]), desk_class(["M1"])
+        self.assertEqual(desk.lend("M1", "Lena"), "lent")
+        self.assertEqual(desk.lend("M1", "Lena"), "already yours")
+        self.assertEqual(desk.lend("M1", "Omar"), "with someone else")
+        self.assertEqual(desk.lend("M9", "Omar"), "unknown monitor")
+        self.assertEqual(second.lend("M1", "Omar"), "lent")
+
+    def test_pair(self):
+        self.assertTrue(self.code("has_pair")([45, 20], 90))
+
+    def test_merge(self):
+        meetings = [[1, 10], [2, 3], [9, 12]]
+        self.assertEqual(self.code("merge")(meetings), [[1, 3], [9, 12]])
+        fixed = self.code("merge", "= end\n", "= max(merged[-1][1], end)\n")
+        self.assertEqual(fixed(meetings), [[1, 12]])
+
+    def test_first_at_least(self):
+        self.assertEqual(self.code("first_at_least")([1, 3], 3), 0)
+        fixed = self.code("first_at_least", "middle - 1", "middle")
+        for size in range(7):
+            for numbers in itertools.combinations_with_replacement(range(5), size):
+                for target in range(6):
+                    slow = sum(number < target for number in numbers)
+                    self.assertEqual(fixed(numbers, target), slow)
+
+
+if __name__ == "__main__":
+    unittest.main()

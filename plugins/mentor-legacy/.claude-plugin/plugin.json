@@ -1,0 +1,18 @@
+{
+  "name": "mentor-legacy",
+  "version": "0.1.0",
+  "description": "Explicitly select Mentor Legacy to use the v2.11 teaching approach with independent review when available, authorized and safe.",
+  "author": {
+    "name": "ashokallu",
+    "url": "https://github.com/ashokallu"
+  },
+  "homepage": "https://github.com/ashokallu/skills/tree/main/plugins/mentor-legacy",
+  "repository": "https://github.com/ashokallu/skills",
+  "keywords": [
+    "education",
+    "learning",
+    "tutoring",
+    "study",
+    "interview-preparation"
+  ]
+}

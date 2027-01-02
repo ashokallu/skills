@@ -1,6 +1,6 @@
 # Agent Skills
 
-A library of **32 skills** for coding agents that plan changes, review pull
+A library of **33 skills** for coding agents that plan changes, review pull
 requests, debug browsers, inspect databases, and coordinate work across agent
 runtimes. Each skill packages a procedure with the inputs it needs, the checks
 it makes, and the evidence it should produce. Many include focused reference
@@ -15,7 +15,8 @@ workflow and its prerequisites.
 “Explain Big O notation in depth” or “Why does that step work?”
 It follows the reasoning through an example and shows how to check the
 result. For everyday explanations, hints and practice, use [Mentor](#mentor).
-You can install either skill on its own or keep both.
+You can install either skill on its own or keep both. For the earlier
+teaching style, choose [Mentor Legacy](#mentor-legacy) explicitly.
 
 Both skills include four worked examples. For a substantial lesson, each
 skill consults one if it fits the teaching challenge. Your question sets
@@ -140,6 +141,14 @@ for platform-specific instructions and examples.
 [mentor-gemini]: https://raw.githubusercontent.com/ashokallu/skills/main/dist/mentor-gemini.zip
 [mentor-antigravity]: https://raw.githubusercontent.com/ashokallu/skills/main/dist/mentor-antigravity.zip
 [mentor-full]: https://github.com/ashokallu/skills/tree/main/.agents/skills/mentor
+
+## Mentor Legacy
+
+[Mentor Legacy v0.1.0](plugins/mentor-legacy/README.md) brings back the
+v2.11 teaching approach. Select `mentor-legacy` by name to use it.
+When permitted and available, a second reader checks even short teaching
+replies. This can add waiting time. Mentor and Mentor Max keep their
+selective review policy.
 
 ## Install skills in a project
 
@@ -326,6 +335,7 @@ In the catalog, **Shared** means an edition is shipped under `.agents/skills/`,
 | [readonly-data-access](.agents/skills/readonly-data-access/SKILL.md) | Shared, Codex, Claude | Plans and runs authorized read-only Cloud SQL and MongoDB inspection through configured replicas, secondaries, or MCP tools. Helps verify the data source, bound the query, and keep sensitive data out of evidence. |
 | [jira-agent-workflow](.agents/skills/jira-agent-workflow/SKILL.md) | Shared, Codex, Claude | Handles Jira searches, assigned-work selection, issue drafting, updates, and PR linkage. Connects an issue to a branch and PR while keeping project settings and write approvals explicit. |
 | [jira-ticket-writer](.claude/skills/jira-ticket-writer/SKILL.md) | Claude | Chooses an issue type and turns a rough request into a structured Jira draft with acceptance criteria, risks, and open questions. Supports filing and readback after approval. |
+| [mentor-legacy](.agents/skills/mentor-legacy/SKILL.md) | Shared, Codex, Claude | Restores v2.11 teaching and verification on explicit request. [Install Mentor Legacy](#mentor-legacy). |
 | [mentor-max](.agents/skills/mentor-max/SKILL.md) | Shared, Codex, Claude | Explains ideas in depth, including why a method works and when it fails. [Install Mentor Max](#mentor-max). |
 | [mentor](.agents/skills/mentor/SKILL.md) | Shared, Codex, Claude | Explains concepts, coaches practice and runs mock interviews. [Install the plugin](#mentor) for a portable edition. |
 | [learning-reference-docs](.agents/skills/learning-reference-docs/SKILL.md) | Shared, Codex, Claude | Creates, revises, and audits tutorials, exercises, course maps, and technical references. Checks prerequisites, source accuracy, and links from a newcomer’s perspective. |

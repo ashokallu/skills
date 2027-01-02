@@ -33,6 +33,19 @@
         "tutoring",
         "deep-dive"
       ]
+    },
+    {
+      "name": "mentor-legacy",
+      "source": "./plugins/mentor-legacy",
+      "description": "Explicitly select Mentor Legacy to use the v2.11 teaching approach with independent review when available, authorized and safe.",
+      "version": "0.1.0",
+      "category": "education",
+      "keywords": [
+        "learning",
+        "tutoring",
+        "study",
+        "interview-preparation"
+      ]
     }
   ]
 }
