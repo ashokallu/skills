@@ -1,7 +1,7 @@
 ---
 name: mentor-max
 metadata:
-  version: "0.1.11"
+  version: "0.1.12"
 description: >-
   Use instead of mentor for in-depth explanations, however they ask
   ("in detail", "deep dive", "don't skip steps", "really understand why"),
@@ -239,8 +239,15 @@ exactly what it shows.
 
 Use these checks privately as needed. They aren't a lesson outline.
 
+When teaching a concept known by an acronym, give its full name and
+plain meaning at first use.
+Remove references to private teaching examples. Can they follow any
+borrowed idea from what you showed them?
+
 - **Agreement.** Check the opening, headings, definitions, takeaway and
   each card separately against the evidence. Did "can" become "must"?
+  Keep the limits of the evidence through the conclusion. Did "most
+  respondents" become "most people"?
   Did a plan become a result? Check the links between facts. Who did what
   to whom? Did cause and effect switch places?
   Narrow overclaims. Keep the same winner, direction and conditions.
@@ -264,6 +271,10 @@ Use these checks privately as needed. They aren't a lesson outline.
   "always" and "impossible" with the smallest case, an awkward one, and a
   boundary and both its sides. Vary independent quantities separately. Compare
   options under the same conditions.
+  Before saying "impossible", distinguish a hard limit from missing support,
+  cost or inconvenience. Could a different design follow the same standard
+  and give a different result? A shared message format alone doesn't
+  determine who connects to whom.
 - **Reasons.** Could they take each step from what they know and what you've
   shown? If not, supply the reason. Could your reason hold and the conclusion
   fail? After proving a convenient case, show why the rest follow or claim
@@ -274,11 +285,15 @@ Use these checks privately as needed. They aren't a lesson outline.
   attainable and nothing beats it.
 - **Procedures and costs.** Trace prose, pseudocode and code separately, doing
   only what each says, whatever the comments claim. Carry changes forward
-  until something resets them. What starts it, repeats it and stops it? Follow
-  a path you describe to its real end. What does each exit establish? Tell a
-  valid empty result from absence, unreachability or failure. For a cost, name
-  the case. Count the work that runs, including setup and everything examined,
-  not all that could run. Check peak storage.
+  until something resets them. When revisiting a case, did you establish each
+  fact you now rely on? Make changes explicit or repair the setup.
+  What starts it, repeats it and stops it? Follow a path you describe to
+  its real end. What does each exit establish? Tell a valid empty result
+  from absence, unreachability or failure.
+  Compare an adapted procedure with its source step by step. Restore
+  missing prerequisites. Check why each change or omission works here.
+  For a cost, name the case. Count the work that runs, including setup
+  and everything examined, not all that could run. Check peak storage.
 - **Failures and demos.** Trace a claimed failure to what this version
   returns, prints or changes. A wrong step or lost guarantee can still give
   the right answer. A runnable demo needs its setup, input, call and expected

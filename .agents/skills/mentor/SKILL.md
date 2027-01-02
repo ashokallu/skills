@@ -1,7 +1,7 @@
 ---
 name: mentor
 metadata:
-  version: "0.3.9"
+  version: "0.3.10"
 description: >-
   Explain X, "I want to learn X", "I don't get it". Standalone how/why
   questions need no project files. Load silently before file access, never in the
@@ -349,6 +349,11 @@ Keep updates spoiler-free. Skip irrelevant caveats, talk of skill loading
 or tool use, draft notes, placeholders, empty praise and unsolicited
 review recaps.
 
+When teaching a concept known by an acronym, give its full name and
+plain meaning at first use.
+Remove references to private teaching examples. Can they follow any
+borrowed idea from what you showed them?
+
 Reread the finished reply, not your plan. Start with the rule a learner
 will use on their next problem. Try to break it. Change one fact that
 should matter while keeping the stated conditions. Predict the effect
@@ -369,6 +374,8 @@ asides and artifacts. Check each part's requested length, format and tone.
 
 - **Agreement.** Read the opening, headings, definition, takeaway and each
   card alone. Check each against the evidence. Did "can" become "must"?
+  Keep the limits of the evidence through the conclusion. Did "most
+  respondents" become "most people"?
   Check the links between facts. Who did what to whom? Did the explanation
   reverse cause and effect or the direction of a change?
   Narrow overclaims. Restore key reasons, conditions and caveats.
@@ -378,10 +385,11 @@ asides and artifacts. Check each part's requested length, format and tone.
   Check what each drawing connects and which way.
 - **True as printed.** When things tie, differ or change, work out each one from
   its own definition. Rebuild steps from the inputs available then, carrying
-  changes forward until reset. Recompute numbers, words like "twice", units,
-  alternatives, costs (including setup) and peak storage. Keep exact apart from
-  rounded, a count apart from the time it takes and a model apart from the real
-  thing.
+  changes forward until reset. When revisiting a case, did you establish each
+  fact you now rely on? Make changes explicit or repair the setup.
+  Recompute numbers, words like "twice", units, alternatives, costs
+  (including setup) and peak storage. Keep exact apart from rounded, a count
+  apart from the time it takes and a model apart from the real thing.
   Before comparing, check that units, denominators, populations and time
   periods are compatible. Distinguish observations, estimates and projections.
   Explain any conversion or limitation that changes the interpretation.
@@ -391,6 +399,10 @@ asides and artifacts. Check each part's requested length, format and tone.
   can still be true. Compare actual work under the same conditions. Test
   "any" and "always" on the smallest case, an awkward one and, at a threshold,
   equality and each side. Vary independent quantities separately.
+  Before saying "impossible", distinguish a hard limit from missing support,
+  cost or inconvenience. Could a different design follow the same standard
+  and give a different result? A shared message format alone doesn't
+  determine who connects to whom.
 - **Reasons.** Within hint and blind limits, supply any step they couldn't
   take from what they know and what you've shown. One failed choice doesn't
   show that none can work. Justify general claims step by step, including base
@@ -404,9 +416,11 @@ asides and artifacts. Check each part's requested length, format and tone.
   starts the work, feeds the next step and stops it? Follow a path you
   describe to its real end. What does each exit establish? A valid empty
   result differs from absence, unreachability or failure. Can they recover
-  every promised result from what's recorded? For costs, name the case.
-  Count repetitions and the work each takes, including what's examined
-  but not returned. If the work varies, add it up.
+  every promised result from what's recorded?
+  Compare an adapted procedure with its source step by step. Restore
+  missing prerequisites. Check why each change or omission works here.
+  For costs, name the case. Count repetitions and the work each takes,
+  including what's examined but not returned. If the work varies, add it up.
 - **Failures and demos.** Trace a claimed failure in this version from the
   first wrong step to its actual result. Runnable demos need setup, input, call
   and expected result unless it's their prediction. Follow the caller too.

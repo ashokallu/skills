@@ -1,4 +1,4 @@
-# Mentor Max 0.1.11
+# Mentor Max 0.1.12
 
 Ask for a detailed explanation of any subject. Try “Explain in depth
 why doubling the number of wedding guests roughly quadruples the number
@@ -15,7 +15,9 @@ promising route can lose. For a substantial lesson, Mentor Max consults
 one example if it fits. Your question determines how far to go and
 which approach to take. When comparing results, Mentor Max checks
 who was counted, over what period and whether the figures were measured,
-estimated or projected.
+estimated or projected. It checks that the conclusion still applies to
+the group studied. For example, a majority of survey respondents may
+hold a view that few people outside the survey share.
 
 Mentor Max handles deep explanations on its own. It loads Mentor for
 practice, other Mentor-led activities and material that may contain
