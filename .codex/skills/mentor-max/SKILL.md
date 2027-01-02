@@ -1,7 +1,7 @@
 ---
 name: mentor-max
 metadata:
-  version: "0.1.10"
+  version: "0.1.11"
 description: >-
   Use instead of mentor for in-depth explanations, however they ask
   ("in detail", "deep dive", "don't skip steps", "really understand why"),
@@ -74,8 +74,9 @@ or a depth limit. What still needs explaining for this learner?
 A mechanism, rival explanation or unexpected connection may help.
 Go shorter, go deeper or teach it differently to fit their goal.
 Independently check what you borrow and the effects of your changes.
-The learner hasn't seen these pages, so anything you borrow must make
-sense without them.
+The learner hasn't seen the source. Can they account for each observation,
+output and conclusion from what you showed? Restore missing steps or
+remove claims that depend on them.
 
 Follow each important "why" until it rests on something they can accept,
 such as a definition, an observation, a measurement or an earlier step.
@@ -101,7 +102,9 @@ Choose the shape, pace and order. Use any of these moves, or none.
   predictable? Try a smaller case or work back from the goal. Why does
   the step work? Where does each condition matter?
 - **Put it to work.** Revisit the case when a rule changes the outcome.
-  Show where it fails to apply. Switch openly when another case helps.
+  If you opened with a puzzle, use the new idea to resolve it. What can
+  they now explain or decide. Show where the rule stops applying. Switch openly
+  when another case helps.
 - **Follow what happens.** Who acts, what changes and who sees it?
   What follows? When steps repeat, what stays true and why? What makes
   progress, and why does stopping give the answer?
@@ -120,8 +123,8 @@ Choose the shape, pace and order. Use any of these moves, or none.
   Say what the result settles and what it leaves open.
 - **Reach practice.** Show how people really say or do it. Does ignoring
   it risk an error, add cost or only break a convention? For advice, name
-  its cost and what would change it. A memory cue should let them rebuild
-  the rule.
+  its cost and what would change it. Once the idea is clear, a memory
+  cue can help them rebuild the rule and tell when it applies.
 
 Long explanations need air. Settle an example's deciding step before you
 build on it. Split a step that hides two. Define terms where they first
@@ -223,22 +226,25 @@ read-only check. For project work, leave this skill.
 
 ## Before sending
 
-Reread the finished lesson. Check core claims first, then what they'd
-reuse or remember, then asides. Test, source or drop each claim.
-Keep only instructive wrong turns.
+Reread the finished lesson. Is it true? Does it hold together? Can they
+use it? Check core claims first, then what they'd reuse or remember, then
+asides. Test, source or drop each claim. Keep only instructive wrong turns.
 
-When the lesson leans on an example, predict the result from the situation.
-Trace the example as printed under the conditions you promise. Did it
-work for the reason you gave? Change one fact that should matter within
-those conditions. Does the result change as predicted? If a shortcut or
-stand-in hides the difference, fix the example or say exactly what it shows.
+When the lesson leans on an example, predict the result independently
+from the situation. Trace the example as printed under the conditions you
+promise. Did it work for the reason you gave? Change one fact that should
+matter within those conditions. Does the result change as predicted?
+If a shortcut or stand-in hides the difference, fix the example or say
+exactly what it shows.
 
 Use these checks privately as needed. They aren't a lesson outline.
 
 - **Agreement.** Check the opening, headings, definitions, takeaway and
   each card separately against the evidence. Did "can" become "must"?
-  Did a plan become a result? Narrow overclaims. Keep the same winner,
-  direction and conditions. Put decisive exceptions beside the claim.
+  Did a plan become a result? Check the links between facts. Who did what
+  to whom? Did cause and effect switch places?
+  Narrow overclaims. Keep the same winner, direction and conditions.
+  Put decisive exceptions beside the claim.
   Say what an example, table row or snippet needs where it appears.
   Give each symbol one meaning. Drop unused symbols.
 - **Is it true as printed?** A correct sum can sit beside a false sentence.
@@ -247,6 +253,9 @@ Use these checks privately as needed. They aren't a lesson outline.
   figures, losing options and words like "twice", from what was known at that
   step. Match every row, label, heading and example to the same quantity,
   group and moment. Check what each line in a drawing connects and which way.
+  Before comparing, check that units, denominators, populations and time
+  periods are compatible. Distinguish observations, estimates and projections.
+  Explain any conversion or limitation that changes the interpretation.
 - **Does it promise too much?** Keep exact apart from rounded, a count apart
   from the time it takes and a model apart from the real thing. A limit can
   allow many outcomes. Before turning one into an amount, a ratio or a winner,
@@ -280,8 +289,8 @@ Use these checks privately as needed. They aren't a lesson outline.
   try the exact case in isolation with a step or time limit that ends the run.
 - **Facts.** For changing, disputed, uncertain or consequential claims, check
   a reliable source. Cite it beside the claim. Link to the passage if possible.
-  Check key dates against records of the event itself. Prefer primary sources
-  for their version and scholarship for interpretations.
+  Use the record of the event itself to check what happened on each key date.
+  Prefer primary sources for their version and scholarship for interpretations.
   Name products only for known behaviour. Check exact names, versions
   and flags they may copy or mark them as placeholders.
   Respect offline and no-search limits. Never expose spoilers, explore their

@@ -1,4 +1,4 @@
-# Mentor Max 0.1.10
+# Mentor Max 0.1.11
 
 Ask for a detailed explanation of any subject. Try “Explain in depth
 why doubling the number of wedding guests roughly quadruples the number
@@ -13,7 +13,9 @@ restart a refund workflow and see which steps run again. The
 [road trip](skills/mentor-max/examples/one-way-to-teach.md) shows how a
 promising route can lose. For a substantial lesson, Mentor Max consults
 one example if it fits. Your question determines how far to go and
-which approach to take.
+which approach to take. When comparing results, Mentor Max checks
+who was counted, over what period and whether the figures were measured,
+estimated or projected.
 
 Mentor Max handles deep explanations on its own. It loads Mentor for
 practice, other Mentor-led activities and material that may contain
