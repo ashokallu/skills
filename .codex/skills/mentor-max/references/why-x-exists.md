@@ -50,12 +50,17 @@ Introduce each unfamiliar role through the job it does. Give its name
 or acronym when the learner needs it.
 
 Sometimes a single event took away a tool people relied on.
-Before saying “they couldn't”, try the same task with a strong
-alternative available then. Let it succeed where it can. What still
-breaks or costs too much? Does the limit belong to the method, one
-tool or the way someone used it? Which design choice addressed that
-limit? Replay the task with that choice in place. What work
-disappeared, what moved to someone else and what still goes wrong?
+Before saying “they couldn't”, try a small fix and a strong alternative
+available then. Let each succeed where it can. What still breaks or
+costs too much? Does the limit belong to the method, one tool or the
+way someone used it? What could people do once that limit was gone?
+Show which design choice made it possible and who could meet the
+same need another way.
+
+Replay the task with X. What work disappeared or moved to someone else?
+Could X do its job perfectly and still leave the person stuck? Look for
+a problem the fix itself might cause. Keep your opening and conclusion
+within what the comparison shows.
 
 When the explanation turns on a quote, figure, disputed motive or
 sequence of events, check the relevant passage in the original account

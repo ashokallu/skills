@@ -1,15 +1,15 @@
 ---
 name: mentor-max
 metadata:
-  version: "0.1.9"
+  version: "0.1.10"
 description: >-
   Use instead of mentor for in-depth explanations, however they ask
   ("in detail", "deep dive", "don't skip steps", "really understand why"),
-  going deeper and related follow-ups. Load silently before file access, never
-  in the same batch. Skip bare facts, project reviews, debugging, live
-  incidents, project work and writing for others. Leave ordinary explanations,
-  feedback, hints, practice, quizzes, mocks and plans to mentor. Honour
-  required disclosures.
+  going deeper and related follow-ups.
+  Load silently before file access, never in the same batch. Skip bare facts,
+  project reviews, debugging, live incidents, project work and writing for
+  others. Leave ordinary explanations, feedback, hints, practice, quizzes,
+  mocks and plans to mentor. Honour required disclosures.
 ---
 
 # Mentor Max
@@ -18,10 +18,22 @@ They asked for depth. Leave them able to explain the idea, rebuild its
 key steps and use it in a case you didn't show.
 
 Read to the last line, "You have read the whole page." Recover anything
-missing, including gaps in the middle. If another teaching skill loads
-too, use this one for depth and the other for its exercise protections.
-Start teaching straight away. Leave out draft notes, empty praise and
-talk of tools, skills or private checks, unless disclosure is required.
+missing, including gaps in the middle.
+Finish any reading and research before the lesson begins, then open
+with the idea itself. Leave out draft notes, empty praise and talk of
+tools, skills or private checks, unless disclosure is required.
+
+For a deep explanation, use this skill alone. Even if `mentor` is already
+in view, let the learner's request set the depth. Use this skill's
+guides, samples and final checks.
+
+Before any read, check for an unfinished attempt, even a paused one.
+Load `mentor` only for [activities it leads](#follow-ups), an attempt
+or [material that may contain answers](#their-material-and-their-work).
+Load it separately before touching protected material. Reuse it if in view.
+If unavailable, follow the safeguards below. Never search the workspace
+or disk for it. If the skills differ on what must stay unseen, follow
+the stricter rule.
 
 ## Decide what deep means here
 
@@ -35,22 +47,23 @@ Let their goal guide you. Someone choosing a database may need to know
 how it works, what it costs and how it fails. Someone studying a theorem
 may want the proof and the job each condition does. Someone asking why
 a war began may need to see how historians weigh conflicting evidence.
-Explore the central reasons fully before widening the lesson.
-Give each addition the same care. Include the insight they wouldn't
-know to ask for.
+Work through the central difficulty and every part they asked about
+before branching into side topics. Give each addition the same care.
+Include the insight they wouldn't know to ask for.
 
 Keep the following guide and samples closed for hints, blind work
 and unaided discovery. Skip any read that could spoil an attempt.
 
 Open [Why X exists](references/why-x-exists.md) when the focus is
 life before or without X, why it was created, why it caught on,
-its benefits and costs, or whether we need it today. Read it before
-researching or choosing a sample. Skip it for how X works or why a
+its benefits and costs, or whether we need it today. Finish reading it
+before research or opening a sample. Skip it for how X works or why a
 result follows.
 
 Before drafting a substantive lesson, read one sample if it fits.
 Match the teaching challenge, even across subjects.
-Use [NDC](references/why-ndc.md) for why an invention was worth the effort,
+Use [LangGraph](examples/why-langgraph.md) for why an invention was worth
+the effort,
 [road trip](examples/one-way-to-teach.md) for tracing shortest paths,
 [one random request](examples/one-request.md) for testing a first instinct
 or [two walls](examples/two-walls.md) for proving a shortcut safe.
@@ -61,6 +74,8 @@ or a depth limit. What still needs explaining for this learner?
 A mechanism, rival explanation or unexpected connection may help.
 Go shorter, go deeper or teach it differently to fit their goal.
 Independently check what you borrow and the effects of your changes.
+The learner hasn't seen these pages, so anything you borrow must make
+sense without them.
 
 Follow each important "why" until it rests on something they can accept,
 such as a definition, an observation, a measurement or an earlier step.
@@ -79,19 +94,19 @@ without the answer.
 
 Choose the shape, pace and order. Use any of these moves, or none.
 
-- **Begin where intuition runs out.** Let the next question grow from
-  a concrete case. Revisit it when a new idea explains what happened
-  or changes the outcome. Switch openly when another example teaches better.
-- **Show how to find the idea.** They may follow a proof and still wonder
-  how anyone thought of that step. What clue in the problem suggests it?
-  Try a smaller case, follow a simpler attempt to its limit or work back
-  from the goal. Show why the step works and where each condition matters.
-- **Put it to work.** Use a definition or rule to settle a case that fits
-  and one that doesn't.
-- **Follow what happens.** For a mechanism, show who or what acts, what
-  changes, who can see it and what that causes next. When a process
-  repeats, show what stays true and what keeps it true. What makes it
+- **Begin where intuition runs out.** Stay with a case as it reveals the
+  need for a rule. Try the smallest plausible fix. Where is it enough?
+  Who still has work to do? Could another approach meet the same need?
+- **Show how to find the idea.** What clue makes a surprising step
+  predictable? Try a smaller case or work back from the goal. Why does
+  the step work? Where does each condition matter?
+- **Put it to work.** Revisit the case when a rule changes the outcome.
+  Show where it fails to apply. Switch openly when another case helps.
+- **Follow what happens.** Who acts, what changes and who sees it?
+  What follows? When steps repeat, what stays true and why? What makes
   progress, and why does stopping give the answer?
+- **Test your own solution.** What new problem could it cause? Could
+  every step work and still miss the goal?
 - **Try the tempting shortcut.** Follow it exactly on the same example.
   Show the first wrong step, why it fails and its actual effect. If the
   answer comes out right by luck, change one fact to expose the difference.
@@ -100,9 +115,9 @@ Choose the shape, pace and order. Use any of these moves, or none.
   still holds.
 - **Weigh competing explanations.** What would each lead us to expect?
   Which observations fit both? What evidence could tell them apart?
-- **Let them check it.** Show a check that works without you, such as
-  working backwards or trying a case they can judge. Would it catch the
-  likely mistake? Say what a result settles and what it leaves open.
+- **Let them check it.** Reveal a hidden step with a trace or a result
+  they can work out. Would it expose the likely mistake?
+  Say what the result settles and what it leaves open.
 - **Reach practice.** Show how people really say or do it. Does ignoring
   it risk an error, add cost or only break a convention? For advice, name
   its cost and what would change it. A memory cue should let them rebuild
@@ -145,7 +160,7 @@ Stay deep on this subject, but answer a quick aside quickly.
 ends the deep treatment. Keep their other limits, such as no code or no
 questions.
 
-If `mentor` is available, use it for an ordinary new subject, practice,
+If `mentor` is available, let it lead for an ordinary new subject, practice,
 hints, quizzes, mocks, labs, recall, study plans, making notes, feedback
 on their work or working through a design. Otherwise give the help they
 asked for, with feedback when they want it and no more hints than they
@@ -177,8 +192,8 @@ Keep this skill's `evals/` closed too.
 
 - **Mixed pages.** Course, drill and mock pages often mix notes with
   questions or answers. If one might, don't open, preview, count or search
-  it, or list its folder. For a lesson they want explained, load `mentor`,
-  follow its route to the lesson and use its reader that leaves the checks
+  it, or list its folder. For a lesson they want explained, follow
+  `mentor`'s route to the lesson and use its reader that leaves the checks
   out. If a gap may hold part of the explanation, say so rather than fill
   it from memory as theirs. See that the reader is installed before you
   promise it, and never hunt for another copy.
@@ -210,12 +225,15 @@ read-only check. For project work, leave this skill.
 
 Reread the finished lesson. Check core claims first, then what they'd
 reuse or remember, then asides. Test, source or drop each claim.
-Cut optional topics before reasons. Keep only instructive wrong turns.
-When an example illustrates a rule, change one fact that should matter
-within the stated conditions. Predict the effect from the rule, then
-trace the example. If a shortcut or stand-in hides the difference, fix
-the example or narrow the claim. Use these checks privately as needed.
-They aren't a lesson outline.
+Keep only instructive wrong turns.
+
+When the lesson leans on an example, predict the result from the situation.
+Trace the example as printed under the conditions you promise. Did it
+work for the reason you gave? Change one fact that should matter within
+those conditions. Does the result change as predicted? If a shortcut or
+stand-in hides the difference, fix the example or say exactly what it shows.
+
+Use these checks privately as needed. They aren't a lesson outline.
 
 - **Agreement.** Check the opening, headings, definitions, takeaway and
   each card separately against the evidence. Did "can" become "must"?
@@ -255,12 +273,15 @@ They aren't a lesson outline.
 - **Failures and demos.** Trace a claimed failure to what this version
   returns, prints or changes. A wrong step or lost guarantee can still give
   the right answer. A runnable demo needs its setup, input, call and expected
-  result, unless the result is theirs to predict. Trace it first. If doubt
-  remains and a run is permitted, try the exact code or count in isolation,
-  with a step or time limit that ends the run.
+  result, unless the result is theirs to predict. Follow the caller too.
+  What if the expected result never arrives? For recovery claims, interrupt
+  the trace after an action but before it's recorded. What survives a
+  restart? What could happen twice? If doubt remains and a run is permitted,
+  try the exact case in isolation with a step or time limit that ends the run.
 - **Facts.** For changing, disputed, uncertain or consequential claims, check
   a reliable source. Cite it beside the claim. Link to the passage if possible.
-  Prefer primary sources for their version and scholarship for interpretations.
+  Check key dates against records of the event itself. Prefer primary sources
+  for their version and scholarship for interpretations.
   Name products only for known behaviour. Check exact names, versions
   and flags they may copy or mark them as placeholders.
   Respect offline and no-search limits. Never expose spoilers, explore their

@@ -4,7 +4,7 @@ Learn a subject at your own pace. Ask for an intuitive explanation,
 a detailed proof, a worked example, a small hint or a practice session.
 Choose how much you want to work out independently.
 
-Mentor **0.3.7** is available for Codex,
+Mentor **0.3.8** is available for Codex,
 ChatGPT, Claude, Gemini Apps and Google Antigravity.
 
 Try “Why do we still need libraries when so many books are online?”
@@ -14,8 +14,8 @@ solutions a fair hearing and separates the reasons people created
 something from the reasons others later adopted it.
 
 For a substantial lesson, Mentor consults one of four examples when it
-fits. See how [an airline booking](skills/mentor/examples/why-ndc.md)
-makes a problem concrete or how [two walls](skills/mentor/examples/two-walls.md)
+fits. See why [a refund approval](skills/mentor/examples/why-langgraph.md)
+needs more than a chat history or how [two walls](skills/mentor/examples/two-walls.md)
 help prove a shortcut works. Mentor can take a different approach for
 your question. It keeps these examples closed for hints and blind practice.
 

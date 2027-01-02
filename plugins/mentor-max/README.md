@@ -1,4 +1,4 @@
-# Mentor Max 0.1.9
+# Mentor Max 0.1.10
 
 Ask for a detailed explanation of any subject. Try “Explain in depth
 why doubling the number of wedding guests roughly quadruples the number
@@ -8,14 +8,16 @@ The **Why X exists** guide is included. Try “Explain in depth why
 Google created Go. Why couldn’t better build tools solve the problem?”
 
 Mentor Max draws on four worked examples. The
-[airline booking](skills/mentor-max/references/why-ndc.md) shows why
-a missing discount can change which airline wins the sale. The
+[LangGraph example](skills/mentor-max/examples/why-langgraph.md) lets you
+restart a refund workflow and see which steps run again. The
 [road trip](skills/mentor-max/examples/one-way-to-teach.md) shows how a
 promising route can lose. For a substantial lesson, Mentor Max consults
 one example if it fits. Your question determines how far to go and
 which approach to take.
 
-Mentor Max works on its own. With both skills installed, use Mentor for
+Mentor Max handles deep explanations on its own. It loads Mentor for
+practice, other Mentor-led activities and material that may contain
+answers. With both skills installed, use Mentor for
 everyday explanations, practice and hints. Ask Mentor Max to follow the
 reasoning further. If the app doesn't select it automatically, choose
 Mentor Max by name. A second reader is optional and depends on the host.

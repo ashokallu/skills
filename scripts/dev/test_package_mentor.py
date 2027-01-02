@@ -122,7 +122,7 @@ class Packages(unittest.TestCase):
                 skill = self.unpack(f"mentor-max-{platform}")
                 self.assertEqual({p.relative_to(skill).as_posix() for p in skill.rglob("*") if p.is_file()},
                                  {"SKILL.md", "references/review.md", "references/why-x-exists.md",
-                                  "references/why-ndc.md", "examples/one-request.md",
+                                  "examples/why-langgraph.md", "examples/one-request.md",
                                   "examples/one-way-to-teach.md", "examples/two-walls.md"})
 
     def test_all_four_samples_ship_with_each_skill(self):
@@ -131,9 +131,8 @@ class Packages(unittest.TestCase):
             for platform in ("claude", "antigravity", "chatgpt", "gemini"):
                 with self.subTest(skill=skill, platform=platform):
                     root = self.unpack(f"{skill}-{platform}")
-                    for name in ("why-ndc.md", "one-request.md", "one-way-to-teach.md", "two-walls.md"):
-                        folder = "references" if skill == "mentor-max" and name == "why-ndc.md" else "examples"
-                        self.assertEqual((root / folder / name).read_bytes(), (source / name).read_bytes())
+                    for name in ("why-langgraph.md", "one-request.md", "one-way-to-teach.md", "two-walls.md"):
+                        self.assertEqual((root / "examples" / name).read_bytes(), (source / name).read_bytes())
 
     def test_why_x_exists_ships_in_both_skills_on_every_platform(self):
         lane = "references/why-x-exists.md"

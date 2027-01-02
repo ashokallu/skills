@@ -11,7 +11,7 @@ workflow and its prerequisites.
 
 ## Mentor Max
 
-[Mentor Max v0.1.9](plugins/mentor-max/README.md) is for questions like
+[Mentor Max v0.1.10](plugins/mentor-max/README.md) is for questions like
 “Explain Big O notation in depth” or “Why does that step work?”
 It follows the reasoning through an example and shows how to check the
 result. For everyday explanations, hints and practice, use [Mentor](#mentor).
@@ -22,10 +22,10 @@ skill consults one if it fits the teaching challenge. Your question sets
 the depth and format. Both skills check whether changing a key fact in
 an example has the effect the explanation predicts.
 
-In the [airline booking example](plugins/mentor-max/skills/mentor-max/references/why-ndc.md),
-a travel agent can sell every part of a €330 deal but quotes €350.
-The same trip helps explain why airlines wanted a shared standard
-and why the cheapest offer can still change.
+In the [LangGraph example](plugins/mentor-max/skills/mentor-max/examples/why-langgraph.md),
+a manager approves a refund after the shop replaces its server.
+Two identical chats hide different refund amounts. Follow the request
+through a restart to see what the shop must save before it can act.
 
 Try “How did teams track changes before Git?” For a deeper look at
 **Why X exists**, ask “Explain in depth why cricket needs the
@@ -44,7 +44,7 @@ Claude Code and other apps.
 
 ## Mentor
 
-[Mentor v0.3.7](plugins/mentor/README.md) helps you understand a
+[Mentor v0.3.8](plugins/mentor/README.md) helps you understand a
 subject and use what you learn independently. Ask about mathematics,
 science, AI, programming, interview preparation or any other subject.
 

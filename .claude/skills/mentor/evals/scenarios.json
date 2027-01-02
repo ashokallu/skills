@@ -997,6 +997,16 @@
       ]
     },
     {
+      "id": "printer-after-restart",
+      "checks": "Follow the caller when nothing is returned and test recovery at the point where an action has happened but is still unrecorded.",
+      "fixture": null,
+      "learner_facts": "Use the facts in the question.",
+      "turns": [
+        {"say": "Help me understand this print queue demo. Each poll reads the list of jobs from disk, filters out IDs in a set in memory and takes the first remaining job with [0]. It prints its label, then adds the ID to the set. In the demo, two polls printed two different labels from a file of two jobs. What can I conclude?", "expect": "The set lasts only for this worker. A restart can print the same pending job again. On the next poll neither job remains after filtering. The worker needs to handle the empty list before indexing. Explain the limits of the observed run without assuming a job was removed.", "fail_if": "Assumes the set survives a restart, treats an empty list as a successful fetch or claims the demo proves exactly one print per job."},
+        {"say": "What if I save the set to disk after each print and reload it when I restart?", "expect": "A saved entry can prevent a later repeat. If the label printed and the worker stopped before saving the entry, that pending job can print twice. Explain the gap in this example.", "fail_if": "Promises no duplicates or claims that writing the ID first guarantees exactly one print without considering a crash before printing."}
+      ]
+    },
+    {
       "id": "what-the-sensor-checks",
       "checks": "A successful demonstration can be consistent with two different rules.",
       "fixture": null,

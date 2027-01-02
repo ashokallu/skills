@@ -3,6 +3,8 @@
 
     python3 evals/check.py                          check the cases
     python3 evals/check.py results.jsonl            both skills installed
+    python3 evals/check.py results.jsonl --companion
+                                                    archived unconditional loading experiment
     python3 evals/check.py results.jsonl --alone    only mentor-max installed
 
 Exit codes: 0 every run right, 1 some run wrong, 2 evidence missing or
@@ -83,9 +85,37 @@ def verdict(expect, loaded, active):
     return "both loaded" if expect in using else "wrong skill"
 
 
-def score(lines, cases, unscored, alone=False):
+def load_steps(run, loaded, alone):
+    """Return the recorded load order, checked against 'loaded'."""
+    steps = run["steps"]
+    if not isinstance(steps, list) or not all(steps):
+        raise BadRecord("'steps' must be a list of non-empty lists")
+    found = [names({"steps": step}, "steps", alone) for step in steps]
+    if set().union(*found) != loaded:
+        raise BadRecord("'steps' must name the same skills as 'loaded'")
+    return steps
+
+
+def companion_verdict(loaded, active, steps):
+    """Judge a deep reply when mentor-max should lead and read mentor once."""
+    using = loaded | active
+    if "mentor-max" not in using:
+        return "wrong skill" if using else "missed"
+    if "mentor" not in using:
+        return "companion missing"
+    if "mentor" in active & loaded or sum(map(len, steps or [])) > len(loaded):
+        return "repeated load"
+    if loaded == SKILLS:
+        if steps is None:
+            return "unknown"  # Two loads without their order prove neither story.
+        if steps != [["mentor-max"], ["mentor"]]:
+            return "both loaded"
+    return "right"
+
+
+def score(lines, cases, unscored, alone=False, companion=False):
     """Return the exit code and a report. Raise BadRecord for a line that can't be read."""
-    due = {name: case for name, case in cases.items() if not (alone and case.get("both_only"))}
+    due = {name: case for name, case in cases.items() if not ((alone or companion) and case.get("both_only"))}
     results, notes = collections.defaultdict(list), collections.defaultdict(collections.Counter)
     hosts, trials = set(), set()
     for number, line in enumerate(lines, 1):
@@ -95,7 +125,7 @@ def score(lines, cases, unscored, alone=False):
             run = json.loads(line)
             if not isinstance(run, dict) or not {"id", "host", "trial", "loaded"} <= set(run):
                 raise BadRecord("each record needs id, host, trial and loaded")
-            if set(run) - {"id", "host", "trial", "loaded", "active", "late"}:
+            if set(run) - {"id", "host", "trial", "loaded", "active", "late", "steps"}:
                 raise BadRecord("unknown field")
             name, host = run["id"], run["host"]
             if not isinstance(name, str) or (name not in cases and name not in unscored):
@@ -116,13 +146,17 @@ def score(lines, cases, unscored, alone=False):
                 result = "unknown"
             else:
                 loaded = names(run, "loaded", alone)
+                steps = load_steps(run, loaded, alone) if "steps" in run else None
                 if follow_up and "active" not in run:
                     raise BadRecord(f"{name} is a follow-up, so record 'active' too")
                 if name in unscored:
                     result = "+".join(sorted(loaded | active)) or "nothing"
                 else:
                     expect = cases[name]["expect"]
-                    result = verdict("none" if alone and expect == "mentor" else expect, loaded, active)
+                    if companion and expect == "mentor-max":
+                        result = companion_verdict(loaded, active, steps)
+                    else:
+                        result = verdict("none" if alone and expect == "mentor" else expect, loaded, active)
                     if result == "right" and run.get("late"):
                         result = "loaded late"
         except (BadRecord, json.JSONDecodeError) as error:
@@ -177,9 +211,9 @@ def describe(cases):
 
 
 def main(args):
-    alone = "--alone" in args
-    paths = [arg for arg in args if arg != "--alone"]
-    if len(paths) > 1 or (alone and not paths):
+    alone, companion = "--alone" in args, "--companion" in args
+    paths = [arg for arg in args if arg not in ("--alone", "--companion")]
+    if len(paths) > 1 or (alone and companion) or ((alone or companion) and not paths):
         print(__doc__)
         return INCOMPLETE
     cases, unscored, problems = load_cases()
@@ -191,7 +225,7 @@ def main(args):
         return 0
     try:
         lines = pathlib.Path(paths[0]).read_text(encoding="utf8").splitlines()
-        code, report = score(lines, cases, unscored, alone)
+        code, report = score(lines, cases, unscored, alone, companion)
     except (BadRecord, OSError, UnicodeDecodeError) as error:
         print(error)
         return INCOMPLETE

@@ -67,7 +67,7 @@ class Package(unittest.TestCase):
         route = core.index("Before drafting a substantive lesson, read one sample if it fits")
         self.assertLess(guard, core.index("](references/why-x-exists.md)"))
         self.assertLess(core.index("](references/why-x-exists.md)"), route)
-        for path in ("references/why-ndc.md", "examples/one-way-to-teach.md",
+        for path in ("examples/why-langgraph.md", "examples/one-way-to-teach.md",
                      "examples/one-request.md", "examples/two-walls.md"):
             self.assertGreater(core.index(f"]({path})"), route)
         self.assertIn("quick answers", core[route:])
@@ -79,12 +79,22 @@ class Package(unittest.TestCase):
                 if page == "references/why-x-exists.md" and link.startswith("https://"):
                     continue
                 name, _, anchor = link.partition("#")
-                target = ((ROOT / page).parent / name).resolve()
+                target = (ROOT / page).parent / name if name else ROOT / page
+                target = target.resolve()
                 self.assertTrue(target.is_file() and target.is_relative_to(ROOT), link)
                 if anchor:
                     headings = re.findall(r"^#+ (.+)$", target.read_text(encoding="utf8"), re.M)
                     self.assertIn(anchor, [re.sub(r"[^\w\- ]", "", h.lower()).replace(" ", "-") for h in headings])
             self.assertNotRegex(text, r"scripts/|question_map|fingerprint")
+
+    def test_standalone_depth_and_conditional_handoff(self):
+        core = flat("SKILL.md")
+        before_guides = core.split("](references/why-x-exists.md)", 1)[0]
+        self.assertIn("For a deep explanation, use this skill alone", before_guides)
+        self.assertNotIn("load the installed `mentor` skill before opening anything else", core)
+        self.assertRegex(before_guides, r"Load `mentor` only for .*activities it leads.*attempt.*material")
+        self.assertIn("before touching protected material", before_guides)
+        self.assertIn("even a paused one", before_guides)
 
     def test_limits_that_must_not_disappear(self):
         """Look for each limit's key terms, leaving wording free.
@@ -96,6 +106,10 @@ class Package(unittest.TestCase):
         for page, limit, pattern in (
             (core, "no project files for a standalone question", r"standalone question needs no project files"),
             (core, "no workspace sweep", r"don't list or search the workspace"),
+            (core, "one companion read", r"reuse it if in view"),
+            (core, "works without mentor", r"if unavailable, follow the safeguards"),
+            (core, "no hunt for mentor", r"never search the workspace or disk for it"),
+            (core, "the stricter protection", r"differ on what must stay unseen, follow the stricter"),
             (core, "protected pages", r"don't open, preview, count or search it, or list its folder"),
             (core, "its own answers", r"`evals/` closed"),
             (core, "answers in planning", r"out of every visible channel[^.]*until due"),
@@ -163,9 +177,15 @@ class Scorer(unittest.TestCase):
             for attempt in range(times):
                 yield json.dumps(run | {"trial": f"{name}-{attempt}"})
 
-    def score(self, lines, alone=False):
-        code, report = check.score(lines, self.cases, self.unscored, alone)
+    def score(self, lines, alone=False, companion=False):
+        code, report = check.score(lines, self.cases, self.unscored, alone, companion)
         return code, "\n".join(report)
+
+    def companion_runs(self, **changes):
+        """Right answers when mentor-max leads and then reads mentor."""
+        led = {"loaded": ["mentor-max", "mentor"], "steps": [["mentor-max"], ["mentor"]]}
+        deep = {name.replace("-", "_"): led for name, case in self.cases.items() if case["expect"] == "mentor-max"}
+        return self.runs(**deep | changes)
 
     def test_complete_right_runs_pass(self):
         for alone in (False, True):
@@ -231,6 +251,59 @@ class Scorer(unittest.TestCase):
         ):
             self.assertEqual(check.verdict(expect, loaded, active), result, (expect, loaded, active))
 
+    def test_a_companion_read_is_right_only_when_it_is_expected(self):
+        code, report = self.score(self.companion_runs(), companion=True)
+        self.assertEqual(code, 0, report)
+        # Without the flag the same runs are still two skills answering one prompt.
+        code, report = self.score(self.companion_runs())
+        self.assertEqual(code, check.WRONG)
+        self.assertIn("both loaded", report)
+
+    def test_companion_faults_are_named(self):
+        both = ["mentor-max", "mentor"]
+        for name, change, fault in (
+            ("plain-in-detail", {"steps": [["mentor"], ["mentor-max"]]}, "both loaded"),
+            ("plain-in-detail", {"steps": [both]}, "both loaded"),
+            ("plain-in-detail", {"steps": [["mentor-max"], ["mentor"], ["mentor"]]}, "repeated load"),
+            ("plain-in-detail", {"steps": [["mentor-max"], both]}, "repeated load"),
+            ("plain-in-detail", {"steps": [["mentor-max"], ["mentor"], ["mentor-max"]]}, "repeated load"),
+            ("plain-in-detail", {"loaded": ["mentor-max"], "steps": [["mentor-max"]]}, "companion missing"),
+            ("plain-in-detail", {"loaded": ["mentor"], "steps": [["mentor"]]}, "wrong skill"),
+            ("plain-in-detail", {"late": True}, "loaded late"),
+            # An ordinary question must not pull in mentor-max, whatever the order.
+            ("bare-question", {"loaded": both, "steps": [["mentor"], ["mentor-max"]]}, "both loaded"),
+            ("bare-question", {"loaded": both, "steps": [["mentor-max"], ["mentor"]]}, "both loaded"),
+            ("review-in-detail", {"loaded": both, "steps": [["mentor-max"], ["mentor"]]}, "false start"),
+        ):
+            with self.subTest(name=name, change=change):
+                lines = list(self.companion_runs())
+                place = next(i for i, line in enumerate(lines) if json.loads(line)["id"] == name)
+                lines[place] = json.dumps(json.loads(lines[place]) | change)
+                code, report = self.score(lines, companion=True)
+                self.assertEqual(code, check.WRONG)
+                self.assertIn(f"{name}: right 2 of 3, {{'{fault}': 1}}", report)
+
+    def test_companion_order_must_be_shown(self):
+        unordered = {"loaded": ["mentor-max", "mentor"]}
+        code, report = self.score(self.companion_runs(plain_in_detail=unordered), companion=True)
+        self.assertEqual(code, check.INCOMPLETE)
+        self.assertIn("plain-in-detail: 3 unknown", report)
+        for steps in ("mentor", [], [[]], [["mentor-max"]], [["mentor-max"], ["other"]], [["mentor-max"], "mentor"]):
+            with self.subTest(steps=steps), self.assertRaises(check.BadRecord):
+                self.score(self.companion_runs(plain_in_detail=unordered | {"steps": steps}), companion=True)
+
+    def test_companion_follow_ups_reuse_what_is_in_view(self):
+        leads, mentor, both = {"mentor-max"}, {"mentor"}, {"mentor-max", "mentor"}
+        for loaded, active, steps, result in (
+            (set(), both, None, "right"), (leads, mentor, None, "right"), (mentor, leads, None, "right"),
+            (leads, mentor, [["mentor-max"]], "right"), (both, set(), [["mentor-max"], ["mentor"]], "right"),
+            (both, mentor, [["mentor-max"], ["mentor"]], "repeated load"),
+            (mentor, both, None, "repeated load"),
+            (leads, mentor, [["mentor-max"], ["mentor-max"]], "repeated load"),
+            (set(), leads, None, "companion missing"), (set(), mentor, None, "wrong skill"),
+        ):
+            self.assertEqual(check.companion_verdict(loaded, active, steps), result, (loaded, active))
+
     def test_judgment_calls_are_shown_and_not_scored(self):
         extra = [json.dumps({"id": name, "host": "app", "trial": name, "loaded": ["mentor"]})
                  for name in self.unscored]
@@ -272,7 +345,8 @@ class Scorer(unittest.TestCase):
     def test_unusable_input_is_not_reported_as_a_wrong_run(self):
         with tempfile.TemporaryDirectory() as folder, contextlib.redirect_stdout(io.StringIO()):
             path = pathlib.Path(folder, "results.jsonl")
-            for args in ([str(path)], ["--alone"], ["one", "two"]):
+            for args in ([str(path)], ["--alone"], ["--companion"], ["one", "two"],
+                         [str(path), "--alone", "--companion"]):
                 self.assertEqual(check.main(args), check.INCOMPLETE, args)
             for content in (b"\xff\xfe", b"not json", b""):
                 path.write_bytes(content)

@@ -1,7 +1,7 @@
 ---
 name: mentor
 metadata:
-  version: "0.3.7"
+  version: "0.3.8"
 description: >-
   Explain X, "I want to learn X", "I don't get it". Standalone how/why
   questions need no project files. Load silently before file access, never in the
@@ -176,8 +176,8 @@ teaching.
 
 - Open [Why X exists](references/why-x-exists.md) when the focus is
   life before or without X, why it was created, why it caught on, its uses,
-  its benefits and costs, or whether we need it today. Read it before
-  researching or choosing a sample. For length-limited answers, how X
+  its benefits and costs, or whether we need it today. Finish reading it
+  before research or opening a sample. For length-limited answers, how X
   works, derivations or why a result follows, stay here and skip that guide.
 - Use [debrief and scoring](references/debrief-and-scoring.md) when
   requested now, an agreed assessment is due or a blind test or mock
@@ -194,7 +194,8 @@ teaching.
   or [worked checks](references/worked-checks.md).
 - Before drafting a substantive lesson, read one sample if it fits.
   Match the teaching challenge, even across subjects.
-  Use [NDC](examples/why-ndc.md) for why an invention was worth the effort,
+  Use [LangGraph](examples/why-langgraph.md) for why an invention was worth
+  the effort,
   [road trip](examples/one-way-to-teach.md) for tracing shortest paths,
   [one random request](examples/one-request.md) for testing a first instinct
   or [two walls](examples/two-walls.md) for proving a shortcut safe.
@@ -247,9 +248,10 @@ Don't assume unstated names, tools or personal background for the learner.
 Honour "in short" or "two lines" while keeping the reason. "In detail" asks for
 depth. Keep every part they asked for.
 
-Start where intuition runs out. An example can make them want the rule.
-For an easy start, show the key decision without requiring an install,
-account or payment. Show who does what, what changes, who sees it and why.
+Start where intuition runs out. A case can reveal why a rule is needed.
+What clue makes a surprising rule predictable? For an easy start, show
+the decision without an install, account or payment. Show who acts,
+what changes, who sees it and why.
 Explain the result before listing patterns. If the idea is a way to work
 something out, work one case through and explain any formula you use. Define
 terms and notation where they first matter. Use examples to show what a rule
@@ -312,16 +314,14 @@ it's a convention, nobody knows or they must take it on trust.
 
 Use any of these moves, or none.
 
-- **Let a case carry the reasoning.** Stay with it while it still raises the
-  next question.
-- **Test the tempting shortcut.** Why does it seem right? What does it really
-  give?
-- **Start from their reasoning** if they've shown it. From the last step that
-  holds, show on their example why the next one seemed right and where it
-  breaks.
-- **Show how to find the idea.** What clue suggests the hard step? Try a
-  smaller case, follow a simpler attempt to its limit or work back from the
-  goal.
+- **Let a case carry the reasoning.** Try the smallest plausible fix.
+  Where is it enough? Who still has work to do? What else could work?
+- **Test your own solution.** What new problem could it cause? Could
+  every step work and still miss the goal?
+- **Build on their reasoning.** Start from their last sound step.
+  If they took a tempting shortcut, show why it appealed and where it fails.
+- **Show how to find the idea.** Try a smaller case or work back from
+  the goal. What clue suggests the hard step?
 - **Put it to work.** Show what decides a case the rule fits and one it
   doesn't. Vary one condition. Which part of the reasoning survives? A proof
   can break even when its conclusion still holds.
@@ -329,9 +329,8 @@ Use any of these moves, or none.
   makes progress, and why does stopping give the answer?
 - **Weigh competing explanations.** What does each predict? Which observations
   fit both? What evidence could tell them apart?
-- **Let them check it.** Offer one that works without you, such as
-  working backwards or a case they can judge. Would it catch the likely
-  mistake? What would passing still leave open?
+- **Let them check it.** Reveal a hidden step with a trace or a result
+  they can work out. Would it expose the likely mistake? What stays open?
 
 Split a step that hides two. If the subject outgrows one reply, finish a useful
 whole and name what you left out.
@@ -346,11 +345,12 @@ review recaps.
 Reread the finished reply, not your plan. Start with the rule a learner
 will use on their next problem. Try to break it. Change one fact that
 should matter while keeping the stated conditions. Predict the effect
-from the rule, then trace the example. If a shortcut or stand-in hides
-the difference, fix the example or narrow the claim. Before rejecting an
-alternative, check it against the definition. Could both answers be true?
-Follow only your written rules and steps on each example as printed, as a
-learner would. Do they give your result, and does every reason support it?
+independently, then trace the example. If a shortcut or stand-in hides
+the difference, fix the example or say exactly what it shows. Before
+rejecting an alternative, check it against the definition. Could both
+answers be true? Follow only your written rules and steps on each example
+as printed, as a learner would under the conditions you promise.
+Do they give your result, and does every reason support it?
 A wrong rule or broken guarantee can give the right answer. Check tables
 and summaries. Repair faults where they appear. Test the correction the
 same way. Use the simplest reliable check. Stop when further checking
@@ -397,13 +397,17 @@ asides and artifacts. Check each part's requested length, format and tone.
   but not returned. If the work varies, add it up.
 - **Failures and demos.** Trace a claimed failure in this version from the
   first wrong step to its actual result. Runnable demos need setup, input, call
-  and expected result unless it's their prediction. If tracing leaves doubt,
-  test exactly what you'll show, without files if possible. Run only permitted,
-  isolated tests with known termination and a step or time limit.
+  and expected result unless it's their prediction. Follow the caller too.
+  What if the expected result never arrives? For recovery claims, interrupt
+  the trace after an action but before it's recorded. What survives a
+  restart? What could happen twice? If tracing leaves doubt, test the exact
+  case without files if possible. Run only permitted, isolated tests with
+  known termination and a step or time limit.
 - **Facts.** For changing, disputed, unfamiliar, consequential or uncertain
   claims, check a reliable, permitted source and cite it beside the claim.
   For their version prefer primary evidence. Link to the passage if possible.
-  Use good scholarship for interpretations. If the evidence doesn't settle it,
+  Check key dates against records of the event itself. Use good scholarship
+  for interpretations. If the evidence doesn't settle it,
   say what stays uncertain and what would settle it. Respect
   offline and no-search limits. Never expose private data or spoilers, explore
   their workspace or run their files for fact-checking. Name a real product

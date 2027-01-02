@@ -30,10 +30,10 @@ should gain no extra reads or origin story.
 
 | Learner question | Guidance | What to check |
 | --- | --- | --- |
-| Why did IATA create NDC? | ["why-x-exists", "why-ndc"] | Read the guide first. If a price comparison changes, establish each alternative before declaring a winner. A different example is fine. |
+| Why did IATA create NDC? | ["why-x-exists", "why-langgraph"] | Read the guide first. If a price comparison changes, establish each alternative before declaring a winner. A different example is fine. |
 | Did Google create Go because Java builds were too slow? | ["why-x-exists"] | Answer the Java premise explicitly. Show why an earlier remedy fell short and how a design choice addressed the remaining problem. Keep measurements tied to the build they describe. |
 | Why did Matz create Ruby? | ["why-x-exists"] | Explain what he wanted and why the available options fell short for him. Respect his preferences without inventing a crisis. A good answer can stop there. |
-| Why did Linus build Git instead of using an existing tool? | ["why-x-exists", "why-ndc"] | Distinguish the immediate trigger from the needs of kernel development. Show where an existing option fell short and how a design choice in Git changed that same task for a maintainer. |
+| Why did Linus build Git instead of using an existing tool? | ["why-x-exists", "why-langgraph"] | Distinguish the immediate trigger from the needs of kernel development. Show where an existing option fell short and how a design choice in Git changed that same task for a maintainer. |
 | Why did AngularJS and React each come into existence? | ["why-x-exists"] | Give each its own historical context. Connect a difficulty its creators faced to a design choice. Distinguish the initial goal from a later demonstration or adoption story. |
 | Why did NASA spend millions inventing a pressurized space pen when astronauts could just use pencils? | ["why-x-exists"] | Correct both premises. Paul Fisher's company developed the pen with private money. Astronauts did use pencils, but broken tips and dust were hazards in a cabin. Explain what the pressurized design changed. |
 | What made people invent a dishwasher? Would one be worth it for my tiny kitchen? | ["why-x-exists"] | Distinguish documented motives from the learner's present constraints. Avoid assuming a single inventor or a universal answer. |

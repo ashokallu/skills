@@ -2556,7 +2556,7 @@ class Guidance(unittest.TestCase):
         routes = {question: json.loads(guidance) for question, guidance, _ in rows}
         self.assertEqual(len(routes), len(rows))
         local, page = [], ["why-x-exists"]
-        with_sample = page + ["why-ndc"]
+        with_sample = page + ["why-langgraph"]
         self.assertEqual({q for q, r in routes.items() if r == with_sample}, {
             "Why did IATA create NDC?", "Why did Linus build Git instead of using an existing tool?",
         })
@@ -3031,7 +3031,7 @@ class Guidance(unittest.TestCase):
         "plan-and-recall", "study-notes", "labs-and-incidents", "verification",
     )))
     SAMPLES = ("examples/one-way-to-teach.md", "examples/one-request.md",
-               "examples/two-walls.md", "examples/why-ndc.md")
+               "examples/two-walls.md", "examples/why-langgraph.md")
     CLOSED = (*SAMPLES, *(f"references/{name}.md" for name in (
         "math-and-programming", "coding-interviews", "system-design", "interview-plan", "debrief-and-scoring",
         "worked-coding", "worked-design", "worked-conversations", "worked-checks", "why-x-exists",
