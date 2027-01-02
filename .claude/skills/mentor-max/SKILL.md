@@ -1,7 +1,7 @@
 ---
 name: mentor-max
 metadata:
-  version: "0.1.12"
+  version: "0.1.13"
 description: >-
   Use instead of mentor for in-depth explanations, however they ask
   ("in detail", "deep dive", "don't skip steps", "really understand why"),
@@ -248,17 +248,19 @@ borrowed idea from what you showed them?
   each card separately against the evidence. Did "can" become "must"?
   Keep the limits of the evidence through the conclusion. Did "most
   respondents" become "most people"?
-  Did a plan become a result? Check the links between facts. Who did what
-  to whom? Did cause and effect switch places?
+  Check the links between facts. Who did what to whom? Did cause and
+  effect switch places?
   Narrow overclaims. Keep the same winner, direction and conditions.
   Put decisive exceptions beside the claim.
   Say what an example, table row or snippet needs where it appears.
   Give each symbol one meaning. Drop unused symbols.
-- **Is it true as printed?** A correct sum can sit beside a false sentence.
-  When things tie, differ or change, work out each one from its own
-  definition. Recompute every printed amount with its unit, even recalled
-  figures, losing options and words like "twice", from what was known at that
-  step. Match every row, label, heading and example to the same quantity,
+- **Is it true as printed?** Recheck promises where they apply. A total
+  can add up yet include a waived fee. If a detail seemed decisive, show
+  what it changed or why it didn't matter. For ties, differences or changes,
+  work out each value from its own definition. Recompute each amount with
+  its unit from what was known then, even recalled figures, losing options
+  and words like "twice".
+  Match every row, label, heading and example to the same quantity,
   group and moment. Check what each line in a drawing connects and which way.
   Before comparing, check that units, denominators, populations and time
   periods are compatible. Distinguish observations, estimates and projections.
@@ -276,7 +278,8 @@ borrowed idea from what you showed them?
   and give a different result? A shared message format alone doesn't
   determine who connects to whom.
 - **Reasons.** Could they take each step from what they know and what you've
-  shown? If not, supply the reason. Could your reason hold and the conclusion
+  shown? If not, supply the reason. Given the goal and costs, can they explain
+  why one option won out? Could your reason hold and the conclusion
   fail? After proving a convenient case, show why the rest follow or claim
   only that case. Examples can't prove a general claim, nor one run or order
   of events a guarantee. Check base cases, discarded cases and which way a
@@ -304,8 +307,11 @@ borrowed idea from what you showed them?
   try the exact case in isolation with a step or time limit that ends the run.
 - **Facts.** For changing, disputed, uncertain or consequential claims, check
   a reliable source. Cite it beside the claim. Link to the passage if possible.
-  Use the record of the event itself to check what happened on each key date.
-  Prefer primary sources for their version and scholarship for interpretations.
+  Check each claim against the exact version it describes. Prefer primary
+  sources. Check key dates against original records. Did the plan take effect?
+  Was it dropped beforehand or reversed later? Use scholarship for
+  interpretations. If research reads like a list of facts, use a finding
+  to explain a concrete decision or outcome.
   Name products only for known behaviour. Check exact names, versions
   and flags they may copy or mark them as placeholders.
   Respect offline and no-search limits. Never expose spoilers, explore their

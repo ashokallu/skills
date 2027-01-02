@@ -11,7 +11,7 @@ workflow and its prerequisites.
 
 ## Mentor Max
 
-[Mentor Max v0.1.12](plugins/mentor-max/README.md) is for questions like
+[Mentor Max v0.1.13](plugins/mentor-max/README.md) is for questions like
 “Explain Big O notation in depth” or “Why does that step work?”
 It follows the reasoning through an example and shows how to check the
 result. For everyday explanations, hints and practice, use [Mentor](#mentor).
@@ -23,6 +23,8 @@ the depth and format. Both skills return to an opening puzzle once you
 have a way to solve it. When adapting an example, they check that it
 makes sense on its own and that each step has what it needs. If a key
 fact changes, they check whether the result changes as predicted.
+They also check whether the example keeps its earlier promises. A bill
+can add up correctly and still include a fee the seller waived.
 
 In the [LangGraph example](plugins/mentor-max/skills/mentor-max/examples/why-langgraph.md),
 a manager approves a refund after the shop replaces its server.
@@ -46,7 +48,7 @@ Claude Code and other apps.
 
 ## Mentor
 
-[Mentor v0.3.10](plugins/mentor/README.md) helps you understand a
+[Mentor v0.3.11](plugins/mentor/README.md) helps you understand a
 subject and use what you learn independently. Ask about mathematics,
 science, AI, programming, interview preparation or any other subject.
 

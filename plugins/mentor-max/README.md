@@ -1,4 +1,4 @@
-# Mentor Max 0.1.12
+# Mentor Max 0.1.13
 
 Ask for a detailed explanation of any subject. Try “Explain in depth
 why doubling the number of wedding guests roughly quadruples the number
@@ -18,6 +18,11 @@ who was counted, over what period and whether the figures were measured,
 estimated or projected. It checks that the conclusion still applies to
 the group studied. For example, a majority of survey respondents may
 hold a view that few people outside the survey share.
+
+For historical claims, Mentor Max checks whether a proposal ever took
+effect. A policy withdrawn before launch has different consequences
+from one reversed after people began using it. For software, it checks
+claims against the specific release under discussion.
 
 Mentor Max handles deep explanations on its own. It loads Mentor for
 practice, other Mentor-led activities and material that may contain

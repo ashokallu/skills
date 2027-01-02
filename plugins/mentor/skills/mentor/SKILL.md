@@ -1,7 +1,7 @@
 ---
 name: mentor
 metadata:
-  version: "0.3.10"
+  version: "0.3.11"
 description: >-
   Explain X, "I want to learn X", "I don't get it". Standalone how/why
   questions need no project files. Load silently before file access, never in the
@@ -383,10 +383,11 @@ asides and artifacts. Check each part's requested length, format and tone.
   Give each symbol one meaning and any necessary range. Do printed rows,
   labels and headings match the same group, quantity or moment?
   Check what each drawing connects and which way.
-- **True as printed.** When things tie, differ or change, work out each one from
-  its own definition. Rebuild steps from the inputs available then, carrying
-  changes forward until reset. When revisiting a case, did you establish each
-  fact you now rely on? Make changes explicit or repair the setup.
+- **True as printed.** For ties, differences or changes, work out each value
+  from its own definition. Replay each step with inputs established by then.
+  Carry changes forward until reset. Make changes explicit or fix the setup.
+  Recheck promises where they apply. A total can add up yet include a waived fee.
+  If a detail seemed decisive, show what it changed or why it didn't matter.
   Recompute numbers, words like "twice", units, alternatives, costs
   (including setup) and peak storage. Keep exact apart from rounded, a count
   apart from the time it takes and a model apart from the real thing.
@@ -404,8 +405,9 @@ asides and artifacts. Check each part's requested length, format and tone.
   and give a different result? A shared message format alone doesn't
   determine who connects to whom.
 - **Reasons.** Within hint and blind limits, supply any step they couldn't
-  take from what they know and what you've shown. One failed choice doesn't
-  show that none can work. Justify general claims step by step, including base
+  take from what they know and what you've shown. Given the goal and costs,
+  can they explain why one option won out? One failed choice doesn't
+  rule out the rest. Justify general claims step by step, including base
   and discarded cases, bound direction and whether each condition is
   necessary, sufficient or both. Examples can't prove a rule, nor one run or
   order of events a guarantee. Show why the rule holds or narrow it to
@@ -431,8 +433,11 @@ asides and artifacts. Check each part's requested length, format and tone.
   known termination and a step or time limit.
 - **Facts.** For changing, disputed, unfamiliar, consequential or uncertain
   claims, check a reliable, permitted source and cite it beside the claim.
-  For their version prefer primary evidence. Link to the passage if possible.
-  Use the record of the event itself to check what happened on each key date.
+  For each version, prefer primary evidence from that exact release.
+  Link to the passage if possible. Check key dates against original records.
+  Did the plan take effect? Was it dropped beforehand or reversed later?
+  If research reads like a list of facts, use a finding to explain a
+  concrete decision or outcome.
   Use good scholarship for interpretations. If the evidence doesn't settle it,
   say what stays uncertain and what would settle it. Respect
   offline and no-search limits. Never expose private data or spoilers, explore

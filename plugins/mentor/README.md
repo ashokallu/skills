@@ -4,7 +4,7 @@ Learn a subject at your own pace. Ask for an intuitive explanation,
 a detailed proof, a worked example, a small hint or a practice session.
 Choose how much you want to work out independently.
 
-Mentor **0.3.10** is available for Codex,
+Mentor **0.3.11** is available for Codex,
 ChatGPT, Claude, Gemini Apps and Google Antigravity.
 
 Try “Why do we still need libraries when so many books are online?”
@@ -15,6 +15,9 @@ something from the reasons others later adopted it. Ask who paid for
 the old arrangement and who took on extra work when it changed.
 When someone says an older tool couldn’t do the job, Mentor checks
 whether the task was impossible, costly or simply hard to do well.
+When comparing options, Mentor explains how the goal and costs affect
+the choice. For example, a bundle can save you money if you need the
+extras and cost you more if you don't.
 
 For a substantial lesson, Mentor consults one of four examples when it
 fits. See why [a refund approval](skills/mentor/examples/why-langgraph.md)
