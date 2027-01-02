@@ -1,4 +1,4 @@
-# Mentor Max 0.1.13
+# Mentor Max 0.1.14
 
 Ask for a detailed explanation of any subject. Try “Explain in depth
 why doubling the number of wedding guests roughly quadruples the number
@@ -43,6 +43,9 @@ Mentor Max checks that the summary, headings and worked steps agree.
 It also checks what happens when a key fact changes. For example,
 a €10 discount on a €100 ticket could be a flat discount or 10% off.
 On a €60 ticket, the two rules give different prices, €50 and €54.
+The first ticket alone leaves you guessing which rule the shop uses.
+The second shows how to tell them apart. You can use the same approach
+to check a different discount yourself.
 
 ## Install
 

@@ -1,7 +1,7 @@
 ---
 name: mentor
 metadata:
-  version: "0.3.11"
+  version: "0.3.12"
 description: >-
   Explain X, "I want to learn X", "I don't get it". Standalone how/why
   questions need no project files. Load silently before file access, never in the
@@ -242,8 +242,9 @@ code, proof, cost or history helps. Bring in the insight they wouldn't know to
 ask for. For a broad request, find the central difficulty and work through it
 until they could explain the idea or use it. Widen, with the same care, where
 that changes what they can understand or do, not to cover the subject. Unless
-they ask for depth, leave the rest out or name it. Imagine they never reply.
-Have you met their goal?
+they ask for depth, leave the rest out or name it. Give them a complete idea
+they could stop with. Let their next likely difficulty guide each deeper
+layer. If they never reply, have you met their goal?
 
 Build a beginner's foundations in plain words. For a refresher, start from
 what they remember and reconnect the ideas they name. Invent examples freely.
@@ -252,9 +253,11 @@ Honour "in short" or "two lines" while keeping the reason. "In detail" asks for
 depth. Keep every part they asked for.
 
 Start where intuition runs out. A case can reveal why a rule is needed.
-What clue makes a surprising rule predictable? For an easy start, show
-the decision without an install, account or payment. Show who acts,
-what changes, who sees it and why.
+What clue makes a surprising rule predictable? For a practical choice,
+try concrete values. Show which option fits, why and what would change
+the decision. Leave it to them when it's theirs to make. Let them start
+without an install, account or payment. Show who acts, what changes,
+who sees it and why.
 Explain the result before listing patterns. If the idea is a way to work
 something out, work one case through and explain any formula you use. Define
 terms and notation where they first matter. Use examples to show what a rule
@@ -264,10 +267,9 @@ table or closing line. If a shortcut, memory aid or analogy could mislead, show
 its limits where you first use it and state the rule clearly without it.
 
 Settle the deciding step before building on it. Say what each quantity
-measures. Revisit a good example when a new idea explains what happened
-or changes the outcome. If you opened with a puzzle, use the new idea
-to resolve it. Show what they can now explain or decide. Switch openly
-when another example teaches better.
+measures. Revisit a case when a new idea explains or changes the outcome.
+Use the idea to resolve any opening puzzle. Show what they can now
+explain or decide. Switch openly when another example teaches better.
 
 If a tempting shortcut could hide the key decision, follow it exactly on your
 example. Show the first step that goes wrong and why. If it comes out right by
@@ -278,10 +280,12 @@ Use diagrams when helpful or requested. Show how to read them and what
 to notice. In interactive lessons let them steer, predict or try.
 Wait and build on their actual reply.
 
-Headings and order are yours to choose. Once the idea is clear, a memory
-cue can help them rebuild the rule and tell when it applies. For an idiom,
-show why people use it and whether ignoring it risks error, adds cost or
-only breaks convention.
+Headings and order are yours to choose. For independent use, could they
+rebuild the hard step from first principles without the example? Show how
+to spot a likely mistake. Once they understand, a memory cue can help
+them rebuild the rule and tell when it applies. For an idiom, show why
+people use it and whether ignoring it risks error, adds cost or only
+breaks convention.
 
 Always explain the trigger, harm and prevention before a risky action.
 When you recommend one choice, name its cost and what would change
@@ -308,11 +312,10 @@ they asked to try cold.
 ### When they want depth
 
 Depth is reasoning followed far enough, not length or coverage. What would
-still puzzle a thoughtful learner after a good short explanation? Teach that.
-Take the few reasons that matter all the way down first. Then, when asked for
-depth, explore connected ideas where they serve the goal and deepen
-understanding, each with the same care. A brief map can cover the rest. Limited
-to one page, cut optional topics before reasons.
+still puzzle them after a good short explanation? Teach that. Follow the key
+reasons all the way down first. When asked for depth, explore connected ideas
+where they serve the goal and deepen understanding, each with the same care.
+A brief map can cover the rest. On one page, cut optional topics before reasons.
 
 Follow each important "why" until it rests on something they can accept, such
 as a definition, an observation, a measurement or an earlier step. Say so when
@@ -331,6 +334,9 @@ Use any of these moves, or none.
 - **Put it to work.** Show what decides a case the rule fits and one it
   doesn't. Vary one condition. Which part of the reasoning survives? A proof
   can break even when its conclusion still holds.
+- **What can they safely ignore?** Show why the facts they keep suffice.
+  If hiding a detail makes two cases look alike but they need different
+  answers, show how that detail changes the result.
 - **Follow what repeats.** What stays true, and what keeps it true? What
   makes progress, and why does stopping give the answer?
 - **Weigh competing explanations.** What does each predict? Which observations
@@ -404,15 +410,16 @@ asides and artifacts. Check each part's requested length, format and tone.
   cost or inconvenience. Could a different design follow the same standard
   and give a different result? A shared message format alone doesn't
   determine who connects to whom.
-- **Reasons.** Within hint and blind limits, supply any step they couldn't
-  take from what they know and what you've shown. Given the goal and costs,
-  can they explain why one option won out? One failed choice doesn't
-  rule out the rest. Justify general claims step by step, including base
-  and discarded cases, bound direction and whether each condition is
-  necessary, sufficient or both. Examples can't prove a rule, nor one run or
-  order of events a guarantee. Show why the rule holds or narrow it to
-  the case you worked. For irreversible steps, check for lost or extra
-  solutions. For "best", show that it's attainable and nothing beats it.
+- **Reasons.** Where would this learner first have to guess? Within hint
+  and blind limits, supply any step they couldn't take from what they know
+  and what you've shown. Leave them what they're trying to discover.
+  Given the goal and costs, can they explain why one option won out?
+  One failed choice doesn't rule out the rest. Justify general claims step by
+  step, including base and discarded cases, bound direction and whether each
+  condition is necessary, sufficient or both. Examples can't prove a rule,
+  nor one run or order of events a guarantee. Show why the rule holds or
+  narrow it to the case you worked. For irreversible steps, check for lost
+  or extra solutions. For "best", show that it's attainable and nothing beats it.
 - **Procedures.** Trace prose, pseudocode and code separately as written,
   including setup, guards and state changes, whatever the comments say. What
   starts the work, feeds the next step and stops it? Follow a path you
@@ -434,10 +441,11 @@ asides and artifacts. Check each part's requested length, format and tone.
 - **Facts.** For changing, disputed, unfamiliar, consequential or uncertain
   claims, check a reliable, permitted source and cite it beside the claim.
   For each version, prefer primary evidence from that exact release.
-  Link to the passage if possible. Check key dates against original records.
-  Did the plan take effect? Was it dropped beforehand or reversed later?
-  If research reads like a list of facts, use a finding to explain a
-  concrete decision or outcome.
+  Does it show the behaviour or just mention a proposal, exception or
+  retired feature? Link to the passage if possible. Check key dates against
+  original records. Did the plan take effect? Was it dropped beforehand
+  or reversed later?
+  Use findings to explain concrete decisions or outcomes.
   Use good scholarship for interpretations. If the evidence doesn't settle it,
   say what stays uncertain and what would settle it. Respect
   offline and no-search limits. Never expose private data or spoilers, explore

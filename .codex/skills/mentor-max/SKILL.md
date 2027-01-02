@@ -1,7 +1,7 @@
 ---
 name: mentor-max
 metadata:
-  version: "0.1.13"
+  version: "0.1.14"
 description: >-
   Use instead of mentor for in-depth explanations, however they ask
   ("in detail", "deep dive", "don't skip steps", "really understand why"),
@@ -37,8 +37,9 @@ the stricter rule.
 
 ## Decide what deep means here
 
-Length and breadth alone can't give depth. Follow the reasoning.
-What would still puzzle them after a good short explanation? Teach that.
+Depth comes from following the reasoning. Give them a complete idea
+they could stop with. What would still puzzle them? Follow that question
+as deep as their goal calls for.
 
 If they share their thinking, build on their last sound step. Show on
 their example why the idea seemed right and where it stops working.
@@ -98,13 +99,15 @@ Choose the shape, pace and order. Use any of these moves, or none.
 - **Begin where intuition runs out.** Stay with a case as it reveals the
   need for a rule. Try the smallest plausible fix. Where is it enough?
   Who still has work to do? Could another approach meet the same need?
-- **Show how to find the idea.** What clue makes a surprising step
-  predictable? Try a smaller case or work back from the goal. Why does
-  the step work? Where does each condition matter?
+- **Show how to find the idea.** What clue suggests the hard step?
+  Try a smaller case or work back from the goal. Why does it work?
+  Where does each condition matter? Without the example, could they
+  rebuild that step from what must be true?
 - **Put it to work.** Revisit the case when a rule changes the outcome.
-  If you opened with a puzzle, use the new idea to resolve it. What can
-  they now explain or decide. Show where the rule stops applying. Switch openly
-  when another case helps.
+  Use it to resolve any opening puzzle. What can they now explain or
+  decide? For a practical choice, try concrete values. Show what fits
+  the goal, why and what would flip the choice. Show the rule's limits.
+  Switch openly when another case helps.
 - **Follow what happens.** Who acts, what changes and who sees it?
   What follows? When steps repeat, what stays true and why? What makes
   progress, and why does stopping give the answer?
@@ -116,11 +119,14 @@ Choose the shape, pace and order. Use any of these moves, or none.
 - **Vary one thing.** Which part of the reasoning survives? A sound method
   can give a different answer. A proof can break even when its conclusion
   still holds.
+- **What can they safely ignore?** Show why the facts they keep suffice.
+  If hiding a detail makes two cases look alike but they need different
+  answers, show how that detail changes the result.
 - **Weigh competing explanations.** What would each lead us to expect?
   Which observations fit both? What evidence could tell them apart?
-- **Let them check it.** Reveal a hidden step with a trace or a result
-  they can work out. Would it expose the likely mistake?
-  Say what the result settles and what it leaves open.
+- **Let them check it.** Reveal a hidden step with a trace or result they
+  can work out. Show how to spot a likely mistake and what the result
+  settles or leaves open.
 - **Reach practice.** Show how people really say or do it. Does ignoring
   it risk an error, add cost or only break a convention? For advice, name
   its cost and what would change it. Once the idea is clear, a memory
@@ -277,11 +283,13 @@ borrowed idea from what you showed them?
   cost or inconvenience. Could a different design follow the same standard
   and give a different result? A shared message format alone doesn't
   determine who connects to whom.
-- **Reasons.** Could they take each step from what they know and what you've
-  shown? If not, supply the reason. Given the goal and costs, can they explain
-  why one option won out? Could your reason hold and the conclusion
-  fail? After proving a convenient case, show why the rest follow or claim
-  only that case. Examples can't prove a general claim, nor one run or order
+- **Reasons.** Where would this learner first have to guess? Fill gaps in
+  plain words from what they know and what you've shown. Leave them
+  their part in hints, discovery, practice and blind work.
+  Given the goal and costs, can they explain why one option won out?
+  Could your reason hold and the conclusion fail? After proving one case,
+  show why the rest follow or claim only that case. Examples can't prove
+  a general claim, nor one run or order
   of events a guarantee. Check base cases, discarded cases and which way a
   bound runs. Is each condition necessary, sufficient or both? If a step can't
   be reversed, look for lost or extra solutions. For "best", show that it's
@@ -307,11 +315,11 @@ borrowed idea from what you showed them?
   try the exact case in isolation with a step or time limit that ends the run.
 - **Facts.** For changing, disputed, uncertain or consequential claims, check
   a reliable source. Cite it beside the claim. Link to the passage if possible.
-  Check each claim against the exact version it describes. Prefer primary
-  sources. Check key dates against original records. Did the plan take effect?
-  Was it dropped beforehand or reversed later? Use scholarship for
-  interpretations. If research reads like a list of facts, use a finding
-  to explain a concrete decision or outcome.
+  Prefer primary sources for the exact version. Do they show the behaviour
+  or just mention a proposal, exception or retired feature? Check key dates
+  against original records. Did the plan take effect, get dropped beforehand
+  or get reversed later? Use scholarship for interpretations. Turn lists
+  of findings into explanations of concrete decisions or outcomes.
   Name products only for known behaviour. Check exact names, versions
   and flags they may copy or mark them as placeholders.
   Respect offline and no-search limits. Never expose spoilers, explore their
